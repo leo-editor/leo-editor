@@ -8,11 +8,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any, cast, Self, TYPE_CHECKING
 from leo.core import leoGlobals as g
-from leo.core.leoQt import QtCore, QtGui, Qsci, QtWidgets
-from leo.core.leoQt import ContextMenuPolicy, Key, KeyboardModifier
-from leo.core.leoQt import MouseButton, MoveMode, MoveOperation
-from leo.core.leoQt import ScrollBarPolicy  # PR #5051.
-from leo.core.leoQt import Shadow, Shape, SliderAction, SolidLine, WindowType, WrapMode
+from PyQt6 import Qsci, QtCore, QtGui, QtWidgets
+from PyQt6.QtCore import Qt
 
 if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoCommands import Commands as Cmdr
@@ -284,7 +281,7 @@ class QTextMixin:
             QtWidgets.QLineEdit,
             QtWidgets.QTextEdit,
         ]
-        if Qsci:
+        if Qsci:  # ty:ignore
             classes.append(Qsci.QsciScintilla)
         assert isinstance(self.widget, tuple(classes)), self.widget
         QtWidgets.QTextBrowser.setFocus(self.widget)
@@ -533,11 +530,9 @@ class LeoLineTextWidget(QtWidgets.QFrame):
         """Ctor for LineTextWidget."""
         super().__init__(*args)
         self.c = c
-        Raised = Shadow.Raised
-        NoFrame = Shape.NoFrame
-        self.setFrameStyle(Raised)
+        self.setFrameStyle(QtWidgets.QFrame.Shadow.Raised)
         self.edit = e  # A QTextEdit
-        e.setFrameStyle(NoFrame)
+        e.setFrameStyle(QtWidgets.QFrame.ShapeShape.NoFrame)
         # e.setAcceptRichText(False)
         self.number_bar = NumberBar(c, e)
         hbox = QtWidgets.QHBoxLayout(self)
@@ -584,7 +579,7 @@ class LeoQTextBrowser(QtWidgets.QTextBrowser):
         # Connect event handlers...
         self.cursorPositionChanged.connect(self.highlightCurrentLine)
         self.textChanged.connect(self.highlightCurrentLine)
-        self.setContextMenuPolicy(ContextMenuPolicy.CustomContextMenu)
+        self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(self.onContextMenu)
         # This event handler is the easy way to keep track of the vertical scroll position.
         self.leo_vsb = vsb = self.verticalScrollBar()
@@ -619,7 +614,7 @@ class LeoQTextBrowser(QtWidgets.QTextBrowser):
         def __init__(self, c: Cmdr) -> None:
             """ctor for LeoQListWidget class"""
             super().__init__()
-            self.setWindowFlags(WindowType.Popup | self.windowFlags())
+            self.setWindowFlags(Qt.WindowType.Popup | self.windowFlags())
 
             # Inject leo_c into this class, a QtWidgets.QTextBrowser
             self.leo_c = c
@@ -655,14 +650,14 @@ class LeoQTextBrowser(QtWidgets.QTextBrowser):
             c = self.leo_c
             w = event.w if event else c.frame.body.wrapper  # Valid in headlines.
             key = event.key()
-            if event.modifiers() != KeyboardModifier.NoModifier and not event.text():
+            if event.modifiers() != Qt.KeyboardModifier.NoModifier and not event.text():
                 # A modifier key on it's own.
                 pass
-            elif key in (Key.Key_Up, Key.Key_Down):
+            elif key in (Qt.Key.Key_Up, Qt.Key.Key_Down):
                 QtWidgets.QListWidget.keyPressEvent(self, event)
-            elif key == Key.Key_Tab:
+            elif key == Qt.Key.Key_Tab:
                 self.tab_callback()
-            elif key in (Key.Key_Enter, Key.Key_Return):
+            elif key in (Qt.Key.Key_Enter, Qt.Key.Key_Return):
                 self.select_callback()
             else:
                 # Pass all other keys to the autocompleter via the event filter.
@@ -992,10 +987,10 @@ class LeoQTextBrowser(QtWidgets.QTextBrowser):
             return ''
         button = event.button()
         table = (
-            (MouseButton.NoButton,     'no button'),
-            (MouseButton.LeftButton,   'left-button'),
-            (MouseButton.RightButton,  'right-button'),
-            (MouseButton.MiddleButton, 'middle-button'),
+            (Qt.MouseButton.NoButton,     'no button'),
+            (Qt.MouseButton.LeftButton,   'left-button'),
+            (Qt.MouseButton.RightButton,  'right-button'),
+            (Qt.MouseButton.MiddleButton, 'middle-button'),
         )  # fmt: skip
         for val, s in table:
             if button == val:
@@ -1058,7 +1053,7 @@ class LeoQTextBrowser(QtWidgets.QTextBrowser):
             rmargin = fm.horizontalAdvance('9' * rcol) + 2
             if vp.width() >= rmargin:
                 painter = QtGui.QPainter(vp)
-                pen = QtGui.QPen(SolidLine)
+                pen = QtGui.QPen(Qt.PenStyle.SolidLine)
 
                 # guideline color
                 fg = palette.text().color()
@@ -1114,7 +1109,7 @@ class LeoQTextBrowser(QtWidgets.QTextBrowser):
     # @+node:tbrown.20130411145310.18855: *3* LeoQTextBrowser.wheelEvent
     def wheelEvent(self, event: QWheelEvent) -> None:
         """Handle a wheel event."""
-        if KeyboardModifier.ControlModifier & event.modifiers():
+        if Qt.KeyboardModifier.ControlModifier & event.modifiers():
             d = {'c': self.leo_c}
             try:  # Qt5 or later.
                 point = event.angleDelta()
@@ -1668,10 +1663,11 @@ class QTextEditWrapper(QTextMixin):
         if p and not self.useScintilla:
             wrap = c.getWrap(p)
             policy = (
-                ScrollBarPolicy.ScrollBarAlwaysOff if wrap
-                else ScrollBarPolicy.ScrollBarAsNeeded
+                Qt.ScrollBarPolicy.ScrollBarAlwaysOff if wrap
+                else Qt.ScrollBarPolicy.ScrollBarAsNeeded
             )  # fmt: skip
             w.setHorizontalScrollBarPolicy(policy)
+            WrapMode = QtGui.QTextOption.WrapMode
             wrap_setting = WrapMode.WrapAtWordBoundaryOrAnywhere if wrap else WrapMode.NoWrap
             w.setWordWrapMode(wrap_setting)
 
@@ -1705,7 +1701,7 @@ class QTextEditWrapper(QTextMixin):
                 c = self.c
                 event.c = c  # PR #4827
                 # Open the url on a control-click.
-                if KeyboardModifier.ControlModifier & event.modifiers():
+                if Qt.KeyboardModifier.ControlModifier & event.modifiers():
                     g.openUrlOnClick(event)
                 else:
                     if name == 'body':
@@ -1752,7 +1748,9 @@ class QTextEditWrapper(QTextMixin):
             else:
                 cursor.setPosition(i_qt)
                 moveCount = j_qt - i_qt
-                cursor.movePosition(MoveOperation.Right, MoveMode.KeepAnchor, moveCount)
+                cursor.movePosition(
+                    cursor.MoveOperation.Right, cursor.MoveMode.KeepAnchor, moveCount
+                )
                 w.setTextCursor(cursor)  # Bug fix: 2010/01/27
                 cursor.removeSelectedText()
         finally:
@@ -1792,7 +1790,7 @@ class QTextEditWrapper(QTextMixin):
             i_qt = pythonIndexToQt(s, i)
             width = 2 if i < len(s) and ord(s[i]) > 0xFFFF else 1
             cursor.setPosition(i_qt)
-            cursor.movePosition(MoveOperation.Right, MoveMode.KeepAnchor, width)
+            cursor.movePosition(cursor.MoveOperation.Right, cursor.MoveMode.KeepAnchor, width)
             extra = w.ExtraSelection()
             extra.cursor = cursor
             if self.flashBg:
@@ -1889,21 +1887,21 @@ class QTextEditWrapper(QTextMixin):
         w = self.widget
         cursor = w.textCursor()
         d = {
-            'begin-line': MoveOperation.StartOfLine,  # Was start-line
-            'down': MoveOperation.Down,
-            'end': MoveOperation.End,
-            'end-line': MoveOperation.EndOfLine,  # Not used.
+            'begin-line': cursor.MoveOperation.StartOfLine,  # Was start-line
+            'down': cursor.MoveOperation.Down,
+            'end': cursor.MoveOperation.End,
+            'end-line': cursor.MoveOperation.EndOfLine,  # Not used.
             'exchange': True,  # Dummy.
-            'home': MoveOperation.Start,
-            'left': MoveOperation.Left,
-            'page-down': MoveOperation.Down,
-            'page-up': MoveOperation.Up,
-            'right': MoveOperation.Right,
-            'up': MoveOperation.Up,
+            'home': cursor.MoveOperation.Start,
+            'left': cursor.MoveOperation.Left,
+            'page-down': cursor.MoveOperation.Down,
+            'page-up': cursor.MoveOperation.Up,
+            'right': cursor.MoveOperation.Right,
+            'up': cursor.MoveOperation.Up,
         }
         kind = kind.lower()
         op = d.get(kind)
-        mode = MoveMode.KeepAnchor if extend else MoveMode.MoveAnchor
+        mode = cursor.MoveMode.KeepAnchor if extend else cursor.MoveMode.MoveAnchor
         if not op:
             g.trace(f"can not happen: bad kind: {kind}")
             return
@@ -1918,8 +1916,8 @@ class QTextEditWrapper(QTextMixin):
         elif kind == 'exchange':  # exchange-point-and-mark
             anchor = cursor.anchor()
             pos = cursor.position()
-            cursor.setPosition(pos, MoveMode.MoveAnchor)
-            cursor.setPosition(anchor, MoveMode.KeepAnchor)
+            cursor.setPosition(pos, cursor.MoveMode.MoveAnchor)
+            cursor.setPosition(anchor, cursor.MoveMode.KeepAnchor)
             w.setTextCursor(cursor)
         elif kind == 'down':
             clear_selection()
@@ -1927,7 +1925,7 @@ class QTextEditWrapper(QTextMixin):
             prev_row = cursor.blockNumber()
             row = cursor.blockNumber()
             if prev_row == row == lastrow:  # PR #5037
-                w.moveCursor(MoveOperation.EndOfLine, mode)
+                w.moveCursor(cursor.MoveOperation.EndOfLine, mode)
             else:
                 w.moveCursor(op, mode)
         elif kind == 'up':
@@ -1935,7 +1933,7 @@ class QTextEditWrapper(QTextMixin):
             prev_row = cursor.blockNumber()
             row = cursor.blockNumber()
             if row == 0 == prev_row:  # PR #5037
-                w.moveCursor(MoveOperation.StartOfLine, mode)
+                w.moveCursor(cursor.MoveOperation.StartOfLine, mode)
             else:
                 w.moveCursor(op, mode)
         else:
@@ -1974,12 +1972,12 @@ class QTextEditWrapper(QTextMixin):
                 break
         sb = control.verticalScrollBar()
         if moved:
-            if op == MoveOperation.Up:
-                cursor.movePosition(MoveOperation.Down, moveMode)
-                sb.triggerAction(SliderAction.SliderPageStepSub)
+            if op == cursor.MoveOperation.Up:
+                cursor.movePosition(cursor.MoveOperation.Down, moveMode)
+                sb.triggerAction(sb.SliderAction.SliderPageStepSub)
             else:
-                cursor.movePosition(MoveOperation.Up, moveMode)
-                sb.triggerAction(SliderAction.SliderPageStepAdd)
+                cursor.movePosition(cursor.MoveOperation.Up, moveMode)
+                sb.triggerAction(sb.SliderAction.SliderPageStepAdd)
         control.setTextCursor(cursor)
 
     # @+node:ekr.20110605121601.18087: *4* QTextEditWrapper.linesPerPage
@@ -2092,15 +2090,15 @@ class QTextEditWrapper(QTextMixin):
         elif ins == j:
             # Put the insert point at j
             tc.setPosition(i_qt)
-            tc.setPosition(j_qt, MoveMode.KeepAnchor)
+            tc.setPosition(j_qt, tc.MoveMode.KeepAnchor)
         elif ins == i:
             # Put the insert point at i
             tc.setPosition(j_qt)
-            tc.setPosition(i_qt, MoveMode.KeepAnchor)
+            tc.setPosition(i_qt, tc.MoveMode.KeepAnchor)
         else:
             # 2014/08/21: It doesn't seem possible to put the insert point somewhere else!
             tc.setPosition(j_qt)
-            tc.setPosition(i_qt, MoveMode.KeepAnchor)
+            tc.setPosition(i_qt, tc.MoveMode.KeepAnchor)
         w.setTextCursor(tc)
         # #218.
         if hasattr(g.app.gui, 'setClipboardSelection'):
