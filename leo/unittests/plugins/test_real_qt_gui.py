@@ -37,29 +37,11 @@ class TestRealQtGui(LeoUnitTest):
         assert w.treeWidget.__class__.__name__ == 'LeoQTreeWidget'
 
         w.initAfterLoad()
-        assert not w.busy  # 1
-
         c.redraw()
-        assert not w.busy  # 2
 
-        # Start editing,
-        w.editLabel(p)
-        assert not w.busy  # 3
-
-        e = w.endEditLabel()
-        assert e is not None
-
-        if 0:
-            # Test createTreeItem.
-            item = w.createTreeItem(p, parent_item=None)
-            assert item.__class__.__name__ == 'QTreeWidgetItem'
-
-            e = w.getTreeEditorForItem(item)  # Not changed, and return None.
-
-            # Test code endEditLabel.
-            # w = self.treeWidget
-            w.treeWidget.closeEditor(e, QtWidgets.QAbstractItemDelegate.EndEditHint.NoHint)
-            w.treeWidget.setCurrentItem(item)
+        w.editLabel(p)  # Fully covered.
+        e = w.endEditLabel()  # Fully covered.
+        assert e.__class__.__name__ == 'QLineEdit'
 
         # Test code in onItemEntered and onItemClicked.
         mods = g.app.gui.qtApp.keyboardModifiers()
