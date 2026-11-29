@@ -535,8 +535,6 @@ class LeoQtTree(leoFrame.LeoTree):
         if not p:
             return
         h = p.h
-        ### g.printObj(self.vnode2itemsDict, tag=f"LeoQtTree.{g.my_name()} vnode2itemsDict {p.h}")  ###
-        g.trace(f"{len(list(self.vnode2itemsDict.keys()))=}")
         for item in self.vnode2items(p.v):
             g.trace(f"{item=}")
             if self.isValidItem(item):
@@ -720,7 +718,6 @@ class LeoQtTree(leoFrame.LeoTree):
         <CTRL-hover> -- expand;
         <SHIFT-hover> -- contract.
         """
-        g.trace(g.callers())
 
         if not self.use_mouse_expand_gestures:
             return
