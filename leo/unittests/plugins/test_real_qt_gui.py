@@ -21,14 +21,40 @@ class TestRealQtGui(LeoUnitTest):
         create_app(gui_name='qt')
 
     # @+others
+    # @+node:ekr.20261129151249.1: *3* TestRealQtGui.test_LeoQListWidget_keyPressEvent
+    def test_LeoQListWidget_keyPressEvent(self) -> None:
+
+        from PyQt6 import Qsci
+        from PyQt6.QtCore import QEvent, Qt
+        from PyQt6.QtGui import QKeyEvent
+        from leo.plugins.qt_text import LeoQTextBrowser
+
+        c = self.c
+        key_event = QKeyEvent(
+            QEvent.Type.KeyPress,
+            Qt.Key.Key_A,
+            Qt.KeyboardModifier.NoModifier,
+            "a",
+        )
+        list_widget = LeoQTextBrowser.LeoQListWidget(c)
+        list_widget.keyPressEvent(key_event)
+
+    # @+node:ekr.20261129145951.1: *3* TestRealQtGui.test_QScintillaWrapper
+    def test_QScintillaWrapper(self) -> None:
+        from PyQt6 import Qsci
+        from leo.plugins.qt_text import QScintillaWrapper
+
+        c = self.c
+        w = Qsci.QsciScintilla(None)
+        QScintillaWrapper(w, c)
+
     # @+node:ekr.20261129020343.1: *3* TestRealQtGui.test_qt_text
-    def test_qt_text(self):
+    def test_qt_text(self) -> None:
 
         from PyQt6 import Qsci
         from PyQt6.QtGui import QKeyEvent
         from PyQt6.QtCore import QEvent, QRect, Qt
-
-        from leo.plugins.qt_text import LeoLineTextWidget, LeoQTextBrowser, QScintillaWrapper
+        from leo.plugins.qt_text import LeoLineTextWidget, LeoQTextBrowser
 
         c = self.c
         p = c.p
@@ -46,20 +72,6 @@ class TestRealQtGui(LeoUnitTest):
         # Cover LeoQTextBrowser.LeoQListWidget.__init__
         list_widget = LeoQTextBrowser.LeoQListWidget(c)
         assert list_widget.__class__.__name__ == 'LeoQListWidget'
-
-        # Cover LeoQListWidget.keyPressEvent
-        if 0:
-            key_event = QKeyEvent(
-                QEvent.Type.KeyPress,
-                Qt.Key.Key_A,
-                Qt.KeyboardModifier.NoModifier,
-                "a",
-            )
-            list_widget.keyPressEvent(key_event)
-
-        # Cover QScintillaWrapper.__init__
-        w = Qsci.QsciScintilla(None)
-        QScintillaWrapper(w, c)
 
         # Cover only the changed lines of LeoQTextBrowser.wheelEvent
         Qt.KeyboardModifier.ControlModifier
