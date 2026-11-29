@@ -648,6 +648,7 @@ class LeoQTextBrowser(QtWidgets.QTextBrowser):
         def keyPressEvent(self, event: QKeyEvent) -> None:
             """Handle a key event from QListWidget."""
             c = self.leo_c
+            g.trace(f"{event=}")
             w = event.w if event else c.frame.body.wrapper  # Valid in headlines.
             key = event.key()
             if event.modifiers() != Qt.KeyboardModifier.NoModifier and not event.text():

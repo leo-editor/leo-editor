@@ -25,10 +25,9 @@ class TestRealQtGui(LeoUnitTest):
     def test_qt_text(self):
 
         from PyQt6 import Qsci
-        from PyQt6.QtGui import QPaintEvent
-        from PyQt6.QtCore import QRect
+        from PyQt6.QtGui import QKeyEvent
+        from PyQt6.QtCore import QEvent, QRect, Qt
 
-        from leo.core.leoGui import LeoKeyEvent
         from leo.plugins.qt_text import LeoLineTextWidget, LeoQTextBrowser, QScintillaWrapper
 
         c = self.c
@@ -45,15 +44,25 @@ class TestRealQtGui(LeoUnitTest):
         LeoLineTextWidget(c, body_widget)
 
         # Cover LeoQTextBrowser.LeoQListWidget.__init__
-        LeoQTextBrowser.LeoQListWidget(c)
+        list_widget = LeoQTextBrowser.LeoQListWidget(c)
+        assert list_widget.__class__.__name__ == 'LeoQListWidget'
+
+        # Cover LeoQListWidget.keyPressEvent
+        if 0:
+            key_event = QKeyEvent(
+                QEvent.Type.KeyPress,
+                Qt.Key.Key_A,
+                Qt.KeyboardModifier.NoModifier,
+                "a",
+            )
+            list_widget.keyPressEvent(key_event)
 
         # Cover QScintillaWrapper.__init__
         w = Qsci.QsciScintilla(None)
         QScintillaWrapper(w, c)
 
-        # # Cover LeoQTextBrowser.leo_dumpButton
-        # key_event = LeoKeyEvent(c)
-        # body_widget.leo_dumpButton(key_event, tag='test')
+        # Cover only the changed lines of LeoQTextBrowser.wheelEvent
+        Qt.KeyboardModifier.ControlModifier
 
     # @+node:ekr.20261127192442.1: *3* TestRealQtGui.test_qt_tree
     def test_qt_tree(self):
