@@ -25,6 +25,8 @@ class TestRealQtGui(LeoUnitTest):
     def test_qt_text(self):
 
         from PyQt6 import Qsci
+        from PyQt6.QtGui import QPaintEvent
+        from PyQt6.QtCore import QRect
         from leo.plugins.qt_text import LeoLineTextWidget, LeoQTextBrowser, QScintillaWrapper
 
         c = self.c
