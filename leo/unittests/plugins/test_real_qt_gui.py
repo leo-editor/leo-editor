@@ -53,8 +53,7 @@ class TestRealQtGui(LeoUnitTest):
         assert tree.treeWidget.__class__.__name__ == 'LeoQTreeWidget'
 
         # self.create_test_outline()  # Optional.
-        tree.initAfterLoad()
-        c.redraw()
+        c.redraw()  # Required.
 
         tree.editLabel(p)  # Fully covered.
         e = tree.endEditLabel()  # Fully covered.

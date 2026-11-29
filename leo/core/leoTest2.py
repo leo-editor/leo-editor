@@ -81,7 +81,9 @@ def create_app(gui_name: str = 'null') -> Cmdr:
     lm.globalSettingsDict = settings_d
     lm.globalBindingsDict = bindings_d
     cast(Any, c.config).settingsDict = settings_d
+    g.app.loadManager.finishOpen(c)  # PR #5082
     g.app.initComplete = True  # PR #5082
+
     assert g.unitTesting is True  # Defensive.
     t4 = time.process_time()
     if False and t4 - t3 > 0.1:  # pragma: no cover
