@@ -21,10 +21,25 @@ class TestRealQtGui(LeoUnitTest):
         create_app(gui_name='qt')
 
     # @+others
+    # @+node:ekr.20261129020343.1: *3* TestRealQtGui.test_qt_text
+    def test_qt_text(self):
+
+        # from PyQt6 import QtGui, QtWidgets
+        # from PyQt6.QtCore import Qt
+
+        c = self.c
+        p = c.p
+
+        # Make sure we are dealing with Qt widgets.
+        body = c.frame.body
+        assert body.__class__.__name__ == 'LeoQtBody'
+        assert body.wrapper.__class__.__name__ == 'QTextEditWrapper'
+
     # @+node:ekr.20261127192442.1: *3* TestRealQtGui.test_qt_tree
     def test_qt_tree(self):
 
-        from PyQt6 import QtGui, QtWidgets
+        # from PyQt6 import QtGui, QtWidgets
+        from PyQt6 import QtGui
 
         def trace(s: str) -> None:
             print()
@@ -36,21 +51,13 @@ class TestRealQtGui(LeoUnitTest):
         # self.dump_headlines(c)
 
         # Make sure we are dealing with Qt widgets.
-        body = c.frame.body
-        assert body.__class__.__name__ == 'LeoQtBody'
-        assert body.wrapper.__class__.__name__ == 'QTextEditWrapper'
-
         tree = c.frame.tree
         assert tree.__class__.__name__ == 'LeoQtTree'
         assert tree.treeWidget.__class__.__name__ == 'LeoQTreeWidget'
 
-        # Part 1: init.
-
         # self.create_test_outline()  # Optional.
         tree.initAfterLoad()
         c.redraw()
-
-        # Part 2: test qt_tree.py.
 
         tree.editLabel(p)  # Fully covered.
         e = tree.endEditLabel()  # Fully covered.
