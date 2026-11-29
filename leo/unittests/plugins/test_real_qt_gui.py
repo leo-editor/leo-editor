@@ -32,15 +32,25 @@ class TestRealQtGui(LeoUnitTest):
 
         c = self.c
         p = c.p
-        tree = c.frame.tree
 
         # self.dump_headlines(c)
 
+        # Make sure we are dealing with Qt widgets.
+        body = c.frame.body
+        assert body.__class__.__name__ == 'LeoQtBody'
+        assert body.wrapper.__class__.__name__ == 'QTextEditWrapper'
+
+        tree = c.frame.tree
         assert tree.__class__.__name__ == 'LeoQtTree'
         assert tree.treeWidget.__class__.__name__ == 'LeoQTreeWidget'
 
+        # Part 1: init.
+
+        # self.create_test_outline()  # Optional.
         tree.initAfterLoad()
         c.redraw()
+
+        # Part 2: test qt_tree.py.
 
         tree.editLabel(p)  # Fully covered.
         e = tree.endEditLabel()  # Fully covered.
