@@ -530,9 +530,9 @@ class LeoLineTextWidget(QtWidgets.QFrame):
         """Ctor for LineTextWidget."""
         super().__init__(*args)
         self.c = c
-        self.setFrameStyle(QtWidgets.QFrame.Shadow.Raised)
+        self.setFrameStyle(e.Shadow.Raised)
         self.edit = e  # A QTextEdit
-        e.setFrameStyle(QtWidgets.QFrame.ShapeShape.NoFrame)
+        e.setFrameStyle(e.Shape.NoFrame)
         # e.setAcceptRichText(False)
         self.number_bar = NumberBar(c, e)
         hbox = QtWidgets.QHBoxLayout(self)

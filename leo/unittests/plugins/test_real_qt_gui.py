@@ -27,6 +27,9 @@ class TestRealQtGui(LeoUnitTest):
         # from PyQt6 import QtGui, QtWidgets
         # from PyQt6.QtCore import Qt
 
+        from leo.plugins.qt_text import LeoLineTextWidget
+        ## from leo.plugins.  LeoQListWidget
+
         c = self.c
         p = c.p
 
@@ -34,6 +37,12 @@ class TestRealQtGui(LeoUnitTest):
         body = c.frame.body
         assert body.__class__.__name__ == 'LeoQtBody'
         assert body.wrapper.__class__.__name__ == 'QTextEditWrapper'
+
+        body_widget = body.wrapper.widget
+        assert body_widget.__class__.__name__ == 'LeoQTextBrowser'
+
+        # Cover LeoLineTextWidget.__init__
+        LeoLineTextWidget(c, body_widget)
 
     # @+node:ekr.20261127192442.1: *3* TestRealQtGui.test_qt_tree
     def test_qt_tree(self):
