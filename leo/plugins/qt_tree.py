@@ -536,7 +536,6 @@ class LeoQtTree(leoFrame.LeoTree):
             return
         h = p.h
         for item in self.vnode2items(p.v):
-            g.trace(f"{item=}")
             if self.isValidItem(item):
                 self.setItemText(item, h)
                 if self.use_declutter:  # #2844.
