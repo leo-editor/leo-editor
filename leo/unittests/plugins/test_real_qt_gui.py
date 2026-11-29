@@ -38,9 +38,6 @@ class TestRealQtGui(LeoUnitTest):
     # @+node:ekr.20261127192442.1: *3* TestRealQtGui.test_qt_tree
     def test_qt_tree(self):
 
-        # from PyQt6 import QtGui, QtWidgets
-        from PyQt6 import QtGui
-
         def trace(s: str) -> None:
             print()
             print(f"test_qt_tree: {s}")
@@ -63,17 +60,29 @@ class TestRealQtGui(LeoUnitTest):
         e = tree.endEditLabel()  # Fully covered.
         assert e.__class__.__name__ == 'QLineEdit'
 
-        # Test code in onItemEntered and onItemClicked.
+        c.redraw()  # Essential
+        assert p == c.p
+
+        # Test qtApp.keyboardModifiers.
         mods = g.app.gui.qtApp.keyboardModifiers()
         assert mods.__class__.__name__ == 'KeyboardModifier'
 
         isCtrl = bool(mods & mods.ControlModifier)
         isShift = bool(mods & mods.ShiftModifier)
 
-        # Test code in make_composite_icon.
-        height, width = 200, 100
-        pix = QtGui.QImage(width, height, QtGui.QImage.Format.Format_ARGB32_Premultiplied)
-        assert pix.__class__.__name__ == 'QImage'
+        # Test onItemClicked.
+        item = tree.position2item(p)
+        tree.onItemClicked(item, 0)
+
+        # Test onItemEntered
+        tree.use_mouse_expand_gestures = True
+        tree.onItemEntered(item, 0)
+
+        # Create a list of images. Similar to LeoQtTree.getCompositeIconImage.
+        tree.getCompositeIconImage(p.v)
+        fnames = tree.icon_filenames_for_node(p.v)
+        images = [tree.loaded_images.get(z) for z in fnames]
+        tree.make_composite_icon(images)
 
     # @-others
 

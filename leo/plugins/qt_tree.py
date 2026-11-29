@@ -830,9 +830,8 @@ class LeoQtTree(leoFrame.LeoTree):
         fnames = self.icon_filenames_for_node(v)
         h = ':'.join(fnames)
         icon = g.app.gui.iconimages.get(h)
-        loaded_images = self.loaded_images
-        images = list(map(loaded_images.get, fnames))
         if not icon:
+            images = [self.loaded_images.get(z) for z in fnames]
             icon = self.make_composite_icon(images)
             g.app.gui.iconimages[h] = icon
         return icon
