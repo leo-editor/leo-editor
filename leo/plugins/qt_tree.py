@@ -1214,7 +1214,7 @@ class LeoQtTree(leoFrame.LeoTree):
         return e, wrapper
 
     # @+node:ekr.20110605121601.17911: *4* LeoQtTree.endEditLabel
-    def endEditLabel(self) -> None:
+    def endEditLabel(self) -> QWidget | None:
         """
         Override LeoTree.endEditLabel.
 
@@ -1223,14 +1223,15 @@ class LeoQtTree(leoFrame.LeoTree):
         """
         item = self.getCurrentItem()
         if not item:
-            return
+            return None
         e = self.getTreeEditorForItem(item)
-        if not e:
-            return
+        if e is None:  # PR #5082
+            return None
         # Trigger the end-editing event.
         w = self.treeWidget
         w.closeEditor(e, QtWidgets.QAbstractItemDelegate.EndEditHint.NoHint)
         w.setCurrentItem(item)
+        return e
 
     # @+node:ekr.20110605121601.17915: *4* LeoQtTree.getSelectedPositions
     def getSelectedPositions(self) -> list[Position]:

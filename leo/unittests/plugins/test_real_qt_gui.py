@@ -22,32 +22,32 @@ class TestRealQtGui(LeoUnitTest):
 
         from PyQt6 import QtGui, QtWidgets
 
+        def trace(s: str) -> None:
+            print()
+            print(f"test_qt_tree: {s}")
+
         c = create_app(gui_name='qt')
         p = c.p
         w = c.frame.tree
 
         p.h = 'root'
-        # c.insertHeadline()
-        # p = c.p
-        # p.h = 'after'
-        self.dump_headlines(c)
+        # self.dump_headlines(c)
 
         assert w.__class__.__name__ == 'LeoQtTree'
-        w.treeWidget.__class__.__name__ == 'LeoQTreeWidget'
+        assert w.treeWidget.__class__.__name__ == 'LeoQTreeWidget'
+
+        w.initAfterLoad()
+        assert not w.busy  # 1
+
+        c.redraw()
+        assert not w.busy  # 2
 
         # Start editing,
         w.editLabel(p)
-        # w.redraw_after_head_changed()
-        w.redraw_tree(p)
+        assert not w.busy  # 3
 
-        # w.draw_vnode sets vnode2itemsDict
-
-        # back = p.back()
-        # assert back
-        # c.p = back
-
-        e = w.endEditLabel()  # Should work, but doesn't.
-        g.trace(e.__class__.__name__)
+        e = w.endEditLabel()
+        assert e is not None
 
         if 0:
             # Test createTreeItem.
