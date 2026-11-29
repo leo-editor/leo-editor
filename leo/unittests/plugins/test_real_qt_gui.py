@@ -24,25 +24,28 @@ class TestRealQtGui(LeoUnitTest):
     # @+node:ekr.20261129020343.1: *3* TestRealQtGui.test_qt_text
     def test_qt_text(self):
 
-        # from PyQt6 import QtGui, QtWidgets
-        # from PyQt6.QtCore import Qt
-
-        from leo.plugins.qt_text import LeoLineTextWidget
-        ## from leo.plugins.  LeoQListWidget
+        from PyQt6 import Qsci
+        from leo.plugins.qt_text import LeoLineTextWidget, LeoQTextBrowser, QScintillaWrapper
 
         c = self.c
         p = c.p
 
         # Make sure we are dealing with Qt widgets.
         body = c.frame.body
+        body_widget = body.wrapper.widget
         assert body.__class__.__name__ == 'LeoQtBody'
         assert body.wrapper.__class__.__name__ == 'QTextEditWrapper'
-
-        body_widget = body.wrapper.widget
         assert body_widget.__class__.__name__ == 'LeoQTextBrowser'
 
         # Cover LeoLineTextWidget.__init__
         LeoLineTextWidget(c, body_widget)
+
+        # Cover LeoQTextBrowser.LeoQListWidget.__init__
+        LeoQTextBrowser.LeoQListWidget(c)
+
+        # Cover QScintillaWrapper.__init__
+        w = Qsci.QsciScintilla(None)
+        QScintillaWrapper(w, c)
 
     # @+node:ekr.20261127192442.1: *3* TestRealQtGui.test_qt_tree
     def test_qt_tree(self):
