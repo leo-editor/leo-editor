@@ -16,6 +16,10 @@ from leo.core import leoGlobals as g
 class TestRealQtGui(LeoUnitTest):
     """Test cases that actually use the Qt Gui."""
 
+    @classmethod
+    def setUpClass(cls: Any) -> None:
+        create_app(gui_name='qt')
+
     # @+others
     # @+node:ekr.20261127192442.1: *3* TestRealQtGui.test_qt_tree
     def test_qt_tree(self):
@@ -26,21 +30,20 @@ class TestRealQtGui(LeoUnitTest):
             print()
             print(f"test_qt_tree: {s}")
 
-        c = create_app(gui_name='qt')
+        c = self.c
         p = c.p
-        w = c.frame.tree
+        tree = c.frame.tree
 
-        p.h = 'root'
         # self.dump_headlines(c)
 
-        assert w.__class__.__name__ == 'LeoQtTree'
-        assert w.treeWidget.__class__.__name__ == 'LeoQTreeWidget'
+        assert tree.__class__.__name__ == 'LeoQtTree'
+        assert tree.treeWidget.__class__.__name__ == 'LeoQTreeWidget'
 
-        w.initAfterLoad()
+        tree.initAfterLoad()
         c.redraw()
 
-        w.editLabel(p)  # Fully covered.
-        e = w.endEditLabel()  # Fully covered.
+        tree.editLabel(p)  # Fully covered.
+        e = tree.endEditLabel()  # Fully covered.
         assert e.__class__.__name__ == 'QLineEdit'
 
         # Test code in onItemEntered and onItemClicked.
