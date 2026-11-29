@@ -36,7 +36,7 @@ def create_app(gui_name: str = 'null') -> Cmdr:
 
     Thereafter, recreating g.app, g.app.gui, and new commands is fast.
     """
-    trace = False
+    # g.trace(f"{gui_name=}")
     t1 = time.process_time()
     # Set g.unitTesting *early*, for guards, to suppress the splash screen, etc.
     g.unitTesting = True
@@ -84,7 +84,7 @@ def create_app(gui_name: str = 'null') -> Cmdr:
     g.app.initComplete = True  # PR #5082
     assert g.unitTesting is True  # Defensive.
     t4 = time.process_time()
-    if trace and t4 - t3 > 0.1:  # pragma: no cover
+    if False and t4 - t3 > 0.1:  # pragma: no cover
         # This trace happens only once.
         print(
             'create_app:\n'
