@@ -1791,6 +1791,25 @@ if vp.width() >= rmargin:
     pen.setWidth(1)
     painter.setPen(pen)
     painter.drawLine(rmargin, 0, rmargin, vp.height())
+# @+node:ekr.20110605121601.18019: *4* LeoQTextBrowser.leo_dumpButton
+def leo_dumpButton(self, event: LeoKeyEvent | None, tag: str) -> str:
+    if not event:
+        return ''
+    button = event.button()
+    table = (
+        (Qt.MouseButton.NoButton,     'no button'),
+        (Qt.MouseButton.LeftButton,   'left-button'),
+        (Qt.MouseButton.RightButton,  'right-button'),
+        (Qt.MouseButton.MiddleButton, 'middle-button'),
+    )  # fmt: skip
+    for val, s in table:
+        if button == val:
+            kind = s
+            break
+    else:
+        kind = f"unknown: {repr(button)}"
+    return kind
+
 # @-all
 # @@nosearch
 # @-leo

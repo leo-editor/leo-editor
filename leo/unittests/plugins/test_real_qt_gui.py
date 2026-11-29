@@ -27,6 +27,8 @@ class TestRealQtGui(LeoUnitTest):
         from PyQt6 import Qsci
         from PyQt6.QtGui import QPaintEvent
         from PyQt6.QtCore import QRect
+
+        from leo.core.leoGui import LeoKeyEvent
         from leo.plugins.qt_text import LeoLineTextWidget, LeoQTextBrowser, QScintillaWrapper
 
         c = self.c
@@ -48,6 +50,10 @@ class TestRealQtGui(LeoUnitTest):
         # Cover QScintillaWrapper.__init__
         w = Qsci.QsciScintilla(None)
         QScintillaWrapper(w, c)
+
+        # # Cover LeoQTextBrowser.leo_dumpButton
+        # key_event = LeoKeyEvent(c)
+        # body_widget.leo_dumpButton(key_event, tag='test')
 
     # @+node:ekr.20261127192442.1: *3* TestRealQtGui.test_qt_tree
     def test_qt_tree(self):

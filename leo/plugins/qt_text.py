@@ -981,25 +981,6 @@ class LeoQTextBrowser(QtWidgets.QTextBrowser):
         sb = w.verticalScrollBar()
         sb.setSliderPosition(pos)
 
-    # @+node:ekr.20110605121601.18019: *3* LeoQTextBrowser.leo_dumpButton
-    def leo_dumpButton(self, event: LeoKeyEvent | None, tag: str) -> str:
-        if not event:
-            return ''
-        button = event.button()
-        table = (
-            (Qt.MouseButton.NoButton,     'no button'),
-            (Qt.MouseButton.LeftButton,   'left-button'),
-            (Qt.MouseButton.RightButton,  'right-button'),
-            (Qt.MouseButton.MiddleButton, 'middle-button'),
-        )  # fmt: skip
-        for val, s in table:
-            if button == val:
-                kind = s
-                break
-        else:
-            kind = f"unknown: {repr(button)}"
-        return kind
-
     # @+node:ekr.20200304130514.1: *3* LeoQTextBrowser.onContextMenu
     def onContextMenu(self, point: QPoint) -> None:
         """LeoQTextBrowser: Callback for customContextMenuRequested events."""
