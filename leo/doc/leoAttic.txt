@@ -1810,6 +1810,65 @@ def leo_dumpButton(self, event: LeoKeyEvent | None, tag: str) -> str:
         kind = f"unknown: {repr(button)}"
     return kind
 
+# @+node:ekr.20261129153027.1: *4* QScintillaWrapper.flashCharacter (disabled)
+def flashCharacter(
+    self,
+    i: int,
+    bg: str = 'white',
+    fg: str = 'red',
+    flashes: int = 2,
+    delay: int = 50,
+) -> None:
+    """Flash the character at position i."""
+    if 0:  # This causes a lot of problems: Better to use Scintilla matching.
+        # This causes problems during unit tests:
+        # The selection point isn't restored in time.
+        if g.unitTesting:
+            return
+
+        @others
+        # Numbered color names don't work in Ubuntu 8.10, so...
+        if bg and bg[-1].isdigit() and bg[0] != '#':
+            bg = bg[:-1]
+        if fg and fg[-1].isdigit() and fg[0] != '#':
+            fg = fg[:-1]
+        # w = self.widget # A QsciScintilla widget.
+        self.flashCount = flashes
+        self.flashIndex1 = self.getInsertPoint()
+        self.flashIndex = i
+        self.flashBg = None if bg.lower() == 'same' else bg
+        self.flashFg = None if fg.lower() == 'same' else fg
+        addFlashCallback()
+
+# @+node:ekr.20261129153027.2: *5* after
+def after(func: Callable, delay: int = delay) -> None:
+    """Run func after the given delay."""
+    QtCore.QTimer.singleShot(delay, func)
+
+# @+node:ekr.20261129153027.3: *5* addFlashCallback
+def addFlashCallback(self: Self = self) -> None:
+    i = self.flashIndex
+    w = self.widget
+    self.setSelectionRange(i, i + 1)
+    if self.flashBg:
+        w.setSelectionBackgroundColor(QtGui.QColor(self.flashBg))
+    if self.flashFg:
+        w.setSelectionForegroundColor(QtGui.QColor(self.flashFg))
+    self.flashCount -= 1
+    after(removeFlashCallback)
+
+# @+node:ekr.20261129153027.4: *5* removeFlashCallback
+def removeFlashCallback(self: Self = self) -> None:
+    """Remove the extra selections."""
+    self.setInsertPoint(self.flashIndex)
+    w = self.widget
+    if self.flashCount > 0:
+        after(addFlashCallback)
+    else:
+        w.resetSelectionBackgroundColor()
+        self.setInsertPoint(self.flashIndex1)
+        w.setFocus()
+
 # @-all
 # @@nosearch
 # @-leo

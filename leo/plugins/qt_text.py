@@ -6,7 +6,7 @@
 # @+node:ekr.20220416085845.1: ** << qt_text imports & annotations >>
 from __future__ import annotations
 from collections.abc import Callable
-from typing import Any, cast, Self, TYPE_CHECKING
+from typing import Any, cast, TYPE_CHECKING
 from leo.core import leoGlobals as g
 from PyQt6 import Qsci, QtCore, QtGui, QtWidgets
 from PyQt6.QtCore import Qt
@@ -1330,7 +1330,7 @@ class QScintillaWrapper(QTextMixin):
         finally:
             self.changingText = False
 
-    # @+node:ekr.20140901062324.18594: *4* QScintillaWrapper.flashCharacter (disabled)
+    # @+node:ekr.20140901062324.18594: *4* QScintillaWrapper.flashCharacter
     def flashCharacter(
         self,
         i: int,
@@ -1339,56 +1339,7 @@ class QScintillaWrapper(QTextMixin):
         flashes: int = 2,
         delay: int = 50,
     ) -> None:
-        """Flash the character at position i."""
-        if 0:  # This causes a lot of problems: Better to use Scintilla matching.
-            # This causes problems during unit tests:
-            # The selection point isn't restored in time.
-            if g.unitTesting:
-                return
-
-            # @+others
-            # @+node:ekr.20140902084950.18635: *5* after
-            def after(func: Callable, delay: int = delay) -> None:
-                """Run func after the given delay."""
-                QtCore.QTimer.singleShot(delay, func)
-
-            # @+node:ekr.20140902084950.18636: *5* addFlashCallback
-            def addFlashCallback(self: Self = self) -> None:
-                i = self.flashIndex
-                w = self.widget
-                self.setSelectionRange(i, i + 1)
-                if self.flashBg:
-                    w.setSelectionBackgroundColor(QtGui.QColor(self.flashBg))
-                if self.flashFg:
-                    w.setSelectionForegroundColor(QtGui.QColor(self.flashFg))
-                self.flashCount -= 1
-                after(removeFlashCallback)
-
-            # @+node:ekr.20140902084950.18637: *5* removeFlashCallback
-            def removeFlashCallback(self: Self = self) -> None:
-                """Remove the extra selections."""
-                self.setInsertPoint(self.flashIndex)
-                w = self.widget
-                if self.flashCount > 0:
-                    after(addFlashCallback)
-                else:
-                    w.resetSelectionBackgroundColor()
-                    self.setInsertPoint(self.flashIndex1)
-                    w.setFocus()
-
-            # @-others
-            # Numbered color names don't work in Ubuntu 8.10, so...
-            if bg and bg[-1].isdigit() and bg[0] != '#':
-                bg = bg[:-1]
-            if fg and fg[-1].isdigit() and fg[0] != '#':
-                fg = fg[:-1]
-            # w = self.widget # A QsciScintilla widget.
-            self.flashCount = flashes
-            self.flashIndex1 = self.getInsertPoint()
-            self.flashIndex = i
-            self.flashBg = None if bg.lower() == 'same' else bg
-            self.flashFg = None if fg.lower() == 'same' else fg
-            addFlashCallback()
+        pass
 
     # @+node:ekr.20140901062324.18595: *4* QScintillaWrapper.get
     def get(self, i: int, j: int | None = None) -> str:
