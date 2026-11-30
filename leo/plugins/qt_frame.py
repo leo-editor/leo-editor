@@ -283,7 +283,6 @@ class DynamicWindow(QtWidgets.QMainWindow):
         fc.ftm = ftm = FindTabManager(c)
         grid = self.create_find_grid(parent)
         row = 0  # The index for the present row.
-        ### row = dw.create_find_header(grid, parent, row)
         row = dw.create_find_findbox(grid, parent, row)
         row = dw.create_find_replacebox(grid, parent, row)
         max_row2 = 1
