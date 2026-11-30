@@ -924,9 +924,6 @@ class LeoQtGui(leoGui.LeoGui):
         Return one of ('yes', 'no', 'cancel', 'yes-to-all').
 
         """
-        if g.unitTesting:
-            return 'cancel'
-
         # Create the dialog.
         top_frame: QWidget | None = c.frame.top if c else None
         dialog = QtWidgets.QMessageBox(top_frame)
@@ -950,8 +947,13 @@ class LeoQtGui(leoGui.LeoGui):
             yes_to_all.setObjectName('yes-to-all')
 
         dialog.setDefaultButton(
-            yes if defaultButton == 'Yes' else no if defaultButton == 'No' else cancel
-        )
+            yes if defaultButton == 'Yes'
+            else no if defaultButton == 'No'
+            else cancel
+        )  # fmt: skip
+
+        if g.unitTesting:
+            return 'cancel'
 
         # Run the dialog, saving and restoring focus.
         try:
