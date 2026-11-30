@@ -122,6 +122,40 @@ class TestRealQtGui(LeoUnitTest):
         images = [tree.loaded_images.get(z) for z in fnames]
         tree.make_composite_icon(images)
 
+    # @+node:ekr.20261130050736.1: *3* TestRealQtGui.test_wheel_event
+    def test_wheel_event(self) -> None:
+
+        from PyQt6.QtCore import QPoint, QPointF, Qt
+        from PyQt6.QtGui import QWheelEvent
+
+        c = self.c
+        w = c.frame.body.wrapper.widget
+        c.active_stylesheet = ''
+
+        def make_wheel_event(
+            pos: QPointF | None = None,
+            global_pos: QPointF | None = None,
+            angle_delta: QPoint | None = None,
+            pixel_delta: QPoint | None = None,
+            modifiers: Qt.KeyboardModifier | None = Qt.KeyboardModifier.NoModifier,
+        ) -> QWheelEvent:
+            local_pos = pos if pos is not None else QPointF(10.0, 10.0)
+            screen_pos = global_pos if global_pos is not None else local_pos
+            return QWheelEvent(
+                local_pos,
+                screen_pos,
+                pixel_delta if pixel_delta is not None else QPoint(0, 0),
+                angle_delta if angle_delta is not None else QPoint(0, -120),
+                Qt.MouseButton.NoButton,
+                modifiers,
+                Qt.ScrollPhase.NoScrollPhase,
+                False,
+            )
+
+        event = make_wheel_event(modifiers=Qt.KeyboardModifier.ControlModifier)
+        self.assertEqual(event.modifiers(), Qt.KeyboardModifier.ControlModifier)
+        w.wheelEvent(event)
+
     # @-others
 
 
