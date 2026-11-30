@@ -39,6 +39,60 @@ class TestRealQtGui(LeoUnitTest):
         list_widget = LeoQTextBrowser.LeoQListWidget(c)
         list_widget.keyPressEvent(key_event)
 
+    # @+node:ekr.20261130055303.1: *3* TestRealQtGui.test_mouse_release_event
+    def test_mouse_release_event(self) -> None:
+
+        from PyQt6.QtCore import QEvent, QPointF, Qt
+        from PyQt6.QtGui import QMouseEvent
+        from PyQt6.QtWidgets import QApplication
+        from PyQt6.QtWidgets import QTextBrowser
+
+        app = g.app.gui.qtApp
+        c = self.c
+
+        # @+others
+        # @+node:ekr.20261130055816.1: *4* make_mouse_release_event
+        def make_mouse_release_event(
+            pos: QPointF | None = None,
+            global_pos: QPointF | None = None,
+            button: Qt.MouseButton = Qt.MouseButton.LeftButton,
+            remaining_buttons: Qt.MouseButton = Qt.MouseButton.NoButton,
+            modifiers: Qt.KeyboardModifier = Qt.KeyboardModifier.NoModifier,
+        ) -> QMouseEvent:
+            local_pos = pos if pos is not None else QPointF(20.0, 15.0)
+            screen_pos = global_pos if global_pos is not None else local_pos
+            return QMouseEvent(
+                QEvent.Type.MouseButtonRelease,
+                local_pos,
+                local_pos,
+                screen_pos,
+                button,
+                remaining_buttons,
+                modifiers,
+            )
+
+        # @-others
+
+        c = self.c
+        w = c.frame.body.wrapper.widget
+        # w.setPlainText("Clickable or selectable text in QTextBrowser")
+
+        pt = QPointF(20.0, 15.0)
+        global_pt = QPointF(w.viewport().mapToGlobal(pt.toPoint()))
+
+        release_event = make_mouse_release_event(
+            pos=pt,
+            global_pos=global_pt,
+            button=Qt.MouseButton.LeftButton,
+            remaining_buttons=Qt.MouseButton.NoButton,
+        )
+        assert release_event.type() == QEvent.Type.MouseButtonRelease
+        assert release_event.button() == Qt.MouseButton.LeftButton
+        assert release_event.buttons() == Qt.MouseButton.NoButton
+
+        app.sendEvent(w.viewport(), release_event)
+        app.processEvents()
+
     # @+node:ekr.20261129145951.1: *3* TestRealQtGui.test_QScintillaWrapper
     def test_QScintillaWrapper(self) -> None:
         from PyQt6 import Qsci
@@ -47,6 +101,40 @@ class TestRealQtGui(LeoUnitTest):
         c = self.c
         w = Qsci.QsciScintilla(None)
         QScintillaWrapper(w, c)
+
+    # @+node:ekr.20261130100710.1: *3* TestRealQtGui.test_qt_gui
+    def test_qt_gui(self):
+
+        c = self.c
+        c.active_stylesheet = ''
+        gui = g.app.gui
+        assert gui.__class__.__name__ == 'LeoQtGui'
+
+        wrapper = c.frame.body.wrapper
+        widget = wrapper.widget
+
+        # Cover changed methods.
+        gui.alert(c, message='test')
+        gui.createFrame(parent=None, name='test')
+        gui.createSplashScreen()
+        gui.createTabWidget(parent=None, name='test')
+        gui.getFontFromParams(family=None, size=12, slant='normal', weight='normal')
+        assert g.isTextWidget(widget)
+        assert g.isTextWrapper(wrapper)
+        gui.setSizePolicy(widget)
+
+        # Cover changed dialogs.
+        gui.runAboutLeoDialog(
+            c,
+            version='6.9.0',
+            theCopyright='copyright',
+            url='https://leo-editor.github.io/leo-editor/',
+            email='edreamleo@gmail.com',
+        )
+        gui.runAskDateTimeDialog(c, title='')
+        gui.runAskOkDialog(c, title='', message='')
+        gui.runAskYesNoCancelDialog(c, title='', message='')
+        gui.runAskYesNoDialog(c, title='')
 
     # @+node:ekr.20261129020343.1: *3* TestRealQtGui.test_qt_text
     def test_qt_text(self) -> None:
@@ -182,60 +270,6 @@ class TestRealQtGui(LeoUnitTest):
         event = make_wheel_event(modifiers=Qt.KeyboardModifier.ControlModifier)
         self.assertEqual(event.modifiers(), Qt.KeyboardModifier.ControlModifier)
         w.wheelEvent(event)
-
-    # @+node:ekr.20261130055303.1: *3* TestRealQtGui.test_mouse_release_event
-    def test_mouse_release_event(self) -> None:
-
-        from PyQt6.QtCore import QEvent, QPointF, Qt
-        from PyQt6.QtGui import QMouseEvent
-        from PyQt6.QtWidgets import QApplication
-        from PyQt6.QtWidgets import QTextBrowser
-
-        app = g.app.gui.qtApp
-        c = self.c
-
-        # @+others
-        # @+node:ekr.20261130055816.1: *4* make_mouse_release_event
-        def make_mouse_release_event(
-            pos: QPointF | None = None,
-            global_pos: QPointF | None = None,
-            button: Qt.MouseButton = Qt.MouseButton.LeftButton,
-            remaining_buttons: Qt.MouseButton = Qt.MouseButton.NoButton,
-            modifiers: Qt.KeyboardModifier = Qt.KeyboardModifier.NoModifier,
-        ) -> QMouseEvent:
-            local_pos = pos if pos is not None else QPointF(20.0, 15.0)
-            screen_pos = global_pos if global_pos is not None else local_pos
-            return QMouseEvent(
-                QEvent.Type.MouseButtonRelease,
-                local_pos,
-                local_pos,
-                screen_pos,
-                button,
-                remaining_buttons,
-                modifiers,
-            )
-
-        # @-others
-
-        c = self.c
-        w = c.frame.body.wrapper.widget
-        # w.setPlainText("Clickable or selectable text in QTextBrowser")
-
-        pt = QPointF(20.0, 15.0)
-        global_pt = QPointF(w.viewport().mapToGlobal(pt.toPoint()))
-
-        release_event = make_mouse_release_event(
-            pos=pt,
-            global_pos=global_pt,
-            button=Qt.MouseButton.LeftButton,
-            remaining_buttons=Qt.MouseButton.NoButton,
-        )
-        assert release_event.type() == QEvent.Type.MouseButtonRelease
-        assert release_event.button() == Qt.MouseButton.LeftButton
-        assert release_event.buttons() == Qt.MouseButton.NoButton
-
-        app.sendEvent(w.viewport(), release_event)
-        app.processEvents()
 
     # @-others
 
