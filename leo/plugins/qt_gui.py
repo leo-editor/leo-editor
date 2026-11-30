@@ -14,40 +14,12 @@ import sys
 import textwrap
 from time import sleep
 from typing import Any, cast, TYPE_CHECKING
-from leo.core import (
-    leoColor,
-    leoGlobals as g,
-    leoGui,
-)
-from leo.core.leoQt import (
-    ButtonRole,
-    Checked,
-    DialogCode,
-    Icon,
-    Information,
-    Policy,
-    Qsci,
-    Qt,
-    QtCore,
-    QtGui,
-    QtSvg,
-    QtWidgets,
-    Unchecked,
-)
-
-from leo.core.leoQt import (
-    Shadow,
-    Shape,
-    StandardButton,
-    Weight,
-    WindowType,
-)
+from leo.core import leoColor, leoGui
+from leo.core import leoGlobals as g
+from PyQt6 import Qsci, QtCore, QtGui, QtSvg, QtWidgets
+from PyQt6.QtCore import Qt
 from leo.core.leoTips import UserTip
-from leo.plugins import (
-    qt_events,
-    qt_frame,
-    qt_idle_time,
-)
+from leo.plugins import qt_events, qt_frame, qt_idle_time
 from leo.plugins.qt_text import QTextMixin
 
 QWidget = QtWidgets.QWidget
@@ -261,6 +233,7 @@ class LeoQtGui(leoGui.LeoGui):
             i_size = 0
         if i_size < 1:
             i_size = defaultSize
+        Weight = QtGui.QFont.Weight
         d = {
             'black': Weight.Black,
             'bold': Weight.Bold,
@@ -469,9 +442,10 @@ class LeoQtGui(leoGui.LeoGui):
             c = g.app.log.c
             self.leo_checked = True
             self.setObjectName('TipMessageBox')
-            self.setIcon(Icon.Information)  # #2127.
+            self.setIcon(QtWidgets.QMessageBox.Icon.Information)  # #2127.
             self.setWindowTitle('Leo Tips')
             self.setText(repr(tip))
+            ButtonRole = QtWidgets.QMessageBox.ButtonRole
             self.next_tip_button = self.addButton('Show Next Tip', ButtonRole.ActionRole)
             self.addButton('Ok', ButtonRole.YesRole)
             c.styleSheetManager.set_style_sheets(w=self)
@@ -481,7 +455,9 @@ class LeoQtGui(leoGui.LeoGui):
             checkbox.setObjectName('TipCheckbox')
             checkbox.setText('Show Tip On Startup')
             # #2383: State is a tri-state, so use the official constants.
-            checkbox.setCheckState(Checked if checked else Unchecked)  # #2127.
+            checkbox.setCheckState(
+                Qt.CheckState.Checked if checked else Qt.CheckState.Unchecked
+            )  # #2127.
             checkbox.stateChanged.connect(controller.onClick)
             layout.addWidget(checkbox, 4, 0, -1, -1)  # type:ignore
             if 0:  # Does not work well.
@@ -584,8 +560,8 @@ class LeoQtGui(leoGui.LeoGui):
         dialog = QtWidgets.QMessageBox(None)
         dialog.setWindowTitle('Alert')
         dialog.setText(message)
-        dialog.setIcon(Icon.Warning)
-        dialog.addButton('Ok', ButtonRole.YesRole)
+        dialog.setIcon(QtWidgets.QMessageBox.Icon.Warning)
+        dialog.addButton('Ok', QtWidgets.QMessageBox.ButtonRole.YesRole)
         try:
             c.in_qt_dialog = True
             dialog.raise_()
@@ -699,8 +675,8 @@ class LeoQtGui(leoGui.LeoGui):
         if sheet := w.styleSheet():
             dialog.setStyleSheet(sheet)
         dialog.setText(f"{version}\n{theCopyright}\n{url}\n{email}")
-        dialog.setIcon(Icon.Information)
-        yes = dialog.addButton('Ok', ButtonRole.YesRole)
+        dialog.setIcon(QtWidgets.QMessageBox.Icon.Information)
+        yes = dialog.addButton('Ok', QtWidgets.QMessageBox.ButtonRole.YesRole)
         dialog.setDefaultButton(yes)
 
         # Run the dialog, saving and restoring focus.
@@ -784,6 +760,7 @@ class LeoQtGui(leoGui.LeoGui):
                 self.dt = DateTimeEditStepped(init=init, step_min=step_min)
                 self.dt.setCalendarPopup(True)
                 layout.addWidget(self.dt)
+                StandardButton = QtWidgets.QDialogButtonBox.StandardButton
                 buttonBox = QtWidgets.QDialogButtonBox(StandardButton.Ok | StandardButton.Cancel)
                 layout.addWidget(buttonBox)
                 buttonBox.accepted.connect(self.accept)
@@ -815,7 +792,7 @@ class LeoQtGui(leoGui.LeoGui):
             dialog.setWindowTitle(title)
             dialog.raise_()
             val = dialog.exec()
-        if val == DialogCode.Accepted:
+        if val == QtWidgets.QDialog.DialogCode.Accepted:
             return dialog.dt.dateTime().toPyDateTime()
         return None
 
@@ -906,8 +883,8 @@ class LeoQtGui(leoGui.LeoGui):
         dialog.setWindowTitle(title)
         if message:
             dialog.setText(message)
-        dialog.setIcon(Information.Information)
-        yes = dialog.addButton(text, ButtonRole.YesRole)
+        dialog.setIcon(QtWidgets.QMessageBox.Icon.Information)
+        yes = dialog.addButton(text, QtWidgets.QMessageBox.ButtonRole.YesRole)
         dialog.setDefaultButton(yes)  # 2023/10/10.
 
         # Run the dialog.
@@ -944,10 +921,10 @@ class LeoQtGui(leoGui.LeoGui):
         # Create the dialog.
         top_frame: QWidget | None = c.frame.top if c else None
         dialog = QtWidgets.QMessageBox(top_frame)
+        ButtonRole = QtWidgets.QMessageBox.ButtonRole
         if message:
             dialog.setText(message)
-
-        dialog.setIcon(Information.Warning)
+        dialog.setIcon(QtWidgets.QMessageBox.Icon.Information.Warning)
         dialog.setWindowTitle(title)
 
         yes = dialog.addButton(yesMessage, ButtonRole.YesRole)
@@ -1007,6 +984,7 @@ class LeoQtGui(leoGui.LeoGui):
         # Create the dialog.
         top_frame: QWidget | None = c.frame.top if c else None
         dialog = QtWidgets.QMessageBox(top_frame)
+        ButtonRole = QtWidgets.QMessageBox.ButtonRole
 
         # #4012: set the button's name to the desired return value!
         cancel = dialog.addButton('Cancel', ButtonRole.RejectRole)
@@ -1029,7 +1007,7 @@ class LeoQtGui(leoGui.LeoGui):
         dialog.setWindowTitle(title)
         if message:
             dialog.setText(message)
-        dialog.setIcon(Information.Warning)
+        dialog.setIcon(QtWidgets.QMessageBox.Icon.Information.Warning)
         dialog.setDefaultButton(yes)
 
         if c:
@@ -1508,7 +1486,7 @@ class LeoQtGui(leoGui.LeoGui):
                 else:
                     pixmap = QtGui.QPixmap(path)
                 if not pixmap.isNull():
-                    splash = QtWidgets.QSplashScreen(pixmap, WindowType.WindowStaysOnTopHint)
+                    splash = QtWidgets.QSplashScreen(pixmap, Qt.WindowType.WindowStaysOnTopHint)
                     splash.show()
                     sleep(0.2)
                     splash.repaint()
@@ -1585,7 +1563,7 @@ class LeoQtGui(leoGui.LeoGui):
     # @+node:ekr.20110605121601.18522: *4* LeoQtGui.isTextWidget/Wrapper
     def isTextWidget(self, w: Any) -> bool:
         """Return True if w is some kind of Qt text widget."""
-        if Qsci:
+        if Qsci:  # ty:ignore
             return isinstance(w, (Qsci.QsciScintilla, QtWidgets.QTextEdit))
         return isinstance(w, QtWidgets.QTextEdit)
 
@@ -1618,17 +1596,17 @@ class LeoQtGui(leoGui.LeoGui):
         self,
         parent: QWidget,
         name: str,
-        hPolicy: Policy | None = None,
-        vPolicy: Policy | None = None,
+        hPolicy: QtWidgets.QSizePolicy.Policy | None = None,
+        vPolicy: QtWidgets.QSizePolicy.Policy | None = None,
         lineWidth: int = 1,
-        shadow: Shadow | None = None,
-        shape: Shape | None = None,
+        shadow: QtWidgets.QFrame.Shadow | None = None,
+        shape: QtWidgets.QFrame.Shape | None = None,
     ) -> QFrame:
         """Create a Qt Frame."""
         if shadow is None:
-            shadow = Shadow.Plain
+            shadow = QtWidgets.QFrame.Shadow.Plain
         if shape is None:
-            shape = Shape.NoFrame
+            shape = QtWidgets.QFrame.Shape.NoFrame
 
         w = QtWidgets.QFrame(parent)
         self.setSizePolicy(w, kind1=hPolicy, kind2=vPolicy)
@@ -1679,8 +1657,8 @@ class LeoQtGui(leoGui.LeoGui):
         self,
         parent: QWidget,
         name: str,
-        hPolicy: Policy | None = None,
-        vPolicy: Policy | None = None,
+        hPolicy: QtWidgets.QSizePolicy.Policy | None = None,
+        vPolicy: QtWidgets.QSizePolicy.Policy | None = None,
     ) -> QTabWidget:
         w = QtWidgets.QTabWidget(parent)
         self.setSizePolicy(w, kind1=hPolicy, kind2=vPolicy)
@@ -1689,12 +1667,16 @@ class LeoQtGui(leoGui.LeoGui):
 
     # @+node:ekr.20190819091214.1: *4* LeoQtGui.setSizePolicy
     def setSizePolicy(
-        self, widget: QWidget, kind1: Policy | None = None, kind2: Policy | None = None
+        self,
+        widget: QWidget,
+        kind1: QtWidgets.QSizePolicy.Policy | None = None,
+        kind2: QtWidgets.QSizePolicy.Policy | None = None,
     ) -> None:
+        SizePolicy = QtWidgets.QSizePolicy.Policy
         if kind1 is None:
-            kind1 = Policy.Ignored
+            kind1 = SizePolicy.Ignored
         if kind2 is None:
-            kind2 = Policy.Ignored
+            kind2 = SizePolicy.Ignored
         sizePolicy = QtWidgets.QSizePolicy(kind1, kind2)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
