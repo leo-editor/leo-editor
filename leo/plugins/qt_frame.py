@@ -283,7 +283,7 @@ class DynamicWindow(QtWidgets.QMainWindow):
         fc.ftm = ftm = FindTabManager(c)
         grid = self.create_find_grid(parent)
         row = 0  # The index for the present row.
-        row = dw.create_find_header(grid, parent, row)
+        ### row = dw.create_find_header(grid, parent, row)
         row = dw.create_find_findbox(grid, parent, row)
         row = dw.create_find_replacebox(grid, parent, row)
         max_row2 = 1
@@ -310,15 +310,6 @@ class DynamicWindow(QtWidgets.QMainWindow):
         grid.setColumnMinimumWidth(1, 75)
         grid.setColumnMinimumWidth(2, 175)
         return grid
-
-    # @+node:ekr.20131118152731.16849: *5* dw.create_find_header
-    def create_find_header(self, grid: QGridLayout, parent: QWidget, row: int) -> int:
-        if False:
-            dw = self
-            lab1 = dw.createLabel(parent, 'findHeading', 'Find/Change Settings...')
-            grid.addWidget(lab1, row, 0, 1, 2, Qt.AlignmentFlag.AlignLeft)  # AlignHCenter
-            row += 1
-        return row
 
     # @+node:ekr.20131118152731.16848: *5* dw.create_find_findbox
     def create_find_findbox(self, grid: QGridLayout, parent: QWidget, row: int) -> int:

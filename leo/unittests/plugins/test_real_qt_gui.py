@@ -276,6 +276,13 @@ class TestRealQtGui(LeoUnitTest):
         self.assertEqual(event.modifiers(), Qt.KeyboardModifier.ControlModifier)
         w.wheelEvent(event)
 
+    # @+node:ekr.20261130153727.1: *3* TestRealQtGui.test_qt_frame
+    def test_qt_frame(self) -> None:
+
+        c = self.c
+        dw = c.frame.top
+        assert dw.__class__.__name__ == 'DynamicWindow'
+
     # @-others
 
 
