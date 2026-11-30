@@ -155,6 +155,61 @@ class TestRealQtGui(LeoUnitTest):
         self.assertEqual(event.modifiers(), Qt.KeyboardModifier.ControlModifier)
         w.wheelEvent(event)
 
+    # @+node:ekr.20261130055303.1: *3* TestRealQtGui.test_mouse_release_event
+    def test_mouse_release_event(self) -> None:
+
+        from PyQt6.QtCore import QEvent, QPointF, Qt
+        from PyQt6.QtGui import QMouseEvent
+        from PyQt6.QtWidgets import QApplication
+        from PyQt6.QtWidgets import QTextBrowser
+
+        app = g.app.gui.qtApp
+        c = self.c
+
+        # @+others
+        # @+node:ekr.20261130055816.1: *4* make_mouse_release_event
+        def make_mouse_release_event(
+            pos: QPointF | None = None,
+            global_pos: QPointF | None = None,
+            button: Qt.MouseButton = Qt.MouseButton.LeftButton,
+            remaining_buttons: Qt.MouseButton = Qt.MouseButton.NoButton,
+            modifiers: Qt.KeyboardModifier = Qt.KeyboardModifier.NoModifier,
+        ) -> QMouseEvent:
+            local_pos = pos if pos is not None else QPointF(20.0, 15.0)
+            screen_pos = global_pos if global_pos is not None else local_pos
+            return QMouseEvent(
+                QEvent.Type.MouseButtonRelease,
+                local_pos,
+                local_pos,
+                screen_pos,
+                button,
+                remaining_buttons,
+                modifiers,
+            )
+
+        # @-others
+
+        c = self.c
+        w = c.frame.body.wrapper.widget
+        # w.setPlainText("Clickable or selectable text in QTextBrowser")
+
+        pt = QPointF(20.0, 15.0)
+        global_pt = QPointF(w.viewport().mapToGlobal(pt.toPoint()))
+
+        release_event = make_mouse_release_event(
+            pos=pt,
+            global_pos=global_pt,
+            button=Qt.MouseButton.LeftButton,
+            remaining_buttons=Qt.MouseButton.NoButton,
+        )
+        self.assertEqual(release_event.type(), QEvent.Type.MouseButtonRelease)
+        self.assertEqual(release_event.button(), Qt.MouseButton.LeftButton)
+        self.assertEqual(release_event.buttons(), Qt.MouseButton.NoButton)
+
+        # QApplication.sendEvent(w.viewport(), release_event)
+        app.sendEvent(w.viewport(), release_event)
+        app.processEvents()
+
     # @-others
 
 
