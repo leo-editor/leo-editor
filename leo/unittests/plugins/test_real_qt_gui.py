@@ -90,7 +90,9 @@ class TestRealQtGui(LeoUnitTest):
             for op in (cursor.MoveOperation.Up, cursor.MoveOperation.Up):
                 wrapper.pageUpDown(op, moveMode)
 
+        wrapper.set_config()
         wrapper.setFocus()
+        wrapper.setSelectionRange(1, 2)
 
         # Cover LeoLineTextWidget.__init__
         LeoLineTextWidget(c, body_widget)
