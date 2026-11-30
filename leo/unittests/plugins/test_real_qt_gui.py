@@ -282,7 +282,8 @@ class TestRealQtGui(LeoUnitTest):
         c = self.c
         dw = c.frame.top
         assert dw.__class__.__name__ == 'DynamicWindow'
-        dw.createBodyPane(parent=None)
+        for dw.use_gutter in (True, False):
+            dw.createBodyPane(parent=None)
 
     # @-others
 
