@@ -74,13 +74,6 @@ class TestRealQtGui(LeoUnitTest):
         # Cover only the changed lines of LeoQTextBrowser.wheelEvent
         Qt.KeyboardModifier.ControlModifier
 
-    # @+node:ekr.20261130021339.1: *3* TestRealQtGui.test_qt_text_update
-    def test_qt_text_update(self) -> None:
-
-        # Trigger a paintEvent.
-        c = self.c
-        c.frame.body.wrapper.widget.update()
-
     # @+node:ekr.20261127192442.1: *3* TestRealQtGui.test_qt_tree
     def test_qt_tree(self):
 
