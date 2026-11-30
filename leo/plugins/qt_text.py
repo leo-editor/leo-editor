@@ -1007,24 +1007,6 @@ class LeoQTextBrowser(QtWidgets.QTextBrowser):
         if p:
             p.v.scrollBarSpot = arg
 
-    # @+node:tbrown.20130411145310.18855: *3* LeoQTextBrowser.wheelEvent
-    def wheelEvent(self, event: QWheelEvent) -> None:
-        """Handle a wheel event."""
-        if Qt.KeyboardModifier.ControlModifier & event.modifiers():
-            d = {'c': self.leo_c}
-            try:  # Qt5 or later.
-                point = event.angleDelta()
-                delta = point.y() or point.x()
-            except AttributeError:
-                delta = event.delta()  # Qt4.
-            if delta < 0:
-                zoom_out(d)
-            else:
-                zoom_in(d)
-            event.accept()
-            return
-        QtWidgets.QTextBrowser.wheelEvent(self, event)
-
     # @+node:ekr.20201204172235.1: *3* LeoQTextBrowser.paintEvent
     leo_cursor_width = 0
 

@@ -1709,6 +1709,38 @@ Leo is a scriptable outliner that accelerates the work flow of programmers, auth
   Created using <a href="https://www.sphinx-doc.org/en/master/">Sphinx 9.1.0</a>.
 </div>
 # @+node:ekr.20261129092137.1: *3* --- deleted from qt_text.py
+# @+node:ekr.20261130020002.1: *4* buggy code from LeoQTextBrowser.paintEvent 
+# This binding to w was never made, and a good thing too.
+if w == getattr(c.frame.body, 'widget', None) and c.config.getBool('show-rmargin-guide'):
+    << paint margin guides >>
+# @+node:tom.20220423204906.1: *5* << paint margin guides  >>
+# based on https://stackoverflow.com/questions/30371613
+# draw-vertical-lines-on-qtextedit-in-pyqt
+# Honor @pagewidth directive if any
+rcol = c.getPageWidth(c.p) or c.config.getInt('rguide-col', 80)
+vp = w.viewport()
+palette = vp.palette()
+font = w.document().defaultFont()
+fm = QFontMetrics(font)
+rmargin = fm.horizontalAdvance('9' * rcol) + 2
+if vp.width() >= rmargin:
+    painter = QtGui.QPainter(vp)
+    pen = QtGui.QPen(Qt.PenStyle.SolidLine)
+
+    # guideline color
+    fg = palette.text().color()
+    bg = palette.window().color()
+    hsv_fg = fg.getHsv()[2]
+    hsv_bg = bg.getHsv()[2]
+    if hsv_fg < hsv_bg:
+        fg = fg.lighter()
+    else:
+        fg = fg.darker()
+    pen.setColor(fg)
+
+    pen.setWidth(1)
+    painter.setPen(pen)
+    painter.drawLine(rmargin, 0, rmargin, vp.height())
 # @+node:ekr.20110605121601.18019: *4* LeoQTextBrowser.leo_dumpButton
 def leo_dumpButton(self, event: LeoKeyEvent | None, tag: str) -> str:
     if not event:
@@ -1727,6 +1759,24 @@ def leo_dumpButton(self, event: LeoKeyEvent | None, tag: str) -> str:
     else:
         kind = f"unknown: {repr(button)}"
     return kind
+
+# @+node:tbrown.20130411145310.18855: *4* LeoQTextBrowser.wheelEvent
+def wheelEvent(self, event: QWheelEvent) -> None:
+    """Handle a wheel event."""
+    if Qt.KeyboardModifier.ControlModifier & event.modifiers():
+        d = {'c': self.leo_c}
+        try:  # Qt5 or later.
+            point = event.angleDelta()
+            delta = point.y() or point.x()
+        except AttributeError:
+            delta = event.delta()  # Qt4.
+        if delta < 0:
+            zoom_out(d)
+        else:
+            zoom_in(d)
+        event.accept()
+        return
+    QtWidgets.QTextBrowser.wheelEvent(self, event)
 
 # @+node:ekr.20261129153027.1: *4* QScintillaWrapper.flashCharacter
 def flashCharacter(
@@ -1787,38 +1837,6 @@ def removeFlashCallback(self: Self = self) -> None:
         self.setInsertPoint(self.flashIndex1)
         w.setFocus()
 
-# @+node:ekr.20261130020002.1: *4* buggy code from LeoQTextBrowser.paintEvent 
-# This binding to w was never made, and a good thing too.
-if w == getattr(c.frame.body, 'widget', None) and c.config.getBool('show-rmargin-guide'):
-    << paint margin guides >>
-# @+node:tom.20220423204906.1: *5* << paint margin guides  >>
-# based on https://stackoverflow.com/questions/30371613
-# draw-vertical-lines-on-qtextedit-in-pyqt
-# Honor @pagewidth directive if any
-rcol = c.getPageWidth(c.p) or c.config.getInt('rguide-col', 80)
-vp = w.viewport()
-palette = vp.palette()
-font = w.document().defaultFont()
-fm = QFontMetrics(font)
-rmargin = fm.horizontalAdvance('9' * rcol) + 2
-if vp.width() >= rmargin:
-    painter = QtGui.QPainter(vp)
-    pen = QtGui.QPen(Qt.PenStyle.SolidLine)
-
-    # guideline color
-    fg = palette.text().color()
-    bg = palette.window().color()
-    hsv_fg = fg.getHsv()[2]
-    hsv_bg = bg.getHsv()[2]
-    if hsv_fg < hsv_bg:
-        fg = fg.lighter()
-    else:
-        fg = fg.darker()
-    pen.setColor(fg)
-
-    pen.setWidth(1)
-    painter.setPen(pen)
-    painter.drawLine(rmargin, 0, rmargin, vp.height())
 # @-all
 # @@nosearch
 # @-leo
