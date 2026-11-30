@@ -1831,7 +1831,11 @@ class QTextEditWrapper(QTextMixin):
         c.frame.updateStatusLine()
 
     # @+node:btheado.20120129145543.8180: *5* QTextEditWrapper.pageUpDown
-    def pageUpDown(self, op: object, moveMode: object) -> None:
+    def pageUpDown(
+        self,
+        op: QtGui.QTextCursor.MoveOperation,
+        moveMode: QtGui.QTextCursor.MoveMode,
+    ) -> None:
         """
         The QTextEdit PageUp/PageDown functionality seems to be "baked-in"
         and not externally accessible. Since Leo has its own key handling
