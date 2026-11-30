@@ -1041,37 +1041,6 @@ class LeoQTextBrowser(QtWidgets.QTextBrowser):
         w = self
         c = w.leo_c
         vc = c.vimCommands
-        if w == getattr(c.frame.body, 'widget', None) and c.config.getBool('show-rmargin-guide'):
-            # @+<< paint margin guides >>
-            # @+node:tom.20220423204906.1: *4* << paint margin guides  >>
-            # based on https://stackoverflow.com/questions/30371613
-            # draw-vertical-lines-on-qtextedit-in-pyqt
-            # Honor @pagewidth directive if any
-            rcol = c.getPageWidth(c.p) or c.config.getInt('rguide-col', 80)
-            vp = w.viewport()
-            palette = vp.palette()
-            font = w.document().defaultFont()
-            fm = QFontMetrics(font)
-            rmargin = fm.horizontalAdvance('9' * rcol) + 2
-            if vp.width() >= rmargin:
-                painter = QtGui.QPainter(vp)
-                pen = QtGui.QPen(Qt.PenStyle.SolidLine)
-
-                # guideline color
-                fg = palette.text().color()
-                bg = palette.window().color()
-                hsv_fg = fg.getHsv()[2]
-                hsv_bg = bg.getHsv()[2]
-                if hsv_fg < hsv_bg:
-                    fg = fg.lighter()
-                else:
-                    fg = fg.darker()
-                pen.setColor(fg)
-
-                pen.setWidth(1)
-                painter.setPen(pen)
-                painter.drawLine(rmargin, 0, rmargin, vp.height())
-            # @-<< paint margin guides >>
 
         # First, call the base class paintEvent.
         QtWidgets.QTextBrowser.paintEvent(self, event)

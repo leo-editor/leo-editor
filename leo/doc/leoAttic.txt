@@ -1728,7 +1728,7 @@ def leo_dumpButton(self, event: LeoKeyEvent | None, tag: str) -> str:
         kind = f"unknown: {repr(button)}"
     return kind
 
-# @+node:ekr.20261129153027.1: *4* QScintillaWrapper.flashCharacter (disabled)
+# @+node:ekr.20261129153027.1: *4* QScintillaWrapper.flashCharacter
 def flashCharacter(
     self,
     i: int,
@@ -1787,6 +1787,38 @@ def removeFlashCallback(self: Self = self) -> None:
         self.setInsertPoint(self.flashIndex1)
         w.setFocus()
 
+# @+node:ekr.20261130020002.1: *4* buggy code from LeoQTextBrowser.paintEvent 
+# This binding to w was never made, and a good thing too.
+if w == getattr(c.frame.body, 'widget', None) and c.config.getBool('show-rmargin-guide'):
+    << paint margin guides >>
+# @+node:tom.20220423204906.1: *5* << paint margin guides  >>
+# based on https://stackoverflow.com/questions/30371613
+# draw-vertical-lines-on-qtextedit-in-pyqt
+# Honor @pagewidth directive if any
+rcol = c.getPageWidth(c.p) or c.config.getInt('rguide-col', 80)
+vp = w.viewport()
+palette = vp.palette()
+font = w.document().defaultFont()
+fm = QFontMetrics(font)
+rmargin = fm.horizontalAdvance('9' * rcol) + 2
+if vp.width() >= rmargin:
+    painter = QtGui.QPainter(vp)
+    pen = QtGui.QPen(Qt.PenStyle.SolidLine)
+
+    # guideline color
+    fg = palette.text().color()
+    bg = palette.window().color()
+    hsv_fg = fg.getHsv()[2]
+    hsv_bg = bg.getHsv()[2]
+    if hsv_fg < hsv_bg:
+        fg = fg.lighter()
+    else:
+        fg = fg.darker()
+    pen.setColor(fg)
+
+    pen.setWidth(1)
+    painter.setPen(pen)
+    painter.drawLine(rmargin, 0, rmargin, vp.height())
 # @-all
 # @@nosearch
 # @-leo
