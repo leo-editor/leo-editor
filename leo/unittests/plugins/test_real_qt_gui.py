@@ -202,11 +202,10 @@ class TestRealQtGui(LeoUnitTest):
             button=Qt.MouseButton.LeftButton,
             remaining_buttons=Qt.MouseButton.NoButton,
         )
-        self.assertEqual(release_event.type(), QEvent.Type.MouseButtonRelease)
-        self.assertEqual(release_event.button(), Qt.MouseButton.LeftButton)
-        self.assertEqual(release_event.buttons(), Qt.MouseButton.NoButton)
+        assert release_event.type() == QEvent.Type.MouseButtonRelease
+        assert release_event.button() == Qt.MouseButton.LeftButton
+        assert release_event.buttons() == Qt.MouseButton.NoButton
 
-        # QApplication.sendEvent(w.viewport(), release_event)
         app.sendEvent(w.viewport(), release_event)
         app.processEvents()
 
