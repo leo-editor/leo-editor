@@ -1567,9 +1567,10 @@ class LeoQtGui(leoGui.LeoGui):
     # @+node:ekr.20110605121601.18522: *4* LeoQtGui.isTextWidget/Wrapper
     def isTextWidget(self, w: Any) -> bool:
         """Return True if w is some kind of Qt text widget."""
-        if Qsci is not None and isinstance(w, Qsci.QsciScintilla):
-            return True
-        return isinstance(w, QtWidgets.QTextEdit)
+        return (
+            Qsci is not None and isinstance(w, Qsci.QsciScintilla)
+            or isinstance(w, QtWidgets.QTextEdit)
+        )  # fmt: skip
 
     def isTextWrapper(self, w: Any) -> bool:
         """Return True if w is a Text widget suitable for text-oriented commands."""
