@@ -133,6 +133,7 @@ class TestRealQtGui(LeoUnitTest):
         )
         gui.runAskDateTimeDialog(c, title='')
         gui.runAskOkCancelNumberDialog(c, title='', message='')
+        gui.runAskOkCancelStringDialog(c, title='', message='')
         gui.runAskOkDialog(c, title='', message='')
         gui.runAskYesNoCancelDialog(c, title='', message='')
         gui.runAskYesNoDialog(c, title='')

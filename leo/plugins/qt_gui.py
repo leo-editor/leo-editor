@@ -854,8 +854,6 @@ class LeoQtGui(leoGui.LeoGui):
 
         wide - edit a long string
         """
-        if g.unitTesting:
-            return None
         dialog = QtWidgets.QInputDialog()
         ssm = g.app.gui.styleSheetManagerClass(c)
         w = ssm.get_master_widget()
@@ -871,6 +869,10 @@ class LeoQtGui(leoGui.LeoGui):
         if okButtonText:
             dialog.setOkButtonText(okButtonText)
         self.attachLeoIcon(dialog)
+
+        if g.unitTesting:
+            return None
+
         dialog.raise_()
         ok = dialog.exec()
         return str(dialog.textValue()) if ok else None
