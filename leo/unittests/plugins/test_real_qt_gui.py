@@ -59,12 +59,38 @@ class TestRealQtGui(LeoUnitTest):
 
         # Make sure we are dealing with Qt widgets.
         body = c.frame.body
-        body_widget = body.wrapper.widget
+        wrapper = body.wrapper
+        body_widget = wrapper.widget
         assert body.__class__.__name__ == 'LeoQtBody'
         assert body.wrapper.__class__.__name__ == 'QTextEditWrapper'
         assert body_widget.__class__.__name__ == 'LeoQTextBrowser'
 
-        body.wrapper.flashCharacter(0)
+        # Cover various wrapper functions.
+        wrapper.delete(0, 1)
+        wrapper.flashCharacter(0)
+        kinds = (
+            'begin-line',
+            'down',
+            'end',
+            'end-line',
+            'exchange',
+            'home',
+            'left',
+            'page-down',
+            'page-up',
+            'right',
+            'up',
+        )
+        for extend in (True, False):
+            for kind in kinds:
+                wrapper.leoMoveCursorHelper(kind, extend)
+
+        cursor = body_widget.textCursor()
+        for moveMode in (cursor.MoveMode.MoveAnchor, cursor.MoveMode.KeepAnchor):
+            for op in (cursor.MoveOperation.Up, cursor.MoveOperation.Up):
+                wrapper.pageUpDown(op, moveMode)
+
+        wrapper.setFocus()
 
         # Cover LeoLineTextWidget.__init__
         LeoLineTextWidget(c, body_widget)
