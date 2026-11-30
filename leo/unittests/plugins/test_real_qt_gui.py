@@ -64,15 +64,14 @@ class TestRealQtGui(LeoUnitTest):
         assert body.wrapper.__class__.__name__ == 'QTextEditWrapper'
         assert body_widget.__class__.__name__ == 'LeoQTextBrowser'
 
+        body.wrapper.flashCharacter(0)
+
         # Cover LeoLineTextWidget.__init__
         LeoLineTextWidget(c, body_widget)
 
         # Cover LeoQTextBrowser.LeoQListWidget.__init__
         list_widget = LeoQTextBrowser.LeoQListWidget(c)
         assert list_widget.__class__.__name__ == 'LeoQListWidget'
-
-        # Cover only the changed lines of LeoQTextBrowser.wheelEvent
-        Qt.KeyboardModifier.ControlModifier
 
     # @+node:ekr.20261127192442.1: *3* TestRealQtGui.test_qt_tree
     def test_qt_tree(self):
