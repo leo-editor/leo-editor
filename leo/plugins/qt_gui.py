@@ -1574,11 +1574,10 @@ class LeoQtGui(leoGui.LeoGui):
 
     def isTextWrapper(self, w: Any) -> bool:
         """Return True if w is a Text widget suitable for text-oriented commands."""
-        if w is None:
-            return False
-        if isinstance(w, (g.NullObject, g.TracingNullObject)):
-            return True
-        return issubclass(w.__class__, QTextMixin)
+        return (
+            isinstance(w, (g.NullObject, g.TracingNullObject))
+            or issubclass(w.__class__, QTextMixin)
+        )  # fmt: skip
 
     # @+node:ekr.20110605121601.18527: *4* LeoQtGui.widget_name
     def widget_name(self, w: QWidget) -> str:
