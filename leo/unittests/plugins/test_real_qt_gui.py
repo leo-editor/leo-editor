@@ -138,6 +138,9 @@ class TestRealQtGui(LeoUnitTest):
         gui.runAskYesNoCancelDialog(c, title='', message='')
         gui.runAskYesNoDialog(c, title='')
 
+        # Cover a special case.
+        gui.DialogWithCheckBox(controller=gui, checked=True, tip=None)
+
     # @+node:ekr.20261129020343.1: *3* TestRealQtGui.test_qt_text
     def test_qt_text(self) -> None:
 

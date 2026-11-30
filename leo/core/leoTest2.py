@@ -71,11 +71,14 @@ def create_app(gui_name: str = 'null') -> Cmdr:
         g.app.gui = NullGui()
     elif gui_name == 'qt':
         g.app.gui = LeoQtGui()
+        # Wait until later to create the log.
     else:  # pragma: no cover
         raise TypeError(f"create_gui: unknown gui_name: {gui_name!r}")
     t3 = time.process_time()
     # Create the commander, for c.initObjects.
     c = leoCommands.Commands(fileName='', gui=g.app.gui)
+    # g.app.log is the *frame* containing the log.
+    g.app.log = c.frame
     # Create minimal config dictionaries.
     settings_d, bindings_d = lm.createDefaultSettingsDicts()
     lm.globalSettingsDict = settings_d
@@ -83,7 +86,6 @@ def create_app(gui_name: str = 'null') -> Cmdr:
     cast(Any, c.config).settingsDict = settings_d
     g.app.loadManager.finishOpen(c)  # PR #5082
     g.app.initComplete = True  # PR #5082
-
     assert g.unitTesting is True  # Defensive.
     t4 = time.process_time()
     if False and t4 - t3 > 0.1:  # pragma: no cover
@@ -129,6 +131,7 @@ class LeoUnitTest(unittest.TestCase):
         # This is fast, because setUpClass has done all the imports.
         fileName = g.os_path_finalize_join(g.app.loadDir, 'LeoPyRef.leo')
         self.c = c = leoCommands.Commands(fileName=fileName, gui=g.app.gui)
+        g.app.log = c.frame  # PR #5082
 
         # Init the 'root' and '@settings' nodes.
         self.root_p = c.rootPosition()
