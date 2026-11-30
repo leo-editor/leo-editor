@@ -1567,7 +1567,7 @@ class LeoQtGui(leoGui.LeoGui):
     # @+node:ekr.20110605121601.18522: *4* LeoQtGui.isTextWidget/Wrapper
     def isTextWidget(self, w: Any) -> bool:
         """Return True if w is some kind of Qt text widget."""
-        if Qsci:  # ty:ignore
+        if Qsci is not None:
             return isinstance(w, (Qsci.QsciScintilla, QtWidgets.QTextEdit))
         return isinstance(w, QtWidgets.QTextEdit)
 
