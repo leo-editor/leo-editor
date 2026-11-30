@@ -555,13 +555,13 @@ class LeoQtGui(leoGui.LeoGui):
 
     # @+node:ekr.20110605121601.18488: *4* LeoQtGui.alert
     def alert(self, c: Cmdr, message: str) -> None:
-        if g.unitTesting:
-            return
         dialog = QtWidgets.QMessageBox(None)
         dialog.setWindowTitle('Alert')
         dialog.setText(message)
         dialog.setIcon(QtWidgets.QMessageBox.Icon.Warning)
         dialog.addButton('Ok', QtWidgets.QMessageBox.ButtonRole.YesRole)
+        if g.unitTesting:
+            return
         try:
             c.in_qt_dialog = True
             dialog.raise_()
@@ -664,8 +664,6 @@ class LeoQtGui(leoGui.LeoGui):
         email: str,
     ) -> None:
         """Create and run a qt About Leo dialog."""
-        if g.unitTesting:
-            return
 
         # Create the dialog.
         top_frame: QWidget | None = c.frame.top if c else None
@@ -678,6 +676,9 @@ class LeoQtGui(leoGui.LeoGui):
         dialog.setIcon(QtWidgets.QMessageBox.Icon.Information)
         yes = dialog.addButton('Ok', QtWidgets.QMessageBox.ButtonRole.YesRole)
         dialog.setDefaultButton(yes)
+
+        if g.unitTesting:
+            return
 
         # Run the dialog, saving and restoring focus.
         try:
@@ -767,8 +768,6 @@ class LeoQtGui(leoGui.LeoGui):
                 buttonBox.rejected.connect(self.reject)
 
         # @-<< define date/time classes >>
-        if g.unitTesting:
-            return None
         if step_min is None:
             step_min = {}
         if not init:
@@ -782,6 +781,10 @@ class LeoQtGui(leoGui.LeoGui):
                 dialog.setStyleSheet(sheet)
             dialog.setStyleSheet(c.active_stylesheet)
             dialog.setWindowTitle(title)
+
+            if g.unitTesting:
+                return None
+
             try:
                 c.in_qt_dialog = True
                 dialog.raise_()
@@ -790,6 +793,8 @@ class LeoQtGui(leoGui.LeoGui):
                 c.in_qt_dialog = False
         else:
             dialog.setWindowTitle(title)
+            if g.unitTesting:
+                return None
             dialog.raise_()
             val = dialog.exec()
         if val == QtWidgets.QDialog.DialogCode.Accepted:
@@ -874,8 +879,6 @@ class LeoQtGui(leoGui.LeoGui):
         self, c: Cmdr, title: str, message: str | None = None, text: str = "Ok"
     ) -> None:
         """Create and run a qt askOK dialog ."""
-        if g.unitTesting:
-            return
 
         # Create the dialog.
         top_frame: QWidget | None = c.frame.top if c else None
@@ -886,6 +889,9 @@ class LeoQtGui(leoGui.LeoGui):
         dialog.setIcon(QtWidgets.QMessageBox.Icon.Information)
         yes = dialog.addButton(text, QtWidgets.QMessageBox.ButtonRole.YesRole)
         dialog.setDefaultButton(yes)  # 2023/10/10.
+
+        if g.unitTesting:
+            return
 
         # Run the dialog.
         try:
@@ -978,8 +984,6 @@ class LeoQtGui(leoGui.LeoGui):
         - `yes_all`: bool - show YesToAll button
         - `no_all`: bool - show NoToAll button
         """
-        if g.unitTesting:
-            return 'no'
 
         # Create the dialog.
         top_frame: QWidget | None = c.frame.top if c else None
@@ -1009,6 +1013,9 @@ class LeoQtGui(leoGui.LeoGui):
             dialog.setText(message)
         dialog.setIcon(QtWidgets.QMessageBox.Icon.Information.Warning)
         dialog.setDefaultButton(yes)
+
+        if g.unitTesting:
+            return 'no'
 
         if c:
             # Run the dialog, saving and restoring focus.
@@ -1442,18 +1449,12 @@ class LeoQtGui(leoGui.LeoGui):
     # @+node:ekr.20110605121601.18479: *4* LeoQtGui.createSplashScreen
     def createSplashScreen(self) -> QWidget | None:
         """Put up a splash screen with Leo's logo."""
-        try:
-            QApplication = QtWidgets.QApplication
-            QPixmap = QtGui.QPixmap
-            QSvgRenderer = QtSvg.QSvgRenderer
-            QPainter = QtGui.QPainter
-            QImage = QtGui.QImage
-            QScreen = QtGui.QScreen
-        except Exception:
-            return None
-
-        Format_RGB32 = 4  # a Qt enumeration value
-
+        QApplication = QtWidgets.QApplication
+        QPixmap = QtGui.QPixmap
+        QSvgRenderer = QtSvg.QSvgRenderer
+        QPainter = QtGui.QPainter
+        QImage = QtGui.QImage
+        QScreen = QtGui.QScreen
         splash = None
         for fn in (
             'SplashScreen.svg',  # Leo's licensed .svg logo.
@@ -1476,7 +1477,9 @@ class LeoQtGui(leoGui.LeoGui):
                     scaleby = target_height_px / svg_height
                     target_width_px = int(svg_width * scaleby)
 
-                    image = QImage(target_width_px, target_height_px, QImage.Format(Format_RGB32))
+                    image = QImage(
+                        target_width_px, target_height_px, QImage.Format(QImage.Format.Format_RGB32)
+                    )
                     image.fill(0xFFFFFFFF)  # MUST fill background
                     painter = QPainter(image)
                     renderer.render(painter)
@@ -1487,9 +1490,10 @@ class LeoQtGui(leoGui.LeoGui):
                     pixmap = QtGui.QPixmap(path)
                 if not pixmap.isNull():
                     splash = QtWidgets.QSplashScreen(pixmap, Qt.WindowType.WindowStaysOnTopHint)
-                    splash.show()
-                    sleep(0.2)
-                    splash.repaint()
+                    if not g.unitTesting:  # PR #5082
+                        splash.show()
+                        sleep(0.2)
+                        splash.repaint()
                     break  # Done.
         return splash
 
