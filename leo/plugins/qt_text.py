@@ -1658,10 +1658,6 @@ class QTextEditWrapper(QTextMixin):
             bg = bg[:-1]
         if fg[-1].isdigit() and fg[0] != '#':
             fg = fg[:-1]
-        # This might causes problems during unit tests.
-        # The selection point isn't restored in time.
-        if g.unitTesting:
-            return
         w = self.widget  # A QTextEdit.
         # Remember highlighted line:
         last_selections = w.extraSelections()
