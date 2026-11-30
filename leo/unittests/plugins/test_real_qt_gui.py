@@ -132,6 +132,7 @@ class TestRealQtGui(LeoUnitTest):
             email='edreamleo@gmail.com',
         )
         gui.runAskDateTimeDialog(c, title='')
+        gui.runAskOkCancelNumberDialog(c, title='', message='')
         gui.runAskOkDialog(c, title='', message='')
         gui.runAskYesNoCancelDialog(c, title='', message='')
         gui.runAskYesNoDialog(c, title='')

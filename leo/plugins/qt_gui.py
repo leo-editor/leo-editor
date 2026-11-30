@@ -811,9 +811,6 @@ class LeoQtGui(leoGui.LeoGui):
         okButtonText: str | None = None,
     ) -> int | None:
         """Create and run askOkCancelNumber dialog ."""
-        if g.unitTesting:
-            return None
-        # n,ok = QtWidgets.QInputDialog.getDouble(None,title,message)
         dialog = QtWidgets.QInputDialog()
         ssm = g.app.gui.styleSheetManagerClass(c)
         w = ssm.get_master_widget()
@@ -826,6 +823,10 @@ class LeoQtGui(leoGui.LeoGui):
         if okButtonText:
             dialog.setOkButtonText(okButtonText)
         self.attachLeoIcon(dialog)
+
+        if g.unitTesting:
+            return None
+
         dialog.raise_()
         ok = dialog.exec()
         if not ok:
