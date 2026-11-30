@@ -192,7 +192,6 @@
 </v>
 <v t="ekr.20180225010707.1"><vh>--- (do not delete) In leo-editor</vh>
 <v t="ekr.20260813051101.1"><vh>--- (do not delete) leo-editor: build files</vh>
-<v t="ekr.20240317061516.1"><vh>@clean ../../MANIFEST.in</vh></v>
 <v t="ekr.20240206161713.1"><vh>@clean ../../setup.cfg</vh></v>
 <v t="ekr.20260821134304.1"><vh>@file ../../ty.toml</vh></v>
 <v t="ekr.20240227064614.1"><vh>@file ../../pyproject.toml</vh></v>
@@ -304,7 +303,6 @@
 </v>
 </v>
 <v t="ekr.20201012111545.1"><vh>Plugins</vh>
-<v t="ekr.20090430075506.3"><vh>@file ../plugins/leoPluginNotes.txt</vh></v>
 <v t="EKR.20040517090508"><vh>Enable plugins using @enabled-plugins nodes</vh></v>
 <v t="ekr.20050303051035"><vh>Templates</vh>
 <v t="ekr.20041114102139"><vh>Notes for plugin writers</vh></v>
@@ -1038,7 +1036,7 @@ print('done! wrote %s' % fn)
 <t tx="ekr.20171031111403.1"></t>
 <t tx="ekr.20180225010644.1"></t>
 <t tx="ekr.20180225010707.1"></t>
-<t tx="ekr.20180225010743.1">@nosearch</t>
+<t tx="ekr.20180225010743.1"></t>
 <t tx="ekr.20180225010850.1"></t>
 <t tx="ekr.20180225010913.1"></t>
 <t tx="ekr.20180504191650.36"></t>
@@ -2106,34 +2104,6 @@ universal=0
 
 # Becomes the home-page in `pip show leo`.
 url = https://leo-editor.github.io/leo-editor/
-</t>
-<t tx="ekr.20240317061516.1">@language python
-
-# Order matters!
-
-# Include *everything* in the leo folder.
-graft leo
-
-global-exclude *.py[cod] *.__pycache__ *.so
-global-exclude *mypy_cache *.mypy_cache, *.mypy_stubs, *.gitattributes, *.htmlcov
-
-# Add files in the top-level leo-editor folder.
-
-include *.py
-include *.TXT
-
-# No longer required.
-# obscure pip bug fix https://github.com/pypa/setuptools/issues/1694
-#include pyproject.toml
-
-# Tweaks
-
-prune leo/unittests/htmlcov
-prune leo/doc/html
-include leo/doc/html/conf.py
-
-# #3853.
-include leo/doc/_static
 </t>
 <t tx="ekr.20240321122614.1"># These are Leo's test scripts.
 
