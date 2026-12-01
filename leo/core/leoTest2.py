@@ -116,8 +116,7 @@ class LeoUnitTest(unittest.TestCase):
         t4 = time.process_time()  # Commander init time.
 
         if 0:  # Creating a commander is expensive only the first time.
-            if t4 - t1 > 0.1:  # pragma: no cover
-                # This trace happens only once.
+            if t4 - t1 > 0.1:
                 print(
                     'LeoUnitTest.setUp:\n'
                     f"         imports: {(t2 - t1):.3f}\n"  # 0.0 sec.
