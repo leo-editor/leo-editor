@@ -35,7 +35,7 @@ class TestRealQtGui(LeoUnitTest):
             import re
 
             pat = re.compile(r'Q[\w]+\.(\w+\.)+\w+')
-            h = '--- changed qt files'
+            h = '--- changed qt files'  # Contained clones of the four qt files.
             root = g.findTopLevelNode(c, h)
             assert root
             found = set()
