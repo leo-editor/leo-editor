@@ -720,14 +720,9 @@ class DynamicWindow(QtWidgets.QMainWindow):
         c = self.leo_c
         w = LeoQTreeWidget(c, parent)
         self.set_widget_size_policy(w)
-        SelectionBehavior = QtWidgets.QAbstractItemView.SelectionBehavior
-        SelectionMode = QtWidgets.QAbstractItemView.SelectionMode
-        if c.config.getBool('qt-tree-multiple-selection', default=True):
-            w.setSelectionMode(SelectionMode.ExtendedSelection)
-            w.setSelectionBehavior(SelectionBehavior.SelectRows)
-        else:
-            w.setSelectionMode(SelectionMode.SingleSelection)
-            w.setSelectionBehavior(SelectionBehavior.SelectItems)
+        QAbstractItemView = QtWidgets.QAbstractItemView
+        w.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        w.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectItems)
         w.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         w.setHeaderHidden(False)
         self.setName(w, name)

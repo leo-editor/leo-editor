@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections.abc import Callable
 import re
 import time
-from typing import Any, cast, Self, TYPE_CHECKING
+from typing import Any, cast, TYPE_CHECKING
 from PyQt6 import QtCore, QtGui, QtWidgets
 from PyQt6.QtCore import Qt
 from leo.core import leoGlobals as g
@@ -71,27 +71,6 @@ class LeoQtTree(leoFrame.LeoTree):
         self.declutter_patterns: list[tuple[Any, Any]] | None = None
         self.declutter_data: dict[Any, Any] = {}
         self.loaded_images: dict[str, QIcon] = {}
-
-        if 0:  # None of this works.
-            # @+<< Drag and drop >>
-            # @+node:ekr.20220913074246.1: *4* << Drag and drop >>
-            w.setDragEnabled(True)
-            w.viewport().setAcceptDrops(True)
-            w.showDropIndicator = True
-            w.setAcceptDrops(True)
-            w.setDragDropMode(w.InternalMove)
-            if 1:  # Does not work
-
-                def dropMimeData(
-                    self: Self, data: str, action: str, row: str, col: str, parent: str
-                ) -> None:
-                    g.trace()
-
-                # w.dropMimeData = dropMimeData
-
-                def mimeData(self: Self, indexes: str) -> None:
-                    g.trace()
-            # @-<< Drag and drop >>
 
         # Early inits...
         try:
