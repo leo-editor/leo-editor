@@ -279,11 +279,35 @@ class TestRealQtGui(LeoUnitTest):
     # @+node:ekr.20261130153727.1: *3* TestRealQtGui.test_qt_frame
     def test_qt_frame(self) -> None:
 
+        from PyQt6 import QtWidgets
+
         c = self.c
         dw = c.frame.top
         assert dw.__class__.__name__ == 'DynamicWindow'
+
+        widget = QtWidgets.QWidget()
+        splitter = QtWidgets.QSplitter()
+
         for dw.use_gutter in (True, False):
             dw.createBodyPane(parent=None)
+        dw.createFrame(parent=None, name='test')
+        dw.createLogPane(parent=None)
+        dw.createMainSplitter(parent=None)
+        dw.createMiniBuffer(parent=None)
+        dw.createOutlinePane(parent=None)
+        dw.createSpellTab(parent=None)
+        dw.createStackedWidget(parent=None, name='test')
+        dw.createTabWidget(parent=None, name='test')
+        dw.createText(parent=None, name='test')
+        dw.createTreeWidget(parent=None, name='test')
+        dw.set_icon_bar_orientation(c)
+        dw.set_widget_size_policy(widget=widget)
+        for orientation in ('h', 'v'):
+            dw.setSplitDirection(
+                main_splitter=splitter,
+                secondary_splitter=splitter,
+                orientation=orientation,
+            )
 
     # @-others
 
