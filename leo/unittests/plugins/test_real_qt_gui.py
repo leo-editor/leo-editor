@@ -279,17 +279,24 @@ class TestRealQtGui(LeoUnitTest):
     # @+node:ekr.20261130153727.1: *3* TestRealQtGui.test_qt_frame
     def test_qt_frame(self) -> None:
 
-        from PyQt6 import QtWidgets
+        from PyQt6 import QtCore, QtWidgets
 
         c = self.c
         dw = c.frame.top
         assert dw.__class__.__name__ == 'DynamicWindow'
 
-        widget = QtWidgets.QWidget()
+        event = QtCore.QEvent(QtCore.QEvent.Type.KeyPress)
+        frame = QtWidgets.QFrame()
+        grid = QtWidgets.QGridLayout()
+        rect = QtCore.QRect()
         splitter = QtWidgets.QSplitter()
+        widget = QtWidgets.QWidget()
 
+        # Cover DynamicWindow methods.
+        dw.closeEvent(event=event)
         for dw.use_gutter in (True, False):
             dw.createBodyPane(parent=None)
+        dw.create_find_buttons(grid=grid, parent=None, max_row2=2, row=3)
         dw.createFrame(parent=None, name='test')
         dw.createLogPane(parent=None)
         dw.createMainSplitter(parent=None)
@@ -298,9 +305,14 @@ class TestRealQtGui(LeoUnitTest):
         dw.createSpellTab(parent=None)
         dw.createStackedWidget(parent=None, name='test')
         dw.createTabWidget(parent=None, name='test')
-        dw.createText(parent=None, name='test')
+        for dw.useScintilla in (True, False):
+            dw.createText(parent=None, name='test')
         dw.createTreeWidget(parent=None, name='test')
+        dw.vr_parent_frame = splitter
+        dw.insert_vr_frame(vr_frame=frame)
+        dw.packLabel(w=widget, n=0)
         dw.set_icon_bar_orientation(c)
+        dw.setGeometry(rect=rect)
         dw.set_widget_size_policy(widget=widget)
         for orientation in ('h', 'v'):
             dw.setSplitDirection(
