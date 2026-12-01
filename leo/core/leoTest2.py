@@ -16,7 +16,7 @@ import textwrap
 import time
 import unittest
 import warnings
-from typing import Any, cast, TYPE_CHECKING
+from typing import Any, TYPE_CHECKING
 from leo.core import leoGlobals as g
 from leo.core import leoApp
 
@@ -27,8 +27,8 @@ if TYPE_CHECKING:  # pragma: no cover
 
 
 # @+others
-# @+node:ekr.20201130195111.1: ** function.create_app
-def create_app(gui_name: str = 'null') -> Cmdr:
+# @+node:ekr.20201130195111.1: ** function.create_app & helpers
+def create_app(gui_name: str = 'null') -> None:
     """
     Create the Leo application, g.app, the Gui, g.app.gui, and a commander.
 
@@ -36,7 +36,6 @@ def create_app(gui_name: str = 'null') -> Cmdr:
 
     Thereafter, recreating g.app, g.app.gui, and new commands is fast.
     """
-    # g.trace(f"{gui_name=}")
     t1 = time.process_time()
     # Set g.unitTesting *early*, for guards, to suppress the splash screen, etc.
     g.unitTesting = True
@@ -46,12 +45,14 @@ def create_app(gui_name: str = 'null') -> Cmdr:
     warnings.simplefilter("ignore")
     from leo.core import leoConfig
     from leo.core import leoNodes
-    from leo.core import leoCommands
+
+    # from leo.core import leoCommands
     from leo.core import leoJupytext
     from leo.core.leoGui import NullGui
     from leo.plugins.qt_gui import LeoQtGui
 
-    t2 = time.process_time()
+    t2 = time.process_time()  # Import time.
+
     g.app.recentFilesManager = leoApp.RecentFilesManager()
     g.app.loadManager = lm = leoApp.LoadManager()
     lm.computeStandardDirectories()
@@ -64,31 +65,22 @@ def create_app(gui_name: str = 'null') -> Cmdr:
     g.app.pluginsController = g.NullObject('g.app.pluginsController')  # type:ignore
     assert gui_name in ('null', 'qt'), repr(gui_name)
     g.app.gui = LeoQtGui() if gui_name == 'qt' else NullGui()
-    t3 = time.process_time()
-    # Create the commander, for c.initObjects.
-    c = leoCommands.Commands(fileName='', gui=g.app.gui)
-    # g.app.log is the *frame* containing the log.
-    g.app.log = c.frame
     # Create minimal config dictionaries.
     settings_d, bindings_d = lm.createDefaultSettingsDicts()
     lm.globalSettingsDict = settings_d
     lm.globalBindingsDict = bindings_d
-    cast(Any, c.config).settingsDict = settings_d
-    g.app.loadManager.finishOpen(c)  # PR #5082
-    g.app.initComplete = True  # PR #5082
     assert g.unitTesting is True
-    if 0:
-        t4 = time.process_time()
-        if t4 - t3 > 0.1:  # pragma: no cover
-            # This trace happens only once.
-            print(
-                'create_app:\n'
-                f"  imports: {(t2 - t1):.3f}\n"  # 0.0 sec.
-                f"      gui: {(t3 - t2):.3f}\n"  # 0.0 sec.
-                f"commander: {(t4 - t2):.3f}\n"  # 0.2 sec
-                f"    total: {(t4 - t1):.3f}\n"
-            )
-    return c
+
+    t3 = time.process_time()  # Gui time.
+
+    if t3 - t1 > 0.1:  # pragma: no cover
+        # This trace happens only once.
+        print(
+            'create_app:\n'
+            f"  imports: {(t2 - t1):.3f}\n"  # 0.0 sec.
+            f"      gui: {(t3 - t2):.3f}\n"  # 0.0 sec.
+            f"    total: {(t3 - t1):.3f}\n"
+        )
 
 
 # @+node:ekr.20210902014907.1: ** class LeoUnitTest(unittest.TestCase)
@@ -122,7 +114,13 @@ class LeoUnitTest(unittest.TestCase):
         # This is fast, because setUpClass has done all the imports.
         fileName = g.os_path_finalize_join(g.app.loadDir, 'LeoPyRef.leo')
         self.c = c = leoCommands.Commands(fileName=fileName, gui=g.app.gui)
-        g.app.log = c.frame  # PR #5082
+
+        # New inits:  PR #5082
+        g.app.log = c.frame
+        lm = g.app.loadManager
+        c.config.settingsDict = lm.globalSettingsDict  # ty:ignore
+        g.app.loadManager.finishOpen(c)
+        g.app.initComplete = True
 
         # Init the 'root' and '@settings' nodes.
         self.root_p = c.rootPosition()
