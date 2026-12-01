@@ -49,6 +49,7 @@ class TestRealQtGui(LeoUnitTest):
         from PyQt6 import Qsci, QtCore, QtGui, QtWidgets
         from PyQt6.QtCore import Qt
 
+        fails = 0
         try:
             QAbstractItemView = QtWidgets.QAbstractItemView
             QAbstractItemView.SelectionBehavior.SelectItems
@@ -131,6 +132,8 @@ class TestRealQtGui(LeoUnitTest):
             QtWidgets.QWidget.update
         except AttributeError as e:
             g.trace(repr(e))
+            fails += 1
+        assert fails == 0, fails
 
     # @+node:ekr.20261129151249.1: *3* TestRealQtGui.test_LeoQListWidget_keyPressEvent
     def test_LeoQListWidget_keyPressEvent(self) -> None:
