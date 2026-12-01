@@ -49,13 +49,8 @@ def create_app(gui_name: str = 'null') -> Cmdr:
     from leo.core import leoCommands
     from leo.core import leoJupytext
     from leo.core.leoGui import NullGui
+    from leo.plugins.qt_gui import LeoQtGui
 
-    if gui_name == 'qt':
-        # Don't fail if Qt has not been installed.
-        try:
-            from leo.plugins.qt_gui import LeoQtGui
-        except Exception:
-            gui_name = 'null'
     t2 = time.process_time()
     g.app.recentFilesManager = leoApp.RecentFilesManager()
     g.app.loadManager = lm = leoApp.LoadManager()
@@ -67,13 +62,8 @@ def create_app(gui_name: str = 'null') -> Cmdr:
     # Disable dangerous code.
     g.app.db = g.NullObject(ivars=['g.app.db'])
     g.app.pluginsController = g.NullObject('g.app.pluginsController')  # type:ignore
-    if gui_name == 'null':
-        g.app.gui = NullGui()
-    elif gui_name == 'qt':
-        g.app.gui = LeoQtGui()
-        # Wait until later to create the log.
-    else:  # pragma: no cover
-        raise TypeError(f"create_gui: unknown gui_name: {gui_name!r}")
+    assert gui_name in ('null', 'qt'), repr(gui_name)
+    g.app.gui = LeoQtGui() if gui_name == 'qt' else NullGui()
     t3 = time.process_time()
     # Create the commander, for c.initObjects.
     c = leoCommands.Commands(fileName='', gui=g.app.gui)
@@ -86,17 +76,18 @@ def create_app(gui_name: str = 'null') -> Cmdr:
     cast(Any, c.config).settingsDict = settings_d
     g.app.loadManager.finishOpen(c)  # PR #5082
     g.app.initComplete = True  # PR #5082
-    assert g.unitTesting is True  # Defensive.
-    t4 = time.process_time()
-    if False and t4 - t3 > 0.1:  # pragma: no cover
-        # This trace happens only once.
-        print(
-            'create_app:\n'
-            f"  imports: {(t2 - t1):.3f}\n"  # 0.0 sec.
-            f"      gui: {(t3 - t2):.3f}\n"  # 0.0 sec.
-            f"commander: {(t4 - t2):.3f}\n"  # 0.2 sec
-            f"    total: {(t4 - t1):.3f}\n"
-        )
+    assert g.unitTesting is True
+    if 0:
+        t4 = time.process_time()
+        if t4 - t3 > 0.1:  # pragma: no cover
+            # This trace happens only once.
+            print(
+                'create_app:\n'
+                f"  imports: {(t2 - t1):.3f}\n"  # 0.0 sec.
+                f"      gui: {(t3 - t2):.3f}\n"  # 0.0 sec.
+                f"commander: {(t4 - t2):.3f}\n"  # 0.2 sec
+                f"    total: {(t4 - t1):.3f}\n"
+            )
     return c
 
 
