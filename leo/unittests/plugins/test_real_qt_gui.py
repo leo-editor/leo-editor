@@ -324,7 +324,9 @@ class TestRealQtGui(LeoUnitTest):
     # @+node:ekr.20261201022754.1: *3* TestRealQtGui.test_startup
     def test_startup(self) -> None:
         # Test create_app(gui_name='qt') and LeoUnitTest.setUp().
-        pass
+        c = self.c
+        assert c.exists
+        c.close()
 
     # @-others
 
