@@ -1708,6 +1708,209 @@ Leo is a scriptable outliner that accelerates the work flow of programmers, auth
   Last updated on November 23, 2026
   Created using <a href="https://www.sphinx-doc.org/en/master/">Sphinx 9.1.0</a>.
 </div>
+# @+node:ekr.20261201132458.1: *3* --- deleted scripts
+# @+node:ekr.20240321123226.1: *4* ../scripts/install_leo_from_pypi.py
+
+@language python
+
+"""
+install_leo_from_pypi.py: Install leo from https://pypi.org/project/leo/.
+
+See info item #3837 for full documentation.
+https://github.com/leo-editor/leo-editor/issues/3837
+"""
+
+import os
+import subprocess
+import sys
+
+print(os.path.basename(__file__))
+
+# cd to the home directory.
+home_dir = os.path.expanduser("~")
+os.chdir(home_dir)
+
+# Install.
+python = sys.executable
+command = f"{python} -m pip install leo==6.9.0"
+print(command)
+subprocess.run(command, shell=True, check=False)
+# @+node:ekr.20240321123214.1: *4* ../scripts/install_leo_locally.py
+@language python
+"""
+install_leo_locally.py: Install Leo from a wheel file in the `leo-editor/leo/dist` directory.
+
+Run f"python -m pip install leo-editor/dist/leo-{version}-py3-none-any.whl"
+from the *parent* directory of the `leo-editor` directory.
+
+*Note*: sys.path *must not* contain the `leo-editor` directory!
+
+See info item #3837 for full documentation.
+https://github.com/leo-editor/leo-editor/issues/3837
+"""
+
+import glob
+import os
+import subprocess
+import sys
+
+version = '6.9.0'
+
+file_name = os.path.basename(__file__)
+
+if any('leo-editor' in z for z in sys.path):
+    print(f"{file_name}: remove leo-editor from sys.path!")
+    print('Hint: do *not* run this script from the leo-editor directory!')
+else:
+    print(file_name)
+
+    # Install from the *parent* of the `leo-editor` directory.
+    leo_editor_dir = os.path.abspath(os.path.join(__file__, '..', '..', '..'))
+    parent_dir = os.path.abspath(os.path.join(leo_editor_dir, '..'))
+    assert os.path.exists(parent_dir), repr(parent_dir)
+    assert os.path.isdir(parent_dir), repr(parent_dir)
+    assert not parent_dir.endswith('leo-editor'), repr(parent_dir)
+    os.chdir(parent_dir)
+
+    # Install Leo using `pip install leo`
+    dist_dir = os.path.abspath(os.path.join(__file__, '..', '..', '..', 'dist'))
+    assert os.path.exists(dist_dir), repr(dist_dir)
+    assert os.path.isdir(dist_dir), repr(dist_dir)
+    wheel_file = f"leo-{version}-py3-none-any.whl"
+    #  --no-cache-dir  # slow
+    #  --force-reinstall
+    python = sys.executable
+    command = rf"{python} -m pip install {dist_dir}{os.sep}{wheel_file}"
+    print(command)
+    subprocess.run(command, shell=True, check=False)
+
+    # List site-packages/leo*.
+    python_dir = os.path.dirname(sys.executable)
+    package_dir = os.path.abspath(os.path.join(python_dir, 'Lib', 'site-packages'))
+    print('')
+    print('package_dir:', package_dir)
+    print('site-packages/leo*...')
+    for z in glob.glob(f"{package_dir}{os.sep}leo*"):
+        print(' ', z)
+# @+node:ekr.20240322173731.1: *4* ../scripts/pip_uninstall_all.py
+"""
+pip_uninstall_all.py: Use pip to uninstall *all* python packages.
+
+Don't use this script unless you know what you are doing!
+
+See info item #3837 for full documentation.
+https://github.com/leo-editor/leo-editor/issues/3837
+"""
+
+import os
+import subprocess
+import sys
+
+print(os.path.basename(__file__))
+
+# cd to `leo-editor`.
+leo_editor_dir = os.path.abspath(os.path.join(__file__, '..', '..', '..'))
+assert leo_editor_dir.endswith('leo-editor'), repr(leo_editor_dir)
+assert os.path.exists(leo_editor_dir), repr(leo_editor_dir)
+assert os.path.isdir(leo_editor_dir), repr(leo_editor_dir)
+os.chdir(leo_editor_dir)
+
+python = sys.executable
+for command in [
+    f"{python} -m pip freeze > temp_requirements.txt",
+    f"{python} -m pip uninstall -r temp_requirements.txt -y --verbose",
+    f"{python} -m pip list",
+]:
+    print('')
+    print(command)
+    print('')
+    subprocess.run(command, shell=True, check=False)
+
+if os.path.exists('temp_requirements.txt'):
+    print('')
+    print('remove temp_requirements.txt')
+    os.remove('temp_requirements.txt')
+
+# cd to the leo-editor directory.
+os.chdir(leo_editor_dir)
+# @+node:ekr.20240321123224.1: *4* ../scripts/run_installed_leo.py
+@language python
+
+"""
+run_installed_leo.py: Run leo from Python's `site-packages` directory.
+
+See info item #3837 for full documentation.
+https://github.com/leo-editor/leo-editor/issues/3837
+"""
+
+import os
+import subprocess
+import sys
+
+file_name = os.path.basename(__file__)
+
+# cd to the home directory.
+home_dir = os.path.expanduser("~")
+os.chdir(home_dir)
+
+if any('leo-editor' in z for z in sys.path):
+    print(f"{file_name}: remove leo-editor from sys.path!")
+    print('Hint: do *not* run this script from the leo-editor directory!')
+else:
+    # Run.
+    print(file_name)
+    python = sys.executable
+    command = f"{python} -m leo.core.runLeo"
+    print(command)
+    print('')
+    subprocess.run(command, shell=True, check=False)
+# @+node:ekr.20240321123225.1: *4* ../scripts/uninstall_leo.py
+@language python
+
+"""
+uninstall_leo.py: Run `pip uninstall leo` from the *parent* directory of the `leo-editor` directory.
+
+*Note*: sys.path *must not* contain the `leo-editor` directory!
+
+See info item #3837 for full documentation.
+https://github.com/leo-editor/leo-editor/issues/3837
+"""
+
+import os
+import shutil
+import subprocess
+import sys
+
+file_name = os.path.basename(__file__)
+
+if any('leo-editor' in z for z in sys.path):
+    print(f"{file_name}: remove leo-editor from sys.path!")
+    print('Hint: do *not* run this script from the leo-editor directory!')
+else:
+    print(os.path.basename(__file__))
+
+    # Uninstall from the *parent* of the `leo-editor` directory.
+    leo_editor_dir = os.path.abspath(os.path.join(__file__, '..', '..', '..'))
+    parent_dir = os.path.abspath(os.path.join(leo_editor_dir, '..'))
+    assert os.path.exists(parent_dir), repr(parent_dir)
+    assert os.path.isdir(parent_dir), repr(parent_dir)
+    assert not parent_dir.endswith('leo-editor'), repr(parent_dir)
+    os.chdir(parent_dir)
+
+    # Remove Leo from Python's site-packages directory.
+    # --yes: Don’t ask for confirmation of uninstall deletions.
+    python = sys.executable
+    command = f"{python} -m pip uninstall leo"
+    print(command)
+    subprocess.run(command, shell=True, check=False)
+
+    if 0:  # This hack should no longer be necessary.
+        # Delete the leo/leo.egg-info directory.
+        egg_dir = os.path.abspath(os.path.join(leo_editor_dir, 'leo.egg-info'))
+        print('')
+        if os.path.exists(egg_dir):
+            print(f"removed: {egg_dir}")
+            shutil.rmtree(egg_dir)
 # @-all
 # @@nosearch
 # @-leo
