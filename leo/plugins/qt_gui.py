@@ -704,7 +704,7 @@ class LeoQtGui(leoGui.LeoGui):
 
         init - a datetime, default now
         step_min - a dict, keys are QtWidgets.QDateTimeEdit Sections, like
-          QtWidgets.QDateTimeEdit.MinuteSection, and values are integers,
+          QtWidgets.QDateTimeEdit.Section.MinuteSection, and values are integers,
           the minimum amount that section of the date/time changes
           when you roll the mouse wheel.
 
@@ -712,7 +712,7 @@ class LeoQtGui(leoGui.LeoGui):
 
             g.app.gui.runAskDateTimeDialog(c, 'When?',
                 message="When is it?",
-                step_min={QtWidgets.QDateTimeEdit.MinuteSection: 5})
+                step_min={QtWidgets.QDateTimeEdit.Section.MinuteSection: 5})
 
         """
 
@@ -721,7 +721,7 @@ class LeoQtGui(leoGui.LeoGui):
         class DateTimeEditStepped(QtWidgets.QDateTimeEdit):
             """
             QDateTimeEdit which allows you to set minimum steps on fields, e.g.
-              DateTimeEditStepped(parent, {QtWidgets.QDateTimeEdit.MinuteSection: 5})
+              DateTimeEditStepped(parent, {QtWidgets.QDateTimeEdit.Section.MinuteSection: 5})
             for a minimum 5 minute increment on the minute field.
             """
 

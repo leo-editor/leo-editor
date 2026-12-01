@@ -21,6 +21,117 @@ class TestRealQtGui(LeoUnitTest):
         create_app(gui_name='qt')
 
     # @+others
+    # @+node:ekr.20261201053858.1: *3* TestRealQtGui.test_attributes
+    def test_attributes(self) -> None:
+
+        # Test the actual changed attributes in the four main qt files:
+        # qt_gui.py, qt_frame.py, qt_test.py, and qt_tree.py.
+
+        # This test has no effect on coverage!
+
+        # This Leonine script created the test data.
+        if 0:
+            g.cls()
+            import re
+
+            pat = re.compile(r'Q[\w]+\.(\w+\.)+\w+')
+            h = '--- changed qt files'
+            root = g.findTopLevelNode(c, h)
+            assert root
+            found = set()
+            for p in root.subtree():
+                for s in g.splitLines(p.b):
+                    for m in re.finditer(pat, s):
+                        found.add(m.group(0))
+            for s in list(sorted(list(found))):
+                print(s)
+
+        from PyQt6 import Qsci, QtCore, QtGui, QtWidgets
+        from PyQt6.QtCore import Qt
+
+        try:
+            QAbstractItemView = QtWidgets.QAbstractItemView
+            QAbstractItemView.SelectionBehavior.SelectItems
+            QAbstractItemView.SelectionMode.SingleSelection
+
+            QImage = QtGui.QImage
+            QImage.Format.Format_RGB32
+
+            Qt.CheckState.Checked
+            Qt.CheckState.Unchecked
+            Qt.ContextMenuPolicy.ActionsContextMenu
+            Qt.ContextMenuPolicy.CustomContextMenu
+            Qt.DropAction.IgnoreAction
+            Qt.FocusReason.TabFocusReason
+            Qt.ItemFlag.ItemIsEditable
+            Qt.Key.Key_Down
+            Qt.Key.Key_Enter
+            Qt.Key.Key_Return
+            Qt.Key.Key_Tab
+            Qt.Key.Key_Up
+            Qt.KeyboardModifier.AltModifier
+            Qt.KeyboardModifier.ControlModifier
+            Qt.KeyboardModifier.NoModifier
+            Qt.MouseButton.MiddleButton
+            Qt.Orientation.Horizontal
+            Qt.Orientation.Vertical
+            Qt.ScrollBarPolicy.ScrollBarAlwaysOff
+            Qt.ScrollBarPolicy.ScrollBarAsNeeded
+            Qt.WindowState.WindowMaximized
+            Qt.WindowState.WindowMinimized
+            Qt.WindowType.Popup
+            Qt.WindowType.WindowStaysOnTopHint
+            QtCore.QEvent.Type
+            QtCore.QMetaObject.connectSlotsByName
+            QtCore.QTimer.singleShot
+            QtGui.QFont.Style
+            QtGui.QFont.Weight
+            QtGui.QFont.Weight.Medium
+            QtGui.QImage.Format.Format_ARGB32_Premultiplied
+            QtGui.QPixmap.fromImage
+            QtGui.QTextCursor.MoveMode
+            QtGui.QTextCursor.MoveOperation
+            QtGui.QTextCursor.MoveOperation.End
+            QtGui.QTextOption.WrapMode
+            QtGui.QTextOption.WrapMode.WrapAtWordBoundaryOrAnywhere
+            QtWidgets.QAbstractItemDelegate.EndEditHint.NoHint
+            QtWidgets.QApplication.focusWidget
+            QtWidgets.QApplication.processEvents
+            QtWidgets.QApplication.setAttribute
+            QtWidgets.QApplication.setDesktopSettingsAware
+            QtWidgets.QApplication.translate
+            QtWidgets.QComboBox.SizeAdjustPolicy.AdjustToContents
+            QtWidgets.QComboBox.focusInEvent
+            QtWidgets.QDateTimeEdit.Section.MinuteSection  # Only in docstrings.
+            QtWidgets.QDateTimeEdit.stepBy
+            QtWidgets.QDialog.DialogCode.Accepted
+            QtWidgets.QDialogButtonBox.StandardButton
+            QtWidgets.QFontDialog.getFont
+            QtWidgets.QFrame.Shadow
+            QtWidgets.QFrame.Shadow.Plain
+            QtWidgets.QFrame.Shape
+            QtWidgets.QFrame.Shape.NoFrame
+            QtWidgets.QFrame.eventFilter
+            QtWidgets.QListWidget.keyPressEvent
+            QtWidgets.QMainWindow.setWindowTitle
+            QtWidgets.QMenu.__init__
+            QtWidgets.QMessageBox.ButtonRole
+            QtWidgets.QMessageBox.ButtonRole.YesRole
+            QtWidgets.QMessageBox.Icon.Information
+            QtWidgets.QMessageBox.Icon.Information.Warning
+            QtWidgets.QMessageBox.Icon.Warning
+            QtWidgets.QSizePolicy.Policy
+            QtWidgets.QSizePolicy.Policy.Minimum
+            QtWidgets.QStyleFactory.keys
+            QtWidgets.QTabBar.mouseReleaseEvent
+            QtWidgets.QTextBrowser.paintEvent
+            QtWidgets.QTextBrowser.setFocus
+            QtWidgets.QTextEdit.mouseReleaseEvent
+            QtWidgets.QWidget.paintEvent
+            QtWidgets.QWidget.update
+        except AttributeError as e:
+            g.trace(repr(e))
+
     # @+node:ekr.20261129151249.1: *3* TestRealQtGui.test_LeoQListWidget_keyPressEvent
     def test_LeoQListWidget_keyPressEvent(self) -> None:
 
@@ -101,6 +212,51 @@ class TestRealQtGui(LeoUnitTest):
         c = self.c
         w = Qsci.QsciScintilla(None)
         QScintillaWrapper(w, c)
+
+    # @+node:ekr.20261130153727.1: *3* TestRealQtGui.test_qt_frame
+    def test_qt_frame(self) -> None:
+
+        from PyQt6 import QtCore, QtWidgets
+
+        c = self.c
+        dw = c.frame.top
+        assert dw.__class__.__name__ == 'DynamicWindow'
+
+        event = QtCore.QEvent(QtCore.QEvent.Type.KeyPress)
+        frame = QtWidgets.QFrame()
+        grid = QtWidgets.QGridLayout()
+        rect = QtCore.QRect()
+        splitter = QtWidgets.QSplitter()
+        widget = QtWidgets.QWidget()
+
+        # Cover DynamicWindow methods.
+        dw.closeEvent(event=event)
+        for dw.use_gutter in (True, False):
+            dw.createBodyPane(parent=None)
+        dw.create_find_buttons(grid=grid, parent=None, max_row2=2, row=3)
+        dw.createFrame(parent=None, name='test')
+        dw.createLogPane(parent=None)
+        dw.createMainSplitter(parent=None)
+        dw.createMiniBuffer(parent=None)
+        dw.createOutlinePane(parent=None)
+        dw.createSpellTab(parent=None)
+        dw.createStackedWidget(parent=None, name='test')
+        dw.createTabWidget(parent=None, name='test')
+        for dw.useScintilla in (True, False):
+            dw.createText(parent=None, name='test')
+        dw.createTreeWidget(parent=None, name='test')
+        dw.vr_parent_frame = splitter
+        dw.insert_vr_frame(vr_frame=frame)
+        dw.packLabel(w=widget, n=0)
+        dw.set_icon_bar_orientation(c)
+        dw.setGeometry(rect=rect)
+        dw.set_widget_size_policy(widget=widget)
+        for orientation in ('h', 'v'):
+            dw.setSplitDirection(
+                main_splitter=splitter,
+                secondary_splitter=splitter,
+                orientation=orientation,
+            )
 
     # @+node:ekr.20261130100710.1: *3* TestRealQtGui.test_qt_gui
     def test_qt_gui(self):
@@ -242,6 +398,13 @@ class TestRealQtGui(LeoUnitTest):
         images = [tree.loaded_images.get(z) for z in fnames]
         tree.make_composite_icon(images)
 
+    # @+node:ekr.20261201022754.1: *3* TestRealQtGui.test_startup
+    def test_startup(self) -> None:
+        # Test create_app(gui_name='qt') and LeoUnitTest.setUp().
+        c = self.c
+        assert c.exists
+        c.close()
+
     # @+node:ekr.20261130050736.1: *3* TestRealQtGui.test_wheel_event
     def test_wheel_event(self) -> None:
 
@@ -275,58 +438,6 @@ class TestRealQtGui(LeoUnitTest):
         event = make_wheel_event(modifiers=Qt.KeyboardModifier.ControlModifier)
         self.assertEqual(event.modifiers(), Qt.KeyboardModifier.ControlModifier)
         w.wheelEvent(event)
-
-    # @+node:ekr.20261130153727.1: *3* TestRealQtGui.test_qt_frame
-    def test_qt_frame(self) -> None:
-
-        from PyQt6 import QtCore, QtWidgets
-
-        c = self.c
-        dw = c.frame.top
-        assert dw.__class__.__name__ == 'DynamicWindow'
-
-        event = QtCore.QEvent(QtCore.QEvent.Type.KeyPress)
-        frame = QtWidgets.QFrame()
-        grid = QtWidgets.QGridLayout()
-        rect = QtCore.QRect()
-        splitter = QtWidgets.QSplitter()
-        widget = QtWidgets.QWidget()
-
-        # Cover DynamicWindow methods.
-        dw.closeEvent(event=event)
-        for dw.use_gutter in (True, False):
-            dw.createBodyPane(parent=None)
-        dw.create_find_buttons(grid=grid, parent=None, max_row2=2, row=3)
-        dw.createFrame(parent=None, name='test')
-        dw.createLogPane(parent=None)
-        dw.createMainSplitter(parent=None)
-        dw.createMiniBuffer(parent=None)
-        dw.createOutlinePane(parent=None)
-        dw.createSpellTab(parent=None)
-        dw.createStackedWidget(parent=None, name='test')
-        dw.createTabWidget(parent=None, name='test')
-        for dw.useScintilla in (True, False):
-            dw.createText(parent=None, name='test')
-        dw.createTreeWidget(parent=None, name='test')
-        dw.vr_parent_frame = splitter
-        dw.insert_vr_frame(vr_frame=frame)
-        dw.packLabel(w=widget, n=0)
-        dw.set_icon_bar_orientation(c)
-        dw.setGeometry(rect=rect)
-        dw.set_widget_size_policy(widget=widget)
-        for orientation in ('h', 'v'):
-            dw.setSplitDirection(
-                main_splitter=splitter,
-                secondary_splitter=splitter,
-                orientation=orientation,
-            )
-
-    # @+node:ekr.20261201022754.1: *3* TestRealQtGui.test_startup
-    def test_startup(self) -> None:
-        # Test create_app(gui_name='qt') and LeoUnitTest.setUp().
-        c = self.c
-        assert c.exists
-        c.close()
 
     # @-others
 
