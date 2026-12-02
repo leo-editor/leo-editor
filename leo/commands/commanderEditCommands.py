@@ -406,7 +406,8 @@ def extract(self: Self, event: LeoKeyEvent | None = None) -> None:
     # Do nothing if the selected text is blank.
     # Without this guard, extract would create a node with an empty headline.
     if not h:
-        g.warning('extract: nothing to extract')
+        if not g.unitTesting:
+            g.warning('extract: nothing to extract')
         return
 
     with u.change_outline('extract'):
