@@ -1032,7 +1032,6 @@ import webbrowser
 
 # Leo imports...
 import leo.core.leoGlobals as g
-### from leo.core.leoApp import LoadManager as LM
 
 # 1946
 g.assertUi('qt')  # May raise g.UiTypeException, caught by the plugins manager.
@@ -1559,9 +1558,7 @@ pandoc_exec = find_exe('pandoc') or None
 # @+node:TomP.20210218231600.1: ** Find executables in VR3_CONFIG_FILE
 # @@language python
 # Get paths for executables from the VR3_CONFIG_FILE file
-### lm = LM()
 leodir = os.path.abspath(g.app.homeLeoDir)
-
 inifile = os.path.join(leodir, VR3_DIR, VR3_CONFIG_FILE)
 inifile_exists = os.path.exists(inifile)
 
