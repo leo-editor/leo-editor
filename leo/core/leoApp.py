@@ -1296,18 +1296,27 @@ class LeoApp:
             (app.signon1, None),
         ]
         table.reverse()
-        c.setLog()
+        # The log may be locked (see load). setLog does nothing when locked,
+        # leaving app.log None, so g.es would re-queue into app.logWaiting forever.
+        was_locked = app.logIsLocked
+        app.logIsLocked = False
+        try:
+            c.setLog()
+        finally:
+            app.logIsLocked = was_locked
         app.logInited = True  # Prevent recursive call.
+        # Iterate over a snapshot: g.es may append to app.logWaiting.
+        waiting, app.logWaiting = app.logWaiting, []
         if not app.silentMode:
             # Write the signon.
             for s, color in table:
                 if s:
-                    app.logWaiting.insert(
+                    waiting.insert(
                         0,
                         (s, color, True),
                     )
             # Write all the queued log entries.
-            for msg in app.logWaiting:
+            for msg in waiting:
                 s, color, newline = msg[:3]
                 kwargs = {} if len(msg) < 4 else msg[3]
                 kwargs = {k: v for k, v in kwargs.items() if k not in ('color', 'newline')}
