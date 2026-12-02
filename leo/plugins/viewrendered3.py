@@ -1007,8 +1007,6 @@ Enhancements to the RsT stylesheets were adapted from Peter Mills' stylesheet.
 # @+node:TomP.20191215195433.4: ** << vr3: imports >>
 from __future__ import annotations
 
-### print(__file__)
-
 # Stdlib...
 from configparser import ConfigParser
 from contextlib import redirect_stdout
