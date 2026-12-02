@@ -14,50 +14,18 @@ import sys
 import time
 import urllib.parse
 from typing import cast, Any, TYPE_CHECKING
+
+from PyQt6 import Qsci, QtCore, QtGui, QtWidgets
+from PyQt6.QtCore import Qt
+
 from leo.commands import gotoCommands
 from leo.core.leoAPI import StringTextWrapper
 from leo.core.leoColorizer import BaseColorizer
-from leo.core import (
-    leoColor,
-    leoColorizer,
-    leoFrame,
-    leoGlobals as g,
-    leoGui,
-    leoMenu,
-)
-from leo.core.leoQt import (
-    AlignLeft,
-    ContextMenuPolicy,
-    DropAction,
-    FocusReason,
-    KeyboardModifier,
-    MouseButton,
-    MoveOperation,
-    Orientation,
-    Policy,
-    QAction,
-    Qsci,
-    QtCore,
-    QtGui,
-    QtWidgets,
-    ScrollBarPolicy,
-    SelectionBehavior,
-    SelectionMode,
-    Shadow,
-    Shape,
-    SizeAdjustPolicy,
-    Style,
-    TextInteractionFlag,
-    ToolBarArea,
-    Type,
-    Weight,
-    WindowState,
-    WrapMode,
-)
+from leo.core import leoColor, leoColorizer, leoFrame, leoGui, leoMenu
+from leo.core import leoGlobals as g
 from leo.plugins import qt_events, qt_text
 from leo.plugins.mod_scripting import build_rclick_tree
-from leo.plugins.qt_text import QLineEditWrapper, QTextEditWrapper
-from leo.plugins.qt_text import QScintillaWrapper
+from leo.plugins.qt_text import QLineEditWrapper, QScintillaWrapper, QTextEditWrapper
 from leo.plugins.qt_tree import LeoQtTree
 from leo.plugins.qt_layout import LayoutCacheWidget
 
@@ -282,6 +250,7 @@ class DynamicWindow(QtWidgets.QMainWindow):
             # This name is significant.
             setattr(self, f"leo_spell_btn_{ivar}", button)
         self.leo_spell_btn_Hide.setCheckable(False)
+        Policy = QtWidgets.QSizePolicy.Policy
         spacerItem = QtWidgets.QSpacerItem(20, 40, Policy.Minimum, Policy.Expanding)
         grid.addItem(spacerItem, 5, 0, 1, 1)
         listBox = QtWidgets.QListWidget(spellFrame)
@@ -314,7 +283,6 @@ class DynamicWindow(QtWidgets.QMainWindow):
         fc.ftm = ftm = FindTabManager(c)
         grid = self.create_find_grid(parent)
         row = 0  # The index for the present row.
-        row = dw.create_find_header(grid, parent, row)
         row = dw.create_find_findbox(grid, parent, row)
         row = dw.create_find_replacebox(grid, parent, row)
         max_row2 = 1
@@ -341,15 +309,6 @@ class DynamicWindow(QtWidgets.QMainWindow):
         grid.setColumnMinimumWidth(1, 75)
         grid.setColumnMinimumWidth(2, 175)
         return grid
-
-    # @+node:ekr.20131118152731.16849: *5* dw.create_find_header
-    def create_find_header(self, grid: QGridLayout, parent: QWidget, row: int) -> int:
-        if False:
-            dw = self
-            lab1 = dw.createLabel(parent, 'findHeading', 'Find/Change Settings...')
-            grid.addWidget(lab1, row, 0, 1, 2, AlignLeft)  # AlignHCenter
-            row += 1
-        return row
 
     # @+node:ekr.20131118152731.16848: *5* dw.create_find_findbox
     def create_find_findbox(self, grid: QGridLayout, parent: QWidget, row: int) -> int:
@@ -549,7 +508,7 @@ class DynamicWindow(QtWidgets.QMainWindow):
                     # Move focus to next widget.
                     if s == '\t':
                         if self.next_w:
-                            self.next_w.setFocus(FocusReason.TabFocusReason)
+                            self.next_w.setFocus(Qt.FocusReason.TabFocusReason)
                         else:
                             # Do the normal processing.
                             return self.oldEvent(event)
@@ -585,6 +544,7 @@ class DynamicWindow(QtWidgets.QMainWindow):
             def wrapper(self, event: LeoKeyEvent) -> bool:
                 type_ = event.type()
                 # Must intercept KeyPress for events that generate FocusOut!
+                Type = QtCore.QEvent.Type
                 if type_ == Type.KeyPress:
                     return self.keyPress(event)
                 if type_ == Type.KeyRelease:
@@ -619,17 +579,17 @@ class DynamicWindow(QtWidgets.QMainWindow):
         self,
         parent: QWidget,
         name: str,
-        hPolicy: Policy | None = None,
-        vPolicy: Policy | None = None,
+        hPolicy: QtWidgets.QSizePolicy.Policy | None = None,
+        vPolicy: QtWidgets.QSizePolicy.Policy | None = None,
         lineWidth: int = 1,
-        shadow: Shadow | None = None,
-        shape: Shape | None = None,
+        shadow: QtWidgets.QFrame.Shadow | None = None,
+        shape: QtWidgets.QFrame.Shape | None = None,
     ) -> QWidget:
         """Create a Qt Frame."""
         if shadow is None:
-            shadow = Shadow.Plain
+            shadow = QtWidgets.QFrame.Shadow.Plain
         if shape is None:
-            shape = Shape.NoFrame
+            shape = QtWidgets.QFrame.Shape.NoFrame
 
         w = QtWidgets.QFrame(parent)
         self.set_widget_size_policy(w, kind1=hPolicy, kind2=vPolicy)
@@ -700,8 +660,8 @@ class DynamicWindow(QtWidgets.QMainWindow):
         parent: QWidget,
         name: str,
         lineWidth: int = 1,
-        hPolicy: Policy | None = None,
-        vPolicy: Policy | None = None,
+        hPolicy: QtWidgets.QSizePolicy.Policy | None = None,
+        vPolicy: QtWidgets.QSizePolicy.Policy | None = None,
     ) -> QWidget:  # QtWidgets.QStackedWidget
         w = QtWidgets.QStackedWidget(parent)
         self.set_widget_size_policy(w, kind1=hPolicy, kind2=vPolicy)
@@ -715,8 +675,8 @@ class DynamicWindow(QtWidgets.QMainWindow):
         self,
         parent: QWidget,
         name: str,
-        hPolicy: Policy | None = None,
-        vPolicy: Policy | None = None,
+        hPolicy: QtWidgets.QSizePolicy.Policy | None = None,
+        vPolicy: QtWidgets.QSizePolicy.Policy | None = None,
     ) -> QWidget:
         w = QtWidgets.QTabWidget(parent)
         # tb = w.tabBar()
@@ -731,21 +691,21 @@ class DynamicWindow(QtWidgets.QMainWindow):
         parent: QWidget,
         name: str,
         lineWidth: int = 0,
-        shadow: Shadow | None = None,
-        shape: Shape | None = None,
+        shadow: QtWidgets.QFrame.Shadow | None = None,
+        shape: QtWidgets.QFrame.Shape | None = None,
     ) -> QWidget | Qsci.QsciScintilla:
         # Create a text widget.
         c = self.leo_c
         w: Any
-        if name == 'richTextEdit' and self.useScintilla and Qsci:
+        if name == 'richTextEdit' and self.useScintilla and Qsci is not None:
             # Do this in finishCreate, when c.frame.body exists.
             w = Qsci.QsciScintilla(parent)
             self.scintilla_widget = w
         else:
             if shadow is None:
-                shadow = Shadow.Plain
+                shadow = QtWidgets.QFrame.Shadow.Plain
             if shape is None:
-                shape = Shape.NoFrame
+                shape = QtWidgets.QFrame.Shape.NoFrame
             w = qt_text.LeoQTextBrowser(parent, c)
             w.setFrameShape(shape)
             w.setFrameShadow(shadow)
@@ -760,9 +720,10 @@ class DynamicWindow(QtWidgets.QMainWindow):
         c = self.leo_c
         w = LeoQTreeWidget(c, parent)
         self.set_widget_size_policy(w)
-        w.setSelectionMode(SelectionMode.SingleSelection)
-        w.setSelectionBehavior(SelectionBehavior.SelectItems)
-        w.setContextMenuPolicy(ContextMenuPolicy.CustomContextMenu)
+        QAbstractItemView = QtWidgets.QAbstractItemView
+        w.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        w.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectItems)
+        w.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         w.setHeaderHidden(False)
         self.setName(w, name)
         return w
@@ -833,8 +794,12 @@ class DynamicWindow(QtWidgets.QMainWindow):
         # Create widgets.
         bodyFrame = self.createFrame(parent, 'bodyFrame')
         innerFrame = self.createFrame(bodyFrame, 'innerBodyFrame')
+        Policy = QtWidgets.QSizePolicy.Policy
         sw = self.createStackedWidget(
-            innerFrame, 'bodyStackedWidget', hPolicy=Policy.Expanding, vPolicy=Policy.Expanding
+            innerFrame,
+            'bodyStackedWidget',
+            hPolicy=Policy.Expanding,
+            vPolicy=Policy.Expanding,
         )
         page2 = QtWidgets.QWidget()
         self.setName(page2, 'bodyPage2')
@@ -881,6 +846,7 @@ class DynamicWindow(QtWidgets.QMainWindow):
     # @+node:ekr.20140915062551.19519: *5* dw.set_icon_bar_orientation
     def set_icon_bar_orientation(self, c: Cmdr) -> None:
         """Set the orientation of the icon bar based on settings."""
+        ToolBarArea = Qt.ToolBarArea
         d = {
             'bottom': ToolBarArea.BottomToolBarArea,
             'left': ToolBarArea.LeftToolBarArea,
@@ -899,6 +865,7 @@ class DynamicWindow(QtWidgets.QMainWindow):
         c = self.leo_c
 
         # Create the log frame.
+        Policy = QtWidgets.QSizePolicy.Policy
         logFrame = self.createFrame(parent, 'logFrame', vPolicy=Policy.Minimum)
         innerFrame = self.createFrame(
             logFrame, 'logInnerFrame', hPolicy=Policy.Preferred, vPolicy=Policy.Expanding
@@ -953,7 +920,7 @@ class DynamicWindow(QtWidgets.QMainWindow):
     def createMainSplitter(self, parent: QWidget) -> QtWidgets.QSplitter:
         main_splitter = QtWidgets.QSplitter(parent)
         main_splitter.setObjectName('main_splitter')
-        main_splitter.setOrientation(Orientation.Vertical)
+        main_splitter.setOrientation(Qt.Orientation.Vertical)
         return main_splitter
 
     # @+node:ekr.20240729064421.1: *4* dw.createSecondarySplitter
@@ -966,6 +933,7 @@ class DynamicWindow(QtWidgets.QMainWindow):
     def createMiniBuffer(self, parent: QWidget) -> QWidget:
         """Create the widgets for Leo's minibuffer area."""
         # Create widgets.
+        Policy = QtWidgets.QSizePolicy.Policy
         frame = self.createFrame(
             parent, 'minibufferFrame', hPolicy=Policy.MinimumExpanding, vPolicy=Policy.Fixed
         )
@@ -1043,6 +1011,7 @@ class DynamicWindow(QtWidgets.QMainWindow):
     def createOutlinePane(self, parent: QWidget) -> QWidget:
         """Create the widgets and ivars for Leo's outline."""
         # Create widgets.
+        Policy = QtWidgets.QSizePolicy.Policy
         treeFrame = self.createFrame(parent, 'outlineFrame', vPolicy=Policy.Expanding)
         innerFrame = self.createFrame(treeFrame, 'outlineInnerFrame', hPolicy=Policy.Preferred)
         treeWidget = self.createTreeWidget(innerFrame, 'treeWidget')
@@ -1133,8 +1102,12 @@ class DynamicWindow(QtWidgets.QMainWindow):
 
     # @+node:ekr.20110605121601.18170: *4* dw.set_widget_size_policy
     def set_widget_size_policy(
-        self, widget: QWidget, kind1: Policy | None = None, kind2: Policy | None = None
+        self,
+        widget: QWidget,
+        kind1: QtWidgets.QSizePolicy.Policy | None = None,
+        kind2: QtWidgets.QSizePolicy.Policy | None = None,
     ) -> None:
+        Policy = QtWidgets.QSizePolicy.Policy
         if kind1 is None:
             kind1 = Policy.Ignored
         if kind2 is None:
@@ -1171,7 +1144,7 @@ class DynamicWindow(QtWidgets.QMainWindow):
         """
         # c = self.leo_c
         vert = orientation and orientation.lower().startswith('v')
-        h, v = Orientation.Horizontal, Orientation.Vertical
+        h, v = Qt.Orientation.Horizontal, Qt.Orientation.Vertical
         orientation1 = v if vert else h
         orientation2 = h if vert else v
         main_splitter.setOrientation(orientation1)
@@ -1569,7 +1542,7 @@ class LeoBaseTabWidget(QtWidgets.QTabWidget):
             global_point = self.mapToGlobal(point)
             menu.exec(global_point)  # ty: ignore[invalid-argument-type]
 
-        self.setContextMenuPolicy(ContextMenuPolicy.CustomContextMenu)
+        self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(tabContextMenu)
 
     # @+node:ekr.20180123082452.1: *3* qt_base_tab.new_outline
@@ -1712,14 +1685,15 @@ class LeoQtBody(leoFrame.LeoBody):
         top = c.frame.top
         if sw := getattr(top, 'stackedWidget', None):
             sw.setCurrentIndex(1)
-        if self.useScintilla and not Qsci:
-            g.trace('Can not import Qsci: ignoring @bool qt-use-scintilla')
-        if self.useScintilla and Qsci:
-            # A Qsci.QsciSintilla object.
-            # dw.createText sets self.scintilla_widget
-            self.widget = c.frame.top.scintilla_widget
-            self.wrapper = qt_text.QScintillaWrapper(self.widget, name='body', c=c)
-            self.colorizer = leoColorizer.QScintillaColorizer(c, self.widget)
+        if self.useScintilla:
+            if Qsci is None:
+                g.trace('Can not import Qsci: ignoring @bool qt-use-scintilla')
+            else:
+                # A Qsci.QsciSintilla object.
+                # dw.createText sets self.scintilla_widget
+                self.widget = c.frame.top.scintilla_widget
+                self.wrapper = qt_text.QScintillaWrapper(self.widget, name='body', c=c)
+                self.colorizer = leoColorizer.QScintillaColorizer(c, self.widget)
         else:
             self.widget = top.richTextEdit  # A LeoQTextBrowser
             self.wrapper = qt_text.QTextEditWrapper(widget=self.widget, name='body', c=c)
@@ -1733,7 +1707,7 @@ class LeoQtBody(leoFrame.LeoBody):
             return
         c = self.c
         w = c.frame.body.wrapper.widget
-        wrap = WrapMode.WrapAtWordBoundaryOrAnywhere
+        wrap = QtGui.QTextOption.WrapMode.WrapAtWordBoundaryOrAnywhere
         w.setWordWrapMode(wrap)
 
     def setWrap(self, p: Position) -> None:
@@ -1743,8 +1717,11 @@ class LeoQtBody(leoFrame.LeoBody):
         c = self.c
         w = c.frame.body.wrapper.widget
         wrap = c.getWrap(p)
-        policy = ScrollBarPolicy.ScrollBarAlwaysOff if wrap else ScrollBarPolicy.ScrollBarAsNeeded
+        policy = (
+            Qt.ScrollBarPolicy.ScrollBarAlwaysOff if wrap else Qt.ScrollBarPolicy.ScrollBarAsNeeded
+        )
         w.setHorizontalScrollBarPolicy(policy)
+        WrapMode = QtGui.QTextOption.WrapMode
         wrap_setting = WrapMode.WrapAtWordBoundaryOrAnywhere if wrap else WrapMode.NoWrap
         w.setWordWrapMode(wrap_setting)
 
@@ -2146,7 +2123,7 @@ class LeoQtFrame(leoFrame.LeoFrame):
             if g.unitTesting:
                 assert hasattr(w, 'setWindowState'), w
             else:
-                w.setWindowState(WindowState.WindowMinimized)
+                w.setWindowState(Qt.WindowState.WindowMinimized)
 
     # @+node:ekr.20110605121601.18307: *5* LeoQtFrame.toggleSplitDirection
     @frame_cmd('toggle-split-direction')
@@ -2159,10 +2136,10 @@ class LeoQtFrame(leoFrame.LeoFrame):
         splitter = gui.find_widget_by_name(c, 'main_splitter')
         splitter2 = gui.find_widget_by_name(c, 'secondary_splitter')
         for w in (splitter, splitter2):
-            if w.orientation() == Orientation.Vertical:
-                w.setOrientation(Orientation.Horizontal)
+            if w.orientation() == Qt.Orientation.Vertical:
+                w.setOrientation(Qt.Orientation.Horizontal)
             else:
-                w.setOrientation(Orientation.Vertical)
+                w.setOrientation(Qt.Orientation.Vertical)
 
     # @+node:ekr.20110605121601.18308: *5* LeoQtFrame.resizeToScreen
     @frame_cmd('resize-to-screen')
@@ -2177,7 +2154,7 @@ class LeoQtFrame(leoFrame.LeoFrame):
             if g.unitTesting:
                 assert hasattr(w, 'setWindowState'), w
             else:
-                w.setWindowState(WindowState.WindowMaximized)
+                w.setWindowState(Qt.WindowState.WindowMaximized)
 
     # @+node:ekr.20110605121601.18311: *3* LeoQtFrame: Qt bindings
     # @+node:ekr.20190611053431.1: *4* LeoQtFrame.bringToFront
@@ -2311,14 +2288,14 @@ class LeoQtLog(leoFrame.LeoLog):
         self.logWidget = self.contentsDict.get('Log')
         logWidget = self.logWidget
         assert logWidget
+        WrapMode = QtGui.QTextOption.WrapMode
         logWidget.setWordWrapMode(WrapMode.WordWrap if self.wrap else WrapMode.NoWrap)
         w.insertTab(0, logWidget, 'Log')  # Required.
 
         # set up links in log handling
+        Flag = Qt.TextInteractionFlag
         logWidget.setTextInteractionFlags(
-            TextInteractionFlag.LinksAccessibleByMouse
-            | TextInteractionFlag.TextEditable
-            | TextInteractionFlag.TextSelectableByMouse
+            Flag.LinksAccessibleByMouse | Flag.TextEditable | Flag.TextSelectableByMouse
         )
         logWidget.setOpenLinks(False)
         logWidget.setOpenExternalLinks(False)
@@ -2383,6 +2360,7 @@ class LeoQtLog(leoFrame.LeoLog):
             return
         style = font.style()
         style_s: str = ''
+        Style = QtGui.QFont.Style
         table1 = (
             (Style.StyleNormal, 'normal'),  # #2330.
             (Style.StyleItalic, 'italic'),
@@ -2394,6 +2372,7 @@ class LeoQtLog(leoFrame.LeoLog):
                 break
         weight: int = font.weight()
         weight_s: str = ''
+        Weight = QtGui.QFont.Weight
         table2 = (
             (Weight.Light,    'light'),  # #2330.
             (Weight.Normal,   'normal'),
@@ -2500,7 +2479,7 @@ class LeoQtLog(leoFrame.LeoLog):
         if nodeLink:
             link = urllib.parse.quote(nodeLink)
             s = f'<a href="{link}" title="{link}">{s}</a>'
-        w.moveCursor(MoveOperation.End)
+        w.moveCursor(QtGui.QTextCursor.MoveOperation.End)
         w.insertHtml(s)
         sb.setSliderPosition(0)  # Force the slider to the initial position.
 
@@ -2542,7 +2521,7 @@ class LeoQtLog(leoFrame.LeoLog):
         # Not needed!
         # contents = w.toHtml()
         # w.setHtml(contents + '\n')
-        w.moveCursor(MoveOperation.End)
+        w.moveCursor(QtGui.QTextCursor.MoveOperation.End)
         sb.setSliderPosition(pos)
         w.repaint()  # Slow, but essential.
 
@@ -2573,7 +2552,7 @@ class LeoQtLog(leoFrame.LeoLog):
         assert w
         sb = w.horizontalScrollBar()
         pos = sb.sliderPosition()
-        w.moveCursor(MoveOperation.End)
+        w.moveCursor(QtGui.QTextCursor.MoveOperation.End)
         sb.setSliderPosition(pos)
         w.repaint()  # Slow, but essential.
 
@@ -2607,6 +2586,7 @@ class LeoQtLog(leoFrame.LeoLog):
             contents = qt_text.QTextEditWrapper(widget=widget, name='log', c=c)
             # Inject an ivar into the QTextBrowser that points to the wrapper.
             widget.leo_log_wrapper = contents
+            WrapMode = QtGui.QTextOption.WrapMode
             widget.setWordWrapMode(WrapMode.WordWrap if self.wrap else WrapMode.NoWrap)
             widget.setReadOnly(False)  # Allow edits.
             self.logDict[tabName] = widget
@@ -3068,8 +3048,8 @@ class LeoQTreeWidget(QtWidgets.QTreeWidget):
             return
         try:
             mods = ev.modifiers()
-            self.was_alt_drag = bool(mods & KeyboardModifier.AltModifier)
-            self.was_control_drag = bool(mods & KeyboardModifier.ControlModifier)
+            self.was_alt_drag = bool(mods & Qt.KeyboardModifier.AltModifier)
+            self.was_control_drag = bool(mods & Qt.KeyboardModifier.ControlModifier)
         except Exception:  # Defensive.
             g.es_exception()
             return
@@ -3086,7 +3066,7 @@ class LeoQTreeWidget(QtWidgets.QTreeWidget):
             while p.hasNext():
                 p.moveToNext()
         formats = set(str(f) for f in md.formats())
-        ev.setDropAction(DropAction.IgnoreAction)
+        ev.setDropAction(Qt.DropAction.IgnoreAction)
         ev.accept()
         if g.doHook("outlinedrop", c=c, p=p, dropevent=ev, formats=formats):
             return  # A plugin handled the drop.
@@ -3630,7 +3610,7 @@ class LeoQtTreeTab:
                 self.leo_tt = tt
                 super().__init__()
                 # Fix #458: Chapters drop-down list is not automatically resized.
-                self.setSizeAdjustPolicy(SizeAdjustPolicy.AdjustToContents)
+                self.setSizeAdjustPolicy(QtWidgets.QComboBox.SizeAdjustPolicy.AdjustToContents)
 
             def focusInEvent(self, event: QFocusEvent) -> None:
                 self.leo_tt.setNames()
@@ -3741,7 +3721,7 @@ class QtIconBarClass:
         self.c = c
         self.parentFrame = parentFrame
         # Status ivars.
-        self.actions: list[QAction] = []
+        self.actions: list[QtGui.QAction] = []
         self.chapterController = None
         self.toolbar = self
         self.w = c.frame.top.iconBar  # A QToolBar.
@@ -3769,7 +3749,7 @@ class QtIconBarClass:
         pass
 
     # @+node:ekr.20110605121601.18265: *3* QtIconBar.add
-    def add(self, *args: Any, **keys: Any) -> QAction | None:
+    def add(self, *args: Any, **keys: Any) -> QtGui.QAction | None:
         """Add a button to the icon bar."""
         c = self.c
         assert self.w
@@ -3810,12 +3790,12 @@ class QtIconBarClass:
             button_name = 'unnamed'
         button_name = button_name + '-button'
         b.setObjectName(button_name)
-        b.setContextMenuPolicy(ContextMenuPolicy.ActionsContextMenu)
+        b.setContextMenuPolicy(Qt.ContextMenuPolicy.ActionsContextMenu)
 
         def delete_callback(checked: str, action: Any = action) -> None:
             self.w.removeAction(action)
 
-        b.leo_removeAction = rb = QAction('Remove Button', b)
+        b.leo_removeAction = rb = QtGui.QAction('Remove Button', b)
         b.addAction(rb)
         rb.triggered.connect(delete_callback)
         if command is not None:
@@ -3924,7 +3904,7 @@ class QtIconBarClass:
         ) -> None:
             self.goto_command(controller, gnx)
 
-        b.goto_script = gts = QAction('Goto Script', b)
+        b.goto_script = gts = QtGui.QAction('Goto Script', b)
         b.addAction(gts)
         gts.triggered.connect(goto_callback)
         rclicks = build_rclick_tree(command_p, top_level=True)
@@ -3946,7 +3926,7 @@ class QtIconBarClass:
             button = action_container
         for rc in rclicks:
             headline = rc.position.h[8:].strip()
-            act = QAction(headline, action_container)
+            act = QtGui.QAction(headline, action_container)
             if '---' in headline and headline.strip().strip('-') == '':
                 act.setSeparator(True)
             elif rc.position.b.strip():
@@ -3976,7 +3956,7 @@ class QtIconBarClass:
             else:
                 action_container.addAction(act)
         if top_level and rclicks:
-            act = QAction('---', action_container)
+            act = QtGui.QAction('---', action_container)
             act.setSeparator(True)
             action_container.insertAction(action_container.actions()[top_offset], act)
             action_container.setText(
@@ -4031,14 +4011,14 @@ class QtMenuWrapper(LeoQtMenu, QtWidgets.QMenu):  # ty-pe:ignore[misc,override]
                 self.leo_update_menu_label(action, commandName)
 
     # @+node:ekr.20120120095156.10261: *4* QtMenuWrapper.leo_enable_menu_item
-    def leo_enable_menu_item(self, action: QAction, commandName: str) -> None:
+    def leo_enable_menu_item(self, action: QtGui.QAction, commandName: str) -> None:
         func = self.c.frame.menu.enable_dict.get(commandName)
         if action and func:
             val = func()
             action.setEnabled(bool(val))
 
     # @+node:ekr.20120124115444.10190: *4* QtMenuWrapper.leo_update_menu_label
-    def leo_update_menu_label(self, action: QAction, commandName: str) -> None:
+    def leo_update_menu_label(self, action: QtGui.QAction, commandName: str) -> None:
         c = self.c
         if action and commandName == 'mark':
             action.setText('UnMark' if c.p.isMarked() else 'Mark')
@@ -4046,7 +4026,7 @@ class QtMenuWrapper(LeoQtMenu, QtWidgets.QMenu):  # ty-pe:ignore[misc,override]
             self.leo_update_shortcut(action, commandName)
 
     # @+node:ekr.20120120095156.10260: *4* QtMenuWrapper.leo_update_shortcut
-    def leo_update_shortcut(self, action: QAction, commandName: str) -> None:
+    def leo_update_shortcut(self, action: QtGui.QAction, commandName: str) -> None:
         c = self.c
         k = c.k
         if action:
@@ -4106,7 +4086,7 @@ class QtStatusLineClass:
             w = [w1, w2][n]
             policy = w.sizePolicy()
             policy.setHorizontalStretch(i)
-            policy.setHorizontalPolicy(Policy.Minimum)
+            policy.setHorizontalPolicy(QtWidgets.QSizePolicy.Policy.Minimum)
             w.setSizePolicy(policy)
         splitter.addWidget(w1)
         splitter.addWidget(w2)
@@ -4286,7 +4266,7 @@ class QtTabBarWrapper(QtWidgets.QTabBar):
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:
         # middle click close on tabs -- JMP 20140505
         # closes Launchpad bug: https://bugs.launchpad.net/leo-editor/+bug/1183528
-        if event.button() == MouseButton.MiddleButton:
+        if event.button() == Qt.MouseButton.MiddleButton:
             self.tabCloseRequested.emit(self.tabAt(event.pos()))
         QtWidgets.QTabBar.mouseReleaseEvent(self, event)
 

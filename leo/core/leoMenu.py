@@ -148,7 +148,7 @@ class LeoMenu:
         aList = c.config.getMenusList()
         if aList:
             self.createMenusFromConfigList(aList)
-        else:
+        elif not g.unitTesting:
             g.es_print('No @menu setting found')
 
     # @+node:ekr.20070926135612: *5* LeoMenu.createMenusFromConfigList & helpers

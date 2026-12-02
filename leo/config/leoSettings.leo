@@ -87,6 +87,7 @@
 <v t="ekr.20261103061256.1"><vh>Retired settings</vh>
 <v t="tbnorth.20160414102131.1"><vh>@@@bool drag-alt-drag-expands = True</vh></v>
 <v t="tbrown.20130813134319.7224"><vh>@@@bool richtext-cke-autosave = False</vh></v>
+<v t="ekr.20220524035531.1"><vh>@@@int rguide-col = 80</vh></v>
 <v t="ekr.20050126083026"><vh>@@@string undo-granularity = None</vh></v>
 </v>
 <v t="ekr.20200226104131.1"><vh>Future settings</vh>
@@ -2033,7 +2034,6 @@
 <v t="ekr.20150322061147.1"><vh>@int qt-cursor-width = 1</vh></v>
 <v t="ekr.20081020075840.10"><vh>@int qt-scintilla-zoom-in = 0</vh></v>
 <v t="ekr.20100507153425.8304"><vh>@string qt-toolbar-location=top</vh></v>
-<v t="ekr.20220524035531.1"><vh>@int rguide-col = 80</vh></v>
 </v>
 <v t="ekr.20051025084017"><vh>Spell checking</vh>
 <v t="ekr.20100904095239.8440"><vh>@string enchant-language = en-US</vh></v>
