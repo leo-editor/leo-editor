@@ -96,6 +96,7 @@ class LeoQtTree(leoFrame.LeoTree):
         tw.itemCollapsed.connect(self.onItemCollapsed)
         tw.itemExpanded.connect(self.onItemExpanded)
         tw.customContextMenuRequested.connect(self.onContextMenu)
+        tw.setSelectionMode(tw.SelectionMode.SingleSelection)
         # tw.onItemChanged.connect(self.onItemChanged)
         g.app.gui.setFilter(c, tw, self, tag='tree')
         # 2010/01/24: Do not set this here.
