@@ -14,12 +14,27 @@ This plugin adds the qt_layout menu (and submenus) to the Plugins menu
 # @+node:tom.20240923194438.2: ** << qt_layout: imports & annotations >>
 from __future__ import annotations
 
+### print(__file__)  ###
+
 import textwrap
 from collections import OrderedDict
 from collections.abc import Callable
 from typing import Any, TYPE_CHECKING
 from leo.core.leoQt import QtWidgets, Orientation
 from leo.core import leoGlobals as g
+
+### These early imports probably create circular dependencies.
+# try:
+#     from leo.plugins import viewrendered
+# except Exception as e:
+#     g.print_unique_message(f"qt_layout.py: can not import viewrendered plugin: {e}")
+#     g.es_exception()
+#     vr = None
+# try:
+#     from leo.plugins import viewrendered3
+# except Exception as e:
+#     g.print_unique_message(f"qt_layout.py: can not import viewrendered3 plugin: {e}")
+#     viewrendered3 = None
 
 QSplitter = QtWidgets.QSplitter
 QWidget = QtWidgets.QWidget
@@ -692,123 +707,147 @@ class LayoutCacheWidget(QWidget):
 
     # @+node:tom.20240923194438.6: *4* LCW.restoreFromLayout
     def restoreFromLayout(self, layout: dict | None = None) -> None:
+
+        # Import here to avoid circular imports.
+        try:
+            from leo.plugins import viewrendered3
+
+            has_vr3 = True
+        except Exception as e:
+            g.print_unique_message(f"qt_layout.py: can not import viewrendered3 plugin: {e}")
+            viewrendered3 = None
+            has_vr3 = True
+
         self.layout_dict = layout
         if layout is None:
             layout = FALLBACK_LAYOUT
-        # @+<< initialize data structures >>
-        # @+node:tom.20240923194438.7: *5* << initialize data structures >> restoreFromLayout
-        ORIENTATIONS = layout['ORIENTATIONS']
+        try:
+            # @+<< initialize data structures >>
+            # @+node:tom.20240923194438.7: *5* << initialize data structures >> restoreFromLayout
+            ORIENTATIONS = layout['ORIENTATIONS']
 
-        if has_vr3 := is_module_loaded(VR3_MODULE_NAME):
-            if (vr3 := self.find_widget('viewrendered3_pane')) is None:
-                import leo.plugins.viewrendered3 as vr3_mod
+            # if has_vr3 := is_module_loaded(VR3_MODULE_NAME):
+            #     if (vr3 := self.find_widget('viewrendered3_pane')) is None:
+            #         import leo.plugins.viewrendered3 as vr3_mod
 
-                vr3 = vr3_mod.getVr3({'c': self.c})
-            vr3.setParent(self)
+            #         vr3 = vr3_mod.getVr3({'c': self.c})
+            #     vr3.setParent(self)
 
-        # A layout might want to use VR3 if it is present, else VR.
-        # This is indicated by using the name VRX_PLACEHOLDER_NAME in the layout.
-        # In building the SPLITTER dict we replace the placeholder
-        # by VR3_OBJ_NAME if it exists, otherwise VR_OBJ_NAME.
-        SPLITTERS: dict[str, Any] = dict()
-        for k, v in layout['SPLITTERS'].items():
-            if k == VRX_PLACEHOLDER_NAME:
-                k = VR3_OBJ_NAME if has_vr3 else VR_OBJ_NAME
-            SPLITTERS[k] = v
-
-        # Make unknown splitters.
-        # If a splitter name is not known or does not exist, create one
-        # and add it to self.created_splitter_dict.
-        splitter: Any
-        for _, name in SPLITTERS.items():
-            splitter = self.find_splitter_by_name(name)
-            if splitter is None:
-                splitter = QSplitter(self)
-                splitter.setObjectName(name)
-                self.created_splitter_dict[name] = splitter
-
-        SPLITTER_DICT: dict[str, QSplitter] = OrderedDict()
-        for name in ORIENTATIONS:
-            splitter = self.find_splitter_by_name(name)
-            if splitter is not None and SPLITTER_DICT.get(name, None) is None:
-                SPLITTER_DICT[name] = splitter
-        # @-<< initialize data structures >>
-        # @+<< rehome body editor >>
-        # @+node:tom.20240923194438.8: *5* << rehome body editor >> restoreFromLayout
-        # In case the editor has been moved to e.g. a QTabWidget,
-        # Move it back to its standard place.
-
-        bsw: QWidget = self.find_widget('bodyStackedWidget')
-        editor: QWidget = self.find_widget('bodyPage2')
-        if bsw.indexOf(editor) == -1:
-            bsw.insertWidget(0, editor)
-        bsw.setCurrentIndex(0)
-        # @-<< rehome body editor >>
-        # @+<< clean up splitters >>
-        # @+node:tom.20240923194438.9: *5* << clean up splitters >> restoreFromLayout
-        # Remove extra (no longer wanted) widgets to the cache.
-        # Then insert the required widgets into their home splitters
-
-        # ESSENTIALS: {'outlineFrame':'secondary_splitter',...}
-        # SPLITTERS: {'main_splitter':ms, ...}
-
-        # Cache widgets we don't want
-        desired_widget_names = list(SPLITTERS.keys())
-        cache_list = []
-        for splitter in SPLITTER_DICT.values():
-            for i in range(splitter.count()):
-                widget = splitter.widget(i)
+            if has_vr3:
                 try:
-                    objname = widget.objectName()
-                # Probably can't happen but just in case
+                    vr3 = viewrendered3.getVr3({'c': self.c})
+                    vr3.setParent(self)
                 except Exception:
-                    objname = ''
-                    continue
-                if objname and objname not in desired_widget_names:
-                    cache_list.append(widget)
+                    vr3 = None
+                    has_vr3 = False
+                    g.es_exception()  ### Very weird.
 
-        for widget in cache_list:
-            if widget not in self.children():
-                widget.setParent(self)
+            # A layout might want to use VR3 if it is present, else VR.
+            # This is indicated by using the name VRX_PLACEHOLDER_NAME in the layout.
+            # In building the SPLITTER dict we replace the placeholder
+            # by VR3_OBJ_NAME if it exists, otherwise VR_OBJ_NAME.
+            SPLITTERS: dict[str, Any] = dict()
+            for k, v in layout['SPLITTERS'].items():
+                if k == VRX_PLACEHOLDER_NAME:
+                    k = VR3_OBJ_NAME if has_vr3 else VR_OBJ_NAME
+                SPLITTERS[k] = v
 
-        for splitter in self.created_splitter_dict.values():
-            if splitter not in self.children():
-                splitter.setParent(self)
-        # @-<< clean up splitters >>
-        # @+<< set default orientations >>
-        # @+node:tom.20240923194438.11: *5* << set default orientations >> restoreFromLayout
-        # SPLITTER_DICT: {'main_splitter':ms, ...}
-        # DEFAULT_ORIENTATIONS:
-        # {'main_splitter':Orientation.Horizontal...}
+            # Make unknown splitters.
+            # If a splitter name is not known or does not exist, create one
+            # and add it to self.created_splitter_dict.
+            splitter: Any
+            for _, name in SPLITTERS.items():
+                splitter = self.find_splitter_by_name(name)
+                if splitter is None:
+                    splitter = QSplitter(self)
+                    splitter.setObjectName(name)
+                    self.created_splitter_dict[name] = splitter
 
-        for splitter_name, splitter in SPLITTER_DICT.items():
-            orientation = ORIENTATIONS[splitter_name]
-            splitter.setOrientation(orientation)
-        # @-<< set default orientations >>
-        # @+<< move widgets to targets >>
-        # @+node:tom.20240923194438.10: *5* << move widgets to targets >> restoreFromLayout
-        # Move all desired widgets into their home splitters
-        # SPLITTERS is an OrderedDict so the widgets will
-        # be inserted in the right order.
+            SPLITTER_DICT: dict[str, QSplitter] = OrderedDict()
+            for name in ORIENTATIONS:
+                splitter = self.find_splitter_by_name(name)
+                if splitter is not None and SPLITTER_DICT.get(name, None) is None:
+                    SPLITTER_DICT[name] = splitter
+            # @-<< initialize data structures >>
+            # @+<< rehome body editor >>
+            # @+node:tom.20240923194438.8: *5* << rehome body editor >> restoreFromLayout
+            # In case the editor has been moved to e.g. a QTabWidget,
+            # Move it back to its standard place.
 
-        splitter_index: dict = {}
-        for name, target in SPLITTERS.items():
-            widget = self.find_widget(name)
-            if widget is None:
-                widget = self.created_splitter_dict.get(name, None)
-            dest = SPLITTER_DICT.get(target, None)
+            bsw: QWidget = self.find_widget('bodyStackedWidget')
+            editor: QWidget = self.find_widget('bodyPage2')
+            if bsw.indexOf(editor) == -1:
+                bsw.insertWidget(0, editor)
+            bsw.setCurrentIndex(0)
+            # @-<< rehome body editor >>
+            # @+<< clean up splitters >>
+            # @+node:tom.20240923194438.9: *5* << clean up splitters >> restoreFromLayout
+            # Remove extra (no longer wanted) widgets to the cache.
+            # Then insert the required widgets into their home splitters
 
-            if widget is not None and dest is not None:
-                i = splitter_index[dest] = splitter_index.get(dest, -1) + 1
-                if dest is not None:
-                    dest.insertWidget(i, widget)
-        # @-<< move widgets to targets >>
-        # @+<< resize splitters >>
-        # @+node:tom.20240923194438.12: *5* << resize splitters >> restoreFromLayout
-        for splt in SPLITTER_DICT.values():
-            g.app.gui.equalize_splitter(splt)
-        # @-<< resize splitters >>
-        editor.show()
+            # ESSENTIALS: {'outlineFrame':'secondary_splitter',...}
+            # SPLITTERS: {'main_splitter':ms, ...}
+
+            # Cache widgets we don't want
+            desired_widget_names = list(SPLITTERS.keys())
+            cache_list = []
+            for splitter in SPLITTER_DICT.values():
+                for i in range(splitter.count()):
+                    widget = splitter.widget(i)
+                    try:
+                        objname = widget.objectName()
+                    # Probably can't happen but just in case
+                    except Exception:
+                        objname = ''
+                        continue
+                    if objname and objname not in desired_widget_names:
+                        cache_list.append(widget)
+
+            for widget in cache_list:
+                if widget not in self.children():
+                    widget.setParent(self)
+
+            for splitter in self.created_splitter_dict.values():
+                if splitter not in self.children():
+                    splitter.setParent(self)
+            # @-<< clean up splitters >>
+            # @+<< set default orientations >>
+            # @+node:tom.20240923194438.11: *5* << set default orientations >> restoreFromLayout
+            # SPLITTER_DICT: {'main_splitter':ms, ...}
+            # DEFAULT_ORIENTATIONS:
+            # {'main_splitter':Orientation.Horizontal...}
+
+            for splitter_name, splitter in SPLITTER_DICT.items():
+                orientation = ORIENTATIONS[splitter_name]
+                splitter.setOrientation(orientation)
+            # @-<< set default orientations >>
+            # @+<< move widgets to targets >>
+            # @+node:tom.20240923194438.10: *5* << move widgets to targets >> restoreFromLayout
+            # Move all desired widgets into their home splitters
+            # SPLITTERS is an OrderedDict so the widgets will
+            # be inserted in the right order.
+
+            splitter_index: dict = {}
+            for name, target in SPLITTERS.items():
+                widget = self.find_widget(name)
+                if widget is None:
+                    widget = self.created_splitter_dict.get(name, None)
+                dest = SPLITTER_DICT.get(target, None)
+
+                if widget is not None and dest is not None:
+                    i = splitter_index[dest] = splitter_index.get(dest, -1) + 1
+                    if dest is not None:
+                        dest.insertWidget(i, widget)
+            # @-<< move widgets to targets >>
+            # @+<< resize splitters >>
+            # @+node:tom.20240923194438.12: *5* << resize splitters >> restoreFromLayout
+            for splt in SPLITTER_DICT.values():
+                g.app.gui.equalize_splitter(splt)
+            # @-<< resize splitters >>
+            editor.show()
+        except Exception as e:
+            g.print_unique_message(f"Exception in LCW.restoreFromLayout: {repr(e)}")
+            g.es_exception()
 
     # @-others
 

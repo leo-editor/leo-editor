@@ -2,12 +2,10 @@
 # @+node:TomP.20191215195433.1: * @file ../plugins/viewrendered3.py
 # @@tabwidth -4
 # @@language python
+
+# @+<< vr3: docstring >>
+# @+node:TomP.20191215195433.2: ** << vr3: docstring >>
 r"""
-# @+<< vr3 docstring >>
-# @+node:TomP.20191215195433.2: ** << vr3 docstring >>
-# @@language rest
-# @@nocolor
-# @@pagewidth 65
 
 Creates a window for live rendering of reSTructuredText, Markdown
 and Asciidoc text, images, movies, sounds, rst, html, etc.
@@ -1000,12 +998,15 @@ Enhancements to the RsT stylesheets were adapted from Peter Mills' stylesheet.
 
 # @-others
 
-# @-<< vr3 docstring >>
 """
 
-# @+<< imports >>
-# @+node:TomP.20191215195433.4: ** << imports >>
-#
+# @-<< vr3: docstring >>
+# @+<< vr3: imports >>
+# @+node:TomP.20191215195433.4: ** << vr3: imports >>
+from __future__ import annotations
+
+### print(__file__)
+
 # Stdlib...
 from configparser import ConfigParser
 from contextlib import redirect_stdout
@@ -1031,7 +1032,7 @@ import webbrowser
 
 # Leo imports...
 import leo.core.leoGlobals as g
-from leo.core.leoApp import LoadManager as LM
+### from leo.core.leoApp import LoadManager as LM
 
 # 1946
 g.assertUi('qt')  # May raise g.UiTypeException, caught by the plugins manager.
@@ -1139,9 +1140,9 @@ except ImportError:
     pygments = None
     g.missing('pygments', tag='viewrendered3.py')
 # @-<< Optional imports >>
-# @-<< imports >>
-# @+<< declarations >>
-# @+node:tom.20240520232254.1: ** << declarations >>
+# @-<< vr3: imports >>
+# @+<< vr3: declarations >>
+# @+node:tom.20240520232254.1: ** << vr3: declarations >>
 C = 'c'
 VR3_NS_ID = '_leo_viewrendered3'
 VR3_DEF_LAYOUT = 'viewrendered3_default_layouts'
@@ -1318,7 +1319,7 @@ latex_template = f'''\
 '''
 # @-<< define html templates >>
 
-# @-<< declarations >>
+# @-<< vr3: declarations >>
 
 trace = False  # This global trace is convenient.
 
@@ -1558,7 +1559,7 @@ pandoc_exec = find_exe('pandoc') or None
 # @+node:TomP.20210218231600.1: ** Find executables in VR3_CONFIG_FILE
 # @@language python
 # Get paths for executables from the VR3_CONFIG_FILE file
-lm = LM()
+### lm = LM()
 leodir = os.path.abspath(g.app.homeLeoDir)
 
 inifile = os.path.join(leodir, VR3_DIR, VR3_CONFIG_FILE)
