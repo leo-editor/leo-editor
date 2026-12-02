@@ -24,7 +24,7 @@ Codebase changes
   to Rust-based checkers (ruff format, ruff lint, ty).
   These changes affected annotations and suppressions throughout Leo's code base.
 
-- Drop support for Python 3.10. Add support for Python 3.14.
+- Drop support for Python 3.10. Add support for Python 3.15.
 
 - The usual bug fixes.
 

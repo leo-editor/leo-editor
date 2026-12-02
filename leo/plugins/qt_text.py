@@ -651,13 +651,16 @@ class LeoQTextBrowser(QtWidgets.QTextBrowser):
 
         # @+node:ekr.20110605121601.18013: *5* LeoQListWidget.keyPressEvent
         def keyPressEvent(self, event: QKeyEvent) -> None:
-            """Handle a key event from QListWidget."""
+            """
+            Handle a key event from QListWidget, used only in completer popups.
+            """
+            # Neither the QKeyEvent nor g.app.gui.get_focus indicate the previously-active
+            # pane, so this kind of completion will only work in body text.
             c = self.leo_c
-            w = event.w if event else c.frame.body.wrapper  # Valid in headlines.
+            w = c.frame.body.wrapper
             key = event.key()
             if event.modifiers() != KeyboardModifier.NoModifier and not event.text():
-                # A modifier key on it's own.
-                pass
+                pass  # A modifier key on it's own.
             elif key in (Key.Key_Up, Key.Key_Down):
                 QtWidgets.QListWidget.keyPressEvent(self, event)
             elif key == Key.Key_Tab:
