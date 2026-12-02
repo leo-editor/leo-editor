@@ -830,17 +830,19 @@ class TestUndo(LeoUnitTest):
                 assert clone.v == v
                 clone.setMarked()  # For coverage testing.
 
+        c.redraw_count = 0  # Required.
+
         test()
 
         n = 1
-        for _i in range(3):
-            assert c.redraw_count == n, f"1: {c.redraw_count=}"
+        for i in range(3):
+            assert c.redraw_count == n, f"1: {i=} {c.redraw_count=}"
             assert len(u.beads) == 1
             assert p.b == 'after'
             assert c.p.isCloned()
             u.undo()
             n += 1
-            assert c.redraw_count == n, f"2: {c.redraw_count=}"
+            assert c.redraw_count == n, f"2: {i=} {c.redraw_count=}"
             assert len(u.beads) == 1
             assert p.b == 'before'
             assert not c.p.isCloned()
