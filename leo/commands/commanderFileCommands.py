@@ -145,7 +145,7 @@ def forceRestartLeo(self: Self, event: LeoKeyEvent | None = None) -> None:
     if verbose:
         print(args_s)
     print('')
-    subprocess.run(args)  # pylint: disable=subprocess-run-check
+    subprocess.run(args)
 
 
 # @+node:ekr.20261003164719.1: ** c_file.restartLeo
@@ -220,7 +220,7 @@ def restartLeo(self: Self, event: LeoKeyEvent | None = None) -> None:
     if verbose:
         print(args_s)
     print('')
-    subprocess.run(args)  # pylint: disable=subprocess-run-check
+    subprocess.run(args)
 
 
 # @+node:ekr.20031218072017.2820: ** c_file.top level
@@ -353,7 +353,7 @@ def import_txt_file(self: Self, fn: str) -> None:
         p.h = f"@edit {c.relativeDirectory(fn)}"
         s, e = g.readFileIntoString(fn, kind='@edit')
         p.b = s or ''
-        u.redraw(p)
+        c.p = p
 
 
 # @+node:ekr.20031218072017.1623: *3* c_file.new
@@ -446,15 +446,18 @@ def refreshFromDisk(
     self: Self,
     p: Position | None = None,
     event: LeoKeyEvent | None = None,
+    *,
+    redraw_flag: bool = True,
     silent: bool = True,  # Not used.
 ) -> None:
     """
     Refresh an @<file> node from disk.
 
-    This command is not undoable.
+    This command is not undoable directly, but callers may make (parts of it) undoable.
     """
     c = self
     at = c.atFileCommands
+    u = c.undoer  # PR #5025
     if not p:
         p = c.p
 
@@ -490,10 +493,11 @@ def refreshFromDisk(
     at.changed_roots = []
     c.fileCommands.handleNodeConflicts()
     c.setChanged()
-    # We may be coming from idle_check_commander and not already have p selected,
-    # if the selected position was inside the expanded & refreshed outline, it may not be valid.
-    c.redraw(update_p)  # Select a valid update_p position or p
-    c.undoer.clearAndWarn('refresh-from-disk')
+    # Select a valid position!
+    c.p = update_p if c.positionExists(update_p) else c.rootPosition()
+    if redraw_flag:
+        c.redraw(update_p)
+    u.clearAndWarn('refresh-from-disk')
 
 
 # @+node:ekr.20210610083257.1: *3* c_file.pwd
@@ -852,7 +856,9 @@ def flattenOutlineToNode(self: Self, event: LeoKeyEvent | None = None) -> None:
     Append the body text of all descendants of the selected node to the
     body text of a new (last) top-level node.
     """
-    c, root, u = self, self.p, self.undoer
+    c = self
+    root = c.p
+    u = c.undoer
     if not root.hasChildren():
         return
     with u.change_outline('flatten-outline-to-node'):
@@ -864,7 +870,7 @@ def flattenOutlineToNode(self: Self, event: LeoKeyEvent | None = None) -> None:
         p = c.lastTopLevel().insertAfter()
         p.h = f"Flattened {root.h}"
         p.b = ''.join(aList).strip() + '\n'
-        u.redraw(p)
+        c.p = p
 
 
 # @+node:ekr.20031218072017.2857: *3* c_file.outlineToCWEB
@@ -979,7 +985,8 @@ def readAtFileNodes(self: Self, event: LeoKeyEvent | None = None) -> None:
 
     This command is not undoable.
     """
-    c, p = self, self.p
+    c = self
+    p = c.p
     c.endEditing()
     c.atFileCommands.readAllSelected(p)
 
@@ -997,7 +1004,8 @@ def readAtShadowNodes(self: Self, event: LeoKeyEvent | None = None) -> None:
 
     This command is not undoable.
     """
-    c, p = self, self.p
+    c = self
+    p = c.p
     c.endEditing()
     c.init_error_dialogs()
     c.atFileCommands.readAtShadowNodes(p)
@@ -1012,6 +1020,7 @@ def readFileIntoNode(self: Self, event: LeoKeyEvent | None = None) -> None:
     """Read a file into a single node."""
     c = self
     u = c.undoer
+    w = c.frame.body.wrapper
     c.endEditing()
     filetypes = [
         ("All files", "*"),
@@ -1028,13 +1037,12 @@ def readFileIntoNode(self: Self, event: LeoKeyEvent | None = None) -> None:
         return
     g.chdir(fileName)
     s = '@nocolor\n' + s
-    w = c.frame.body.wrapper
     with u.change_outline('read-file-into-node'):
         p = c.p.insertAfter()
         p.setHeadString('@read-file-into-node ' + fileName)
-        p.setBodyString(s)
+        p.b = s
         w.setAllText(s)
-        u.redraw(p)
+        c.p = p
 
 
 # @+node:ekr.20070915142635: *3* c_file.writeFileFromNode
@@ -1044,7 +1052,8 @@ def writeFileFromNode(self: Self, event: LeoKeyEvent | None = None) -> None:
     If node starts with @read-file-into-node, use the full path name in the headline.
     Otherwise, prompt for a file name.
     """
-    c, p = self, self.p
+    c = self
+    p = c.p
     c.endEditing()
     h = p.h.rstrip()
     s = p.b
@@ -1084,7 +1093,8 @@ def writeFileFromSubtree(self: Self, event: LeoKeyEvent | None = None) -> None:
     If node starts with @read-file-into-node, use the full path name in the headline.
     Otherwise, prompt for a file name.
     """
-    c, p = self, self.p
+    c = self
+    p = c.p
     c.endEditing()
     h = p.h.rstrip()
     s = ''

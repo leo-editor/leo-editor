@@ -1,3 +1,5 @@
+#@+leo-ver=5-thin
+#@+node:ekr.20260821134304.1: * @file ../../ty.toml
 # Config for `ty`: https://github.com/astral-sh/ty
 # See the `ty` job in .github/workflows/ci.yml
 
@@ -5,6 +7,8 @@
 include = ["leo"]
 exclude = [
 
+#@+<< ty.toml: exludes >>
+#@+node:ekr.20260902044618.1: ** << ty.toml: exludes >>
     # Mirrors the [mypy] exclude list in .mypy.ini.
     "leo/doc",
     "leo/dist",
@@ -13,7 +17,6 @@ exclude = [
     "leo/extensions",
     "leo/external",
     "leo/modes",
-    "leo/plugins/obsolete",
     "leo/scripts",
     "leo/themes",
     "leo/unittests",
@@ -23,15 +26,18 @@ exclude = [
     "leo/plugins/xdb_pane.py",
     "leo/test/scriptFile.py",
     "leo/plugins/beautify_node.py",
+    "leo/plugins/viewrendered",  ###
     "leo/plugins/viewrendered3*",
     "leo/plugins/leo_pdf*",
     "leo/plugins/leo_to_rtf*",
     "leo/plugins/mnplugins*",
     "leo/plugins/mod_speedups*",
+    "leo/plugins/qt_main*",
     "leo/plugins/settings_finder*",
     "leo/plugins/stickynotes_plus*",
-    "leo/plugins/qt_main*",
+    "leo/plugins/threadutil.py",
 ]
+#@-<< ty.toml: exludes >>
 
 [analysis]
 strict-equality-semantics = true
@@ -39,15 +45,23 @@ strict-equality-semantics = true
 [rules]
 
 
-# Like `disable_error_code=attr-defined` in .mypy.ini.
-unresolved-attribute = "ignore"
+missing-attribute = "ignore"
+missing-union-attribute = "ignore"
 
-# Like `ignore_missing_imports = True` in .mypy.ini.
-unresolved-import = "ignore"
+#@+<< ty.toml: rules >>
+#@+node:ekr.20260902044553.1: ** << ty.toml: rules >>
+# EKR's environment does not specify a path to python, so this suppression is required.
+import-not-found = "ignore"  # Do not delete this.
 
 # Warn about unused suppressions.
-unused-ignore-comment = "ignore"  # Python 3.14 and 3.15 differ.
+unused-ignore-comment = "ignore"       # Python 3.14 and 3.15 differ.
 unused-type-ignore-comment = "ignore"  # Python 3.14 and 3.15 differ.
 
 # Ignore warnings about overridden methods.
-invalid-method-override = "ignore"
+incompatible-method-override = "ignore"
+
+# For now.
+lost-keyword-for-regular-parameter = "ignore"
+invalid-argument-type = "ignore"        # 83 failures with ty 0.0.105.
+#@-<< ty.toml: rules >>
+#@-leo

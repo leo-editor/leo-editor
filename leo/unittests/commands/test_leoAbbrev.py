@@ -2,19 +2,17 @@
 # @+node:ekr.20260512145309.1: * @file ../unittests/commands/test_leoAbbrev.py
 """Tests of leoAbbrev.py"""
 
-# pylint: disable=no-member
 from __future__ import annotations
 import re
 import time
 from typing import TYPE_CHECKING
-from leo.core import leoGlobals as g
+
+# from leo.core import leoGlobals as g
 from leo.core.leoGui import LeoKeyEvent, StringFindTabManager
 from leo.core.leoTest2 import LeoUnitTest
 
 if TYPE_CHECKING:
     from leo.plugins.qt_text import QTextMixin
-
-assert g
 
 
 # @+others
@@ -57,7 +55,8 @@ class TestAbbrev(LeoUnitTest):
                 contents = definition[:i]
                 expected = definition[i + 2 :]
                 p.b = contents
-                w.setInsertPoint(len(contents), contents)
+                w.setAllText(contents)
+                w.setInsertPoint(len(contents))
                 event = LeoKeyEvent(c, char=';', binding=';', w=w)
                 x.expandAbbrev(event=event, stroke=None)
                 test('body', p.b, expected)
@@ -72,7 +71,8 @@ class TestAbbrev(LeoUnitTest):
                 contents = definition[:i]
                 expected = definition[i + 2 :]
                 p.h = contents
-                w.setInsertPoint(len(contents), contents)
+                w.setAllText(contents)
+                w.setInsertPoint(len(contents))
                 event = LeoKeyEvent(c, char=';', binding=';', w=w)
                 x.expandAbbrev(event=event, stroke=None)
                 test('head', w.getAllText(), expected)
@@ -131,7 +131,8 @@ class TestAbbrev(LeoUnitTest):
                 contents = definition[:i]
                 expected = definition[i + 2 :]
                 p.b = contents
-                w.setInsertPoint(len(contents), contents)
+                w.setAllText(contents)
+                w.setInsertPoint(len(contents))
                 event = LeoKeyEvent(c, char=';', binding=';', w=w)
                 x.expandAbbrev(event=event, stroke=None)
                 test_contents('body', p.b, expected)
@@ -148,7 +149,8 @@ class TestAbbrev(LeoUnitTest):
                 contents = definition[:i]
                 expected = definition[i + 2 :]
                 p.h = contents
-                w.setInsertPoint(len(contents), contents)
+                w.setAllText(contents)
+                w.setInsertPoint(len(contents))
                 event = LeoKeyEvent(c, char=';', binding=';', w=w)
                 x.expandAbbrev(event=event, stroke=None)
                 test_contents('head', w.getAllText(), expected)
@@ -185,7 +187,8 @@ class TestAbbrev(LeoUnitTest):
         for definition in definitions:
             i = definition.find(';=')
             p.b = contents = definition[:i]
-            w.setInsertPoint(len(contents), contents)
+            w.setAllText(contents)
+            w.setInsertPoint(len(contents))
             event = LeoKeyEvent(c, char=';', binding=';', w=w)
             x.expandAbbrev(event=event, stroke=None)
             test(w.getAllText())
@@ -197,7 +200,8 @@ class TestAbbrev(LeoUnitTest):
             w = c.headline_wrapper(p)
             i = definition.find(';=')
             p.h = contents = definition[:i]
-            w.setInsertPoint(len(contents), contents)
+            w.setAllText(contents)
+            w.setInsertPoint(len(contents))
             event = LeoKeyEvent(c, char=';', binding=';', w=w)
             x.expandAbbrev(event=event, stroke=None)
             test(w.getAllText())
@@ -235,7 +239,8 @@ class TestAbbrev(LeoUnitTest):
             w = c.frame.body.wrapper
             for contents, expected in table:
                 p.b = contents
-                w.setInsertPoint(len(contents), contents)
+                w.setAllText(contents)
+                w.setInsertPoint(len(contents))
                 event = LeoKeyEvent(c, char=';', binding=';', w=w)
                 x.expandAbbrev(event=event, stroke=None)
                 test(p.b, expected)
@@ -247,7 +252,8 @@ class TestAbbrev(LeoUnitTest):
             w = c.headline_wrapper(p)
             p.h = contents
             w.setAllText(contents)
-            w.setInsertPoint(len(contents), contents)
+            w.setAllText(contents)
+            w.setInsertPoint(len(contents))
             event = LeoKeyEvent(c, char=';', binding=';', w=w)
             x.expandAbbrev(event=event, stroke=None)
             test(w.getAllText(), expected)

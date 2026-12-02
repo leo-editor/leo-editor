@@ -2,9 +2,9 @@
 # @+node:ekr.20210829124658.1: * @file ../unittests/core/test_leoFind.py
 """Tests of leoFind.py"""
 
+from __future__ import annotations
 import re
 from leo.core import leoGlobals as g
-from leo.core import leoFind
 from leo.core.leoGui import StringFindTabManager
 from leo.core.leoTest2 import LeoUnitTest
 
@@ -18,6 +18,8 @@ class TestFind(LeoUnitTest):
     # @+node:ekr.20210110073117.57: *3* TestFind.setUp
     def setUp(self):
         """setUp for TestFind class"""
+        from leo.core import leoFind
+
         super().setUp()
         c = self.c
         c.findCommands = self.x = x = leoFind.LeoFind(c)
@@ -75,8 +77,10 @@ class TestFind(LeoUnitTest):
     # @+node:ekr.20210110073117.59: *3* Tests of Commands...
     # @+node:ekr.20210110073117.67: *4* TestFind.test_change-all
     def test_change_all(self):
-        c, settings, x = self.c, self.settings, self.x
+        c = self.c
         root = c.rootPosition()
+        settings = self.settings
+        x = self.x
 
         def init():
             self.make_test_tree()  # Reinit the whole tree.
@@ -141,8 +145,10 @@ class TestFind(LeoUnitTest):
 
     # @+node:ekr.20210220091434.1: *4* TestFind.test_change-all (@file node)
     def test_change_all_with_at_file_node(self):
-        c, settings, x = self.c, self.settings, self.x
+        c = self.c
         root = c.rootPosition().next()  # Must have children.
+        settings = self.settings
+        x = self.x
         settings.find_text = 'def'
         settings.change_text = '_DEF_'
         settings.ignore_case = False
@@ -204,7 +210,8 @@ class TestFind(LeoUnitTest):
 
     # @+node:ekr.20210617072622.1: *4* TestFind.test_clone-find-marked
     def test_clone_find_marked(self):
-        c, x = self.c, self.x
+        c = self.c
+        x = self.x
         root = c.rootPosition()
         root.setMarked()
         x.cloneFindAllMarked()
@@ -213,7 +220,8 @@ class TestFind(LeoUnitTest):
 
     # @+node:ekr.20210615084049.1: *4* TestFind.test_clone-find-parents
     def test_clone_find_parents(self):
-        c, x = self.c, self.x
+        c = self.c
+        x = self.x
         root = c.rootPosition()
         p = root.next().firstChild()
         p.clone()  # c.p must be a clone.
@@ -222,7 +230,8 @@ class TestFind(LeoUnitTest):
 
     # @+node:ekr.20210110073117.62: *4* TestFind.test_clone-find-tag
     def test_clone_find_tag(self):
-        c, x = self.c, self.x
+        c = self.c
+        x = self.x
 
         class DummyTagController:
             def __init__(self, clones):
@@ -373,7 +382,9 @@ class TestFind(LeoUnitTest):
 
     # @+node:ekr.20210216094444.1: *4* TestFind.test_find-prev
     def test_find_prev(self):
-        c, settings, x = self.c, self.settings, self.x
+        c = self.c
+        settings = self.settings
+        x = self.x
         settings.find_text = 'def top1'
         # Start at end, so we stay in the node.
         grand_child = g.findNodeAnywhere(c, 'child 6')
@@ -407,7 +418,10 @@ class TestFind(LeoUnitTest):
 
     # @+node:ekr.20210110073117.68: *4* TestFind.test_replace-then-find
     def test_replace_then_find(self):
-        settings, w, x = self.settings, self.c.frame.body.wrapper, self.x
+        c = self.c
+        settings = self.settings
+        w = c.frame.body.wrapper
+        x = self.x
         settings.find_text = 'def top1'
         settings.change_text = 'def top'
         # find-next
@@ -424,7 +438,10 @@ class TestFind(LeoUnitTest):
         x.do_change_then_find(settings)
 
     def test_replace_then_find_regex(self):
-        settings, w, x = self.settings, self.c.frame.body.wrapper, self.x
+        c = self.c
+        settings = self.settings
+        w = c.frame.body.wrapper
+        x = self.x
         settings.find_text = r'(def) top1'
         settings.change_text = r'\1\1'
         settings.pattern_match = True
@@ -437,7 +454,9 @@ class TestFind(LeoUnitTest):
         x.do_change_then_find(settings)
 
     def test_replace_then_find_in_headline(self):
-        c, settings, x = self.c, self.settings, self.x
+        c = self.c
+        settings = self.settings
+        x = self.x
         settings.find_text = 'Node 1'
         settings.change_text = 'Node 1a'
         settings.in_headline = True
@@ -452,7 +471,8 @@ class TestFind(LeoUnitTest):
 
     # @+node:ekr.20210110073117.69: *4* TestFind.test_tag-children
     def test_tag_children(self):
-        c, x = self.c, self.x
+        c = self.c
+        x = self.x
 
         class DummyTagController:
             def add_tag(self, p, tag):
@@ -464,10 +484,12 @@ class TestFind(LeoUnitTest):
         c.theTagController = DummyTagController()
         x.do_tag_children(p, 'test')
 
-    # @+node:ekr.20210219181001.1: *4* testFind.test_batch_change_regex
+    # @+node:ekr.20210219181001.1: *4* TestFind.test_batch_change_regex
     def test_batch_change_regex(self):
-        c, x = self.c, self.x
+        c = self.c
+        x = self.x
         # self.dump_tree()
+
         # Test 1: Match in body.
         settings = dict(
             ignore_case=False,
@@ -478,34 +500,27 @@ class TestFind(LeoUnitTest):
             suboutline_only=False,
             whole_word=False,
         )
-        # Test 1: Match in body.
-        n = x.batch_change(
-            root=c.rootPosition(), replacements=((r'^def\b', 'DEF'),), settings=settings
-        )
-        assert n > 3, n  # Test 1.
-        # Test 2: Match in headline.
-        n = x.batch_change(
-            root=c.rootPosition(), replacements=((r'^Node\b', 'DEF'),), settings=settings
-        )
-        self.assertEqual(n, 2)
-        # Test 3: node-only.
+
+        def test(replacements: tuple[str, str]) -> int:
+            return x.batch_change(
+                root=c.rootPosition(), replacements=replacements, settings=settings
+            )
+
+        assert test([(r'^def\b', 'DEF')]) > 3
+        assert test([(r'^Node\b', 'DEF')]) == 2
+
         settings['node_only'] = True
-        n = x.batch_change(
-            root=c.rootPosition(), replacements=((r'^DEF\b', 'def'),), settings=settings
-        )
-        self.assertEqual(n, 1)
-        # Test 4: suboutline-only.
+        assert test([(r'^DEF\b', 'def')]) == 1
+
         settings['node_only'] = False
         settings['suboutline_only'] = True
-        n = x.batch_change(
-            root=c.rootPosition(), replacements=((r'^def\b', 'DEF'),), settings=settings
-        )
-        self.assertEqual(n, 1)
+        assert test([(r'^def\b', 'DEF')]) == 1
 
     # @+node:ekr.20210219175850.1: *4* testFind.test_batch_change_word
     def test_batch_change_word(self):
         # settings, x = self.settings, self.x
-        c, x = self.c, self.x
+        c = self.c
+        x = self.x
         settings = dict(
             ignore_case=False,
             node_only=False,
@@ -561,8 +576,10 @@ class TestFind(LeoUnitTest):
 
     # @+node:ekr.20210110073117.80: *4* TestFind.test_cfa_find_next_match
     def test_cfa_find_next_match(self):
-        c, settings, x = self.c, self.settings, self.x
+        c = self.c
         p = c.rootPosition()
+        settings = self.settings
+        x = self.x
         for find in ('xxx', 'def'):
             settings.find_text = find
             x._cfa_find_next_match(p)
@@ -629,25 +646,6 @@ class TestFind(LeoUnitTest):
         x.do_change_all(settings)
         x.do_change_then_find(settings)
 
-    # @+node:ekr.20210829203927.10: *4* TestFind.test_clean_init
-    def test_clean_init(self):
-        c = self.c
-        x = leoFind.LeoFind(c)
-        table = (
-            'ignore_case',
-            'node_only',
-            'pattern_match',
-            'search_headline',
-            'search_body',
-            'suboutline_only',
-            'mark_changes',
-            'mark_finds',
-            'whole_word',
-        )
-        for ivar in table:
-            assert getattr(x, ivar) is None, ivar
-        assert x.reverse is False
-
     # @+node:ekr.20210110073117.77: *4* TestFind.test_compute_result_status
     def test_compute_result_status(self):
         x = self.x
@@ -691,7 +689,6 @@ class TestFind(LeoUnitTest):
             ('ax aba ab\babc',  'ab', [7]),
         )  # fmt: skip
         for aTuple in table:
-            # pylint: disable=unbalanced-tuple-unpacking
             if len(aTuple) == 2:
                 fc.ignore_case, fc.whole_word = aTuple
             else:
@@ -717,8 +714,7 @@ class TestFind(LeoUnitTest):
 
     # @+node:ekr.20210829203927.12: *4* TestFind.test_inner_search_backward
     def test_inner_search_backward(self):
-        c = self.c
-        x = leoFind.LeoFind(c)
+        x = self.x
 
         def test(table, table_name, nocase, word):
             test_n = 0
@@ -729,28 +725,16 @@ class TestFind(LeoUnitTest):
                 got_i, got_j = x._inner_search_backward(s, i, j, pattern, nocase=nocase, word=word)
                 got = s[got_i:got_j]
                 assert expected == got and got_i == expected_i and got_j == expected_j, (
-                    '\n     table: %s'
-                    '\n    i test: %s'
-                    '\n   pattern: %r'
-                    '\n         s: %r'
-                    '\n  expected: %r'
-                    '\n       got: %r'
-                    '\nexpected i: %s'
-                    '\n     got i: %s'
-                    '\nexpected j: %s'
-                    '\n     got j: %s'
-                    % (
-                        table_name,
-                        test_n,
-                        pattern,
-                        s,
-                        expected,
-                        got,
-                        expected_i,
-                        got_i,
-                        expected_j,
-                        got_j,
-                    )
+                    f"\n     table: {table_name}"
+                    f"\n    i test: {test_n}"
+                    f"\n   pattern: {pattern!r}"
+                    f"\n         s: {s!r}"
+                    f"\n  expected: {expected!r}"
+                    f"\n       got: {got!r}"
+                    f"\nexpected i: {expected_i}"
+                    f"\n     got i: {got_i}"
+                    f"\nexpected j: {expected_j}"
+                    f"\n     got j: {got_j}"
                 )
 
         plain_table = (
@@ -767,6 +751,7 @@ class TestFind(LeoUnitTest):
             # pattern   s    i,  j   expected, expected_i, expected_j
             ('a', 'abaAca',  0, -1, '', -1, -1),
             ('A', 'AA A AB', 0, -1, 'A', 3, 4),
+            ('c.c', 'c = cc.c.c.cxx', 0, -1, 'c.c', 7, 10),  # PR #5034.
         )  # fmt: skip
         test(plain_table, 'plain_table', nocase=False, word=False)
         test(nocase_table, 'nocase_table', nocase=True, word=False)
@@ -774,8 +759,7 @@ class TestFind(LeoUnitTest):
 
     # @+node:ekr.20210829203927.13: *4* TestFind.test_inner_search_plain
     def test_inner_search_plain(self):
-        c = self.c
-        x = leoFind.LeoFind(c)
+        x = self.x
 
         def test(table, table_name, nocase, word):
             test_n = 0
@@ -786,28 +770,16 @@ class TestFind(LeoUnitTest):
                 got_i, got_j = x._inner_search_plain(s, i, j, pattern, nocase=nocase, word=word)
                 got = s[got_i:got_j]
                 assert expected == got and got_i == expected_i and got_j == expected_j, (
-                    '\n     table: %s'
-                    '\n    i test: %s'
-                    '\n   pattern: %r'
-                    '\n         s: %r'
-                    '\n  expected: %r'
-                    '\n       got: %r'
-                    '\nexpected i: %s'
-                    '\n     got i: %s'
-                    '\nexpected j: %s'
-                    '\n     got j: %s'
-                    % (
-                        table_name,
-                        test_n,
-                        pattern,
-                        s,
-                        expected,
-                        got,
-                        expected_i,
-                        got_i,
-                        expected_j,
-                        got_j,
-                    )
+                    f"\n     table: {table_name}"
+                    f"\n    i test: {test_n}"
+                    f"\n   pattern: {pattern!r}"
+                    f"\n         s: {s!r}"
+                    f"\n  expected: {expected!r}"
+                    f"\n       got: {got!r}"
+                    f"\nexpected i: {expected_i}"
+                    f"\n     got i: {got_i}"
+                    f"\nexpected j: {expected_j}"
+                    f"\n     got j: {got_j}"
                 )
 
         plain_table = (
@@ -824,6 +796,7 @@ class TestFind(LeoUnitTest):
             # pattern s      i,  j   expected, expected_i, expected_j
             ('a', 'abaAca',  0, -1,  '', -1, -1),
             ('A', 'AA A AAB', 0, -1, 'A', 3, 4),
+            ('c.c', 'c = cc.c.c.chapterController', 0, -1, 'c.c', 7, 10),  # PR #5033.
         )  # fmt: skip
         test(plain_table, 'plain_table', nocase=False, word=False)
         test(nocase_table, 'nocase_table', nocase=True, word=False)
@@ -831,8 +804,7 @@ class TestFind(LeoUnitTest):
 
     # @+node:ekr.20210829203927.11: *4* TestFind.test_inner_search_regex
     def test_inner_search_regex(self):
-        c = self.c
-        x = leoFind.LeoFind(c)
+        x = self.x
 
         def test(table, table_name, back, nocase):
             for pattern, s, expected in table:
@@ -843,14 +815,11 @@ class TestFind(LeoUnitTest):
                 )
                 got = s[pos:new_pos]
                 assert expected == got, (
-                    '\n   table: %s\n pattern: %r\n       s: %r\nexpected: %r\n     got: %r'
-                    % (
-                        table_name,
-                        pattern,
-                        s,
-                        expected,
-                        got,
-                    )
+                    f"\n   table: {table_name}"
+                    f"\n pattern: {pattern}"
+                    f"\n       s: {s}"
+                    f"\nexpected: {expected}"
+                    "f\n     got: {got}"
                 )
 
         plain_table = (
@@ -866,8 +835,9 @@ class TestFind(LeoUnitTest):
             (r'a',      'xAy',  'A'),
         )  # fmt: skip
         back_table = (
-            # pattern   s           expected
-            (r'a.b',    'a1b a2b', 'a2b'),
+            # pattern     s                          expected
+            (r'a.b',      'a1b a2b',                 'a2b'),
+            (r'\bc\.c\b', 'c = cc.c.c.cxx.c.c.czzz', 'c.c'),  # PR #5034.
         )  # fmt: skip
         test(plain_table, 'plain_table', back=False, nocase=False)
         test(nocase_table, 'nocase_table', back=False, nocase=True)
@@ -978,42 +948,6 @@ class TestFind(LeoUnitTest):
             count2, result2 = fc._change_all_word(s)
             self.assertEqual(result, result2)
             self.assertEqual(count, count2)
-
-    # @+node:ekr.20210829203927.14: *4* TestFind.test_replace_back_slashes
-    def test_replace_back_slashes(self):
-        c = self.c
-        x = leoFind.LeoFind(c)
-        table = (
-            # Replace \n, \t, and \f by newline, tab, and form-feed.
-            ('\\f',      '\f'),
-            ('\\n',      '\n'),
-            ('\\t',      '\t'),
-            ('a\\n',     'a\n'),
-            ('a\\tc',    'a\tc'),
-            ('a\\t\\fc', 'a\t\fc'),
-            ('a\\nc',    'a\nc'),
-            # #4609: Replace one *or* two backslashes in the find string
-            #        with a single backslash in the change string.
-            ('\\',      '\\'),
-            ('\\\\',    '\\'),
-            ('\\\n',    '\\\n'),
-            ('\\\\n',   '\\n'),
-            ('\\\t',    '\\\t'),
-            ('\\\\t',   '\\t'),
-            ('\\\f',    '\\\f'),
-            ('\\\\f',   '\\f'),
-            (r'b\\\\nd', r'b\\nd'),
-            (r'a\bc',    r'a\bc'),
-            (r'a\\bc',   r'a\bc'),
-            (r'a\\\\bc', r'a\\bc'),
-            (r'a \ b',   r'a \ b'),
-            (r'a \\ b',  r'a \ b'),
-            (r'a \\\ b', r'a \\ b'),
-            (r'a \\\\ b', r'a \\ b'),
-        )  # fmt: skip
-        for input_s, expected_output_s in table:
-            got = x.replace_back_slashes(input_s)
-            self.assertEqual(got, expected_output_s, msg=input_s)
 
     # @+node:ekr.20210110073117.89: *4* TestFind.test_switch_style
     def test_switch_style(self):

@@ -414,7 +414,6 @@ class LeoQtEventFilter(QtCore.QObject):
             # #1448: Replacing this by 'Key' would make separate keypad bindings impossible.
             (KeyboardModifier.KeypadModifier,  'KeyPad'),
         )  # fmt: skip
-        # pylint: disable=superfluous-parens.
         mods = [b for a, b in mod_table if (modifiers & a)]
         return mods
 
@@ -438,6 +437,10 @@ class LeoQtEventFilter(QtCore.QObject):
     def traceEvent(self, obj: Any, event: LeoKeyEvent) -> None:
         if g.unitTesting:
             return
+        c = self.c
+        e = QtCore.QEvent
+        eventType = event.type()
+
         # http://qt-project.org/doc/qt-4.8/qevent.html#properties
         exclude_names = ('tree', 'log', 'body', 'minibuffer')
         traceActivate = True
@@ -449,8 +452,7 @@ class LeoQtEventFilter(QtCore.QObject):
         traceMouse = False
         tracePaint = False
         traceUpdate = False
-        c, e = self.c, QtCore.QEvent
-        eventType = event.type()
+
         # http://doc.qt.io/qt-5/qevent.html
         show: list[tuple[QtCore.QEvent.Type, str]] = []
         # @+<< define events >>

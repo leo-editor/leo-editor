@@ -20,17 +20,14 @@ from leo.core import leoGlobals as g
 try:
     import docutils
     import docutils.core
-
-    assert docutils
-    assert docutils.core
 except ImportError:
-    docutils = None  # type:ignore
+    docutils = None
     g.missing('docutils', tag='leoImport.py')
 try:
     import lxml
     import lxml.html
 except ImportError:
-    lxml = None  # type:ignore
+    lxml = None
 
 # Abbreviation.
 StringIO = io.StringIO
@@ -80,14 +77,12 @@ class FreeMindImporter:
         """Create a tree of nodes from a FreeMind file."""
         c = self.c
         u = c.undoer
-        _, fileName = g.os_path_split(path)
         with u.change_outline('freemind.create_outline'):
             try:
                 self.import_file(path)
             except Exception:
                 g.es_print('Exception importing FreeMind file', g.shortFileName(path))
                 g.es_exception()
-            u.redraw()
             return c.p
 
     # @+node:ekr.20160503191518.4: *3* freemind.import_file
@@ -393,7 +388,8 @@ class LeoImportCommands:
     # @+node:ekr.20031218072017.1462: *4* ic.exportHeadlines
     def exportHeadlines(self, fileName: str) -> None:
         """Export headlines for c.p and its subtree to the file with the given name."""
-        c, p = self.c, self.c.p
+        c = self.c
+        p = c.p
         nl = self.output_newline
         if not p:
             return
@@ -535,7 +531,8 @@ class LeoImportCommands:
 
     # @+node:ekr.20031218072017.1464: *4* ic.weave
     def weave(self, filename: str) -> None:
-        c, p = self.c, self.c.p
+        c = self.c
+        p = c.p
         nl = self.output_newline
         if not p:
             return
@@ -701,7 +698,8 @@ class LeoImportCommands:
 
     # @+node:ekr.20070806111212: *4* ic.readAtAutoNodes
     def readAtAutoNodes(self) -> None:
-        c, p = self.c, self.c.p
+        c = self.c
+        p = c.p
         after = p.nodeAfterTree()
         found = False
         while p and p != after:
@@ -753,7 +751,7 @@ class LeoImportCommands:
                 p.contract()
                 p.setDirty()  # 2011/10/09: tell why the file is dirty!
             current.expand()
-            u.redraw(current)
+            c.p = current
             return p
 
     # @+node:ekr.20031218072017.3212: *4* ic.importFilesCommand
@@ -766,7 +764,8 @@ class LeoImportCommands:
         verbose: bool = True,  # Legacy value.
     ) -> None:
         # Not a command.  It must *not* have an event arg.
-        c, u = self.c, self.c.undoer
+        c = self.c
+        u = c.undoer
         if not c or not c.p or not files:
             return
         self.treeType = treeType
@@ -792,7 +791,7 @@ class LeoImportCommands:
                     g.es_exception()
             c.checkOutline()
             parent.expand()
-            u.redraw(parent)
+            c.p = parent
 
     # @+node:ekr.20160503125237.1: *4* ic.importFreeMind
     def importFreeMind(self, files: list[str]) -> None:
@@ -822,7 +821,7 @@ class LeoImportCommands:
                 p.contract()
                 p.setDirty()
             parent.expand()
-            u.redraw(parent)
+            c.p = parent
             return parent
 
     # @+node:ekr.20160503125219.1: *4* ic.importMindMap
@@ -835,7 +834,8 @@ class LeoImportCommands:
 
     # @+node:ekr.20031218072017.3224: *4* ic.importWebCommand & helpers
     def importWebCommand(self, files: list[str], webType: str) -> None:
-        c, current = self.c, self.c.p
+        c = self.c
+        current = c.p
         if not current:
             return
         if not files:
@@ -862,7 +862,7 @@ class LeoImportCommands:
                 self.setBodyString(p, "@ignore\n@language cweb")
             # Scan the file, creating one section for each function definition.
             self.scanWebFile(path, p)
-            u.redraw(p)
+            c.p = p
             return p
 
     # @+node:ekr.20031218072017.3227: *5* ic.findFunctionDef
@@ -1159,7 +1159,7 @@ class LeoImportCommands:
                 self.parse_body_helper(p, importer=importer)
                 if c.checkOutline():
                     return  # Error!
-                u.redraw(old_p)
+                c.p = old_p
             except Exception:
                 g.es_exception()
 
@@ -1234,7 +1234,8 @@ class LeoImportCommands:
         Similar to c.setBodyString, but does not recolor the text or
         redraw the screen.
         """
-        c, v = self.c, p.v
+        c = self.c
+        v = p.v
         if not c or not p:
             return
         s = g.toUnicode(s, self.encoding)
@@ -1378,7 +1379,6 @@ class MindMapImporter:
     def create_outline(self, path: str) -> Position:
         c = self.c
         u = c.undoer
-        _, fileName = g.os_path_split(path)
         with u.change_outline('mindmap.create_outline'):
             # Create the top-level headline.
             p = c.lastTopLevel().insertAfter()
@@ -1390,7 +1390,6 @@ class MindMapImporter:
                 f = open(path)
                 self.scan(f, p)
                 f.close()
-                u.redraw()
             except Exception:
                 g.es_print('Invalid MindJet file:', fn)
             return p
@@ -1543,7 +1542,7 @@ class MORE_Importer:
                     c.endEditing()
                     c.checkOutline()
                     p.setDirty()
-                    u.redraw(root)
+                    c.p = root
                     return root
             if not g.unitTesting:
                 g.es("not a valid MORE file", fileName)
@@ -1621,7 +1620,7 @@ class MORE_Importer:
                         if n != index - 1:
                             body += "\n"
                         n += 1
-                    p.setBodyString(body)
+                    p.b = body
                 # @-<< Add the lines to the body text of p >>
                 p.setDirty()
             else:
@@ -1967,9 +1966,10 @@ class RecursiveImportController:
             return
 
         # Import all requested files.
-        with self.c.undoer.change_outline('recursive-import'):
+        c = self.c
+        u = c.undoer
+        with u.change_outline('recursive-import'):
             try:
-                c, _u = self.c, self.c.undoer
                 t1 = time.time()
                 g.app.disable_redraw = True
                 last = c.lastTopLevel()
@@ -1996,7 +1996,7 @@ class RecursiveImportController:
                 g.app.disable_redraw = False
                 for p2 in parent.self_and_subtree(copy=False):
                     p2.contract()
-                c.undoer.redraw(parent)
+                c.p = parent
             if not g.unitTesting:
                 t2 = time.time()
                 n = len(list(parent.subtree()))
@@ -2051,7 +2051,8 @@ class TabImporter:
     # @+node:ekr.20161006073129.1: *3* tabbed.import_files
     def import_files(self, files: list[str]) -> None:
         """Import a list of tab-delimited files."""
-        c, u = self.c, self.c.undoer
+        c = self.c
+        u = c.undoer
         if not files:
             return
         with u.change_outline('import-tabbed-files'):
@@ -2070,7 +2071,7 @@ class TabImporter:
                     p.h = g.shortFileName(fn)
                     p.contract()
                     p.setDirty()
-            u.redraw(self.root)
+            c.p = self.root  # type:ignore
 
     # @+node:ekr.20161006071801.4: *3* tabbed.lws
     def lws(self, s: str) -> str:

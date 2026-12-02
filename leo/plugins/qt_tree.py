@@ -22,10 +22,9 @@ from leo.plugins import qt_text
 if TYPE_CHECKING:  # pragma: no cover
     from typing import TypeAlias  # Requires Python 3.12+
     from leo.core.leoCommands import Commands as Cmdr
-    from leo.core.leoFrame import LeoQTreeWidget
     from leo.core.leoGui import LeoKeyEvent
     from leo.core.leoNodes import Position, VNode
-    from leo.plugins.qt_frame import LeoQtFrame
+    from leo.plugins.qt_frame import LeoQtFrame, LeoQTreeWidget
     from leo.plugins.qt_text import QHeadlineWrapper
 
     QLineEdit = QtWidgets.QLineEdit
@@ -65,34 +64,13 @@ class LeoQtTree(leoFrame.LeoTree):
         self.reloadSettings()
         # Components...
         self.canvas = self  # Required! An official ivar used by Leo's core.
-        self.treeWidget: LeoQTreeWidget = frame.top.treeWidget
+        self.treeWidget: LeoQTreeWidget = frame.top.treeWidget  # ty:ignore
         w = self.treeWidget
         # Declutter data...
         # list of pairs of patterns for decluttering
         self.declutter_patterns: list[tuple[Any, Any]] | None = None
         self.declutter_data: dict[Any, Any] = {}
         self.loaded_images: dict[str, QIcon] = {}
-
-        if 0:  # None of this works.
-            # @+<< Drag and drop >>
-            # @+node:ekr.20220913074246.1: *4* << Drag and drop >>
-            w.setDragEnabled(True)
-            w.viewport().setAcceptDrops(True)
-            w.showDropIndicator = True
-            w.setAcceptDrops(True)
-            w.setDragDropMode(w.InternalMove)
-            if 1:  # Does not work
-
-                def dropMimeData(
-                    self, data: str, action: str, row: str, col: str, parent: str
-                ) -> None:
-                    g.trace()
-
-                # w.dropMimeData = dropMimeData
-
-                def mimeData(self, indexes: str) -> None:
-                    g.trace()
-            # @-<< Drag and drop >>
 
         # Early inits...
         try:
@@ -118,6 +96,7 @@ class LeoQtTree(leoFrame.LeoTree):
         tw.itemCollapsed.connect(self.onItemCollapsed)
         tw.itemExpanded.connect(self.onItemExpanded)
         tw.customContextMenuRequested.connect(self.onContextMenu)
+        tw.setSelectionMode(tw.SelectionMode.SingleSelection)
         # tw.onItemChanged.connect(self.onItemChanged)
         g.app.gui.setFilter(c, tw, self, tag='tree')
         # 2010/01/24: Do not set this here.
@@ -247,7 +226,7 @@ class LeoQtTree(leoFrame.LeoTree):
                     g.app.log(
                         f'Error in declutter: {e!r}"\n  REPLACE:{arg!r}\n  HEADLINE:{text!r}',
                         color='error',
-                    )
+                    )  # ty:ignore
             elif cmd == 'REPLACE-HEAD':
                 s = text[: m.start()].rstrip()
             elif cmd == 'REPLACE-TAIL':
@@ -503,6 +482,7 @@ class LeoQtTree(leoFrame.LeoTree):
         patterns: list[Any] = []
         warned = False
         lines = c.config.getData("tree-declutter-patterns")
+        oops = g.es_print_unique_message
         for line in lines:
             try:
                 cmd, arg = line.split(None, 1)
@@ -516,14 +496,14 @@ class LeoQtTree(leoFrame.LeoTree):
                 try:
                     patterns.append((re.compile(arg), []))
                 except re.error:
-                    g.app.log('Invalid declutter pattern: %r' % (arg,), color='error')
+                    oops(f"Invalid declutter pattern: {arg!r}")
                     patterns.append((re.compile('a^'), []))  # create a rule that matches nothing
             else:
                 if patterns:
                     patterns[-1][1].append((cmd, arg))
                 elif not warned:
                     warned = True
-                    g.app.log('Declutter patterns must start with RULE*', color='error')
+                    oops('Declutter patterns must start with RULE*')
         self.declutter_patterns = patterns
         return patterns
 
@@ -540,7 +520,8 @@ class LeoQtTree(leoFrame.LeoTree):
         """Redraw all Qt outline items cloned to c.p."""
         if self.busy:
             return
-        c, p = self.c, self.c.p
+        c = self.c
+        p = c.p
         if p:
             h = p.h  # 2010/02/09: Fix bug 518823.
             for item in self.vnode2items(p.v):
@@ -631,7 +612,8 @@ class LeoQtTree(leoFrame.LeoTree):
     def onContextMenu(self, point: QPoint) -> None:
         """LeoQtTree: Callback for customContextMenuRequested events."""
         # #1286.
-        c, w = self.c, self.treeWidget
+        c = self.c
+        w = self.treeWidget
         g.app.gui.onContextMenu(c, w, point)
 
     # @+node:ekr.20110605121601.17896: *5* LeoQtTree.onItemClicked
@@ -910,7 +892,9 @@ class LeoQtTree(leoFrame.LeoTree):
 
         New in Leo 6.4: The callback handles all updates w/o calling onHeadChanged.
         """
-        c, p, u = self.c, self.c.p, self.c.undoer
+        c = self.c
+        p = c.p
+        u = c.undoer
 
         # @+others  # define the callback.
         # @+node:ekr.20201109043641.1: *5* function: editingFinished_callback
@@ -920,19 +904,15 @@ class LeoQtTree(leoFrame.LeoTree):
             # #3633: Replace newlines with a blank.
             if '\n' in s:
                 s = re.sub(r'\s*\n\s*', ' ', s).replace('  ', ' ').rstrip()
-            # #1310: update the tooltip.
             if p.h != s:
                 # Update p.h and handle undo.
-                item.setToolTip(0, s)
-                undoData = u.beforeChangeHeadline(p)
-                p.v.setHeadString(s)  # Set v.h *after* calling the undoer's before method.
-                if not c.changed:
-                    c.setChanged()
-                # We must recolor the body because
-                # the headline may contain directives.
-                c.recolor(p)
-                p.setDirty()
-                u.afterChangeHeadline(p, 'Edit Headline', undoData)
+                item.setToolTip(0, s)  # #1310.
+                with u:
+                    u.set_command_name('edit-headline')
+                    u.change_headline(p, s)
+                    p.v.setHeadString(s)
+                    p.setDirty()
+            # *Always* do this.
             self.redraw_after_head_changed()
             c.outerUpdate()
 
@@ -982,7 +962,7 @@ class LeoQtTree(leoFrame.LeoTree):
         return item
 
     # @+node:ekr.20110605121601.18423: *4* LeoQtTree.getCurrentItem
-    def getCurrentItem(self) -> QTreeWidgetItem:
+    def getCurrentItem(self) -> QTreeWidgetItem | None:
         w = self.treeWidget
         return w.currentItem()
 
@@ -1001,8 +981,9 @@ class LeoQtTree(leoFrame.LeoTree):
         return w.selectedItems()
 
     # @+node:ekr.20110605121601.18427: *4* LeoQtTree.getTreeEditorForItem
-    def getTreeEditorForItem(self, item: QTreeWidgetItem) -> QLineEdit:
-        """Return the edit widget if it exists.
+    def getTreeEditorForItem(self, item: QTreeWidgetItem) -> QWidget | None:
+        """
+        Return the edit widget if it exists.
         Do *not* create one if it does not exist.
         """
         w = self.treeWidget
@@ -1174,9 +1155,10 @@ class LeoQtTree(leoFrame.LeoTree):
         item: QTreeWidgetItem,
         selectAll: bool = False,
         selection: tuple | None = None,
-    ) -> tuple[QLineEdit, QHeadlineWrapper | None]:
+    ) -> tuple[QWidget | None, QHeadlineWrapper | None]:
         """Helper for qtree.editLabel."""
-        c, vc = self.c, self.c.vimCommands
+        c = self.c
+        vc = c.vimCommands
         w = self.treeWidget
         # Must do this first.
         # This generates a call to onTreeSelect.
@@ -1189,7 +1171,6 @@ class LeoQtTree(leoFrame.LeoTree):
         start: int
         n: int
         if selection:
-            # pylint: disable=unpacking-non-sequence
             # Fix bug https://groups.google.com/d/msg/leo-editor/RAzVPihqmkI/-tgTQw0-LtwJ
             # Note: negative lengths are allowed.
             i, j, ins = selection

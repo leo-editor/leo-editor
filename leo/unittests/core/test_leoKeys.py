@@ -2,6 +2,7 @@
 # @+node:ekr.20210903155556.1: * @file ../unittests/core/test_leoKeys.py
 """Tests of leoKeys.py"""
 
+from __future__ import annotations
 import string
 from leo.core import leoGlobals as g
 from leo.core.leoTest2 import LeoUnitTest
@@ -175,7 +176,8 @@ class TestKeys(LeoUnitTest):
     callback_was_called = False
 
     def test_k_registerCommand(self):
-        c, k = self.c, self.c.k
+        c = self.c
+        k = c.k
 
         def callback(event=None, c=c):
             self.callback_was_called = True

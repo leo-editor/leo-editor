@@ -88,10 +88,6 @@ if TYPE_CHECKING:  # pragma: no cover
 
     assert AbbrevCommandsClass is not None
 
-    from leo.commands.bufferCommands import BufferCommandsClass
-
-    assert BufferCommandsClass is not None
-
     from leo.commands.controlCommands import ControlCommandsClass
 
     assert ControlCommandsClass is not None
@@ -364,51 +360,42 @@ class Commands:
         # Break circular import dependencies by doing imports here.
         # All these imports take almost 3/4 sec in the leoBridge.
         t1 = time.process_time()
-        from leo.core import leoAtFile
-        from leo.core import leoBeautify  # So decorators are executed.
 
-        assert leoBeautify  # for pyflakes.
+        from leo.core import leoAtFile
+        from leo.core import leoBeautify  # noqa  # required!
         from leo.core.leoCache import CommanderWrapper
         from leo.core import leoChapters
 
+        # fmt: off
+
         # User commands...
         from leo.commands import abbrevCommands
-        from leo.commands import bufferCommands
-        from leo.commands import checkerCommands  # Required.
-
-        assert checkerCommands  # To suppress a pyflakes warning.
-
+        from leo.commands import checkerCommands     # noqa # required!
         from leo.commands import controlCommands
         from leo.commands import convertCommands
-        from leo.commands import debugCommands
-        from leo.commands import editCommands
+        from leo.commands import debugCommands  
+        from leo.commands import editCommands  
         from leo.commands import editFileCommands
         from leo.commands import gotoCommands
-        from leo.commands import helpCommands
+        from leo.commands import helpCommands        # noqa # required!
         from leo.commands import keyCommands
         from leo.commands import killBufferCommands
         from leo.commands import rectangleCommands
         from leo.commands import spellCommands
 
-        # Import files to execute @g.commander_command decorators
-        from leo.core import leoCompare
+        # Import files that execute @g.command decorators.
 
-        assert leoCompare
-        from leo.core import leoDebugger
+        import leo.plugins.qt_commands  # noqa # required!
 
-        assert leoDebugger
-        from leo.commands import commanderEditCommands
+        # Import files that  execute @g.commander_command decorators.
+        from leo.core import leoCompare                     # noqa # required!
+        from leo.core import leoDebugger                    # noqa # required!
+        from leo.commands import commanderEditCommands      # noqa # required!
+        from leo.commands import commanderFileCommands      # noqa # required!
+        from leo.commands import commanderHelpCommands      # noqa # required!
+        from leo.commands import commanderOutlineCommands   # noqa # required!
 
-        assert commanderEditCommands
-        from leo.commands import commanderFileCommands
 
-        assert commanderFileCommands
-        from leo.commands import commanderHelpCommands
-
-        assert commanderHelpCommands
-        from leo.commands import commanderOutlineCommands
-
-        assert commanderOutlineCommands
         # Other subcommanders.
         from leo.core import leoFind  # Leo 4.11.1
         from leo.core import leoKeys
@@ -422,11 +409,9 @@ class Commands:
         from leo.core import leoUndo
         from leo.core import leoVim
 
-        t2 = time.process_time()
         if 0:
+            t2 = time.process_time()
             g.trace(f"Import time: {t2 - t1:.2f}")
-
-        # fmt: off
 
         # Define 11 subcommanders.
         self.keyHandler = self.k    = leoKeys.KeyHandlerClass(c)
@@ -443,7 +428,6 @@ class Commands:
 
         # 15 command handlers...
         self.abbrevCommands     = abbrevCommands.AbbrevCommandsClass(c)
-        self.bufferCommands     = bufferCommands.BufferCommandsClass(c)
         self.controlCommands    = controlCommands.ControlCommandsClass(c)
         self.convertCommands    = convertCommands.ConvertCommandsClass(c)
         self.debugCommands      = debugCommands.DebugCommandsClass(c)
@@ -464,7 +448,6 @@ class Commands:
         self.subCommanders = [
             self.abbrevCommands,
             self.atFileCommands,
-            self.bufferCommands,
             self.chapterController,
             self.controlCommands,
             self.convertCommands,
@@ -543,7 +526,8 @@ class Commands:
         Finish creating the commander and all sub-objects.
         This is the last step in the startup process.
         """
-        c, k = self, self.k
+        c = self
+        k = c.k
         assert c.gui
         assert k
         t1 = time.process_time()
@@ -715,7 +699,9 @@ class Commands:
 
         Set the cwd before calling the command.
         """
-        c, p, tag = self, self.p, 'execute-general-script'
+        c = self
+        p = c.p
+        tag = 'execute-general-script'
 
         def get_setting_for_language(setting: str) -> str | None:
             """
@@ -978,7 +964,6 @@ class Commands:
             The extension must include the dot.
             """
             cmd = f'assoc {extension}'
-            # pylint: disable=subprocess-run-check
             proc = subprocess.run(cmd, shell=True, capture_output=True)
             filetype = proc.stdout.decode('utf-8')  # e.g., ".py=Python.File"
             filetype = filetype.split('=')[1] if filetype else ''
@@ -1206,69 +1191,6 @@ class Commands:
         else:
             g.es('Cannot find an @- file', color='red')
 
-    # @+node:vitalije.20190924191405.1: *4* @cmd execute-pytest
-    @cmd('execute-pytest')
-    def execute_pytest(self, event: LeoKeyEvent | None = None) -> None:
-        """Using pytest, execute all @test nodes for p, p's parents and p's subtree."""
-        c = self
-
-        def it(p: Position) -> PositionGenerator:
-            for p1 in p.self_and_parents():
-                if p1.h.startswith('@test '):
-                    yield p1
-                    return
-            for p1 in p.subtree():
-                if p1.h.startswith('@test '):
-                    yield p1
-
-        try:
-            for p in it(c.p):
-                self.execute_single_pytest(p)
-        except ImportError:
-            g.missing('pytest')
-
-    def execute_single_pytest(self, p: Position) -> None:
-        c = self
-        from _pytest.config import get_config
-        from _pytest.assertion.rewrite import rewrite_asserts
-        import ast
-
-        cfg = get_config()
-        script = g.getScript(c, p, useSentinels=False) + (
-            '\n'
-            'ls = dict(locals())\n'
-            'failed = 0\n'
-            'for x in ls:\n'
-            '    if x.startswith("test_") and callable(ls[x]):\n'
-            '        try:\n'
-            '            ls[x]()\n'
-            '        except AssertionError as e:\n'
-            '            failed += 1\n'
-            '            g.es(f"-------{p.h[6:].strip()}/{x} failed---------")\n'
-            '            g.es(str(e))\n'
-            'if failed == 0:\n'
-            '    g.es("all tests passed")\n'
-            'else:\n'
-            '    g.es(f"failed:{failed} tests")\n'
-        )
-
-        fname = g.finalize_join(g.app.homeLeoDir, 'leoPytestScript.py')
-        with open(fname, 'wt', encoding='utf8') as out:
-            out.write(script)
-        tree = ast.parse(script, filename=fname)
-        rewrite_asserts(tree, g.toEncodedString(script), config=cfg)
-        co = compile(tree, fname, "exec", dont_inherit=True)
-        sys.path.insert(0, os.getcwd())
-        sys.path.insert(0, g.os_path_dirname(c.fileName()))  # per SegundoBob
-        try:
-            exec(co, {'c': c, 'g': g, 'p': p})
-        except KeyboardInterrupt:
-            g.es('interrupted')
-        except Exception:
-            g.handleScriptException(c, p)
-        finally:
-            del sys.path[:2]
-
     # @+node:ekr.20171123135625.4: *4* @cmd execute-script & public helpers
     @cmd('execute-script')
     def executeScript(
@@ -1358,7 +1280,7 @@ class Commands:
                         namespace.update(script_gnx=script_p.gnx)
                     # We *always* execute the script with p = c.p.
                     callResult = c.executeScriptHelper(
-                        args or [],
+                        args,
                         define_g,
                         define_name,
                         language,
@@ -1386,7 +1308,7 @@ class Commands:
     # @+node:ekr.20171123135625.5: *5* c.executeScriptHelper
     def executeScriptHelper(
         self,
-        args: list,
+        args: list | None,
         define_g: bool,
         define_name: str,
         language: str,
@@ -1400,7 +1322,7 @@ class Commands:
             c.setCurrentDirectoryFromContext(p)
         else:
             p = None
-        d = {'c': c, 'g': g, 'input': g.input_, 'p': p} if define_g else {}
+        d: dict = {'c': c, 'g': g, 'input': g.input_, 'p': p} if define_g else {}
         if define_name:
             d['__name__'] = define_name
         d['script_args'] = args or []
@@ -1570,7 +1492,6 @@ class Commands:
         """
         c = self
         if predicate is None:
-            # pylint: disable=function-redefined
 
             def predicate(p: Position) -> bool:
                 return p.isAnyAtFileNode()
@@ -1615,7 +1536,6 @@ class Commands:
         """
         c = self
         if predicate is None:
-            # pylint: disable=function-redefined
 
             def predicate(p: Position) -> bool:
                 return p.isAnyAtFileNode()
@@ -1694,7 +1614,8 @@ class Commands:
     # @+node:ekr.20070615070925.1: *5* c.firstVisible
     def firstVisible(self) -> Position:
         """Move to the first visible node of the present chapter or hoist."""
-        c, p = self, self.p
+        c = self
+        p = c.p
         while 1:
             back = p.visBack(c)
             if back and back.isVisible(c):
@@ -1915,7 +1836,7 @@ class Commands:
         c = self
         c.scanAtPathDirectivesCount += 1  # An important statistic.
 
-        def get_path(m: re.Match) -> str | None:
+        def get_path(m: re.Match | None) -> str | None:
             return g.stripPathCruft(m.group(1)) if m else None
 
         # The headline has higher precedence because it is more visible.
@@ -2041,7 +1962,8 @@ class Commands:
     # @+node:ekr.20031218072017.4146: *5* c.lastVisible
     def lastVisible(self) -> Position:
         """Move to the last visible node of the present chapter or hoist."""
-        c, p = self, self.p
+        c = self
+        p = c.p
         while 1:
             next = p.visNext(c)
             if next and next.isVisible(c):
@@ -2108,7 +2030,8 @@ class Commands:
     # @+node:ekr.20131017174814.17480: *5* c.shouldBeExpanded
     def shouldBeExpanded(self, p: Position) -> bool:
         """Return True if the node at position p should be expanded."""
-        c, v = self, p.v
+        c = self
+        v = p.v
         if not p.hasChildren():
             return False
         # Always clear non-existent positions.
@@ -2265,26 +2188,8 @@ class Commands:
 
     # @+node:ekr.20040305223522: *5* c.setBodyString
     def setBodyString(self, p: Position, s: bytes | str) -> None:
-        """
-        This is equivalent to p.b = s.
-        """
-        c, v = self, p.v
-        if not c or not v:
-            return
-        s = g.toUnicode(s)
-        if c.p and p.v == c.p.v:
-            w = c.frame.body.wrapper
-            w.setAllText(s)
-            v.setSelection(0, 0)
-            c.recolor()
-
-        # Keep the body text in the VNode up-to-date.
-        if v.b != s:
-            v.setBodyString(s)
-            v.setSelection(0, 0)
-            p.setDirty()
-            if not c.isChanged():
-                c.setChanged()
+        """Set p.b Retained for compatibility."""
+        p.b = s  # Do *not* set p.v.b here!
 
     # @+node:ekr.20031218072017.2989: *5* c.setChanged
     def setChanged(self, *, force: bool = False) -> None:
@@ -2743,7 +2648,8 @@ class Commands:
         Check for errors in the outline.
         Return the number of errors.
         """
-        c, errors = self, 0
+        c = self
+        errors = 0
         for f in (c.checkVnodeLinks, c.checkGnxs):
             errors += f()
         return errors
@@ -2872,7 +2778,8 @@ class Commands:
 
     # @+node:ekr.20040723094220.5: *4* c.checkPythonNode
     def checkPythonNode(self, p: Position) -> None:
-        c, h = self, p.h
+        c = self
+        h = p.h
         # Call getScript to ignore directives and section references.
         body = g.getScript(c, p.copy())
         if not body:
@@ -3049,7 +2956,8 @@ class Commands:
         event: LeoKeyEvent | None,  # Used in the callback.
         prompts: Sequence,
     ) -> None:
-        c, k = self, self.k
+        c = self
+        k = c.k
         prompt = prompts[0]
 
         def state1(event: LeoKeyEvent | None = None) -> None:
@@ -3068,7 +2976,8 @@ class Commands:
         event: LeoKeyEvent | None,
         prompts: Sequence,
     ) -> None:
-        c, k = self, self.k
+        c = self
+        k = c.k
         d: dict[str, str] = {}
         prompt1, prompt2 = prompts
 
@@ -3270,7 +3179,8 @@ class Commands:
         command func if g.doHook("command1") returns False. This provides a
         simple mechanism for overriding commands.
         """
-        c, p = self, self.p
+        c = self
+        p = c.p
         c.setLog()
         self.command_count += 1
         # New in Leo 6.2. Set command_function and command_name ivars.
@@ -3388,7 +3298,8 @@ class Commands:
              This allows, for example, `go run .` to work as expected.
           3. Append the full path to the command.
         """
-        c, log = self, self.frame.log
+        c = self
+        log = c.frame.log
 
         # @+others  # Define helper functions
         # @+node:ekr.20210529142153.1: *5* function: put_line (c.general_script_helper)
@@ -3509,7 +3420,9 @@ class Commands:
         Handle the character given by event.stroke, ignoring various special keys.
         """
         trace = all(z in g.app.debug for z in ('keys', 'verbose'))
-        c, k, w = self, self.k, event.w
+        c = self
+        k = c.k
+        w = event.w
         name = c.widget_name(w)
         stroke = event.stroke
         if trace:
@@ -3599,7 +3512,6 @@ class Commands:
         """
 
         def minibufferCallback(event: LeoKeyEvent, function: Callable = function) -> None:
-            # Avoid a pylint complaint.
             keywords: dict[str, Any] | None
             if hasattr(self, 'theContextMenuController'):
                 cm = self.theContextMenuController
@@ -3697,20 +3609,23 @@ class Commands:
             return None
         if not aList:
             return None
-        p = c.rootPosition()
-        level = 0
-        while level < len(aList):
-            i = aList[level]
-            while i > 0:
-                if p.hasNext():
-                    p.moveToNext()
-                    i -= 1
-                else:
-                    return None
-            level += 1
-            if level < len(aList):
-                p.moveToFirstChild()
-        return p
+        try:  # PR #5061.
+            p = c.rootPosition()
+            level = 0
+            while level < len(aList):
+                i = aList[level]
+                while i > 0:
+                    if p.hasNext():  # Might raise AttributeError!
+                        p.moveToNext()
+                        i -= 1
+                    else:
+                        return None
+                level += 1
+                if level < len(aList):
+                    p.moveToFirstChild()
+            return p
+        except AttributeError:
+            return None
 
     # @+node:ekr.20150422080541.1: *4* c.backup
     def backup(
@@ -3741,7 +3656,6 @@ class Commands:
         else:
             path = fn
         if path:
-            # pylint: disable=no-member
             # Issues saved message.
             c.saveTo(fileName=path, silent=silent)
             # g.es('in', theDir)
@@ -3974,7 +3888,6 @@ class Commands:
 
         This method creates @<file> nodes whose paths are relative to *this* directory.
         """
-        # pylint: disable=no-member
         assert os.path.exists(directory), directory
 
         # Create an @settings tree containing one @history-list node.
@@ -4154,7 +4067,8 @@ class Commands:
     # @+node:ekr.20140717074441.17770: *4* c.recreateGnxDict
     def recreateGnxDict(self) -> None:
         """Recreate the gnx dict prior to refreshing nodes from disk."""
-        c, d = self, {}
+        c = self
+        d = {}
         # Start with the hidden-root-vnode
         vHiddenRoot = c.hiddenRootNode
         d[vHiddenRoot.gnx] = vHiddenRoot
@@ -4314,75 +4228,6 @@ class Commands:
                 text="Ok",
             )
 
-    # @+node:ekr.20031218072017.2945: *4* c.Dragging
-    # @+node:ekr.20031218072017.2947: *5* c.dragToNthChildOf
-    def dragToNthChildOf(self, p: Position, parent: Position, n: int) -> None:
-        c, p, u = self, self.p, self.undoer
-        if not c.checkDrag(p, parent):
-            return
-        if not c.checkMoveWithParentWithWarning(p, parent, True):
-            return
-        c.endEditing()
-        with u.move_node(p, 'Drag'):
-            p.setDirty()
-            p.moveToNthChildOf(parent, n)
-            p.setDirty()
-            u.redraw(p, update_syntax_coloring=True)
-
-    # @+node:ekr.20031218072017.2353: *5* c.dragAfter (not used)
-    def dragAfter(self, p: Position, after: Position) -> None:
-        c, p, u = self, self.p, self.undoer
-        if not c.checkDrag(p, after):
-            return
-        if not c.checkMoveWithParentWithWarning(p, after.parent(), True):
-            return
-        assert p.v
-        c.endEditing()
-        with u.move_node(p, 'Drag'):
-            p.setDirty()
-            p.moveAfter(after)
-            p.setDirty()
-            u.redraw(p, update_syntax_coloring=True)
-
-    # @+node:ekr.20031218072017.2946: *5* c.dragCloneToNthChildOf
-    def dragCloneToNthChildOf(self, p: Position, parent: Position, n: int) -> None:
-        c = self
-        u = c.undoer
-        c.endEditing()
-        with u.change_outline('c.dragCloneToNthChildOf'):
-            clone = p.clone()
-            if (
-                c.checkDrag(p, parent) and
-                c.checkMoveWithParentWithWarning(clone, parent, True)
-            ):  # fmt: skip
-                clone.setDirty()
-                clone.moveToNthChildOf(parent, n)
-                clone.setDirty()
-                p = clone
-            else:
-                clone.doDelete(newNode=p)
-            u.redraw(clone, update_syntax_coloring=True)
-
-    # @+node:ekr.20031218072017.2948: *5* c.dragCloneAfter
-    def dragCloneAfter(self, p: Position, after: Position) -> None:
-        c = self
-        u = c.undoer
-        c.endEditing()
-        with u.change_outline('c.dragCloneAfter'):
-            clone = p.clone()
-            if (
-                c.checkDrag(p, after) and
-                c.checkMoveWithParentWithWarning(clone, after.parent(), True)
-            ):  # fmt: skip
-                clone.setDirty()
-                clone.moveAfter(after)
-                clone.setDirty()
-                p = clone
-            else:
-                # Destroys clone and makes p the current node.
-                clone.doDelete(newNode=p)
-            u.redraw(p, update_syntax_coloring=True)
-
     # @+node:ekr.20031218072017.2949: *4* c.Drawing
     # @+node:ekr.20080514131122.8: *5* c.bringToFront
     def bringToFront(self, c2: Commands | None = None) -> None:
@@ -4477,12 +4322,15 @@ class Commands:
         c.enableRedrawFlag = True
 
     # @+node:ekr.20090110073010.1: *6* c.redraw
+    redraw_count = 0  # For unit tests and undo.
+
     def redraw(self, p: Position | None = None) -> None:
         """
         Redraw the screen immediately.
         If p is given, set c.p to p.
         """
         c = self
+        c.redraw_count += 1
         if not p:
             p = c.p
         if not p:
@@ -4551,7 +4399,8 @@ class Commands:
         """
         if not event or not event.char or not event.char.isalnum():
             return
-        c, p = self, self.p
+        c = self
+        p = c.p
         p1 = p.copy()
         invisible = c.config.getBool('invisible-outline-navigation')
         ch = event.char if event else ''
@@ -4788,11 +4637,13 @@ class Commands:
     # New in 4.9: all FocusNow methods now *do* call c.outerUpdate().
 
     def bodyWantsFocusNow(self) -> None:
-        c, body = self, self.frame.body
+        c = self
+        body = c.frame.body
         c.widgetWantsFocusNow(body and body.wrapper)
 
     def logWantsFocusNow(self) -> None:
-        c, log = self, self.frame.log
+        c = self
+        log = c.frame.log
         try:  # 4652
             c.widgetWantsFocusNow(log.logCtrl.widget)
         except AttributeError:
@@ -4803,7 +4654,8 @@ class Commands:
         c.widgetWantsFocusNow(c.miniBufferWidget)
 
     def treeWantsFocusNow(self) -> None:
-        c, tree = self, self.frame.tree
+        c = self
+        tree = c.frame.tree
         c.widgetWantsFocusNow(tree and tree.canvas)
 
     # @+node:ekr.20031218072017.2955: *4* c.Menus
@@ -4880,7 +4732,8 @@ class Commands:
 
     # @+node:ekr.20031218072017.2960: *6* c.canCutOutline & canDeleteHeadline
     def canDeleteHeadline(self) -> bool:
-        c, p = self, self.p
+        c = self
+        p = c.p
         if c.hoistStack:
             bunch = c.hoistStack[0]
             if p == bunch.p:
@@ -4976,12 +4829,14 @@ class Commands:
 
     # @+node:ekr.20031218072017.2970: *6* c.canMoveOutlineDown
     def canMoveOutlineDown(self) -> bool:
-        c, p = self, self.p
+        c = self
+        p = c.p
         return bool(p and p.visNext(c))
 
     # @+node:ekr.20031218072017.2971: *6* c.canMoveOutlineLeft
     def canMoveOutlineLeft(self) -> bool:
-        c, p = self, self.p
+        c = self
+        p = c.p
         if c.hoistStack:
             bunch = c.hoistStack[-1]
             if p and p.hasParent():
@@ -4992,7 +4847,8 @@ class Commands:
 
     # @+node:ekr.20031218072017.2972: *6* c.canMoveOutlineRight
     def canMoveOutlineRight(self) -> bool:
-        c, p = self, self.p
+        c = self
+        p = c.p
         if c.hoistStack:
             bunch = c.hoistStack[-1]
             return bool(p and p.hasBack() and p != bunch.p)
@@ -5000,7 +4856,8 @@ class Commands:
 
     # @+node:ekr.20031218072017.2973: *6* c.canMoveOutlineUp Bug!
     def canMoveOutlineUp(self) -> bool:
-        c, current = self, self.p
+        c = self
+        current = c.p
         visBack = current and current.visBack(c)
         if not visBack:
             return False
@@ -5048,11 +4905,13 @@ class Commands:
         return p.hasThreadNext()
 
     def canSelectVisBack(self) -> bool:
-        c, p = self, self.p
+        c = self
+        p = c.p
         return bool(p.visBack(c))
 
     def canSelectVisNext(self) -> bool:
-        c, p = self, self.p
+        c = self
+        p = c.p
         return bool(p.visNext(c))
 
     # @+node:ekr.20031218072017.2978: *6* c.canShiftBodyLeft/Right
@@ -5092,7 +4951,8 @@ class Commands:
     # @+node:ekr.20040323172420: *6* Slow routines: no longer used
     # @+node:ekr.20031218072017.2966: *7* c.canGoToNextDirtyHeadline (slow)
     def canGoToNextDirtyHeadline(self) -> bool:
-        c, current = self, self.p
+        c = self
+        current = c.p
         for p in c.all_unique_positions():
             if p != current and p.isDirty():
                 return True
@@ -5100,7 +4960,8 @@ class Commands:
 
     # @+node:ekr.20031218072017.2967: *7* c.canGoToNextMarkedHeadline (slow)
     def canGoToNextMarkedHeadline(self) -> bool:
-        c, current = self, self.p
+        c = self
+        current = c.p
         for p in c.all_unique_positions():
             if p != current and p.isMarked():
                 return True
@@ -5148,7 +5009,8 @@ class Commands:
         keepMinibuffer: bool = False,
     ) -> None:
         """Redraw the screen and edit p's headline."""
-        c, k = self, self.k
+        c = self
+        k = c.k
         c.redraw(p)  # This *must* be done now.
         if p:
             # This should request focus.
@@ -5168,7 +5030,7 @@ class Commands:
             c.outerUpdate()
 
     # @+node:ekr.20031218072017.2997: *5* c.selectPosition
-    def selectPosition(self, p: Position, **kwargs: KWargs) -> None:
+    def selectPosition(self, p: Position, **kwargs) -> None:
         """
         Select a new position, redrawing the screen *only* if we must
         change chapters.
@@ -5396,7 +5258,7 @@ class Commands:
                 p2._linkCopiedAsNthChild(root, n)
             c.contractAllHeadlines()
             root.contract()
-            u.redraw(root)
+            c.p = root
             return root
 
     # @+node:ekr.20160304054950.1: *5* c.setCloneFindByPredicateIcon
@@ -5519,8 +5381,7 @@ class Commands:
                 delete(p)
             # Set c.p if necessary.
             if not c.positionExists(c.p):
-                c.selectPosition(c.rootPosition())
-            u.redraw()
+                c.p = c.rootPosition()
 
     # For compatibility.
     undoableDeletePositions = deletePositionsInList
@@ -5644,7 +5505,7 @@ class Commands:
                 getattr(obj, 'reload_settings', None)
             ):  # fmt: skip
                 try:
-                    func()  # pylint: disable=not-callable
+                    func()
                     g.doHook("after-reload-settings", c=c)
                 except Exception:
                     g.es_exception()

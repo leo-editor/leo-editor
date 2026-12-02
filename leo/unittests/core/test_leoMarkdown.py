@@ -2,15 +2,13 @@
 # @+node:ekr.20260915043529.1: * @file ../unittests/core/test_leoMarkdown.py
 """Tests of leoMarkdown.py"""
 
+from __future__ import annotations
 import io
 from shutil import which
-import textwrap
 
-from leo.core import leoGlobals as g
+# from leo.core import leoGlobals as g
 from leo.core.leoTest2 import LeoUnitTest
 from leo.core.leoMarkup import MarkupCommands
-
-assert g
 
 
 # @+others
@@ -30,7 +28,8 @@ class TestMarkdown(LeoUnitTest):
         p = c.p
         # @+<< define body >>
         # @+node:ekr.20260916133329.1: *4* << define body >>
-        body = textwrap.dedent("""\
+        body = self.prep(
+        """
             Some intro text before the first source block.
 
             .App.svelte parent component
@@ -46,13 +45,12 @@ class TestMarkdown(LeoUnitTest):
             ATlanguage html
             <input bind:value={value} />
             ----
-        """).replace('AT', '@')
+        """).replace('AT', '@')  # fmt: skip
         # @-<< define body >>
         # @+<< define expected >>
         # @+node:ekr.20260916133712.1: *4* << define expected >>
-        expected = textwrap.dedent("""\
-
-
+        expected = self.prep(
+        """
             = child
             Some intro text before the first source block.
 
@@ -67,8 +65,7 @@ class TestMarkdown(LeoUnitTest):
             ----
             <input bind:value={value} />
             ----
-
-        """)
+        """)  # fmt: skip
         # @-<< define expected >>
         p.h = '@adoc dummy'
         p.b = '@language asciidoc\n'

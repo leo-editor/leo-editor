@@ -11,10 +11,10 @@ import subprocess
 import sys
 from typing import TYPE_CHECKING
 from leo.core import leoGlobals as g
-from leo.commands.baseCommands import BaseEditCommandsClass
 
 if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoGui import LeoKeyEvent
+    from leo.core.leoCommands import Commands as Cmdr
 
 # @-<< debugCommands imports & annotations >>
 
@@ -24,7 +24,10 @@ def cmd(name: str) -> Callable:
     return g.new_cmd_decorator(name, ['c', 'debugCommands'])
 
 
-class DebugCommandsClass(BaseEditCommandsClass):
+class DebugCommandsClass:
+    def __init__(self, c: Cmdr) -> None:
+        self.c = c
+
     # @+others
     # @+node:ekr.20150514063305.104: ** debug.debug & helper
     @cmd('debug')
@@ -33,7 +36,8 @@ class DebugCommandsClass(BaseEditCommandsClass):
         Start an external debugger in another process to debug a script. The
         script is the presently selected text or then entire tree's script.
         """
-        c, p = self.c, self.c.p
+        c = self.c
+        p = c.p
         python = sys.executable
         script = g.getScript(c, p)
         winpdb = self.findDebugger()

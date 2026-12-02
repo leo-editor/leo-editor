@@ -39,8 +39,9 @@ if TYPE_CHECKING:  # pragma: no cover
     from types import ModuleType
 
     # Do not import these at the top level: they would cause circular imports.
-    from leo.core.leoGui import LeoKeyEvent, LeoFrame, LeoGui
-    from leo.commands.spellCommands import SqlitePickleShare
+    from leo.core.leoFrame import LeoFrame
+    from leo.core.leoGui import LeoKeyEvent, LeoGui
+    from leo.commands.leoCache import SqlitePickleShare
 
     StringIO = io.StringIO
     SpellDict = Any  # dict[str, list[str]]
@@ -272,7 +273,7 @@ class LeoApp:
         # @+<< LeoApp: the global log >>
         # @+node:ekr.20161028040141.1: *5* << LeoApp: the global log >>
         # The LeoFrame containing the present log.
-        self.log: LeoFrame = None
+        self.log: LeoFrame | None = None
         # False: all log message go to logWaiting list.
         self.logInited = False
         # True: no changes to log are allowed.
@@ -1132,11 +1133,11 @@ class LeoApp:
         table = (self.setIDFromSys, self.setIDFromFile, self.setIDFromEnv)
         for func in table:
             func(verbose)
-            if self.leoID:
+            if self.leoID:  # type:ignore # ty bug.
                 return self.leoID
         if useDialog:
             self.setIdFromDialog()
-            if self.leoID:
+            if self.leoID:  # type:ignore # ty bug.
                 self.setIDFile()
         return self.leoID
 
@@ -1318,7 +1319,7 @@ class LeoApp:
     # @+node:ekr.20180924093227.1: *3* app.c property
     @property
     def c(self) -> Cmdr | None:
-        return self.log and self.log.c
+        return self.log.c if self.log else None
 
     # @+node:ekr.20171127111053.1: *3* app.Closing
     # @+node:ekr.20031218072017.2609: *4* app.closeLeoWindow
@@ -1551,6 +1552,13 @@ class LeoApp:
     def scanner_for_ext(self, ext: str) -> Callable | None:
         """A factory returning a scanner function for the given file extension."""
         return g.app.classDispatchDict.get(ext)
+
+    # @+node:ekr.20261030131538.1: *3* app.is_body_wrapper
+    def is_body_wrapper(self, obj: Any) -> bool:
+        """return True if obj is the body pane's wrapper"""
+        app = self
+        gui = app.gui
+        return gui.widget_name(obj).startswith('body') if gui else False
 
     # @+node:ekr.20170429152049.1: *3* app.listenToLog
     @cmd('listen-to-log')
@@ -2840,7 +2848,7 @@ class LoadManager:
                 A comma-separated list. Valid values are:
                 abbrev, beauty, cache, coloring, drawing, events, focus,
                 git, gnx, keys, layouts, plugins, save, select, sections,
-                shutdown, size, speed, startup, themes, undo, verbose, zoom.
+                shutdown, size, speed, startup, themes, verbose, zoom.
 
           --trace-binding=KEY   trace commands bound to a key
           --trace-setting=NAME  trace where named setting is set
@@ -2991,7 +2999,6 @@ class LoadManager:
                 'speed',
                 'startup',
                 'themes',
-                'undo',
                 'verbose',
                 'zoom',
             ]
@@ -3195,8 +3202,9 @@ class LoadManager:
                 if not c.positionExists(c.p):
                     c.p = c.rootPosition()
                 return c
-        except Exception as e:
-            g.trace(f"Unexpected exception: {e} opening {file_name!r}")
+        except Exception:
+            g.trace(f"Unexpected exception: opening {file_name!r}")
+            g.es_exception()
 
         # The default: open an empty Leo file.
         return self.openEmptyLeoFile(file_name, gui, old_c)
@@ -3433,7 +3441,7 @@ class LoadManager:
             func = g.app.scanner_for_ext(ext)
             p = c.rootPosition()
             p.h = f"@auto {fn}" if func else f"@edit {fn}"
-            c.refreshFromDisk(p)  # pylint: disable=no-member
+            c.refreshFromDisk(p)
 
         c.mFileName = ''  # #3546: Do *not* automatically save the .leo file.
         c.frame.title = c.computeTabTitle()

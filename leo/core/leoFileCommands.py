@@ -2,8 +2,8 @@
 # @+node:ekr.20031218072017.3018: * @file leoFileCommands.py
 """Classes relating to reading and writing .leo files."""
 
-# @+<< leoFileCommands imports >>
-# @+node:ekr.20050405141130: ** << leoFileCommands imports >>
+# @+<< leoFileCommands: imports >>
+# @+node:ekr.20050405141130: ** << leoFileCommands: imports >>
 from __future__ import annotations
 import binascii
 from collections import defaultdict
@@ -28,9 +28,9 @@ import xml.sax.saxutils
 from leo.core import leoGlobals as g
 from leo.core import leoNodes
 
-# @-<< leoFileCommands imports >>
-# @+<< leoFileCommands annotations >>
-# @+node:ekr.20220819121640.1: ** << leoFileCommands annotations >>
+# @-<< leoFileCommands: imports >>
+# @+<< leoFileCommands: annotations >>
+# @+node:ekr.20220819121640.1: ** << leoFileCommands: annotations >>
 if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoCommands import Commands as Cmdr
     from leo.core.leoGui import LeoKeyEvent
@@ -41,7 +41,7 @@ if TYPE_CHECKING:  # pragma: no cover
     Value = Any
 
 
-# @-<< leoFileCommands annotations >>
+# @-<< leoFileCommands: annotations >>
 # @+others
 # @+node:ekr.20150509194827.1: ** cmd (decorator)
 def cmd(name: str) -> Callable:
@@ -208,7 +208,8 @@ class FastRead:
     # @+node:ekr.20180624125321.1: *4* fast.handleBits (reads c.db)
     def handleBits(self) -> None:
         """Restore the expanded and marked bits from c.db."""
-        c, fc = self.c, self.c.fileCommands
+        c = self.c
+        fc = c.fileCommands
         expanded = c.db.get('expanded')
         marked = c.db.get('marked')
         expanded = expanded.split(',') if expanded else []
@@ -250,10 +251,10 @@ class FastRead:
             return ''
         try:
             # No change needed to support protocols.
-            return pickle.loads(binString)
+            return g.ua_loads(binString)  # PR #5079
         except Exception:
             try:
-                val2 = pickle.loads(binString, encoding='bytes')
+                val2 = g.ua_loads(binString, encoding='bytes')
                 return g.toUnicode(val2)
             except Exception:
                 g.trace(f"can not unpickle {attr}={val}")
@@ -350,7 +351,8 @@ class FastRead:
         gnx2ua: dict[str, Value],
         v_elements: Element,
     ) -> VNode:
-        c, fc = self.c, self.c.fileCommands
+        c = self.c
+        fc = c.fileCommands
 
         # @+<< define v_element_visitor >>
         # @+node:ekr.20180605102822.1: *5* << define v_element_visitor >>
@@ -543,7 +545,8 @@ class FastRead:
         gnx2ua: dict[str, Value],
         v_elements: Element,
     ) -> VNode | None:
-        c, fc = self.c, self.c.fileCommands
+        c = self.c
+        fc = c.fileCommands
 
         def v_element_visitor(parent_e: Element, parent_v: VNode) -> None:
             """Visit the given element, creating or updating the parent vnode."""
@@ -1067,7 +1070,8 @@ class FileCommands:
     # @+node:ekr.20120212220616.10537: *5* fc.readExternalFiles & helper
     def readExternalFiles(self) -> Position | None:
         """Read all external files in the outline."""
-        c, fc = self.c, self
+        fc = self
+        c = fc.c
         c.atFileCommands.readAll(c.rootPosition())
         recoveryNode = fc.handleNodeConflicts()
 
@@ -1138,7 +1142,8 @@ class FileCommands:
 
         This method follows behavior of readSaxFile.
         """
-        c, fc = self.c, self
+        fc = self
+        c = fc.c
         sql = '''select gnx, head,
              body,
              children,
@@ -1151,8 +1156,8 @@ class FileCommands:
             for row in conn.execute(sql):
                 (gnx, h, b, children, parents, iconVal, statusBits, ua) = row
                 try:
-                    ua = pickle.loads(g.toEncodedString(ua))
-                except ValueError:
+                    ua = g.ua_loads(g.toEncodedString(ua))  # PR #5079
+                except (ValueError, pickle.UnpicklingError):
                     ua = None
                 v = leoNodes.VNode(context=c, gnx=gnx)
                 v._headString = h
@@ -1193,7 +1198,8 @@ class FileCommands:
     # @+node:vitalije.20170815162307.1: *6* fc.initNewDb
     def initNewDb(self, conn: Conn, path: str | None = None) -> VNode:
         """Initializes tables and returns None"""
-        c, fc = self.c, self
+        fc = self
+        c = fc.c
         v = leoNodes.VNode(context=c)
         c.hiddenRootNode.children = [v]
         (w, h, x, y, r1, r2, encp) = fc.getWindowGeometryFromDb(conn)
@@ -1242,17 +1248,13 @@ class FileCommands:
         return result
 
     # @+node:EKR.20040627114602: *5* fc.getDescendentUnknownAttributes
-    # Pre Leo 4.5 Only @thin vnodes had the descendentTnodeUnknownAttributes field.
-    # New in Leo 4.5: @thin & @shadow vnodes have descendentVnodeUnknownAttributes field.
-
     def getDescendentUnknownAttributes(self, s: str, v: VNode | None = None) -> Value:
         """Unhexlify and unpickle t/v.descendentUnknownAttribute field."""
         try:
-            # Changed in version 3.2: Accept only bytestring or bytearray objects as input.
-            s_bytes = g.toEncodedString(s)  # 2011/02/22
+            s_bytes = g.toEncodedString(s)
             # Throws a TypeError if val is not a hex string.
             bin = binascii.unhexlify(s_bytes)
-            val = pickle.loads(bin)  # Returns a Python object.
+            val = g.ua_loads(bin)  # PR #5079  # Returns a Python object.
             return val
         except Exception:
             if v:
@@ -1382,7 +1384,8 @@ class FileCommands:
 
     # @+node:ekr.20060919110638.13: *5* fc.setPositionsFromVnodes
     def setPositionsFromVnodes(self) -> None:
-        c, root = self.c, self.c.rootPosition()
+        c = self.c
+        root = c.rootPosition()
         assert root.v
         current, str_pos = None, None
         if c.mFileName:
@@ -1458,7 +1461,8 @@ class FileCommands:
     # @+node:vitalije.20170630172118.1: *5* fc.exportToSqlite & helpers
     def exportToSqlite(self, fileName: str) -> bool:
         """Dump all vnodes to sqlite database. Returns True on success."""
-        c, fc = self.c, self
+        fc = self
+        c = fc.c
         conn = sqlite3.connect(fileName, isolation_level='DEFERRED')
 
         def dump_u(v: VNode) -> bytes:
@@ -1674,7 +1678,8 @@ class FileCommands:
     # @+node:ekr.20031218072017.3046: *5* fc.write_Leo_file
     def write_Leo_file(self, fileName: str) -> bool:
         """Write all external files and the .leo file itself."""
-        c, fc = self.c, self
+        fc = self
+        c = fc.c
         g.app.recentFilesManager.writeRecentFilesFile(c)
         fc.writeAllAtFileNodes()
         return fc.writeOutline(fileName)  # Calls c.checkOutline.

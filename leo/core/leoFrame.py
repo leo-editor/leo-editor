@@ -26,15 +26,11 @@ from leo.core.leoAPI import StringTextWrapper
 # @-<< leoFrame imports >>
 # @+<< leoFrame annotations >>
 # @+node:ekr.20220415013957.1: ** << leoFrame annotations >>
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from leo.core.leoColorizer import BaseColorizer
     from leo.core.leoCommands import Commands as Cmdr
-    from leo.core.leoGui import (
-        LeoKeyEvent,
-        LeoGui,
-        LeoMenu,
-        NullMenu,
-    )
+    from leo.core.leoGui import LeoKeyEvent, LeoGui
+    from leo.core.leoMenu import LeoMenu, NullMenu  # PR #5038
     from leo.core.leoNodes import Position, VNode
     from leo.plugins.mod_scripting import ScriptingController
     from leo.plugins.qt_frame import (
@@ -265,7 +261,7 @@ class LeoFrame:
         self.tree: LeoTree | NullTree | LeoQtTree
 
         # Add required inits.
-        self.menu = None
+        self.menu = None  # type:ignore
         self.miniBufferWidget = None  # type:ignore
         self.top = None  # type:ignore
 
@@ -522,10 +518,11 @@ class LeoFrame:
         """Invoked from the mini-buffer and from shortcuts."""
         if not event:
             return
-        c, p = self.c, self.c.p
+        c = self.c
+        p = c.p
         u = c.undoer
         w = event.w
-        if not g.isTextWrapper(w):
+        if not g.isTextWrapper(w):  # pragma: no cover
             return
         # Set the clipboard text.
         i, j = w.getSelectionRange()
@@ -536,13 +533,11 @@ class LeoFrame:
         s = w.get(i, j)
         s = s.replace('\r\n', '\n').replace('\r', '\n')  # 3759.
         g.app.gui.replaceClipboardWith(s)
-        # Update the widget.
         if c.widget_name(w).startswith('body'):
             with u.change_node(p, 'cut-text'):
                 w.delete(i, j)
+                p.v.b = w.getAllText()
                 w.see(i)
-                u.set_body(p, new_body=w.getAllText())
-                u.redraw(p)
         else:
             w.delete(i, j)
             w.see(i)
@@ -560,10 +555,11 @@ class LeoFrame:
         """
         if not event:
             return
-        c, p = self.c, self.c.p
+        c = self.c
+        p = c.p
         u = c.undoer
         w = event.w
-        if not g.isTextWrapper(w):
+        if not g.isTextWrapper(w):  # pragma: no cover
             return
         wname = c.widget_name(w)
 
@@ -589,8 +585,8 @@ class LeoFrame:
         if wname.startswith('body'):
             with u.change_node(p, 'paste-text'):
                 update_w()
-                u.set_body(p, new_body=w.getAllText())
-                u.redraw(p)
+                p.v.b = w.getAllText()
+                w.see(w.getInsertPoint())
         else:
             if hasattr(w, 'getXScrollPosition'):
                 x_pos = w.getXScrollPosition()
@@ -885,7 +881,6 @@ class LeoTree:
         self.generation = 0  # low-level vnode methods increment this count.
         self.redrawCount = 0  # For traces
         self.use_chapters = False  # May be overridden in subclasses.
-        # Define these here to keep pylint happy.
         self.canvas: Any = None
 
     # @+node:ekr.20040803072955.128: *3* LeoTree.select & helpers
@@ -948,7 +943,7 @@ class LeoTree:
         self.unselect_helper(old_p, p)
         # 2. Call set_body_text_after_select.
         self.select_new_node(old_p, p)
-        # 3. Call c.undoer.onSelect.
+        # 3. Change the current postion, part 2.
         self.change_current_position(old_p, p)
         # 4. Set cursor in body.
         self.scroll_cursor(p)
@@ -1026,9 +1021,7 @@ class LeoTree:
             if theChapter:
                 theChapter.p = p.copy()
 
-        # Do not call treeFocusHelper here!
-        # c.treeFocusHelper()
-        c.undoer.onSelect(old_p, p)
+        # Do not call c.treeFocusHelper here!
 
     # @+node:ekr.20140829053801.18459: *5* 4. LeoTree.scroll_cursor
     def scroll_cursor(self, p: Position) -> None:
@@ -1061,6 +1054,7 @@ class LeoTree:
         Set the old undo text to the previous revert point.
         """
         c = self.c
+        u = c.undoer
         w = self.headline_wrapper(p)
         if not w:
             g.trace('no w')
@@ -1085,9 +1079,9 @@ class LeoTree:
         if g.doHook("headkey1", c=c, p=p, ch=ch, changed=changed):
             return  # The hook claims to have handled the event.
         # Handle undo.
-        with c.undoer as u:
+        with u:
             u.set_command_name(undoType)
-            u.change_headline(p, s, ch=ch, update_editor=False)
+            u.change_headline(p, s, ch=ch)
             u.redraw_after_head_changed()
 
     # @+node:ekr.20061109165848: *3* LeoTree: Must be defined in base class
@@ -1617,7 +1611,7 @@ class NullTree(LeoTree):
             if w := d.get(key):
                 g.pr('w', w, 'v.h:', key.headString, 's:', repr(w.s))
 
-    # @+node:ekr.20070228163350.1: *3* NullTree.redraw_tree and scrollTo
+    # @+node:ekr.20070228163350.1: *3* NullTree.redraw_tree
     def redraw_tree(self, p: Position | None = None) -> Position | None:
         self.redrawCount += 1
         return p
@@ -1626,12 +1620,7 @@ class NullTree(LeoTree):
     redraw_after_expand = redraw_tree
     redraw_now = redraw_tree
     redraw_after_select = redraw_tree
-
-    def redraw_after_head_changed(self) -> None:
-        pass
-
-    def scrollTo(self, p: Position) -> None:
-        pass
+    redraw_after_head_changed = redraw_tree
 
     # @+node:ekr.20070228160345: *3* NullTree.setHeadline
     def setHeadline(self, p: Position, s: str) -> None:

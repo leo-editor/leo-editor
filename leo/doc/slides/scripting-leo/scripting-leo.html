@@ -4,7 +4,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="generator" content="Docutils 0.17.1: http://docutils.sourceforge.net/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="generator" content="Docutils 0.19: https://docutils.sourceforge.io/" />
 
     <title>Scripting Leo &#8212; Leo 6.7.2 documentation</title>
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css" />
@@ -12,9 +12,6 @@
     <link rel="stylesheet" type="text/css" href="../../_static/custom.css" />
     
     <script data-url_root="../../" id="documentation_options" src="../../_static/documentation_options.js"></script>
-    <script src="../../_static/jquery.js"></script>
-    <script src="../../_static/underscore.js"></script>
-    <script src="../../_static/_sphinx_javascript_frameworks_compat.js"></script>
     <script src="../../_static/doctools.js"></script>
     <script src="../../_static/sphinx_highlight.js"></script>
     
@@ -22,8 +19,8 @@
     
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Introduction to scripting" href="slide-001.html" />
-    <link rel="prev" title="Summary" href="../basics/slide-025.html" /> 
+    <link rel="next" title="Using the Minibuffer" href="../using-leos-minibuffer/using-leos-minibuffer.html" />
+    <link rel="prev" title="Leo’s Basics" href="../leo-basics-step-by-step/leo-basics-step-by-step.html" /> 
   </head><body>
     <div class="related" role="navigation" aria-label="related navigation">
       <h3>Navigation</h3>
@@ -32,14 +29,13 @@
           <a href="../../genindex.html" title="General Index"
              accesskey="I">index</a></li>
         <li class="right" >
-          <a href="slide-001.html" title="Introduction to scripting"
+          <a href="../using-leos-minibuffer/using-leos-minibuffer.html" title="Using the Minibuffer"
              accesskey="N">next</a> |</li>
         <li class="right" >
-          <a href="../basics/slide-025.html" title="Summary"
+          <a href="../leo-basics-step-by-step/leo-basics-step-by-step.html" title="Leo’s Basics"
              accesskey="P">previous</a> |</li>
         <li class="nav-item nav-item-0"><a href="../../leo_toc.html">Leo 6.7.2 documentation</a> &#187;</li>
-          <li class="nav-item nav-item-1"><a href="../../toc-more-links.html" >More Leo Links</a> &#187;</li>
-          <li class="nav-item nav-item-2"><a href="../../slides.html" accesskey="U">Slides</a> &#187;</li>
+          <li class="nav-item nav-item-1"><a href="../../slides.html" accesskey="U">Slides</a> &#187;</li>
         <li class="nav-item nav-item-this"><a href="">Scripting Leo</a></li> 
       </ul>
     </div>  
@@ -52,19 +48,6 @@
   <section id="scripting-leo">
 <h1>Scripting Leo<a class="headerlink" href="#scripting-leo" title="Permalink to this heading">¶</a></h1>
 <div class="toctree-wrapper compound">
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="slide-001.html">Introduction to scripting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="slide-002.html">c, g and p</a></li>
-<li class="toctree-l1"><a class="reference internal" href="slide-003.html">Official ivars</a></li>
-<li class="toctree-l1"><a class="reference internal" href="slide-004.html">Hello world</a></li>
-<li class="toctree-l1"><a class="reference internal" href="slide-005.html">p.h and p.b</a></li>
-<li class="toctree-l1"><a class="reference internal" href="slide-006.html">Iterators</a></li>
-<li class="toctree-l1"><a class="reference internal" href="slide-007.html">Using iterators</a></li>
-<li class="toctree-l1"><a class="reference internal" href="slide-008.html">Building scripts from outlines</a></li>
-<li class="toctree-l1"><a class="reference internal" href="slide-009.html">g.openWithFileName</a></li>
-<li class="toctree-l1"><a class="reference internal" href="slide-010.html">Debugging scripts</a></li>
-<li class="toctree-l1"><a class="reference internal" href="slide-011.html">Further reading</a></li>
-</ul>
 </div>
 </section>
 
@@ -80,13 +63,13 @@
             </a></p>
   <div>
     <h4>Previous topic</h4>
-    <p class="topless"><a href="../basics/slide-025.html"
-                          title="previous chapter">Summary</a></p>
+    <p class="topless"><a href="../leo-basics-step-by-step/leo-basics-step-by-step.html"
+                          title="previous chapter">Leo’s Basics</a></p>
   </div>
   <div>
     <h4>Next topic</h4>
-    <p class="topless"><a href="slide-001.html"
-                          title="next chapter">Introduction to scripting</a></p>
+    <p class="topless"><a href="../using-leos-minibuffer/using-leos-minibuffer.html"
+                          title="next chapter">Using the Minibuffer</a></p>
   </div>
 <div id="searchbox" style="display: none" role="search">
   <h3 id="searchlabel">Quick search</h3>
@@ -113,21 +96,20 @@
           <a href="../../genindex.html" title="General Index"
              >index</a></li>
         <li class="right" >
-          <a href="slide-001.html" title="Introduction to scripting"
+          <a href="../using-leos-minibuffer/using-leos-minibuffer.html" title="Using the Minibuffer"
              >next</a> |</li>
         <li class="right" >
-          <a href="../basics/slide-025.html" title="Summary"
+          <a href="../leo-basics-step-by-step/leo-basics-step-by-step.html" title="Leo’s Basics"
              >previous</a> |</li>
         <li class="nav-item nav-item-0"><a href="../../leo_toc.html">Leo 6.7.2 documentation</a> &#187;</li>
-          <li class="nav-item nav-item-1"><a href="../../toc-more-links.html" >More Leo Links</a> &#187;</li>
-          <li class="nav-item nav-item-2"><a href="../../slides.html" >Slides</a> &#187;</li>
+          <li class="nav-item nav-item-1"><a href="../../slides.html" >Slides</a> &#187;</li>
         <li class="nav-item nav-item-this"><a href="">Scripting Leo</a></li> 
       </ul>
     </div>
     <div class="footer" role="contentinfo">
         &#169; Copyright 1997-2023, Edward K. Ream.
-      Last updated on February 28, 2023.
-      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 5.3.0.
+      Last updated on January 21, 2023.
+      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 6.1.2.
     </div>
   </body>
 </html>

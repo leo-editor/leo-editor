@@ -442,7 +442,6 @@ class ScriptingController:
                         f.write('import pdb\n')
                         f.write('pdb.set_trace() # Hard breakpoint.\n')
                     elif self.debuggerKind == 'winpdb':
-                        # pylint: disable=line-too-long
                         f.write('import rpdb2\n')
                         f.write(
                             'if rpdb2.g_debugger is not None: # don\'t hang if the debugger isn\'t running.\n'
@@ -463,9 +462,7 @@ class ScriptingController:
                 g.app.scriptDict = {'script_gnx': p.gnx}
                 if 'leoScriptModule' in sys.modules.keys():
                     del sys.modules['leoScriptModule']  # Essential.
-                from leo.core import leoScriptModule  # pylint: disable=no-name-in-module
-
-                assert leoScriptModule  # for pyflakes.
+                from leo.core import leoScriptModule  # ty:ignore
             else:
                 g.error('No debugger active')
         c.bodyWantsFocus()
@@ -473,7 +470,8 @@ class ScriptingController:
     # @+node:ekr.20060328125248.21: *4* sc.runScriptCommand
     def runScriptCommand(self, event: Event | None = None) -> None:
         """Called when user presses the 'run-script' button or executes the run-script command."""
-        c, p = self.c, self.c.p
+        c = self.c
+        p = c.p
         args = self.getArgs(p)
         g.app.scriptDict = {'script_gnx': p.gnx}
         c.executeScript(args=args, p=p, useSelectedText=True, silent=True)
@@ -871,7 +869,6 @@ class ScriptingController:
             c: Cmdr = c,
             p: Position = p.copy(),
         ) -> Value:
-            # pylint: disable=dangerous-default-value
             return c.executeScript(args=args, p=p, silent=True)
 
         # Fix bug 1251252: https://bugs.launchpad.net/leo-editor/+bug/1251252
@@ -918,7 +915,6 @@ class ScriptingController:
             c: Cmdr = c,
             p: Position = p.copy(),
         ) -> Value:
-            # pylint: disable=dangerous-default-value
             return c.executeScript(args=args, p=p, silent=True)
 
         if p.b.strip():
@@ -1145,7 +1141,8 @@ class ScriptingController:
         tag: str = '',
     ) -> None:
         """Register @button <name> and @rclick <name> and <name>"""
-        c, k = self.c, self.c.k
+        c = self.c
+        k = c.k
         trace = False and not g.unitTesting
         shortcut = self.getShortcut(h) or ''
         commandName = self.cleanButtonText(h)

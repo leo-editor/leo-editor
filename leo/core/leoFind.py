@@ -98,7 +98,7 @@ class LeoFind:
 
         # Created by dw.createFindTab.
         self.ftm = cast(FindTabManager, None)
-        self.re_obj = cast(re.Pattern, None)
+        self.re_obj: re.Pattern | None = None
 
         # The work "widget".
         self.work_s = ''  # p.b or p.c.
@@ -278,7 +278,9 @@ class LeoFind:
 
     # @+node:ekr.20210108070948.1: *4* find._batch_change_helper
     def _batch_change_helper(self, p: Position, find_text: str, change_text: str) -> int:
-        c, p1, u = self.c, p.copy(), self.c.undoer
+        c = self.c
+        p1 = p.copy()
+        u = c.undoer
         # Check...
         if not find_text:  # pragma: no cover
             return 0
@@ -290,7 +292,7 @@ class LeoFind:
                 return 0
         # Init...
         self.find_text = find_text
-        self.change_text = self.replace_back_slashes(change_text)
+        self.change_text = change_text
         positions: list | Generator[Position, None, None]
         if self.node_only:
             positions = [p1]
@@ -319,7 +321,6 @@ class LeoFind:
                         p.b = new_b
             if not g.unitTesting:  # pragma: no cover
                 print(f"{count:3}: {find_text:>30} => {change_text}")
-            u.redraw()
             return count
 
     # @+node:ekr.20210108083003.1: *4* find._init_from_dict
@@ -489,7 +490,8 @@ class LeoFind:
 
         This is a stand-alone method for unit testing.
         """
-        c, u = self.c, self.c.undoer
+        c = self.c
+        u = c.undoer
         failMsg = 'No marked nodes'
 
         count = 0
@@ -517,7 +519,7 @@ class LeoFind:
                         c.clearMarked(p)  # Calls a hook.
                 n = root.numberOfChildren()
                 root.b = f"# Found {n} marked node{g.plural(n)}"
-                u.redraw(root)
+                c.p = root
         return bool(root)
 
     # @+node:ekr.20140828080010.18532: *4* find.clone-find-parents
@@ -527,14 +529,14 @@ class LeoFind:
         Create an organizer node whose direct children are clones of all
         parents of the selected node, which must be a clone.
         """
-        c, u = self.c, self.c.undoer
+        c = self.c
+        u = c.undoer
         p = c.p
         if not p:  # pragma: no cover
             return False
         if not p.isCloned():  # pragma: no cover
             g.es(f"not a clone: {p.h}")
             return False
-        p.copy()
         aList = c.vnode2allPositions(p.v)
         if not aList:  # pragma: no cover
             g.trace('can not happen: no parents')
@@ -553,7 +555,7 @@ class LeoFind:
                     clone = parent.copy()
                     n = found.numberOfChildren()
                     clone._linkCopiedAsNthChild(found, n)
-            u.redraw(found)
+            c.p = found
             return True
 
     # @+node:ekr.20150629084204.1: *4* find.find-def/var & helper
@@ -748,7 +750,7 @@ class LeoFind:
 
             # Set the undo data.
             found.expand()
-            u.redraw(found)
+            c.p = found
 
     # @+node:ekr.20240525172445.1: *6* find._make_patterns
     bad_regex_patterns: list[str] = []
@@ -875,7 +877,8 @@ class LeoFind:
         Return True (for vim-mode) if a match was found.
 
         """
-        c, p = self.c, self.c.p
+        c = self.c
+        p = c.p
 
         # The gui widget may not exist for headlines.
         w = c.headline_wrapper(p) if self.in_headline else c.frame.body.wrapper
@@ -1026,7 +1029,8 @@ class LeoFind:
 
     def set_find_scope(self, where: str) -> None:
         """Set the radio buttons to the given scope"""
-        c, fc = self.c, self.c.findCommands
+        c = self.c
+        fc = c.findCommands
         self.ftm.set_radio_button(where)
         options = fc.compute_find_options_in_status_area()
         c.frame.statusLine.put(options)
@@ -1127,7 +1131,8 @@ class LeoFind:
         self.toggle_option(event, 'whole_word')
 
     def toggle_option(self, event: LeoKeyEvent | None, checkbox_name: str) -> None:
-        c, finder = self.c, self.c.findCommands
+        c = self.c
+        finder = c.findCommands
         self.ftm.toggle_checkbox(checkbox_name)
         if self.minibuffer_mode:
             options = finder.compute_find_options_in_status_area()
@@ -1171,7 +1176,9 @@ class LeoFind:
     def interactive_replace_all2(
         self, event: LeoKeyEvent
     ) -> None:  # pragma: no cover (interactive)
-        c, k, w = self.c, self.k, self.c.frame.body.wrapper
+        c = self.c
+        k = c.k
+        w = event.w if event else c.frame.body.wrapper  # Valid in headlines.
 
         # Update settings data.
         find_pattern = self._sString
@@ -1213,7 +1220,8 @@ class LeoFind:
     def _change_all_helper(self, settings: g.Bunch) -> int:
         """Do the change-all command. Return the number of changes, or 0 for error."""
         # Caller has checked settings.
-        c, _current, u = self.c, self.c.p, self.c.undoer
+        c = self.c
+        u = c.undoer
         t1 = time.process_time()
 
         saveData = self.save()
@@ -1222,8 +1230,6 @@ class LeoFind:
                 return 0
             if not self.search_headline and not self.search_body:  # pragma: no cover
                 return 0
-            self.find_text = self.replace_back_slashes(self.find_text)  # #4609
-            self.change_text = self.replace_back_slashes(self.change_text)
             matches_dict: list[dict[str, Any]] = []
             if self.pattern_match:
                 ok = self.compile_pattern()
@@ -1278,7 +1284,7 @@ class LeoFind:
             t2 = time.process_time()
             if not g.unitTesting:  # pragma: no cover
                 g.es_print(f"changed {count} instances{g.plural(count)} in {t2 - t1:4.2f} sec.")
-            u.redraw(new_p)
+            c.p = new_p
             self.restore(saveData)
             return count
 
@@ -1329,7 +1335,7 @@ class LeoFind:
         find, change = self.find_text, self.change_text
         # #1166: s0 and find0 aren't affected by ignore-case.
         s0 = s
-        find0 = self.replace_back_slashes(find)
+        find0 = find
         if self.ignore_case:
             s = s0.lower()
             find = find0.lower()
@@ -1387,7 +1393,7 @@ class LeoFind:
         find, change = self.find_text, self.change_text
         # #1166: s0 and find0 aren't affected by ignore-case.
         s0 = s
-        find0 = self.replace_back_slashes(find)
+        find0 = find
         if self.ignore_case:
             s = s0.lower()
             find = find0.lower()
@@ -1439,7 +1445,9 @@ class LeoFind:
     def interactive_clone_find_all1(
         self, event: LeoKeyEvent
     ) -> int:  # pragma: no cover (interactive)
-        c, k, w = self.c, self.k, self.c.frame.body.wrapper
+        c = self.c
+        k = c.k
+        w = c.frame.body.wrapper
         # Settings...
         pattern = k.arg
         self.ftm.set_find_text(pattern)
@@ -1503,7 +1511,9 @@ class LeoFind:
     def interactive_cff1(
         self, event: LeoKeyEvent | None = None
     ) -> int:  # pragma: no cover (interactive)
-        c, k, w = self.c, self.k, self.c.frame.body.wrapper
+        c = self.c
+        k = c.k
+        w = c.frame.body.wrapper
         # Settings...
         pattern = k.arg
         self.ftm.set_find_text(pattern)
@@ -1564,7 +1574,8 @@ class LeoFind:
     def interactive_clone_find_tag1(
         self, event: LeoKeyEvent
     ) -> None:  # pragma: no cover (interactive)
-        c, k = self.c, self.k
+        c = self.c
+        k = self.k
         # Settings...
         self.find_text = tag = k.arg
         # Gui...
@@ -1581,7 +1592,8 @@ class LeoFind:
         Do the clone-all-find commands from settings.
         Return (len(clones), found) for unit tests.
         """
-        c, u = self.c, self.c.undoer
+        c = self.c
+        u = c.undoer
         tc = getattr(c, 'theTagController', None)
         if not tc:
             if not g.unitTesting:  # pragma: no cover (skip)
@@ -1596,7 +1608,7 @@ class LeoFind:
         with u.change_outline('clone-find-tag'):
             found = self._create_clone_tag_nodes(clones)
             assert c.positionExists(found, trace=True), found
-            u.redraw(found)
+            c.p = found
             return len(clones), found
 
     # @+node:ekr.20210110073117.12: *6* find._create_clone_tag_nodes
@@ -1605,7 +1617,8 @@ class LeoFind:
         Create a "Found Tag" node as the last node of the outline.
         Clone all positions in the clones set as children of found.
         """
-        c, p = self.c, self.c.p
+        c = self.c
+        p = c.p
         # Create the found node.
         assert c.positionExists(c.lastTopLevel()), c.lastTopLevel()
         found = c.lastTopLevel().insertAfter()
@@ -1673,7 +1686,9 @@ class LeoFind:
     def find_all_escape_handler2(
         self, event: LeoKeyEvent
     ) -> None:  # pragma: no cover (interactive)
-        c, k, w = self.c, self.k, self.c.frame.body.wrapper
+        c = self.c
+        k = c.k
+        w = c.frame.body.wrapper
         find_pattern = self._sString
         change_pattern = k.arg
         self.update_change_list(change_pattern)
@@ -1726,7 +1741,8 @@ class LeoFind:
 
         Return the list of Dicts describing each match.
         """
-        c, u = self.c, self.c.undoer
+        c = self.c
+        u = c.undoer
         saveData = self.save()
         if self.pattern_match:
             ok = self.compile_pattern()
@@ -1776,7 +1792,7 @@ class LeoFind:
                         if not p.isMarked():
                             p.setMarked()
                             p.setDirty()
-            u.redraw(found_p)
+            c.p = found_p
             return {
                 'distinct_body_lines': distinct_body_lines,
                 'match_dict': matches_dict,
@@ -1873,7 +1889,7 @@ class LeoFind:
             s = s.replace('\r', '')
         if not s.strip():
             return []
-        find_s = self.replace_back_slashes(self.find_text)
+        find_s = self.find_text
         f = self.find_all_regex if self.pattern_match else self.find_all_plain
         return f(find_s, s)
 
@@ -2157,7 +2173,9 @@ class LeoFind:
     # @+node:ekr.20210117143611.1: *5* find.start_search1
     def start_search1(self, event: LeoKeyEvent | None = None) -> None:  # pragma: no cover
         """Common handler for use by vim commands and other find commands."""
-        c, k, w = self.c, self.k, self.c.frame.body.wrapper
+        c = self.c
+        k = c.k
+        w = c.frame.body.wrapper
         # Settings...
         find_pattern = k.arg
         self.ftm.set_find_text(find_pattern)
@@ -2198,7 +2216,9 @@ class LeoFind:
 
     # @+node:ekr.20210117143615.1: *5* find._start_search_escape2
     def _start_search_escape2(self, event: LeoKeyEvent | None = None) -> None:
-        c, k, w = self.c, self.k, self.c.frame.body.wrapper
+        c = self.c
+        k = c.k
+        w = event.w if event else c.frame.body.wrapper  # Valid in headlines.
         # Compute settings...
         find_pattern = self._sString
         change_pattern = k.arg
@@ -2230,7 +2250,7 @@ class LeoFind:
 
         c = self.c
 
-        def summarize_callback(**kwargs: Any) -> None:
+        def summarize_callback(**kwargs) -> None:
             # Get and check pattern.
             pattern_s = kwargs['args'][0]
             if not pattern_s.strip():
@@ -2279,7 +2299,9 @@ class LeoFind:
     def interactive_tag_children1(
         self, event: LeoKeyEvent
     ) -> None:  # pragma: no cover (interactive)
-        c, k, p = self.c, self.k, self.c.p
+        c = self.c
+        k = self.k
+        p = c.p
         # Settings...
         tag = k.arg
         # Gui...
@@ -2318,7 +2340,9 @@ class LeoFind:
     def interactive_tag_node1(
         self, event: LeoKeyEvent | None = None
     ) -> None:  # pragma: no cover (interactive)
-        c, k, p = self.c, self.k, self.c.p
+        c = self.c
+        k = self.k
+        p = c.p
         # Settings...
         tag = k.arg
         # Gui...
@@ -2392,7 +2416,8 @@ class LeoFind:
 
         Return the number of found nodes.
         """
-        c, u = self.c, self.c.undoer
+        c = self.c
+        u = c.undoer
         if self.pattern_match:
             ok = self.compile_pattern()
             if not ok:
@@ -2434,7 +2459,6 @@ class LeoFind:
             self.node_only = self.suboutline_only = False
             self.root = None
             g.es("found", count, "matches for", self.find_text)
-            u.redraw()
             return count  # Might be useful for the gui update.
 
     # @+node:ekr.20210110073117.34: *5* find._cfa_create_nodes
@@ -2486,7 +2510,8 @@ class LeoFind:
     # @+node:ekr.20031218072017.3070: *4* find.change_selection
     def change_selection(self, p: Position) -> bool:
         """Replace selection with self.change_text."""
-        c, u = self.c, self.c.undoer
+        c = self.c
+        u = c.undoer
         wrapper = c.frame.body and c.frame.body.wrapper
         w = c.headline_wrapper(p) if self.in_headline else wrapper
         if not w:  # pragma: no cover
@@ -2501,14 +2526,15 @@ class LeoFind:
         if start == end:  # pragma: no cover
             g.es("no text selected")
             return False
+
         start, end = old_sel
         change_text = self.change_text
+
         # Perform regex substitutions of \1, \2, ...\9 in the change text.
         if self.pattern_match and self.match_obj:
             groups = self.match_obj.groups()
             if groups:
                 change_text = self.make_regex_subs(change_text, groups)
-        change_text = self.replace_back_slashes(change_text)
 
         with u.change_node(p, 'change-selection'):
             # Update both the gui widget and the work "widget"
@@ -2541,7 +2567,6 @@ class LeoFind:
             if self.mark_changes and not p.isMarked():  # pragma: no cover
                 p.setMarked()
                 p.setDirty()
-            u.redraw()
             return True
 
     # @+node:ekr.20210110073117.31: *4* find.check_args
@@ -2757,23 +2782,22 @@ class LeoFind:
         if nocase:
             s = s.lower()
             pattern = pattern.lower()
-        pattern = self.replace_back_slashes(pattern)
         n = len(pattern)
+
         # Put the indices in range.  Indices can get out of range
         # because the search code strips '\r' characters when searching @edit nodes.
         i = max(0, i)
         j = min(len(s), j)
-        # short circuit the search: helps debugging.
-        if s.find(pattern) == -1:
+        if not pattern in s:
             return -1, -1
         if word:
-            while 1:
+            while j >= i:  # PR #5034.
                 k = s.rfind(pattern, i, j)
                 if k == -1:
                     break
                 if self._inner_search_match_word(s, k, pattern):
                     return k, k + n
-                j = max(0, k - 1)
+                j -= 1  # PR #5034.
             return -1, -1
         k = s.rfind(pattern, i, j)
         if k == -1:
@@ -2800,7 +2824,6 @@ class LeoFind:
         word: bool,
     ) -> tuple[int, int]:
         """Do a plain search."""
-        pattern = self.replace_back_slashes(pattern)  # #4660: Do this first.
         if nocase:
             s = s.lower()
             pattern = pattern.lower()
@@ -2812,7 +2835,7 @@ class LeoFind:
                     break
                 if self._inner_search_match_word(s, k, pattern):
                     return k, k + n
-                i = k + n
+                i = k + 1  # PR #5033.
             return -1, -1
         k = s.find(pattern, i, j)
         if k == -1:
@@ -2855,8 +2878,8 @@ class LeoFind:
 
     # @+node:ekr.20210110073117.48: *4* find.make_regex_subs
     def make_regex_subs(self, change_text: str, groups: tuple) -> str:
-        """
-        Substitute group[i-1] for \\i strings in change_text.
+        r"""
+        Substitute group[i-1] for \i strings in change_text.
 
         Groups is a tuple of strings, one for every matched group.
         """
@@ -2880,38 +2903,6 @@ class LeoFind:
             return match_object.group(0)
 
         return re.sub(r'\\([0-9])', repl, change_text)
-
-    # @+node:ekr.20210110073117.49: *4* find.replace_back_slashes
-    def replace_back_slashes(self, s: str) -> str:
-        """
-        Replace backslash-n with a newline and backslash-t with a tab.
-        """
-        # Compare: https://docs.python.org/3/library/ast.html#ast.literal_eval
-        i, result = 0, []
-        while i < len(s):
-            progress = i
-            ch = s[i]
-            i += 1
-            if ch != '\\' or i >= len(s):
-                result.append(ch)
-                continue
-            ch = s[i]
-            i += 1
-            if ch == 'n':
-                result.append('\n')
-            elif ch == 't':
-                result.append('\t')
-            elif ch == 'f':
-                result.append('\f')
-            elif ch == '\\':
-                # #4601 Replace two backslashes with a single backslash.
-                result.append(ch)
-            else:
-                # #4601: A backslash followed by some other characters.
-                result.append('\\')
-                result.append(ch)
-            assert progress < i
-        return ''.join(result)
 
     # @+node:ekr.20031218072017.3082: *3* LeoFind.Initing & finalizing
     # @+node:ekr.20031218072017.3086: *4* find.init_in_headline & helper
@@ -2937,7 +2928,7 @@ class LeoFind:
         """
         c = self.c
         ftm = self.ftm
-        w = ftm and ftm.entry_focus or g.app.gui.get_focus(raw=True)  # pylint: disable=simplify-boolean-expression
+        w = ftm and ftm.entry_focus or g.app.gui.get_focus(raw=True)
         if ftm:
             ftm.entry_focus = None  # Only use this focus widget once!
         w_name = c.widget_name(w)
@@ -2954,7 +2945,8 @@ class LeoFind:
         """
         Restore Leo's gui and settings from data, a g.Bunch.
         """
-        c, p = self.c, data.p
+        c = self.c
+        p = data.p
 
         # #4688: Restore previous settings.
         if self.previous_settings:
@@ -2968,7 +2960,7 @@ class LeoFind:
             return
 
         c.selectPosition(p)
-        if self.in_headline:
+        if False:  # self.in_headline:  # PR #5034.
             c.treeWantsFocus()
         else:
             # Looks good and provides clear indication of failure or termination.
@@ -3138,7 +3130,8 @@ class LeoFind:
     # @+node:ekr.20131117164142.16947: *5* find.abort_search (incremental)
     def abort_search(self) -> None:
         """Restore the original position and selection."""
-        c, k = self.c, self.k
+        c = self.c
+        k = self.k
         w = c.frame.body.wrapper
         k.clearState()
         k.resetLabel()
@@ -3150,7 +3143,8 @@ class LeoFind:
 
     # @+node:ekr.20131117164142.16948: *5* find.end_search
     def end_search(self) -> None:
-        c, k = self.c, self.k
+        c = self.c
+        k = self.k
         k.clearState()
         k.resetLabel()
         c.bodyWantsFocus()
@@ -3158,7 +3152,9 @@ class LeoFind:
     # @+node:ekr.20131117164142.16949: *5* find.iSearch_helper
     def iSearch_helper(self, again: bool = False) -> None:
         """Handle the actual incremental search."""
-        c, k, p = self.c, self.k, self.c.p
+        c = self.c
+        k = self.k
+        p = c.p
         reverse = not self.isearch_forward_flag
         pattern = k.getLabel(ignorePrompt=True)
         if not pattern:
@@ -3276,7 +3272,8 @@ class LeoFind:
 
     # @+node:ekr.20131117164142.16954: *5* find.set_widget
     def set_widget(self) -> QTextMixin:
-        c, p = self.c, self.c.p
+        c = self.c
+        p = c.p
         wrapper = c.frame.body.wrapper
         if self.in_headline:
             w = c.headline_wrapper(p)
@@ -3304,7 +3301,8 @@ class LeoFind:
         ignoreCase: bool | None,
         regexp: bool | None,
     ) -> None:
-        c, k = self.c, self.k
+        c = self.c
+        k = self.k
         # None is a signal to get the option from the find tab.
         self.event = event
         self.isearch_forward_flag = not self.reverse if forward is None else forward
@@ -3341,7 +3339,8 @@ class LeoFind:
 
     # @+node:ekr.20131117164142.16993: *4* find.add_find_string_to_label
     def add_find_string_to_label(self, protect: bool = True) -> None:
-        c, k = self.c, self.c.k
+        c = self.c
+        k = c.k
         ftm = c.findCommands.ftm
         s = ftm.get_find_text()
         c.minibufferWantsFocus()
@@ -3386,7 +3385,8 @@ class LeoFind:
     # @+node:ekr.20150629072547.1: *4* find.preload_find_pattern
     def preload_find_pattern(self, w: QTextMixin) -> None:
         """Preload the find pattern from the selected text of widget w."""
-        c, ftm = self.c, self.ftm
+        c = self.c
+        ftm = self.ftm
         if not c.config.getBool('preload-find-pattern', default=False):
             # Make *sure* we don't preload the find pattern if it is not wanted.
             return
@@ -3466,7 +3466,8 @@ class LeoFind:
         """
         Initialize and start the state machine used to get user arguments.
         """
-        c, k = self.c, self.k
+        c = self.c
+        k = self.k
         w = c.frame.body.wrapper
         if not w:
             return

@@ -227,7 +227,6 @@ class PersistenceDataController:
                     # Handle all recent variants of the node.
                     lines = g.splitLines(b)
                     if b.startswith('unl:') and len(lines) == 2:
-                        # pylint: disable=unbalanced-tuple-unpacking
                         unl, ua = lines
                     else:
                         unl, ua = None, b
@@ -299,7 +298,8 @@ class PersistenceDataController:
         If it does not exist, create it as the *last* top-level node,
         so that no existing positions become invalid.
         """
-        c, h = self.c, '@persistence'
+        c = self.c
+        h = '@persistence'
         if p := g.findNodeAnywhere(c, h):
             return p
         if c.config.getBool('create-at-persistence-nodes-automatically'):
@@ -534,7 +534,7 @@ class PersistenceDataController:
         try:
             # Throws TypeError if s is not a hex string.
             bin = binascii.unhexlify(g.toEncodedString(s))
-            return pickle.loads(bin)
+            return g.ua_loads(bin)  # PR #5079
         except Exception:
             g.es_exception()
             return None

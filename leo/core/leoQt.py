@@ -2,16 +2,15 @@
 # @+node:ekr.20140810053602.18074: * @file leoQt.py
 """Leo's Qt import wrapper, specialized for Qt6."""
 
-# pylint: disable=no-name-in-module,unused-import
-
 # @+<< leoQt.py: imports >>
 # @+node:ekr.20260505180734.1: ** << leoQt.py: imports >>
+from __future__ import annotations
 from typing import Any
 from PyQt6 import QtCore, QtGui, QtWidgets
 from PyQt6.QtCore import Qt, QUrl
 from PyQt6.QtGui import QAction, QActionGroup, QCloseEvent
 
-# To placate pyflakes.
+# To placate checkers.
 assert QUrl is not None
 assert QAction is not None
 assert QActionGroup is not None
@@ -28,9 +27,8 @@ _missing_modules: list[str] = []
 try:
     from PyQt6 import Qsci
 
-    assert Qsci
 except Exception:
-    Qsci = None  # type:ignore  # ty:ignore[invalid-assignment]
+    Qsci = None
     _missing_modules.append('Qsci')
 
 try:

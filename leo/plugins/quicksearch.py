@@ -318,7 +318,7 @@ class LeoQuickSearchWidget(QtWidgets.QWidget):
     # @+others
     # @+node:ekr.20111015194452.15695: *3* quick_w.ctor
     def __init__(self, c: Cmdr, mode: str = "nav", parent: QWidget | None = None) -> None:
-        super().__init__(parent)
+        super().__init__(parent)  # ty:ignore
         self.ui: Any = qt_quicksearch.Ui_LeoQuickSearchWidget()
         self.ui.setupUi(self)
         self.frozen = False  # True: disable live updates.
@@ -741,10 +741,8 @@ class QuickSearchController:
     # @+node:ekr.20111015194452.15686: *4* onSelectItem (quicksearch.py)
     def onSelectItem(self, it: Iterable, it_prev: Iterable | None = None) -> None:
         c = self.c
-        if not it:
+        if not it:  # type:ignore # ty bug.
             return
-
-        # tgt = self.its.get(it and id(it))
 
         tgt: Callable | None = self.its.get(id(it))
         if not tgt:

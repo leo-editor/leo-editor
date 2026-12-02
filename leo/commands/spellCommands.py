@@ -14,7 +14,7 @@ try:
     import enchant
 except Exception:  # May throw WinError(!)
     enchant = None
-from leo.commands.baseCommands import BaseEditCommandsClass
+
 from leo.core import leoGlobals as g
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -234,7 +234,6 @@ class DefaultWrapper(BaseSpellWrapper):
     # @+node:ekr.20180207071114.2: *3* DefaultWrapper. __init__
     def __init__(self, c: Cmdr) -> None:
         """Ctor for DefaultWrapper class."""
-        # pylint: disable=super-init-not-called
         self.c = c
         if not g.app.spellDict:
             g.app.spellDict = DefaultDict()  # 2024/05/15: bug fix.
@@ -359,7 +358,6 @@ class EnchantWrapper(BaseSpellWrapper):
     # @+node:ekr.20150514063305.511: *3* enchant. __init__
     def __init__(self, c: Cmdr) -> None:
         """Ctor for EnchantWrapper class."""
-        # pylint: disable=super-init-not-called
         self.c = c
         self.init_language()
         fn = self.find_user_dict()
@@ -413,7 +411,7 @@ class EnchantWrapper(BaseSpellWrapper):
         self.language = language
 
     # @+node:ekr.20180207102856.1: *3* enchant.open_dict_file
-    def open_dict_file(self, fn: str) -> SpellDict:  # A pyenchant dict or a DefaultDict.
+    def open_dict_file(self, fn: str) -> dict | SpellDict:  # A pyenchant dict or a DefaultDict.
         """Open or create the dict with the given fn."""
         language = self.language
         if not fn or not language:
@@ -449,7 +447,7 @@ class EnchantWrapper(BaseSpellWrapper):
 
 
 # @+node:ekr.20150514063305.481: ** class SpellCommandsClass
-class SpellCommandsClass(BaseEditCommandsClass):
+class SpellCommandsClass:
     """Commands to support the Spell Tab."""
 
     # @+others
@@ -459,7 +457,6 @@ class SpellCommandsClass(BaseEditCommandsClass):
         Ctor for SpellCommandsClass class.
         Inits happen when the first frame opens.
         """
-        # pylint: disable=super-init-not-called
         self.c = c
         self.handler: SpellTabHandler | None = None
         self.suggestion_idx = 0
@@ -675,11 +672,12 @@ class SpellTabHandler:
         """Make the selected change to the text"""
         if not self.loaded:
             return False
-        c, p, u = self.c, self.c.p, self.c.undoer
+        c = self.c
+        p = c.p
+        u = c.undoer
         w = c.frame.body.wrapper
         with u.change_outline('spell.change'):
             if selection := self.tab.getSuggestion():
-                # Use getattr to keep pylint happy.
                 i = getattr(self.tab, 'change_i', None)
                 j = getattr(self.tab, 'change_j', None)
                 if i is not None and j is not None:
@@ -697,7 +695,6 @@ class SpellTabHandler:
                     c.bodyWantsFocus()
                     return True
             # The focus must never leave the body pane.
-            u.redraw()
             c.invalidateFocus()
             c.bodyWantsFocus()
             return False
@@ -720,7 +717,8 @@ class SpellTabHandler:
         """
         if not self.loaded:
             return None
-        c, p = self.c, self.c.p
+        c = self.c
+        p = c.p
         sc = self.spellController
         w = c.frame.body.wrapper
         c.selectPosition(p)

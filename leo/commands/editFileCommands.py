@@ -12,7 +12,6 @@ import re
 from typing import Any, TYPE_CHECKING
 from leo.core import leoGlobals as g
 from leo.core import leoCommands
-from leo.commands.baseCommands import BaseEditCommandsClass
 
 if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoCommands import Commands as Cmdr
@@ -160,8 +159,12 @@ class ConvertAtRoot:
 
 
 # @+node:ekr.20170806094319.14: ** class EditFileCommandsClass
-class EditFileCommandsClass(BaseEditCommandsClass):
+class EditFileCommandsClass:
     """A class to load files into buffers and save buffers to files."""
+
+    def __init__(self, c: Cmdr) -> None:
+        """Ctor for EditFileCommandsClass."""
+        self.c = c
 
     # @+others
     # @+node:ekr.20210308051724.1: *3* efc.convert-at-root
@@ -213,9 +216,10 @@ class EditFileCommandsClass(BaseEditCommandsClass):
                         if self.cleanAtCleanNode(p2):
                             n += 1
                             total += 1
-                    g.es_print(f"{n} node{g.plural(n)} {p.h}")
-            g.es_print(f"{total} total node{g.plural(total)}")
-            u.redraw()
+                    if not g.unitTesting:
+                        g.es_print(f"{n} node{g.plural(n)} {p.h}")
+            if not g.unitTesting:
+                g.es_print(f"{total} total node{g.plural(total)}")
 
     # @+node:ekr.20170806094319.8: *4* efc.cleanAtCleanNode
     def cleanAtCleanNode(self, p: Position) -> bool:
@@ -352,7 +356,7 @@ class EditFileCommandsClass(BaseEditCommandsClass):
                 (changed, f"changed: as in {fn2}"),
             ):
                 self.createCompareClones(d, kind, parent)
-            u.redraw(parent)
+            c.p = parent
 
     # @+node:ekr.20170806094317.12: *5* efc.createCompareClones
     def createCompareClones(self, d: dict[str, Position], kind: str, parent: Position) -> None:
@@ -496,7 +500,8 @@ class EditFileCommandsClass(BaseEditCommandsClass):
     @cmd('file-diff-files')
     def diff(self, event: LeoKeyEvent | None = None) -> None:
         """Creates a node and puts the diff between 2 files into it."""
-        c, u = self.c, self.c.undoer
+        c = self.c
+        u = c.undoer
         fn = self.getReadableTextFile()
         if not fn:
             return
@@ -517,7 +522,6 @@ class EditFileCommandsClass(BaseEditCommandsClass):
             p = c.p.insertAfter()
             p.h = 'diff'
             p.b = ''.join(aList)
-            u.redraw()
 
     # @+node:ekr.20170806094318.6: *3* efc.getReadableTextFile
     def getReadableTextFile(self) -> str:
@@ -564,21 +568,23 @@ class EditFileCommandsClass(BaseEditCommandsClass):
         Prompt for the name of a file.
         Insert the file's contents in the body at the insertion point.
         """
-        w = event.w if event else None
-        if not w:
-            return  # PR #4812
-        if not g.isTextWrapper(w):
+        c = self.c
+        p = c.p
+        u = c.undoer
+        w = c.frame.body.wrapper
+        if not g.isTextWrapper(w):  # pragma: no cover
             return
         fn = self.getReadableTextFile()
         if not fn:
             return
         s, e = g.readFileIntoString(fn)
         if s is not None:
-            self.beginCommand(w, 'insert-file')
-            i = w.getInsertPoint()
-            w.insert(i, s)
-            w.seeInsertPoint()
-            self.endCommand(changed=True, setLabel=True)
+            with u.change_node(p, 'insert-file'):
+                i = w.getInsertPoint()
+                w.insert(i, s)
+                w.seeInsertPoint()
+                p.v.b = w.getAllText()
+                c.k.resetLabel()
 
     # @+node:ekr.20170806094318.9: *3* efc.makeDirectory
     @cmd('directory-make')
@@ -872,7 +878,6 @@ class GitDiffController:
                 self.make_diff_outlines(c1, c2, fn, rev1=branch1, rev2=branch2)
                 self.file_node.b = f"{self.file_node.b.rstrip()}\n@language {c2.target_language}\n"
             self.finish()
-            u.redraw()
 
     # @+node:ekr.20180507212821.1: *4* gdc.diff_two_revs
     def diff_two_revs(self, rev1: str = 'HEAD', rev2: str = '', path: str | None = None) -> None:
@@ -880,7 +885,8 @@ class GitDiffController:
         Create an outline describing the git diffs for all files changed
         between rev1 and rev2.
         """
-        c, u = self.c, self.c.undoer
+        c = self.c
+        u = c.undoer
 
         if not self.get_parent_of_git_directory():
             return
@@ -912,7 +918,6 @@ class GitDiffController:
                     g.es_print(f"diff: {i} files", color='blue')
 
             self.finish()
-            u.redraw()
             g.es_print(f"done! diffed: {n} files")
 
     # @+node:ekr.20170806094320.12: *4* gdc.git_diff & helper
@@ -954,7 +959,6 @@ class GitDiffController:
             for fn in files:
                 self.diff_file(fn=fn, rev1=rev1, rev2=rev2)
             self.finish()
-            u.redraw()
             return True
 
     # @+node:ekr.20230705082614.1: *4* gdc.node_history & helpers
@@ -1273,7 +1277,8 @@ class GitDiffController:
         Create an outline describing the git diffs for all files changed
         between rev1 and rev2.
         """
-        c, u = self.c, self.c.undoer
+        c = self.c
+        u = c.undoer
         if not self.get_parent_of_git_directory():
             return
         # Get list of changed files.  This is fast.
@@ -1299,7 +1304,7 @@ class GitDiffController:
                 if (i % 10) == 0:
                     g.es_print(f"diff: {i} files", color='blue')
             self.root.expand()
-            u.redraw(self.root)
+            c.p = self.root
             print(f"done! diffed: {n} file{g.plural(n)}")
 
     # @+node:ekr.20260112115520.1: *4* gdc.summary_diff_python_file & helper
@@ -1857,7 +1862,8 @@ class GitDiffController:
         - Omit the diffs.
         - Don't show added or deleted nodes.
         """
-        c, u = self.c, self.c.undoer
+        c = self.c
+        u = c.undoer
 
         if not self.get_parent_of_git_directory():
             return
@@ -1886,7 +1892,6 @@ class GitDiffController:
                     g.es_print(f"diff: {i} files", color='blue')
 
             self.finish()
-            u.redraw()
             g.es_print(f"done! diffed: {n} files")
 
     # @-others

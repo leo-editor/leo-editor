@@ -2,12 +2,11 @@
 # @+node:ekr.20230714131540.1: * @file ../unittests/core/test_leoCompare.py
 """Tests of leoCompare.py"""
 
+from __future__ import annotations
 import os
 import tempfile
 from leo.core import leoGlobals as g
 from leo.core.leoTest2 import LeoUnitTest
-
-assert g
 
 
 # @+others
@@ -117,14 +116,13 @@ class TestCompare(LeoUnitTest):
         # Run the command.
         expected_last_headline = 'diff-leo-files'
         x.diff_list_of_files(paths)
-        self.assertEqual(c.lastTopLevel().h, expected_last_headline)
 
         # Test undo and redo.
         for _i in range(3):
+            self.assertEqual(c.lastTopLevel().h, expected_last_headline)
             u.undo()
             self.assertEqual(c.lastTopLevel(), root)
             u.redo()
-            self.assertEqual(c.lastTopLevel().h, expected_last_headline)
 
         # Remove temporary files.
         for path in paths:

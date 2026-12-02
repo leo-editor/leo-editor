@@ -24,9 +24,12 @@ if TYPE_CHECKING:  # pragma: no cover
 @g.commander_command('add-comments')
 def addComments(self: Self, event: LeoKeyEvent | None = None) -> None:
     """Undoably add comments to the selected text."""
-    c, p, u, w = self, self.p, self.undoer, self.frame.body.wrapper
+    c = self
+    p = c.p
+    u = c.undoer
+    w = c.frame.body.wrapper
     head, lines, tail, _old_sel, old_y_scroll = self.getBodyLines()
-    if not lines:
+    if not lines:  # pragma: no cover
         g.warning('no text selected')
         return
 
@@ -61,14 +64,14 @@ def addComments(self: Self, event: LeoKeyEvent | None = None) -> None:
         w.setAllText(head + middle + tail)
         w.setSelectionRange(i, j, insert=j)
         w.setYScrollPosition(old_y_scroll)
-        u.redraw()
 
 
 # @+node:ekr.20171123135625.16: ** c_ec.convertAllBlanks
 @g.commander_command('convert-all-blanks')
 def convertAllBlanks(self: Self, event: LeoKeyEvent | None = None) -> None:
     """Convert all blanks to tabs in the selected outline."""
-    c, u = self, self.undoer
+    c = self
+    u = c.undoer
     current = c.p
     if g.app.batchMode:
         c.notValidInBatchMode('convert-all-blanks')
@@ -95,11 +98,10 @@ def convertAllBlanks(self: Self, event: LeoKeyEvent | None = None) -> None:
                 if changed:
                     count += 1
                     p.setDirty()
-                    p.setBodyString('\n'.join(result))
+                    p.b = '\n'.join(result)
         if not g.unitTesting:
             # Must come before c.redraw().
             g.es("blanks converted to tabs in", count, "nodes")
-        u.redraw()
 
 
 # @+node:ekr.20171123135625.17: ** c_ec.convertAllTabs
@@ -135,10 +137,9 @@ def convertAllTabs(self: Self, event: LeoKeyEvent | None = None) -> None:
                 if changed:
                     count += 1
                     p.setDirty()
-                    p.setBodyString('\n'.join(result))
+                    p.b = '\n'.join(result)
         if not g.unitTesting:
             g.es("tabs converted to blanks in", count, "nodes")
-        u.redraw()
 
 
 # @+node:ekr.20171123135625.18: ** c_ec.convertBlanks
@@ -148,7 +149,10 @@ def convertBlanks(self: Self, event: LeoKeyEvent | None = None) -> bool:
     Convert *all* blanks to tabs in the selected node.
     Return True if the the p.b was changed.
     """
-    c, p, u, w = self, self.p, self.undoer, self.frame.body.wrapper
+    c = self
+    p = c.p
+    u = c.undoer
+    w = c.frame.body.wrapper
     w.selectAllText()
     head, lines, tail, _old_sel, old_y_scroll = self.getBodyLines()
     tabWidth = c.getTabWidth(c.p)
@@ -158,14 +162,13 @@ def convertBlanks(self: Self, event: LeoKeyEvent | None = None) -> bool:
         if s != line:
             changed = True
         result.append(s)
-    if not changed:
+    if not changed:  # pragma: no cover
         return False
     middle = ''.join(result)
     with u.change_node(p, 'convert-blanks'):
         p.v.b = head + middle + tail
         w.setAllText(head + middle + tail)
         w.setYScrollPosition(old_y_scroll)
-        u.redraw(p)
         return True
 
 
@@ -173,7 +176,10 @@ def convertBlanks(self: Self, event: LeoKeyEvent | None = None) -> bool:
 @g.commander_command('convert-tabs')
 def convertTabs(self: Self, event: LeoKeyEvent | None = None) -> bool:
     """Convert all tabs to blanks in the selected node."""
-    c, p, u, w = self, self.p, self.undoer, self.frame.body.wrapper
+    c = self
+    p = c.p
+    u = c.undoer
+    w = c.frame.body.wrapper
     w.selectAllText()
     head, lines, tail, _old_sel, old_y_scroll = self.getBodyLines()
     tabWidth = c.getTabWidth(c.p)
@@ -184,7 +190,7 @@ def convertTabs(self: Self, event: LeoKeyEvent | None = None) -> bool:
         if s != line:
             changed = True
         result.append(s)
-    if not changed:
+    if not changed:  # pragma: no cover
         return False
     # Calculate the proper selection range (i, j, ins).
     middle = ''.join(result)
@@ -195,7 +201,6 @@ def convertTabs(self: Self, event: LeoKeyEvent | None = None) -> bool:
         w.setAllText(head + middle + tail)
         w.setSelectionRange(i, j, insert=j)
         w.setYScrollPosition(old_y_scroll)
-        u.redraw(p)
         return True
 
 
@@ -203,7 +208,9 @@ def convertTabs(self: Self, event: LeoKeyEvent | None = None) -> bool:
 @g.commander_command('unindent-region')
 def dedentBody(self: Self, event: LeoKeyEvent | None = None) -> None:
     """Remove one tab's worth of indentation from all presently selected lines."""
-    c, p, u = self, self.p, self.undoer
+    c = self
+    p = c.p
+    u = c.undoer
     w = c.frame.body.wrapper  # Only valid in body.
     sel_1, sel_2 = w.getSelectionRange()
     tab_width = c.getTabWidth(c.p)
@@ -237,7 +244,6 @@ def dedentBody(self: Self, event: LeoKeyEvent | None = None) -> None:
         w.setAllText(new_s)
         w.setSelectionRange(i, j, insert=j)
         w.setYScrollPosition(old_y_scroll)
-        u.redraw(p)
 
 
 # @+node:ekr.20171123135625.36: ** c_ec.deleteComments
@@ -258,7 +264,10 @@ def deleteComments(self: Self, event: LeoKeyEvent | None = None) -> None:
     *See also*: add-comments.
     """
     # @-<< deleteComments docstring >>
-    c, p, u, w = self, self.p, self.undoer, self.frame.body.wrapper
+    c = self
+    p = c.p
+    u = c.undoer
+    w = c.frame.body.wrapper
 
     # Initial data.
     head, lines, tail, old_sel, old_y_scroll = self.getBodyLines()
@@ -305,7 +314,7 @@ def deleteComments(self: Self, event: LeoKeyEvent | None = None) -> None:
                 changed = True
             else:
                 result.append(s)
-    if not changed:
+    if not changed:  # pragma: no cover
         return
 
     middle = ''.join(result)
@@ -316,7 +325,6 @@ def deleteComments(self: Self, event: LeoKeyEvent | None = None) -> None:
         w.setAllText(head + middle + tail)
         w.setSelectionRange(i, j, insert=ins)
         w.setYScrollPosition(old_y_scroll)
-        u.redraw()
 
 
 # @+node:ekr.20171123135625.54: ** c_ec.editHeadline (edit-headline)
@@ -366,7 +374,9 @@ def extract(self: Self, event: LeoKeyEvent | None = None) -> None:
     If the selected text is blank, the command does nothing.
     """
     # @-<< docstring for extract command >>
-    c, u, w = self, self.undoer, self.frame.body.wrapper
+    c = self
+    u = c.undoer
+    w = c.frame.body.wrapper
 
     # Set data.
     head, lines, tail, oldSel, oldYview = c.getBodyLines()
@@ -401,9 +411,8 @@ def extract(self: Self, event: LeoKeyEvent | None = None) -> None:
 
     with u.change_outline('extract'):
         p = createFirstChildNode(c, c.p, h, ''.join(b))
-        if oldSel:
-            i, j = oldSel
-            w.setSelectionRange(i, j, insert=j)
+        i, j = oldSel  # PR #5038
+        w.setSelectionRange(i, j, insert=j)
 
         # Update the text and selection
         c.p.v.b = head + middle + tail  # Don't redraw.
@@ -420,12 +429,11 @@ def extract(self: Self, event: LeoKeyEvent | None = None) -> None:
 
         # Finish.
         p.parent().expand()
-        u.redraw(p.parent())  # A bit more convenient than p.
+        c.p = p.parent()  # A bit more convenient than p.
         c.bodyWantsFocus()
 
 
 # Compatibility
-
 g.command_alias('extractSection', extract)
 g.command_alias('extractPythonMethod', extract)
 
@@ -438,7 +446,7 @@ def createFirstChildNode(c: Cmdr, parent: Position, headline: str, body: str) ->
         body = ""
     p = parent.insertAsNthChild(0)
     p.initHeadString(headline)
-    p.setBodyString(body)
+    p.b = body
     p.setDirty()
     c.checkOutline()
     return p
@@ -528,11 +536,10 @@ def extractSectionNames(self: Self, event: LeoKeyEvent | None = None) -> None:
         g.warning('Found no section names')
         return
     with u.change_outline('extract-section-names'):
-        p = createFirstChildNode(c, current, name, '')
+        c.p = createFirstChildNode(c, current, name, '')
         c.checkOutline()
         w.setSelectionRange(i, j)
         w.setFocus()
-        u.redraw(p)
 
 
 # @+node:ekr.20171123135625.28: *3* function: findSectionName
@@ -556,7 +563,8 @@ def findSectionName(self: Self, s: str) -> str:
 @g.commander_command('select-to-matching-bracket')
 def findMatchingBracket(self: Self, event: LeoKeyEvent | None = None) -> None:
     """Select the text between matching brackets."""
-    c, p = self, self.p
+    c = self
+    p = c.p
     if g.app.batchMode:
         c.notValidInBatchMode('match-brackets')
         return
@@ -576,12 +584,15 @@ def alwaysIndentBody(self: Self, event: LeoKeyEvent | None = None) -> None:
     text. The @tabwidth directive in effect determines amount of
     indentation.
     """
-    c, p, u, w = self, self.p, self.undoer, self.frame.body.wrapper
-    if not event:
+    c = self
+    p = c.p
+    u = c.undoer
+    w = c.frame.body.wrapper
+    if not event:  # pragma: no cover
         return
     # #1801: Don't rely on bindings to ensure that we are editing the body.
     event_w = event and event.w
-    if event_w != w:
+    if event_w != w:  # pragma: no cover
         c.insertCharFromEvent(event)
         return
     # Initial data.
@@ -617,7 +628,6 @@ def alwaysIndentBody(self: Self, event: LeoKeyEvent | None = None) -> None:
         w.setAllText(new_s)
         w.setSelectionRange(i, j, insert=j)
         w.setYScrollPosition(old_y_scroll)
-        u.redraw(p)
 
 
 # @+node:ekr.20210104123442.1: ** c_ec.indentBody (indent-region)
@@ -655,9 +665,11 @@ def indentBody(self: Self, event: LeoKeyEvent | None = None) -> None:
 @g.commander_command('insert-body-time')
 def insertBodyTime(self: Self, event: LeoKeyEvent | None = None) -> None:
     """Insert a time/date stamp at the cursor."""
-    c, p, u = self, self.p, self.undoer
+    c = self
+    p = c.p
+    u = c.undoer
     w = c.frame.body.wrapper
-    if g.app.batchMode:
+    if g.app.batchMode:  # pragma: no cover
         c.notValidInBatchMode('insert-body-time')
         return
     s = self.getTime(body=True)
@@ -666,7 +678,6 @@ def insertBodyTime(self: Self, event: LeoKeyEvent | None = None) -> None:
         i = w.getInsertPoint()
         w.insert(i, s)
         p.v.b = w.getAllText()
-        u.redraw()
 
 
 # @+node:ekr.20171123135625.52: ** c_ec.justify-toggle-auto
@@ -693,7 +704,10 @@ def line_to_headline(self: Self, event: LeoKeyEvent | None = None) -> None:
 
     Cut the selected line and make it the new node's headline
     """
-    c, p, u, w = self, self.p, self.undoer, self.frame.body.wrapper
+    c = self
+    p = c.p
+    u = c.undoer
+    w = c.frame.body.wrapper
     ins, s = w.getInsertPoint(), p.b
     i = g.find_line_start(s, ins)
     j = g.skip_line(s, i)
@@ -707,7 +721,7 @@ def line_to_headline(self: Self, event: LeoKeyEvent | None = None) -> None:
         w.setInsertPoint(i)
         p2.setDirty()
         p.expand()
-        u.redraw(p)
+        c.p = p
         c.bodyWantsFocus()
 
 
@@ -755,8 +769,8 @@ def promoteToAtOthers(self: Self, event: LeoKeyEvent | None = None) -> None:
                 results.append((i, m.group(1)))
         if len(results) == 1:
             return results[0]
-        g.error('c.p.b must contain exactly one @others directive')
-        return -1, ''
+        g.error('c.p.b must contain exactly one @others directive')  # pragma: no cover
+        return -1, ''  # pragma: no cover
 
     # @+node:ekr.20261004172905.1: *3* function: find_promotable_children
     section_def_pat = re.compile(r'\s*\<\<(.*?)\>\>')
@@ -779,10 +793,10 @@ def promoteToAtOthers(self: Self, event: LeoKeyEvent | None = None) -> None:
     # @-others
 
     i, indent = find_at_others(old_p)
-    if indent == -1:
+    if i == -1:  # pragma: no cover
         return
     children = find_promotable_children(old_p)
-    if not children:
+    if not children:  # pragma: no cover
         g.error('No promotable children')
         return
     new_body = compute_new_body(i, old_p, children)
@@ -793,7 +807,7 @@ def promoteToAtOthers(self: Self, event: LeoKeyEvent | None = None) -> None:
         old_p.setDirty()
         for child in reversed(children):
             child.doDelete()
-        u.redraw(old_p)
+        c.p = old_p
         c.bodyWantsFocusNow()
 
 
@@ -844,7 +858,7 @@ def promoteSectionDefinition(self: Self, event: LeoKeyEvent | None = None) -> No
         parent.b = ''.join(result)
         # Delete the definition node.
         p.doDelete()
-        u.redraw(parent)
+        c.p = parent
 
 
 # @+node:ekr.20171123135625.40: ** c_ec.reformatBody
@@ -852,10 +866,10 @@ def promoteSectionDefinition(self: Self, event: LeoKeyEvent | None = None) -> No
 def reformatBody(self: Self, event: LeoKeyEvent | None = None) -> None:
     """Reformat all paragraphs in the body."""
     c = self
-    p = self.p
+    p = c.p
     u = c.undoer
-    w = c.frame.body.wrapper  # Only valid in bod.
-    with u.change_outline('reformat-body'):
+    w = c.frame.body.wrapper  # Only valid in body.
+    with u.change_node(p, 'reformat-body'):
         w.setInsertPoint(0)
         while 1:
             progress = w.getInsertPoint()
@@ -864,7 +878,6 @@ def reformatBody(self: Self, event: LeoKeyEvent | None = None) -> None:
             s = w.getAllText()
             if ins <= progress or ins >= len(s):
                 break
-        u.redraw(p)
 
 
 # @+node:ekr.20171123135625.41: ** c_ec.reformatParagraph & helpers
@@ -885,7 +898,8 @@ def reformatParagraph(
     Paragraph is bound by start of body, end of body and blank lines. Paragraph is
     selected by position of current insertion cursor.
     """
-    c, w = self, self.frame.body.wrapper
+    c = self
+    w = c.frame.body.wrapper
     if g.app.batchMode:
         c.notValidInBatchMode("reformat-paragraph")
         return
@@ -960,7 +974,7 @@ def find_bound_paragraph(c: Cmdr) -> tuple[str, list[str], str]:
             head_lines.append(s)
     if started:
         head = ''.join(head_lines)
-        tail_lines = para_lines[i:] if ended else []  # pylint: disable=undefined-loop-variable
+        tail_lines = para_lines[i:] if ended else []
         tail = ''.join(tail_lines)
         return head, result, tail  # string, list, string
     return '', [], ''
@@ -1043,7 +1057,6 @@ def rp_reformat(
         # Finish.
         p.v.b = s  # p.b would cause a redraw.
         w.setXScrollPosition(0)  # Never scroll horizontally.
-        u.redraw()
 
 
 # @+node:ekr.20171123135625.48: *3* function: rp_wrap_all_lines
@@ -1126,12 +1139,12 @@ def reformatSelection(
     """
     c = self
     p, u, w = c.p, c.undoer, c.frame.body.wrapper
-    if g.app.batchMode:
+    if g.app.batchMode:  # pragma: no cover
         c.notValidInBatchMode(undoType)
         return
     head, middle, tail = c.frame.body.getSelectionLines()
     lines = g.splitLines(middle)
-    if not lines:
+    if not lines:  # pragma: no cover
         return
     _old_sel, _old_y_scroll, old_s, pageWidth, tabWidth = rp_get_args(c)
     indents, leading_ws = rp_get_leading_ws(c, lines, tabWidth)
@@ -1147,7 +1160,6 @@ def reformatSelection(
         w.setSelectionRange(i, j, insert=j)
         p.v.b = s  # p.b would cause a redraw.
         w.setXScrollPosition(0)  # Never scroll horizontally.
-        u.redraw()
 
 
 # @+node:ekr.20171123135625.12: ** c_ec.show/hide/toggleInvisibles
@@ -1196,8 +1208,10 @@ def showInvisiblesHelper(c: Cmdr, val: Value) -> None:
 @g.commander_command('toggle-angle-brackets')
 def toggleAngleBrackets(self: Self, event: LeoKeyEvent | None = None) -> None:
     """Add or remove double angle brackets from the headline of the selected node."""
-    c, p, u = self, self.p, self.undoer
-    if g.app.batchMode:
+    c = self
+    p = c.p
+    u = c.undoer
+    if g.app.batchMode:  # pragma: no cover
         c.notValidInBatchMode('toggle-angle-brackets')
         return
     c.endEditing()
@@ -1276,13 +1290,11 @@ def unreformat(
             else:
                 ins = i
                 break
-        c.recolor()  # Required.
         w.setSelectionRange(ins, ins, insert=ins)
         # More useful than for reformat-paragraph.
         w.see(ins)
         # Make sure we never scroll horizontally.
         w.setXScrollPosition(0)
-        u.redraw()
 
 
 # @+node:ekr.20180410054716.1: ** c_ec: insert-jupyter-toc & insert-markdown-toc
@@ -1310,7 +1322,7 @@ def insert_toc(c: Cmdr, kind: str) -> None:
     p, u = c.p, c.undoer
     w = c.frame.body.wrapper
     undoType = f"Insert {kind.capitalize()} TOC"
-    if g.app.batchMode:
+    if g.app.batchMode:  # pragma: no cover
         c.notValidInBatchMode(undoType)
         return
     s = make_toc(c, kind=kind, root=c.p)
@@ -1319,7 +1331,6 @@ def insert_toc(c: Cmdr, kind: str) -> None:
         i = w.getInsertPoint()
         w.insert(i, s)
         p.v.b = w.getAllText()
-        u.redraw()
 
 
 # @+node:ekr.20180410054926.1: *3* make_toc

@@ -316,7 +316,8 @@ class AtFile:
     @cmd('check-external-file')
     def checkExternalFile(self, event: LeoKeyEvent | None = None) -> None:  # pragma: no cover
         """Make sure an external file written by Leo may be read properly."""
-        c, p = self.c, self.c.p
+        c = self.c
+        p = c.p
         if not p.isAtFileNode() and not p.isAtThinFileNode():
             g.red('Please select an @thin or @file node')
             return
@@ -343,7 +344,8 @@ class AtFile:
 
         Scripts should use c.makeLinkLeoFiles helper to make @leo files.
         """
-        c, p = self.c, self.c.p
+        c = self.c
+        p = c.p
         if not p.isAtLeoNode():
             g.red('Please select an @leo node')
             return
@@ -548,7 +550,7 @@ class AtFile:
             update_p.v.children.sort(key=lambda v: v.h.lower())
             c.contractAllHeadlinesCommand()
             update_p.expand()
-            u.redraw(update_p)
+            c.p = update_p
             return update_p
 
     # @+node:ekr.20190108054317.1: *6* at.findFilesToRead
@@ -939,7 +941,8 @@ class AtFile:
 
     # @+node:ekr.20080712080505.1: *6* at.importAtShadowNode
     def importAtShadowNode(self, p: Position) -> bool:  # pragma: no cover
-        c, ic = self.c, self.c.importCommands
+        c = self.c
+        ic = c.importCommands
         fn = c.fullPath(p)
         if not g.os_path_exists(fn):
             g.error(f"not found: {p.h!r}", nodeLink=p.get_UNL())
@@ -2674,38 +2677,35 @@ class AtFile:
         Run ruff format on the selected position.
         Return True if all went well.
         """
-        c, p, u = self.c, self.c.p, self.c.undoer
+        c = self.c
+        old_p = c.p
+        u = c.undoer
+        w = c.frame.body.wrapper
         efc = g.app.externalFilesController
         if not os.path.exists(filename):
             return False
 
-        # Copy the old p.b. c.refresh_from_disk clears the undo stack.
-        old_p = p.copy()
+        # PR #5050: Capture old data *before* the beautify.
+        w_old_ins = w.getInsertPoint()
+        w_old_sel = w.getSelectionRange()
+        w_old_text = w.getAllText()
+
+        # Beautify.
         results = c.beautify_with_ruff(contents, root, filename)
-
-        # Always suppress the reload prompt.
-        efc.set_time(filename)
-
-        # Do nothing else if there has been no change.
+        efc.set_time(filename)  # Always suppress the reload prompt.
         if contents == results:
             return True
 
-        if 0:  # Debugging only.
-            sfn = g.shortFileName(filename)
-            diff = difflib.unified_diff(
-                g.splitLines(contents),
-                g.splitLines(results),
-                fromfile=f"Old: {sfn}",
-                tofile=f"New {sfn}",
-            )
-            g.printObj(list(diff), tag=f"Diff: {sfn}")
+        # Careful: refresh-from-disk clears the u.beads!
+        g.es_print(f"beautified: {g.shortFileName(filename)}", color='blue')
+        c.refreshFromDisk(root, redraw_flag=False)
+        c.contractAllHeadlines()
+        c.redraw(old_p)  # Required.
 
-        # Snapshot before the reload: refreshFromDisk may also replace children.
-        with u.change_outline('ruff-format'):
-            g.es(f"beautified: {g.shortFileName(filename)}", color='blue')
-            c.refreshFromDisk(root)
-            c.contractAllHeadlines()
-            u.redraw(old_p)
+        # PR #5050: only changes to the current node (c.p.b) are undoable.
+        if w_old_text != c.p.b:
+            u.type_text(old_p, oldText=w_old_text, oldIns=w_old_ins, oldSel=w_old_sel, w=w)
+            c.redraw(old_p)  # Required.
         return True
 
     # @+node:vv.20260807130000.1: *6* at.runRuff
@@ -3530,7 +3530,6 @@ class FastAtRead:
         *Note*: delims[0] will end with a blank when reading a file with blackened sentinels!
         """
         first_lines: list[str] = []
-        i = 0  # To keep some versions of pylint happy.
         for i, line in enumerate(lines):
             if m := self.header_pattern.match(line):
                 delims = m.group(1), m.group(8) or ''
@@ -3600,7 +3599,6 @@ class FastAtRead:
         # Set the patterns
         self.get_patterns(comment_delims)
         # @-<< init scan_lines >>
-        i = 0  # To keep pylint happy.
         for i, line in enumerate(lines[start:]):
             # @+<< trace patterns >>
             # @+node:ekr.20231205061620.1: *4* << trace patterns >>

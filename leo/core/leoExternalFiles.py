@@ -199,7 +199,11 @@ class ExternalFilesController:
             self.set_time(path)
             self.checksum_d[path] = self.checksum(path)
             # Check file.
-            if p.isAtAsisFileNode() or p.isAtNoSentFileNode():
+            if (
+                p.isAtAsisFileNode()
+                or p.isAtEditNode()  # PR #5050
+                or p.isAtNoSentFileNode()
+            ):
                 # #1081: issue a warning.
                 self.warn(c, path, p=p)
                 continue
@@ -274,7 +278,8 @@ class ExternalFilesController:
     def update_open_with_node(self, ef: ExternalFile) -> None:
         """Update the body text of ef.p to the contents of ef.path."""
         assert isinstance(ef, ExternalFile), ef
-        c, p = ef.c, ef.p.copy()
+        c = ef.c
+        p = ef.p.copy()
         g.blue(f"updated {p.h}")
         s, e = g.readFileIntoString(ef.path)
         p.b = s or ''

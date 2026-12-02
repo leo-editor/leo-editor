@@ -108,7 +108,7 @@ try:
     from leo.core.leoQt import QtCore, QtWidgets
     from leo.core.leoQt import MouseButton
 except Exception:
-    QtCore = QtWidgets = None  # type:ignore
+    QtCore = QtWidgets = None
 
 if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoCommands import Commands as Cmdr
@@ -186,7 +186,8 @@ class TagController:
     # @+node:ekr.20201030095446.1: *4* tag_c.show_all_tags
     def show_all_tags(self) -> None:
         """Show all tags, organized by node."""
-        c, tc = self.c, self
+        tc = self
+        c = tc.c
         aList: list[str]
         d: dict[str, list[str]] = {}
         for p in c.all_unique_positions():
@@ -285,7 +286,7 @@ if QtWidgets:
         # @+others
         # @+node:peckj.20140804114520.15200: *3* tag_w.__init__
         def __init__(self, c: Cmdr, parent: QtWidgets.QWidget | None = None) -> None:
-            super().__init__(parent)
+            super().__init__(parent)  # ty:ignore
             self.c = c
             self.tc = self.c.theTagController
             self.initUI()

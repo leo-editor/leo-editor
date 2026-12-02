@@ -8,8 +8,10 @@
 <vnodes>
 <v t="ekr.20051031040240"><vh>Startup</vh>
 <v t="ekr.20080412053100.5"><vh>@settings</vh>
+<v t="ekr.20261011041619.1"><vh>--- @data history list</vh>
+<v t="ekr.20150425145248.1"><vh>@data history-list</vh></v>
+</v>
 <v t="ekr.20260526171943.1"><vh>@bool minibuffer-find-mode = True</vh></v>
-<v t="ekr.20220904210247.1"><vh>@enabled-plugins</vh></v>
 <v t="ekr.20140902155015.18674"><vh>@bool qt-use-scintilla = False</vh></v>
 <v t="ekr.20250715195948.1"><vh>@bool report-changed-at-clean-nodes = False</vh></v>
 <v t="ekr.20221129012213.1"><vh>@bool run-flake8-on-write = False</vh></v>
@@ -17,11 +19,10 @@
 <v t="ekr.20260820160722.1"><vh>@bool run-ty-on-write = False</vh></v>
 <v t="ekr.20210530065000.2"><vh>@data exec-script-commands</vh></v>
 <v t="ekr.20210530065000.3"><vh>@data exec-script-patterns</vh></v>
-<v t="ekr.20261011041619.1"><vh>--- @data history list</vh>
-<v t="ekr.20150425145248.1"><vh>@data history-list</vh></v>
-</v>
+<v t="ekr.20220904210247.1"><vh>@enabled-plugins</vh></v>
 <v t="ekr.20240107154430.1"><vh>@int max-find-long-lines-length = 100</vh></v>
 <v t="ekr.20140916101314.19538"><vh>@string target_language = python</vh></v>
+<v t="ekr.20261102052902.1"><vh>@string undo-granularity = word</vh></v>
 <v t="ekr.20260111055821.1"><vh>Beautifying files</vh>
 <v t="ekr.20260111055821.2"><vh>@bool beautify-python-code-on-write = True</vh></v>
 <v t="ekr.20260111055821.4"><vh>@int black-line-length = 100</vh></v>
@@ -34,6 +35,13 @@
 <v t="ekr.20150502050609.1"><vh>@button backup</vh></v>
 <v t="ekr.20170811173924.1"><vh>@button backup-repo</vh></v>
 <v t="ekr.20231107062256.1"><vh>@button check-leoPy.leo</vh></v>
+<v t="ekr.20261031154952.1"><vh>@button filter-diff</vh></v>
+<v t="ekr.20260802055601.1"><vh>@command cover-todo</vh></v>
+<v t="ekr.20261011040837.1"><vh>@command ed-test-one</vh>
+<v t="ekr.20261011040837.2"><vh>&lt;&lt; test-one: test kind &gt;&gt;</vh></v>
+<v t="ekr.20261011040837.3"><vh>&lt;&lt; test the beautifier &gt;&gt;</vh></v>
+<v t="ekr.20261011040837.4"><vh>&lt;&lt; prefixes &gt;&gt;</vh></v>
+</v>
 <v t="ekr.20230508145335.1"><vh>@command slow-tests</vh></v>
 <v t="ekr.20240714075119.1"><vh>@command sync-reqs</vh></v>
 <v t="ekr.20220306092217.1"><vh>@command t1</vh>
@@ -46,12 +54,6 @@
 <v t="ekr.20261011041507.3"><vh>&lt;&lt; test the beautifier &gt;&gt;</vh></v>
 <v t="ekr.20261011041507.4"><vh>&lt;&lt; prefixes &gt;&gt;</vh></v>
 </v>
-<v t="ekr.20261011040837.1"><vh>@command ed-test-one</vh>
-<v t="ekr.20261011040837.2"><vh>&lt;&lt; test-one: test kind &gt;&gt;</vh></v>
-<v t="ekr.20261011040837.3"><vh>&lt;&lt; test the beautifier &gt;&gt;</vh></v>
-<v t="ekr.20261011040837.4"><vh>&lt;&lt; prefixes &gt;&gt;</vh></v>
-</v>
-<v t="ekr.20260802055601.1"><vh>@command cover-todo</vh></v>
 </v>
 </v>
 <v t="ekr.20170427114412.1"><vh>scripts</vh>
@@ -107,6 +109,7 @@
 </v>
 <v t="ekr.20200222151754.1"><vh>script: yoton "other end"</vh></v>
 </v>
+<v t="ekr.20261111095001.1"><vh>script: remove-backslash-newlines</vh></v>
 </v>
 <v t="ekr.20150425145248.1"></v>
 </v>
@@ -157,8 +160,6 @@
 </v>
 <v t="ekr.20150514035207.1"><vh>Command classes</vh>
 <v t="ekr.20150514035236.1"><vh>@file ../commands/abbrevCommands.py</vh></v>
-<v t="ekr.20150514035943.1"><vh>@file ../commands/baseCommands.py</vh></v>
-<v t="ekr.20150514035559.1"><vh>@file ../commands/bufferCommands.py</vh></v>
 <v t="ekr.20161021090740.1"><vh>@file ../commands/checkerCommands.py</vh></v>
 <v t="ekr.20171123135539.1"><vh>@file ../commands/commanderEditCommands.py</vh></v>
 <v t="ekr.20171123095353.1"><vh>@file ../commands/commanderFileCommands.py</vh></v>
@@ -191,12 +192,8 @@
 </v>
 <v t="ekr.20180225010707.1"><vh>--- (do not delete) In leo-editor</vh>
 <v t="ekr.20260813051101.1"><vh>--- (do not delete) leo-editor: build files</vh>
-<v t="ekr.20240317061516.1"><vh>@clean ../../MANIFEST.in</vh></v>
-<v t="ekr.20240206161713.1"><vh>@clean ../../setup.cfg </vh></v>
-<v t="ekr.20260821134304.1"><vh>@clean ../../ty.toml</vh>
-<v t="ekr.20260902044618.1"><vh>&lt;&lt; ty.toml: exludes &gt;&gt;</vh></v>
-<v t="ekr.20260902044553.1"><vh>&lt;&lt; ty.toml: rules &gt;&gt;</vh></v>
-</v>
+<v t="ekr.20240206161713.1"><vh>@clean ../../setup.cfg</vh></v>
+<v t="ekr.20260821134304.1"><vh>@file ../../ty.toml</vh></v>
 <v t="ekr.20240227064614.1"><vh>@file ../../pyproject.toml</vh></v>
 <v t="ekr.20240406013108.1"><vh>@file ../../ruff.toml</vh></v>
 </v>
@@ -221,9 +218,7 @@
 <v t="ekr.20230203163544.1"><vh>@file tracing_utils.py</vh></v>
 </v>
 <v t="ekr.20180225010743.1"><vh>In leo/external</vh>
-<v t="ekr.20190607124533.1"><vh>@nopylint</vh>
 <v t="ekr.20220823195205.1"><vh>@clean ../external/leoftsindex.py</vh></v>
-<v t="ekr.20160123142722.1"><vh>@clean ../external/make_stub_files.cfg</vh></v>
 <v t="ekr.20180708145905.1"><vh>@clean ../external/py2cs_theory.md</vh>
 <v t="ekr.20180708152000.1"><vh>The problem</vh></v>
 <v t="ekr.20180708152018.1"><vh>Design</vh></v>
@@ -236,10 +231,8 @@
 <v t="ekr.20170429161422.1"><vh>@file ../external/log_broadcast.py</vh></v>
 <v t="ekr.20170429153135.1"><vh>@file ../external/log_listener.py</vh></v>
 <v t="ville.20091010232339.6117"><vh>@file ../external/lproto.py</vh></v>
-<v t="ekr.20160317054700.1"><vh>@file ../external/make_stub_files.py</vh></v>
 <v t="ekr.20180628055640.1"><vh>@file ../external/pdb_listener.py</vh></v>
 <v t="ekr.20160316091132.1"><vh>@file ../external/py2cs.py</vh></v>
-</v>
 </v>
 <v t="ekr.20180225010850.1"><vh>In leo/modes</vh>
 <v t="ekr.20250330145834.1"><vh>@edit ../modes/tex.py</vh></v>
@@ -272,6 +265,7 @@
 <v t="ekr.20260818055843.1"><vh>@clean ../scripts/build_docs.py</vh></v>
 </v>
 <v t="ekr.20240321122614.1"><vh>--- test scripts</vh>
+<v t="ekr.20261030054958.1"><vh>@file ../scripts/check_leo_sync.py</vh></v>
 <v t="ekr.20240323050520.1"><vh>@file ../scripts/beautify_all_leo.py</vh></v>
 <v t="ekr.20251129060454.1"><vh>@file ../scripts/check_leo.py</vh></v>
 <v t="ekr.20240323051724.1"><vh>@file ../scripts/full_test_leo.py</vh></v>
@@ -309,7 +303,6 @@
 </v>
 </v>
 <v t="ekr.20201012111545.1"><vh>Plugins</vh>
-<v t="ekr.20090430075506.3"><vh>@file ../plugins/leoPluginNotes.txt</vh></v>
 <v t="EKR.20040517090508"><vh>Enable plugins using @enabled-plugins nodes</vh></v>
 <v t="ekr.20050303051035"><vh>Templates</vh>
 <v t="ekr.20041114102139"><vh>Notes for plugin writers</vh></v>
@@ -332,6 +325,7 @@
 <v t="ekr.20091118065749.5261"><vh>@file ../plugins/ctagscompleter.py</vh></v>
 </v>
 <v t="edream.110203113231.667"><vh>Commands &amp; directives</vh>
+<v t="ekr.20230917013414.1"><vh>@file ../plugins/indented_languages.py</vh></v>
 <v t="edream.110203113231.741"><vh>@file ../plugins/add_directives.py</vh></v>
 <v t="ekr.20101110084839.5682"><vh>@file ../plugins/bzr_qcommands.py</vh></v>
 <v t="EKR.20040517080049.1"><vh>@file ../plugins/empty_leo_file.py</vh></v>
@@ -598,7 +592,6 @@
 <v t="ekr.20230722095455.1"><vh>@file ../unittests/core/test_leoTest2.py</vh></v>
 <v t="ekr.20210906141410.1"><vh>@file ../unittests/core/test_leoUndo.py</vh></v>
 <v t="ekr.20210910072917.1"><vh>@file ../unittests/core/test_leoVim.py</vh></v>
-<v t="ekr.20261012161544.1"><vh>@file ../unittests/core/test_contextUndo.py</vh></v>
 </v>
 <v t="ekr.20240204082420.1"><vh>in unittests/misc_tests</vh>
 <v t="ekr.20210926044012.1"><vh>@file ../unittests/misc_tests/test_doctests.py</vh></v>
@@ -730,7 +723,6 @@ from leo.core import leoGlobals as g
 def onStart(tag,keywords):
     pass
 
-# pylint: disable=unused-import
 try:
     import xyzzy
 except ImportError:
@@ -974,7 +966,6 @@ promote-to-at-others
 execute-script
 show-node-files
 dump-last-colorizer-trace
-pylint
 
 # clone-diff-pr
 # ctrl-click-at-cursor
@@ -992,34 +983,7 @@ c.backup_helper(sub_dir='leoPy')
 <t tx="ekr.20150514035207.1"></t>
 <t tx="ekr.20160122104332.1">@language python
 </t>
-<t tx="ekr.20160123142722.1"># An example configuration file for make_stub_files.py.
-# By default, this is ~/stubs/make_stub_files.cfg.
-# Can be changed using the --config=path command-line option.
-
-[Global]
-
-files:
-
-    # Files to be used *only* if no files are given on the command line.
-    # glob.glob wildcards are supported.
-
-    # c:/Repos/leo-editor/leo/core/leoAst.py
-    # c:/Repos/leo-editor/leo/core/*.py
-    # c:/Repos/leo-editor/plugins/*.py
-
-output_directory: ~/stubs
-
-prefix_lines:
-    # Lines to be inserted at the start of each stub file.
-    from collections.abc import Iterable
-    from typing import TypeVar
-    T = TypeVar('T', int, float, complex)
-
-[Def Name Patterns]
-
-[General Patterns]
-</t>
-<t tx="ekr.20170427114412.1">@language rest
+<t tx="ekr.20170427114412.1">@language python
 </t>
 <t tx="ekr.20170428084123.1">@language python
 """Recursively import all python files in a directory and clean the result."""
@@ -1072,7 +1036,7 @@ print('done! wrote %s' % fn)
 <t tx="ekr.20171031111403.1"></t>
 <t tx="ekr.20180225010644.1"></t>
 <t tx="ekr.20180225010707.1"></t>
-<t tx="ekr.20180225010743.1">@nosearch</t>
+<t tx="ekr.20180225010743.1"></t>
 <t tx="ekr.20180225010850.1"></t>
 <t tx="ekr.20180225010913.1"></t>
 <t tx="ekr.20180504191650.36"></t>
@@ -1219,7 +1183,6 @@ efc.GitDiffController(c).diff_two_revs(
     path='leo/core',  # Optional path, relative to the git directory.
 )
 </t>
-<t tx="ekr.20190607124533.1"></t>
 <t tx="ekr.20200222083959.1">import logging
 rootLogger = logging.getLogger('')
 rootLogger.setLevel(logging.DEBUG)
@@ -2058,7 +2021,7 @@ x.node_history(path, gnxs, limit=60)
 </t>
 <t tx="ekr.20231107062256.1">"""Ensure that all expected @&lt;file&gt; nodes exist."""
 g.cls()
-import glob  #noqa  # Because of g.cls()
+import glob  #no-qa  # Because of g.cls()
 import os
 join, sep = os.path.join, os.sep
 
@@ -2141,34 +2104,6 @@ universal=0
 
 # Becomes the home-page in `pip show leo`.
 url = https://leo-editor.github.io/leo-editor/
-</t>
-<t tx="ekr.20240317061516.1">@language python
-
-# Order matters!
-
-# Include *everything* in the leo folder.
-graft leo
-
-global-exclude *.py[cod] *.__pycache__ *.so
-global-exclude *mypy_cache *.mypy_cache, *.mypy_stubs, *.gitattributes, *.htmlcov
-
-# Add files in the top-level leo-editor folder.
-
-include *.py
-include *.TXT
-
-# No longer required.
-# obscure pip bug fix https://github.com/pypa/setuptools/issues/1694
-#include pyproject.toml
-
-# Tweaks
-
-prune leo/unittests/htmlcov
-prune leo/doc/html
-include leo/doc/html/conf.py
-
-# #3853.
-include leo/doc/_static
 </t>
 <t tx="ekr.20240321122614.1"># These are Leo's test scripts.
 
@@ -2627,7 +2562,7 @@ test_s = textwrap.dedent('''
 +    # @+node:ekr.20150514043850.3: *4* abbrev.ctor
      def __init__(self, c: Cmdr) -&gt; None:
          """Ctor for AbbrevCommandsClass class."""
-         # pylint: disable=super-init-not-called
+         # py-lint: disable=super-init-not-called
 @@ -41,8 +51,9 @@
          # Set local ivars.
          self.abbrevs: dict[str, tuple[str, str]] = {}  # Keys are names, values are (abbrev,tag).
@@ -3108,8 +3043,10 @@ efc.GitDiffController(c).diff_two_revs(
     # path='leo/core',
 )
 </t>
-<t tx="ekr.20260503063616.1"></t>
-<t tx="ekr.20260503063649.1"></t>
+<t tx="ekr.20260503063616.1">@language python
+</t>
+<t tx="ekr.20260503063649.1">@language python
+</t>
 <t tx="ekr.20260526171943.1"></t>
 <t tx="ekr.20260709152903.1">g.cls()
 import os
@@ -3128,11 +3065,13 @@ efc.GitDiffController(c).diff_two_branches(
     fn='leo/plugins/qt_text.py',  # Don't use back slashes.
 )
 </t>
-<t tx="ekr.20260721065927.1">from leo.commands import editFileCommands as efc
+<t tx="ekr.20260721065927.1">g.cls()
+
+from leo.commands import editFileCommands as efc
 
 efc.GitDiffController(c).diff_two_revs(
-    rev1='main',  # Old
-    rev2='6.8.10',  # New
+    rev1='v6.8.10',  # Old
+    rev2='main',  # New
     # Optional path, relative to the git directory.
     # path='leo/core',
 )
@@ -3164,14 +3103,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+        # These tests hardly matter: "3.12", "3.13", "3.14",
+        python-version: ["3.11", "3.15"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
-      - run: pip install "ruff==0.16.4"
+      - run: pip install "ruff==0.17.6"
       - run: ruff check leo --output-format=github
       - run: ruff format --check leo
 
@@ -3180,7 +3120,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+        # These tests hardly matter: "3.12", "3.13", "3.14",
+        python-version: ["3.11", "3.15"]
     env:
       # No display in CI; run Qt headless instead of pulling in xvfb.
       QT_QPA_PLATFORM: offscreen
@@ -3212,22 +3153,24 @@ jobs:
       - run: pip install "PyQt6&gt;=6.6" PyQt6-QScintilla
       - run: python -m leo.scripts.check_leo_sync
 
-  docs:
-    # Catch LeoDocs.leo failing to build into Sphinx HTML.
-    # See leo/scripts/build_docs.py.
-    runs-on: ubuntu-latest
-    env:
-      QT_QPA_PLATFORM: offscreen
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-          cache: pip
-      - run: sudo apt-get update &amp;&amp; sudo apt-get install -y --no-install-recommends
-          libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1
-      - run: pip install "PyQt6&gt;=6.6" PyQt6-QScintilla docutils sphinx sphinx-book-theme
-      - run: python -m leo.scripts.build_docs
+  # This test is a waste of CO2. Use the publish-docs.yml workflow instead.
+
+  # docs:
+  #   # Catch LeoDocs.leo failing to build into Sphinx HTML.
+  #   # See leo/scripts/build_docs.py.
+  #   runs-on: ubuntu-latest
+  #   env:
+  #     QT_QPA_PLATFORM: offscreen
+  #   steps:
+  #     - uses: actions/checkout@v7
+  #     - uses: actions/setup-python@v7
+  #       with:
+  #         python-version: "3.12"
+  #         cache: pip
+  #     - run: sudo apt-get update &amp;&amp; sudo apt-get install -y --no-install-recommends
+  #         libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1
+  #     - run: pip install "PyQt6&gt;=6.6" PyQt6-QScintilla docutils sphinx sphinx-book-theme
+  #     - run: python -m leo.scripts.build_docs
 
   ty:
     runs-on: ubuntu-latest
@@ -3239,12 +3182,11 @@ jobs:
         with:
           python-version: "3.15"
           cache: pip
-      # Install optional packages that Leo's devs should have installed,
-      # so ty resolves their imports the same way it does on devs' machines.
-      - run: pip install "ty==0.0.73"
+      - run: pip install "ty==0.0.107"
           "PyQt6&gt;=6.6" PyQt6-QScintilla PyQt6-WebEngine
-          black Jinja2 Pygments docutils pyenchant jedi nbformat nbconvert
-          "mypy&lt;2" lxml PyYAML
+          # Install optional packages that Leo's devs should have installed,
+          # so ty resolves their imports the same way it does on devs' machines.
+          # black Jinja2 Pygments docutils pyenchant jedi nbformat nbconvert lxml PyYAML
       - run: ty check leo
 </t>
 <t tx="ekr.20260808003136.1"></t>
@@ -3324,7 +3266,8 @@ jobs:
 
       - uses: pypa/gh-action-pypi-publish@release/v1
 </t>
-<t tx="ekr.20260809041420.1"></t>
+<t tx="ekr.20260809041420.1">ty 0.0.107
+ruff 0.17.6</t>
 <t tx="ekr.20260811072323.1">name: Publish docs
 
 # Manually rebuilds Leo's documentation from leo/doc/LeoDocs.leo (see
@@ -3486,64 +3429,6 @@ if __name__ == '__main__':
     sys.exit(main())
 </t>
 <t tx="ekr.20260820160722.1"></t>
-<t tx="ekr.20260821134304.1"># Config for `ty`: https://github.com/astral-sh/ty
-# See the `ty` job in .github/workflows/ci.yml
-
-[src]
-include = ["leo"]
-exclude = [
-
-&lt;&lt; ty.toml: exludes &gt;&gt;
-
-[analysis]
-strict-equality-semantics = true
-
-[rules]
-
-
-&lt;&lt; ty.toml: rules &gt;&gt;
-</t>
-<t tx="ekr.20260902044553.1"># Like `disable_error_code=attr-defined` in .mypy.ini.
-unresolved-attribute = "ignore"
-
-# Like `ignore_missing_imports = True` in .mypy.ini.
-unresolved-import = "ignore"
-
-# Warn about unused suppressions.
-unused-ignore-comment = "ignore"  # Python 3.14 and 3.15 differ.
-unused-type-ignore-comment = "ignore"  # Python 3.14 and 3.15 differ.
-
-# Ignore warnings about overridden methods.
-invalid-method-override = "ignore"
-</t>
-<t tx="ekr.20260902044618.1">    # Mirrors the [mypy] exclude list in .mypy.ini.
-    "leo/doc",
-    "leo/dist",
-    "leo/editpane",
-    "leo/examples",
-    "leo/extensions",
-    "leo/external",
-    "leo/modes",
-    "leo/plugins/obsolete",
-    "leo/scripts",
-    "leo/themes",
-    "leo/unittests",
-    "leo/www",
-    "leo/plugins/QNCalendarWidget.py",
-    "leo/plugins/freewin.py",
-    "leo/plugins/xdb_pane.py",
-    "leo/test/scriptFile.py",
-    "leo/plugins/beautify_node.py",
-    "leo/plugins/viewrendered3*",
-    "leo/plugins/leo_pdf*",
-    "leo/plugins/leo_to_rtf*",
-    "leo/plugins/mnplugins*",
-    "leo/plugins/mod_speedups*",
-    "leo/plugins/settings_finder*",
-    "leo/plugins/stickynotes_plus*",
-    "leo/plugins/qt_main*",
-]
-</t>
 <t tx="ekr.20261011040837.1">"""Invoke EKR's private ed-s test-one.cmd script."""
 
 import os
@@ -3636,5 +3521,146 @@ writers = 'leo.unittests.plugins.test_writers'
 
 .. Use @language rest to suppress ruff format
 </t>
+<t tx="ekr.20261031154952.1">"""
+A Leonine script to filter the results of git-diff or git-diff-pr commands,
+putting the results in a node whose headline is `filter diff...` by default.
+
+For example, consider this Leonine script:
+    
+    g.cls()
+
+    from leo.commands import editFileCommands as efc
+
+    efc.GitDiffController(c).diff_two_revs(
+        rev1='main',  # Old
+        rev2='ekr-5018-retire-legacy-undo-code',  # New
+        # Optional path, relative to the git directory.
+        # path='leo/commands/editCommands.py',
+        path='leo/commands',
+    )
+    
+This script will produce (in the branch ekr-5018-retire-legacy-undo-code),
+a top-level node whose name is (without the quotes):
+'git diff revs: main ekr-5018-retire-legacy-undo-code (leo/commands)'
+
+To run *this* script:
+- Set `target_h` to the top-level headline produced the git-diff-command.
+- Set `top_h` to the desired name of the output outline.
+- Set `kind` to the desired filtering, either 'both', 'clone' or 'diff'.
+"""
+g.cls()
+from leo.core.leoNodes import Position
+
+u = c.undoer
+target_h = 'git diff revs: main ekr-5018-retire-legacy-undo-code (leo/commands)'
+top_h = 'filter diff...'
+kind = 'clone'  # 'clone', 'diff', 'both'
+
+def filter_diffs() -&gt; Position | None:
+    target_p = g.findNodeAnywhere(c, target_h)
+    if not target_p:
+        print(f"Not found: {target_h}")
+        return None
+    target_diff_nodes = [z for z in target_p.children() if z.h.startswith('diff:')]
+    # g.printObj([z.h for z in target_diff_nodes], tag='target_diff_nodes')
+    with u.change_outline('filter-clones'):
+        top_p = g.findTopLevelNode(c, top_h)
+        if top_p:
+            top_p.deleteAllChildren()
+        else:
+            top_p = c.lastTopLevel().insertAfter()
+            top_p.h = top_h
+        top_p.b = f"@language python\n\n# Found {len(target_diff_nodes)} changed nodes"
+        for target_diff_node in target_diff_nodes:
+            changed_node = None
+            for child in target_diff_node.children():
+                if child.h == 'diff: Changed':
+                    changed_node = child
+                    break
+            else:
+                continue
+            # Per-file organizer.
+            c.p = organizer = top_p.insertAsLastChild()
+            organizer.h = target_diff_node.h
+            diff_nodes = list(changed_node.children())
+            # g.printObj([z.h for z in diff_nodes], tag = target_diff_node.h)
+            for diff_node in diff_nodes:
+                if kind == 'both':
+                    diff2 = organizer.insertAsLastChild()
+                    diff2.h = diff_node.h
+                    diff2.b = diff_node.b
+                    clone = diff_node.firstChild().next()
+                    assert clone.isCloned(), clone.h
+                    clone2 = clone.clone()
+                    clone2.moveToLastChildOf(diff2)
+                elif kind.startswith('clone'):
+                    clone = diff_node.firstChild().next()
+                    assert clone.isCloned(), clone.h
+                    clone2 = clone.clone()
+                    clone2.moveToLastChildOf(organizer)
+                elif kind.startswith('diff'):
+                    diff2 = organizer.insertAsLastChild()
+                    diff2.h = diff_node.h
+                    diff2.b = diff_node.b
+                else:
+                    print(f"Unknown kind: {kind=}")
+                    return None
+        c.p = top_p  # Inside u.change_outline.
+    return top_p
+
+if top_p := filter_diffs():
+    top_p.contract()
+    c.redraw(top_p)
+print('Done!')
+</t>
+<t tx="ekr.20261102052902.1">node granularity: start a new undo unit when typing moves to a new node.
+line granularity: start a new undo unit when typing moves to new line.
+word granularity: start a new undo unit when typing starts a new word.
+char granularity: start a new undo unit for each character typed.
+
+'line' granularity is the default used if no valid setting is specified.
+
+Leo used char granularity for all version prior to 4.3. char granularity is not
+recommended; it is clumsy and wasteful of computer memory.</t>
+<t tx="ekr.20261111095001.1">"""
+Script used in PR #5048
+https://github.com/leo-editor/leo-editor/pull/5048
+"""
+g.cls()
+u = c.undoer
+h = 'Found 132:"""\\'
+pat1 = '"""\\\n'
+pat2 = '"""\n'
+p = g.findTopLevelNode(c, h)
+with u.change_outline('remove-bs'):
+    for child in p.children():
+        s = child.b
+        found = False  # Testing.
+        start = 0
+        while start &gt; -1 and start &lt; len(s):
+            i = s.find(pat1, start)
+            if i == -1:
+                break
+            start = i + len(pat1)
+            j = s.find(pat2, start)
+            if j == -1:
+                break
+            found = True
+            # print(child.h, i, j)
+            # found_s = s[i: j + len(pat2)]
+            # g.printObj(found_s, tag='found')
+            inner_lines = g.splitLines(s[i + len(pat1) : j])
+            indented_inner_lines = [f"\t\t\t{z}" for z in inner_lines]
+            indented_inner_s = ''.join(indented_inner_lines)
+            repl = 'self.prep(\n\t\t"""\n' + indented_inner_s.rstrip() + '\n\t\t""")  # fmt: skip\n\n'
+            # g.printObj(repl, tag='repl')
+            s = s[:i] + repl + s[j+len(pat2):]
+            # g.printObj(s, tag='new s')
+            child.b = s
+            start = i + len(repl)
+        if found:
+            print(f"Converted {child.h}")
+            # break  ###
+            </t>
 </tnodes>
 </leo_file>

@@ -1,14 +1,12 @@
 # @+leo-ver=5-thin
 # @+node:ekr.20230802060212.1: * @file ../unittests/commands/test_gotoCommands.py
 """Tests of leo.commands.gotoCommands."""
-# pylint: disable=no-member
 
+from __future__ import annotations
 from leo.core import leoGlobals as g
 from leo.core.leoTest2 import LeoUnitTest
 from leo.commands.gotoCommands import GoToCommands
 from leo.core.leoNodes import Position
-
-assert g
 
 
 # @+others

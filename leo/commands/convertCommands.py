@@ -11,7 +11,6 @@ import time
 from typing import TYPE_CHECKING
 from leo.core import leoGlobals as g
 from leo.core import leoBeautify
-from leo.commands.baseCommands import BaseEditCommandsClass
 
 if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoCommands import Commands as Cmdr
@@ -71,7 +70,6 @@ class To_Python:  # pragma: no cover
                 g.es("Command did not find content to convert")
             t2 = time.time()
             g.es_print(f"done! {n_files} files, {n_nodes} nodes, {t2 - t1:2.2f} sec")
-            u.redraw()
 
     # @+node:ekr.20150514063305.127: *3* To_Python.convertCodeList
     def convertCodeList(self, lines: list[str]) -> None:
@@ -520,12 +518,11 @@ class AnnotationError(Exception):
 
 
 # @+node:ekr.20160316111303.1: ** class ConvertCommandsClass
-class ConvertCommandsClass(BaseEditCommandsClass):
+class ConvertCommandsClass:
     """Leo's file-conversion commands"""
 
     def __init__(self, c: Cmdr) -> None:
-        """Ctor for EditCommandsClass class."""
-        # pylint: disable=super-init-not-called
+        """Ctor for ConvertCommandsClass class."""
         self.c = c
 
     # @+others
@@ -575,7 +572,9 @@ class ConvertCommandsClass(BaseEditCommandsClass):
         # @+node:ekr.20220105154019.1: *5* ama.init_types_d
         def init_types_d(self) -> None:  # pragma: no cover
             """Init the annotations dict."""
-            c, d, tag = self.c, self.types_d, self.tag
+            c = self.c
+            d = self.types_d
+            tag = self.tag
             data = c.config.getData(tag)
             if not data:
                 print(f"@data {tag} not found")
@@ -597,7 +596,9 @@ class ConvertCommandsClass(BaseEditCommandsClass):
 
         # @+node:ekr.20220105154158.1: *5* ama.add_annotations (entry)
         def add_annotations(self) -> None:  # pragma: no cover
-            c, p, tag = self.c, self.c.p, self.tag
+            c = self.c
+            p = c.p
+            tag = self.tag
             # Checks.
             if not p.isAnyAtFileNode():
                 g.es_print(f"{tag}: not an @file node: {p.h}")
@@ -1332,7 +1333,7 @@ class ConvertCommandsClass(BaseEditCommandsClass):
                     f"in {n_changed_nodes} node{g.plural(n_changed_nodes)}"
                 )  # fmt: skip
             c.contractAllHeadlines()
-            u.redraw(p1)
+            c.p = p1
             g.es('convert-gnxs: done')
 
     # @+node:ekr.20160111190632.1: *3* ccc.make-stub_files
@@ -1650,9 +1651,6 @@ class ConvertCommandsClass(BaseEditCommandsClass):
 
         # @-<< docstring: Python_To_Rust >>
 
-        # The handlers are clear as they are.
-        # pylint: disable=no-else-return
-
         # Keys are argument names. Values are Rust types.
         # Typescript can infer types of initialized kwargs.
         types_d: dict[str, str] = {}
@@ -1725,7 +1723,7 @@ class ConvertCommandsClass(BaseEditCommandsClass):
                 for kind, pattern, handler in self.patterns:
                     if m := pattern.match(lines[i]):
                         # May change lines.
-                        j = handler(self, i, lines, m, p)  # pylint: disable=too-many-function-args
+                        j = handler(self, i, lines, m, p)
                         break
                 else:
                     kind = 'code'
@@ -2367,9 +2365,6 @@ class ConvertCommandsClass(BaseEditCommandsClass):
 
     # @+node:ekr.20211013080132.2: *4* class PythonToTypescript
     class PythonToTypescript:  # pragma: no cover
-        # The handlers are clear as they are.
-        # pylint: disable=no-else-return
-
         # Keys are argument names. Values are typescript types.
         # Typescript can infer types of initialized kwargs.
         types_d: dict[str, str] = {}
@@ -2560,7 +2555,6 @@ class ConvertCommandsClass(BaseEditCommandsClass):
                 line = lines[i]
                 # Buglet: ignores whatever might follow.
                 tail = line.replace(delim, '').strip()
-                # pylint: disable=no-else-return
                 if delim in line:
                     if tail:
                         lines[i] = f"{lws} * {tail}\n"
