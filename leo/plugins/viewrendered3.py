@@ -2,12 +2,10 @@
 # @+node:TomP.20191215195433.1: * @file ../plugins/viewrendered3.py
 # @@tabwidth -4
 # @@language python
+
+# @+<< vr3: docstring >>
+# @+node:TomP.20191215195433.2: ** << vr3: docstring >>
 r"""
-# @+<< vr3 docstring >>
-# @+node:TomP.20191215195433.2: ** << vr3 docstring >>
-# @@language rest
-# @@nocolor
-# @@pagewidth 65
 
 Creates a window for live rendering of reSTructuredText, Markdown
 and Asciidoc text, images, movies, sounds, rst, html, etc.
@@ -181,7 +179,7 @@ Asciidoctor enhancements
 
 The Dart programming language is now supported.
 # @+node:TomP.20200309205046.1: *3* Compatibility
-# @@pagewidth 65
+
 Compatibility
 =============
 
@@ -340,7 +338,7 @@ Stylesheets
 ReStructuredText
 ------------------
 
-Default CSS stylesheets are located in Leo's plugin/viewrendered3
+Default CSS stylesheets are located in Leo's plugin/vr3_assets
 directory. For Restructured Text, stylesheet handling is quite
 flexible.
 
@@ -385,7 +383,7 @@ Markdown
 
 Markdown stylesheets can be specified in very flexible ways. Css stylesheets are
 looked for first in the user's `~/.leo/vr3 directory`, and then in the
-`leo/plugins/viewrendered3` directory.  The choice of stylesheet is as follows:
+`leo/plugins/vr3_assets` directory.  The choice of stylesheet is as follows:
 
 - If the string setting `vr3-md-stylesheet` contains an absolute path, that file will
   be used if it is found;  if it contains a bare file name, it will be used if it can
@@ -404,10 +402,10 @@ Otherwise:
   directories. If is not found, the plugin will re-create it on startup
   (however, the RsT stylesheet will not be recreated if removed).
 
-The dark, light, and default stylesheets are included in the `leo/plugins/viewrendered3` directory.
+The dark, light, and default stylesheets are included in the `leo/plugins/vr3_assets` directory.
 
 This priority scheme allow a user to modify any of the standard stylesheets in the default location
-(`leo/plugins/viewrendered3`) and put them in the `~/.leo/vr3` in order to override the standard ones.
+(`leo/plugins/vr3_assets`) and put them in the `~/.leo/vr3` in order to override the standard ones.
 
 When a specific stylesheet path is specified by the `vr3-md-stylesheet` setting, the path separators
 can be any mix of Windows and Linux separators.
@@ -1000,12 +998,15 @@ Enhancements to the RsT stylesheets were adapted from Peter Mills' stylesheet.
 
 # @-others
 
-# @-<< vr3 docstring >>
 """
 
-# @+<< imports >>
-# @+node:TomP.20191215195433.4: ** << imports >>
-#
+# @@language rest
+# @@pagewidth 65
+# @-<< vr3: docstring >>
+# @+<< vr3: imports >>
+# @+node:TomP.20191215195433.4: ** << vr3: imports >>
+from __future__ import annotations
+
 # Stdlib...
 from configparser import ConfigParser
 from contextlib import redirect_stdout
@@ -1031,7 +1032,6 @@ import webbrowser
 
 # Leo imports...
 import leo.core.leoGlobals as g
-from leo.core.leoApp import LoadManager as LM
 
 # 1946
 g.assertUi('qt')  # May raise g.UiTypeException, caught by the plugins manager.
@@ -1139,9 +1139,9 @@ except ImportError:
     pygments = None
     g.missing('pygments', tag='viewrendered3.py')
 # @-<< Optional imports >>
-# @-<< imports >>
-# @+<< declarations >>
-# @+node:tom.20240520232254.1: ** << declarations >>
+# @-<< vr3: imports >>
+# @+<< vr3: declarations >>
+# @+node:tom.20240520232254.1: ** << vr3: declarations >>
 C = 'c'
 VR3_NS_ID = '_leo_viewrendered3'
 VR3_DEF_LAYOUT = 'viewrendered3_default_layouts'
@@ -1318,7 +1318,7 @@ latex_template = f'''\
 '''
 # @-<< define html templates >>
 
-# @-<< declarations >>
+# @-<< vr3: declarations >>
 
 trace = False  # This global trace is convenient.
 
@@ -1558,9 +1558,7 @@ pandoc_exec = find_exe('pandoc') or None
 # @+node:TomP.20210218231600.1: ** Find executables in VR3_CONFIG_FILE
 # @@language python
 # Get paths for executables from the VR3_CONFIG_FILE file
-lm = LM()
 leodir = os.path.abspath(g.app.homeLeoDir)
-
 inifile = os.path.join(leodir, VR3_DIR, VR3_CONFIG_FILE)
 inifile_exists = os.path.exists(inifile)
 
@@ -2304,44 +2302,39 @@ class ViewRenderedController3(QtWidgets.QWidget):
 
         # @+<< Set ivars >>
         # @+node:tom.20240919181141.1: *4* << Set ivars >> (VR3)
+        self.Markdown = None  # MD processor instance
         self.active = False
+        self.asciidoctor = None
         self.badColors = []
         self.controllers = controllers
         self.delete_callback = None
         self.gnx = None
         self.graphics_class = QtWidgets.QGraphicsWidget
-
-        self.in_forced_message = False
-        self.positions = positions
-        self.pyplot_canvas = None
-
-        self.pyplot_imported = False
         self.gs = None  # For @graphics-script: a QGraphicsScene
         self.gv = None  # For @graphics-script: a QGraphicsView
+        self.in_forced_message = False
         self.inited = False
-        self.length = 0  # The length of previous p.b.
+        self.last_headline = ''
         self.last_key = 0  # Track keystroke durations
         self.last_text = ''
-        self.last_headline = ''
+        self.length = 0  # The length of previous p.b.
         self.locked = False
-
+        self.positions = positions
         self.pyplot_active: bool = False
+        self.pyplot_canvas = None
+        self.pyplot_imported = False
+        self.scroll_position: int = 0
         self.scrollbar_pos_dict: dict = {}  # Keys are vnodes, values are positions.
         self.scrolling: bool = False
-        self.scroll_position: int = 0
-
         self.sizes = []  # Saved splitter sizes.
         self.splitter_index = None  # The index of the rendering pane in the splitter.
+        self.temp_scroll_postion = 0
+        self.timer = QtCore.QTimer()
         self.title = None
-
-        self.Markdown = None  # MD processor instance
         self.vp = None  # The present video player.
         self.w = None  # The present widget in the rendering pane.
 
-        self.temp_scroll_postion = 0
-        self.timer = QtCore.QTimer()
         self.timer.timeout.connect(self.finish_when_scrolled)
-
         # @-<< Set ivars >>
         # @+<< initialize configuration ivars >>
         # @+node:tom.20240919181318.1: *4* << initialize configuration ivars >> (VR3)
@@ -2768,7 +2761,7 @@ class ViewRenderedController3(QtWidgets.QWidget):
         # @-others
 
         # Style file locations
-        default_style_dir = os.path.join(g.app.leoDir, 'plugins', 'viewrendered3')
+        default_style_dir = os.path.join(g.app.leoDir, 'plugins', 'vr3_assets')
         home_style_dir = os.path.join(g.app.homeDir, '.leo', 'vr3')
         if g.isWindows:
             default_style_dir = default_style_dir.replace('/', '\\')
@@ -2855,7 +2848,7 @@ class ViewRenderedController3(QtWidgets.QWidget):
         a file does not exist for the path, use the default
         stylesheet.
 
-        The default location is in leo/plugins/viewrendered3.
+        The default location is in leo/plugins/vr3_assets.
 
         VARIABLES USED
         self.rst_stylesheet -- The URL to the stylesheet.  Need not include
@@ -2869,7 +2862,7 @@ class ViewRenderedController3(QtWidgets.QWidget):
         # Default location
         # NOTE - for the stylesheet url we need to use forward slashes no matter
         # what OS is being used.  Apparently, the g.os_path methods do this.
-        vr_style_dir = g.os_path_join(LEO_PLUGINS_DIR, 'viewrendered3')
+        vr_style_dir = g.os_path_join(LEO_PLUGINS_DIR, 'vr3_assets')
 
         # Stylesheet may already be specified by @setting vr3-rst-stylesheet.
         # If so, check if it exists.
@@ -3606,7 +3599,7 @@ class ViewRenderedController3(QtWidgets.QWidget):
         failed = []
 
         # Path of directory for our own asciidoc config file
-        asciidoc_conf_file = os.path.join(LEO_PLUGINS_DIR, 'viewrendered3', ASCIIDOC_CONF_FILENAME)
+        asciidoc_conf_file = os.path.join(LEO_PLUGINS_DIR, 'vr3_assets', ASCIIDOC_CONF_FILENAME)
         if not os.path.exists(asciidoc_conf_file):
             asciidoc_conf_file = ''
 
@@ -3615,7 +3608,7 @@ class ViewRenderedController3(QtWidgets.QWidget):
         for processor in asciidoc_processors:
             proc_name = proc_string(processor)
 
-            user_dir = Path(LEO_PLUGINS_DIR) / 'viewrendered3' / proc_name
+            user_dir = Path(LEO_PLUGINS_DIR) / 'vr3_assets' / proc_name
             conf_file = str(user_dir / ASCIIDOC_CONF_FILENAME)
             stylesdir = asciidoc_dirs[proc_name]['stylesheets']
             scriptsdir = asciidoc_dirs[proc_name]['javascripts']
