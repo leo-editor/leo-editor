@@ -531,8 +531,10 @@ class MarkupCommands:
 
     # @+node:ekr.20191007054942.1: *4* markup.remove_directives
     def remove_directives(self, s: str) -> str:
-        pattern = re.compile(r'^\s*@(\w+)\b')
-        return ''.join(z for z in g.splitLines(s) if not pattern.match(z))
+        # Use the same directive test as @file/@clean: only known Leo directives
+        # are removed. Unknown @words (e.g. @adoc inside a code block) stay as text.
+        at = self.c.atFileCommands
+        return ''.join(z for z in g.splitLines(s) if at.directiveKind4(z, 0) == at.noDirective)
 
     # @+node:swot.20260218221512.1: *4* compute_effective_level
     def compute_effective_level(self, p: Position) -> int:
