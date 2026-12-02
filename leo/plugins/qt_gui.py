@@ -2139,16 +2139,15 @@ class StyleSheetManager:
                         g.trace(f"{url:35} ==> {path}")
                     old = mo.group(0)
                     new = f"url({path})"
-                    replacements.append(
-                        (old, new),
-                    )
+                    replacements.append((old, new))
                     break
             else:
-                g.trace(f"{url:35} ==> NOT FOUND")
-                if not paths_traced:
-                    paths_traced = True
-                    g.trace('Search paths...')
-                    g.printObj(directories)
+                if trace:
+                    g.trace(f"{url:35} ==> NOT FOUND")
+                    if not paths_traced:
+                        paths_traced = True
+                        g.trace('Search paths...')
+                        g.printObj(directories)
         # Pass 2: Now we can safely make the replacements.
         for old, new in reversed(replacements):
             sheet = sheet.replace(old, new)

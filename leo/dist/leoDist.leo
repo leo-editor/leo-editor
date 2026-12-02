@@ -121,7 +121,7 @@
 <v t="ekr.20150425135153.2"><vh>brew install formula</vh></v>
 </v>
 </v>
-<v t="ekr.20260811100339.1" descendentVnodeUnknownAttributes="7d7100285803000000302e3171017d7102580b0000005f5f626f6f6b6d61726b7371037d7104580700000069735f6475706571054930300a73735803000000302e3271067d7107580b0000005f5f626f6f6b6d61726b7371087d7109580700000069735f64757065710a4930300a73735803000000302e35710b7d710c580b0000005f5f626f6f6b6d61726b73710d7d710e580700000069735f64757065710f4930300a73735804000000302e313171107d7111580b0000005f5f626f6f6b6d61726b7371127d7113580700000069735f6475706571144930300a7373752e"><vh>Distribution checklist</vh>
+<v t="ekr.20260811100339.1" descendentVnodeUnknownAttributes="7d7100285803000000302e3171017d7102580b0000005f5f626f6f6b6d61726b7371037d7104580700000069735f6475706571054930300a73735803000000302e3271067d7107580b0000005f5f626f6f6b6d61726b7371087d7109580700000069735f64757065710a4930300a73735803000000302e35710b7d710c580b0000005f5f626f6f6b6d61726b73710d7d710e580700000069735f64757065710f4930300a73735804000000302e313371107d7111580b0000005f5f626f6f6b6d61726b7371127d7113580700000069735f6475706571144930300a7373752e"><vh>Distribution checklist</vh>
 <v t="ekr.20260903120226.1"><vh>Update tools, especially ty and ruff</vh></v>
 <v t="ekr.20260811100339.2" descendentVnodeUnknownAttributes="7d710058010000003071017d7102580b0000005f5f626f6f6b6d61726b7371037d7104580700000069735f6475706571054930300a7373732e"><vh>Pre-testing</vh></v>
 <v t="ekr.20260811100339.3" descendentVnodeUnknownAttributes="7d710058010000003071017d7102580b0000005f5f626f6f6b6d61726b7371037d7104580700000069735f6475706571054930300a7373732e"><vh>Update version data</vh></v>
@@ -129,8 +129,10 @@
 <v t="ekr.20260811100339.5"><vh>LeoPyRef.leo</vh></v>
 <v t="ekr.20260811100339.6" descendentVnodeUnknownAttributes="7d710058010000003071017d7102580b0000005f5f626f6f6b6d61726b7371037d7104580700000069735f6475706571054930300a7373732e"><vh>LeoDocs.leo</vh></v>
 <v t="ekr.20260811100339.7"><vh>LeoDist.leo</vh></v>
+<v t="ekr.20261201182814.1"><vh>Build Leo locally</vh></v>
 <v t="ekr.20260813091710.1"><vh>Run the publish-doc.yml action</vh></v>
 <v t="ekr.20260811100339.8"><vh>Run the publish.yml action</vh></v>
+<v t="ekr.20261201183008.1"><vh>Post install tests</vh></v>
 <v t="ekr.20260813092546.1"><vh>Update leoVersion.py</vh></v>
 <v t="ekr.20260811100339.10"><vh>Update this checklist</vh></v>
 <v t="ekr.20260811100339.11" descendentVnodeUnknownAttributes="7d710058010000003071017d7102580b0000005f5f626f6f6b6d61726b7371037d7104580700000069735f6475706571054930300a7373732e"><vh>Announcements</vh></v>
@@ -1442,7 +1444,7 @@ python -m pip uninstall leo
 <t tx="ekr.20260811100339.1">@language rest
 
 </t>
-<t tx="ekr.20260811100339.10">- Change 6.8.10 (the old version) to 6.8.11.
+<t tx="ekr.20260811100339.10">- Change 6.9.1 (the old version) to 6.9.2.
   Be careful about the new version in this node!
 </t>
 <t tx="ekr.20260811100339.11" __bookmarks="7d7100580700000069735f6475706571014930300a732e">- Announce to leo-editor first.
@@ -1460,8 +1462,8 @@ Public announcements, after creating a package.
    please include 2-3 lines of HTML code at the very end of your submission,
    using the following template:
 
-    &lt;P&gt;&lt;A HREF="https://leo-editor.github.io/leo-editor/"&gt;Leo 6.8.10&lt;/A&gt;
-    Leo 6.8.10 released (11-8-2024)
+    &lt;P&gt;&lt;A HREF="https://leo-editor.github.io/leo-editor/"&gt;Leo 6.9.0&lt;/A&gt;
+    Leo 6.9.0 released (11-8-2024)
 
 
   - Check it by visiting the archive:
@@ -1499,7 +1501,7 @@ Update versions in script files:
 - Run the the check button.</t>
 <t tx="ekr.20260811100339.6" __bookmarks="7d7100580700000069735f6475706571014930300a732e">- Make sure copyright dates are correct.
 - Update the version numbers in index.html and conf.py:
-  Search for 6.8.
+  Search for 6.9.
 - Update the release notes. *Make sure to update links*.
 - Create new "what's new" section.
 - Remove top-level clones.
@@ -1509,8 +1511,8 @@ Update versions in script files:
 </t>
 <t tx="ekr.20260811100339.7">LeoDist.leo:
 - Make sure copyright dates are correct.
-- Update version numbers. Search for 6.8.x
-  The final version must be called 6.8.10, not 6.8.10-final.
+- Update version numbers. Search for 6.9.x
+  The final version must be called 6.9.10, not 6.9.10-final.
   See Pep 440: https://www.python.org/dev/peps/pep-0440/
 - Update readme.md.
 - Check readme.md spelling.
@@ -1522,14 +1524,14 @@ https://github.com/leo-editor/leo-editor/blob/main/.github/workflows
 
 .. Step one:  Create the release tag in "main"
 
-git tag -a v6.9.0 -m "Added v6.9.0 tag"
+git tag -a v6.9.1 -m "Added v6.9.1 tag"
 git push --follow-tags
 
 .. Step Two: Create the release on the ..GitHub release page
 https://github.com/leo-editor/leo-editor/releases
 
 - Click the Draft New Release button.
-- Use the "Select Tag" button to select the v6.9.0.
+- Use the "Select Tag" button to select the v6.9.1.
 - Copy the release notes from LeoDocs.leo.
 - Choose the "Latest" or "Pre-release" in the "Release label" area at the bottom.
 - Click Publish release.
@@ -1550,6 +1552,15 @@ https://github.com/leo-editor/leo-editor/blob/main/.github/workflows
 <t tx="ekr.20260903120226.1">- Run the update_leo_tools.py script.
 - Fix any ty or ruff complaints.
 - If necessary, update the pinned versions in pyproject.toml.</t>
+<t tx="ekr.20261201182814.1">Pre-test the build.yml action:
+
+- python -m build
+- Fix any errors.</t>
+<t tx="ekr.20261201183008.1">- pip install leo
+- leo
+  Verify the version number.
+- pip uninstall leo
+</t>
 <t tx="maphew.20180128212042.1">@language md
 @wrap
 
