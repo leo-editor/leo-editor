@@ -1475,8 +1475,6 @@ Public announcements, after creating a package.
 <t tx="ekr.20260811100339.2" __bookmarks="7d7100580700000069735f6475706571014930300a732e">- leoGlobals.py: &lt;&lt; leoGlobals: global constants &gt;&gt;
   Check minimum_python_version and minimum_python_version_tuple.
 
-- Make sure Leo looks good without myLeoSettings.leo.
-
 - Run the leo/scripts/full_test_leo.py script. See #2867:
   https://github.com/leo-editor/leo-editor/issues/2867
 </t>
@@ -1485,11 +1483,7 @@ Public announcements, after creating a package.
 - Update static date.
 - Update date of the release, in &lt;&lt; version dates &gt;&gt; section.
 
-Update versions in script files:
-- pyproject.toml
-- scripts/install_leo_from_pypi.py
-- scripts/install_leo_locally
-
+Update version in pyproject.toml
 </t>
 <t tx="ekr.20260811100339.4">- Run all "check" buttons in leoSettings.leo.
 
