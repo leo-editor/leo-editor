@@ -201,7 +201,7 @@ exclude = [
     "leo/plugins/quick*.py",
     "leo/plugins/rpcalc/*.py",
     "leo/plugins/test/*.py",
-    "leo/plugins/viewrendered3/*.py",
+    "leo/plugins/vr3_assets/*.py",
     
     # Exclude all uppercase plugins.
     "leo/plugins/A*.py",

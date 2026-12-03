@@ -27,7 +27,7 @@ exclude = [
     "leo/test/scriptFile.py",
     "leo/plugins/beautify_node.py",
     "leo/plugins/viewrendered",  ###
-    "leo/plugins/viewrendered3*",
+    "leo/plugins/vr3_assets*",
     "leo/plugins/leo_pdf*",
     "leo/plugins/leo_to_rtf*",
     "leo/plugins/mnplugins*",
