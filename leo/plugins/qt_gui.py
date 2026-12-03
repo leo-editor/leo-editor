@@ -1963,10 +1963,11 @@ class StyleSheetManager:
             if sheet == old_sheet:
                 break
         else:
-            g.trace('Too many iterations')
-        if to_do:
-            g.trace('Unresolved @constants')
-            g.printObj(to_do)
+            if trace:
+                g.trace('Too many iterations')
+                if to_do:
+                    g.trace('Unresolved @constants')
+                    g.printObj(to_do)
         sheet = self.resolve_urls(sheet)
         sheet = sheet.replace('\\\n', '')  # join lines ending in \
         return sheet
