@@ -26888,10 +26888,24 @@ support the following patterns:
 ​</t>
 <t tx="ekr.20261116101143.1"></t>
 <t tx="ekr.20261116101222.1"></t>
-<t tx="ekr.20261116101436.1">Leo 6.9.1: 
+<t tx="ekr.20261116101436.1">.. Use the link-pr abbreviation to create these links.
+.. _`PR #5014`: https://github.com/leo-editor/leo-editor/pull/5014
+
+.. _`PR #5081`: https://github.com/leo-editor/leo-editor/pull/5081
+.. _`PR #5082`: https://github.com/leo-editor/leo-editor/pull/5082
+
+.. _`PR #5094`: https://github.com/leo-editor/leo-editor/pull/5094
+.. _`PR #5098`: https://github.com/leo-editor/leo-editor/pull/5098
+
+Leo 6.9.1:
+
+- `PR #5037`_: Fix quirp in extract command
+- `PR #5081`_: Disable multiple selections in the outline
+- `PR #5082`_: Remove dependence on leoQt.py
+- `PR #5094`_: Fix a release-blocking bug in the viewrendered3 plugin
+- `PR #5098`_: Fix Asciidoctor rendering in the viewrendered3 plugin
 
 
-.. Use the link-pr abbreviation to create these links.
 .. _`PR #4931`: https://github.com/leo-editor/leo-editor/pull/4931
 .. _`PR #4937`: https://github.com/leo-editor/leo-editor/pull/4937
 .. _`PR #4939`: https://github.com/leo-editor/leo-editor/pull/4939
@@ -27083,6 +27097,11 @@ Leo is an [outline-oriented text editor](https://leo-editor.github.io/leo-editor
 Leo 6.9.0 was withdrawn because of a serious bug.
 Leo 6.9.1 contains all of the features listed below.
 
+**Links: 6.9.1**
+
+- [6.9.1 Issues](https://github.com/leo-editor/leo-editor/issues?q=is%3Aissue+milestone%3A6.9.1+)
+- [6.9.1 Pull Requests](https://github.com/leo-editor/leo-editor/pulls?q=is%3Apr+milestone%3A6.9.1)
+
 **The highlights of Leo 6.9.0**
 
 - Fix a serious security vulnerability.
@@ -27112,11 +27131,14 @@ Codebase changes
 
 - The usual bug fixes.
 
-**Links**
+**Links: 6.9.0**
 
-- [Install Leo](https://leo-editor.github.io/leo-editor/installing.html)
 - [6.9.0 Issues](https://github.com/leo-editor/leo-editor/issues?q=is%3Aissue+milestone%3A6.9.0+)
 - [6.9.0 Pull Requests](https://github.com/leo-editor/leo-editor/pulls?q=is%3Apr+milestone%3A6.9.0)
+
+**General links**
+
+- [Install Leo](https://leo-editor.github.io/leo-editor/installing.html)
 - [Documentation](https://leo-editor.github.io/leo-editor/leo_toc.html)
 - [Tutorials](https://leo-editor.github.io/leo-editor/tutorial.html)
 - [Video tutorials](https://leo-editor.github.io/leo-editor/screencasts.html)
@@ -27125,6 +27147,7 @@ Codebase changes
 - [LeoVue](https://github.com/kaleguy/leovue#leo-vue)
 - [What people are saying about Leo](https://leo-editor.github.io/leo-editor/testimonials.html)
 - [More links](https://leo-editor.github.io/leo-editor/leoLinks.html)
+
 </t>
 <t tx="ekr.20261123043834.1">https_pat = re.compile(r'^.*?(https://.*?)$')
 
