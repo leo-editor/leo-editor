@@ -2086,7 +2086,6 @@
 </v>
 <v t="ekr.20261116101436.1"></v>
 <v t="ekr.20261116101656.1"></v>
-<v t="ekr.20131008041326.16094"></v>
 </vnodes>
 <tnodes>
 <t tx=".20260810204531.45">Leo: organize code and ideas your way
@@ -26896,14 +26895,16 @@ support the following patterns:
 
 .. _`PR #5094`: https://github.com/leo-editor/leo-editor/pull/5094
 .. _`PR #5098`: https://github.com/leo-editor/leo-editor/pull/5098
+.. _`PR #5099`: https://github.com/leo-editor/leo-editor/pull/5099
 
 Leo 6.9.1:
 
-- `PR #5037`_: Fix quirp in extract command
+- `PR #5014`_: Fix quirp in extract command
 - `PR #5081`_: Disable multiple selections in the outline
 - `PR #5082`_: Remove dependence on leoQt.py
 - `PR #5094`_: Fix a release-blocking bug in the viewrendered3 plugin
 - `PR #5098`_: Fix Asciidoctor rendering in the viewrendered3 plugin
+- `PR #5099`_: Remove line-to-headline command
 
 
 .. _`PR #4931`: https://github.com/leo-editor/leo-editor/pull/4931
