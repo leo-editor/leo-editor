@@ -12,7 +12,7 @@ and Asciidoc text, images, movies, sounds, rst, html, etc.
 
 # @+others
 # @+node:tom.20240521004125.1: *3* About
-About Viewrendered3 V5.23
+About Viewrendered3 V5.24
 ===========================
 
 The ViewRendered3 plugin (hereafter "VR3") renders Restructured
@@ -81,11 +81,13 @@ the plugin.
 # @+node:tom.20241124124334.1: *3* New With This Version
 New With This Version
 ======================
-- Minor import bug fixes.
-- Reformatted part of the docstring.
+Fix minor bug that prevented rendering of diagrams with Asciidoctor
 # @+node:tom.20241124124347.1: *3* Previous Recent Changes
 Previous Recent Changes
 ========================
+- Minor import bug fixes.
+- Reformatted part of the docstring.
+
 - The state machine used for processing Markdown and
 Asciidoc nodes was changed to reset to its original
 configuration. This fixed an occasional bug when an
@@ -1380,7 +1382,7 @@ def find_dir(name, path):
 def check_gems(gem: str, encoding: str = 'utf-8') -> bool:
     """Check if a particular ruby gem is installed."""
     cmd = f'gem list {gem}'
-    proc = subprocess.run(cmd, capture_output=True)
+    proc = subprocess.run(cmd, shell=True, capture_output=True)
     installed = gem in proc.stdout.decode(encoding)
     return installed
 
