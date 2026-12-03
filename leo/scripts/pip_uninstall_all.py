@@ -7,6 +7,9 @@ Don't use this script unless you know what you are doing!
 
 See info item #3837 for full documentation.
 https://github.com/leo-editor/leo-editor/issues/3837
+
+To reinstall Leo from pyproject.toml:
+    pip install .
 """
 
 import os
