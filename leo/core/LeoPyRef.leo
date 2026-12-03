@@ -256,11 +256,6 @@
 <v t="ekr.20221204070905.1"><vh>--- (do not delete) In leo/scripts</vh>
 <v t="ekr.20240321122705.1"><vh>--- build scripts</vh>
 <v t="mhw.20190808083008.1"><vh>@file ../scripts/add-desktop-links.leox</vh></v>
-<v t="ekr.20240321123226.1"><vh>@file ../scripts/install_leo_from_pypi.py</vh></v>
-<v t="ekr.20240321123214.1"><vh>@file ../scripts/install_leo_locally.py</vh></v>
-<v t="ekr.20240322173731.1"><vh>@file ../scripts/pip_uninstall_all.py</vh></v>
-<v t="ekr.20240321123224.1"><vh>@file ../scripts/run_installed_leo.py</vh></v>
-<v t="ekr.20240321123225.1"><vh>@file ../scripts/uninstall_leo.py</vh></v>
 <v t="ekr.20260414092941.1"><vh>@file ../scripts/update_leo_tools.py</vh></v>
 <v t="ekr.20260818055843.1"><vh>@clean ../scripts/build_docs.py</vh></v>
 </v>
@@ -604,6 +599,7 @@
 <v t="ekr.20210907081548.1"><vh>@file ../unittests/plugins/test_plugins.py</vh></v>
 <v t="ekr.20210904064440.2"><vh>@file ../unittests/plugins/test_importers.py</vh></v>
 <v t="ekr.20210910084607.1"><vh>@file ../unittests/plugins/test_gui.py</vh></v>
+<v t="ekr.20261127191851.1"><vh>@file ../unittests/plugins/test_real_qt_gui.py</vh></v>
 </v>
 </v>
 <v t="ekr.20090802181029.5988"><vh>Version</vh>
@@ -1613,7 +1609,7 @@ if c.isChanged():
     print('Saved!')
     c.save()
 
-os.system('test-one.cmd')
+os.system('t1.cmd')
 </t>
 <t tx="ekr.20220318085657.1">"""
 Find and mark all nodes containing underindented trailing comments in c's outline.
@@ -3182,7 +3178,7 @@ jobs:
         with:
           python-version: "3.15"
           cache: pip
-      - run: pip install "ty==0.0.107"
+      - run: pip install "ty==1.0.0"
           "PyQt6&gt;=6.6" PyQt6-QScintilla PyQt6-WebEngine
           # Install optional packages that Leo's devs should have installed,
           # so ty resolves their imports the same way it does on devs' machines.
