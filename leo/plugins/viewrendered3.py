@@ -1359,10 +1359,10 @@ def find_exe(exename):
         scripts_local_dir = os.path.join(local_python_appdata_dir, 'Scripts')
 
     return (
-        shutil.which(exename, os.X_OK, scriptsdir)
-        or shutil.which(exename, os.X_OK, scripts_local_dir)
-        or shutil.which(exename, os.X_OK)
-    )
+        shutil.which(exename, os.X_OK, scriptsdir)            # type:ignore
+        or shutil.which(exename, os.X_OK, scripts_local_dir)  # type:ignore
+        or shutil.which(exename, os.X_OK)                     # type:ignore
+    )  # fmt: skip
 
 
 # @+node:tom.20211127234312.1: ** find_dir()
@@ -1479,7 +1479,7 @@ def configure_asciidoc():
     plantuml diagram, the diagram will be rendered).
     # @-<< asciidoc docstring >>
     """
-    global AsciiDocAPI, AsciiDoc3API, ad3, ad3_file
+    global AsciiDocAPI, AsciiDoc3API, ad3, ad3_file  # type:ignore
     global asciidoc_ok, asciidoc3_ok  # asciidoc_processors
     # global asciidoc_dirs
     global asciidoc_has_diagram
@@ -1527,7 +1527,7 @@ def configure_asciidoc():
         # These locations are needed by our custom config file html5.conf
         d_ = {}
         file_ = sys.modules['asciidoc.asciidoc'].__file__
-        asciidoc_dir = os.path.dirname(file_)
+        asciidoc_dir = os.path.dirname(file_)  # type:ignore
         d_['stylesheets'] = find_dir('stylesheets', asciidoc_dir)
         d_['javascripts'] = find_dir('javascripts', asciidoc_dir)
         asciidoc_dirs['asciidoc'] = d_
@@ -1590,7 +1590,7 @@ def init() -> bool:
     # global got_docutils
     if not g.app.gui.guiName().startswith('qt'):
         return False
-    if not QtWidgets or not g.app.gui.guiName().startswith('qt'):
+    if QtWidgets is None or not g.app.gui.guiName().startswith('qt'):
         if (
             not g.unitTesting
             and not g.app.batchMode
@@ -2410,7 +2410,7 @@ class ViewRenderedController3(QtWidgets.QWidget):
         w = qwv()
         n = c.config.getInt('qweb-view-font-size')
         if hasattr(w, 'settings'):
-            settings = w.settings()
+            settings = w.settings()  # type:ignore
             if n is not None and n > 0:
                 try:
                     settings.setFontSize(settings.DefaultFontSize, n)
@@ -2580,7 +2580,7 @@ class ViewRenderedController3(QtWidgets.QWidget):
             """
 
             setattr(self, menu_var_name, False)
-            _action = QAction(label, self, checkable=True)
+            _action = QAction(label, self)
             _action.triggered.connect(lambda: set_menu_var(menu_var_name, _action))
             menu.addAction(_action)
 
@@ -2610,7 +2610,7 @@ class ViewRenderedController3(QtWidgets.QWidget):
             nothing.
             """
 
-            _action = QAction(label, self, checkable=True)
+            _action = QAction(label, self)
             _action.triggered.connect(lambda: set_default_kind(kind))
             group.addAction(_action)
             menu.addAction(_action)
@@ -2644,12 +2644,12 @@ class ViewRenderedController3(QtWidgets.QWidget):
         menu = QtWidgets.QMenu()
         set_action("Entire Tree", 'show_whole_tree')
 
-        _action = QAction('Lock to Tree Root', self, checkable=True)
+        _action = QAction('Lock to Tree Root', self)
         _action.triggered.connect(lambda checked: set_tree_lock(checked))
         menu.addAction(_action)
         self.action_lock_to_tree = _action
 
-        _action = QAction('Freeze', self, checkable=True)
+        _action = QAction('Freeze', self)
         _action.triggered.connect(lambda checked: set_freeze(checked))
         menu.addAction(_action)
         self.action_freeze = _action
@@ -2676,15 +2676,15 @@ class ViewRenderedController3(QtWidgets.QWidget):
 
         # "Other Actions"
         menu = QtWidgets.QMenu()
-        _action = QAction('Plot 2D', self, checkable=False)
+        _action = QAction('Plot 2D', self)
         _action.triggered.connect(lambda: c.doCommandByName('vr3-plot-2d'))
         menu.addAction(_action)
 
-        _action = QAction('Help For Plot 2D', self, checkable=False)
+        _action = QAction('Help For Plot 2D', self)
         _action.triggered.connect(lambda: c.doCommandByName('vr3-help-plot-2d'))
         menu.addAction(_action)
 
-        _action = QAction('Reload', self, checkable=False)
+        _action = QAction('Reload', self)
         _action.triggered.connect(lambda: c.doCommandByName('vr3-update'))
         menu.addAction(_action)
 
@@ -3334,7 +3334,8 @@ class ViewRenderedController3(QtWidgets.QWidget):
         s = keywords['s'] = '\n'.join([l for l in lines if not l.startswith('#@')])
 
         f = self.dispatch_dict.get(node_kind)
-        f([s], keywords)
+        if f:
+            f([s], keywords)
 
         # Prevent VR3 from showing the selected node at
         # the next idle-time callback,
@@ -3781,7 +3782,7 @@ class ViewRenderedController3(QtWidgets.QWidget):
             return
 
         if not is_url:
-            path, fname = os.path.split(path)
+            path, fname = os.path.split(path)  # type:ignore
             path = path.replace('\\', '/') + '/'
         else:
             fname = path
@@ -4252,7 +4253,7 @@ class ViewRenderedController3(QtWidgets.QWidget):
             #     else:
             #         self.update_svg(s, keywords)
             self.rst_html = ''
-            if s and isHtml:
+            if s and isHtml and node_list:
                 _code = [n.b for n in node_list]
                 h = '\n'.join(_code)
             else:

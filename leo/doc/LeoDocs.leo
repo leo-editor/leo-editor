@@ -2086,6 +2086,7 @@
 </v>
 <v t="ekr.20261116101436.1"></v>
 <v t="ekr.20261116101656.1"></v>
+<v t="ekr.20131008041326.16094"></v>
 </vnodes>
 <tnodes>
 <t tx=".20260810204531.45">Leo: organize code and ideas your way
@@ -10049,7 +10050,7 @@ The short summary:
 
         git clone https://github.com/leo-editor/leo-editor.git
         cd leo-editor
-        pip install -r requirements.txt
+        pip install .
 
 If you have *any* problems installing Leo, please *ask for help* on `Leo's help forum`_.
 

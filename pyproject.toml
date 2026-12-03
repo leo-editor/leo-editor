@@ -5,6 +5,10 @@
 
 # leo-editor/pyproject.toml
 
+# Install Leo as follows:
+# cd leo-editor
+# pip install .
+
 [tool.setuptools]
 packages = [
     "leo",
@@ -124,9 +128,9 @@ packages = [
     "leo.plugins.rpcalc.doc",
     "leo.plugins.rpcalc.icons",
     "leo.plugins.test",
-    "leo.plugins.viewrendered3",
-    "leo.plugins.viewrendered3.asciidoc",
-    "leo.plugins.viewrendered3.asciidoc3",
+    "leo.plugins.vr3_assets",
+    "leo.plugins.vr3_assets.asciidoc",
+    "leo.plugins.vr3_assets.asciidoc3",
     "leo.plugins.writers",
     "leo.scripts",
     "leo.scripts.win",
@@ -201,6 +205,7 @@ dependencies = [
     "lxml",         # For leoImport.py importers.
     "pyenchant",    # The spell tab.
     "PyQt6>= 6.6",  # Installs lxml, PyYAML.
+    "PyQt6-QScintilla>=2.14.1",
     "urllib3",
 
     # Optional packages, always installed.
