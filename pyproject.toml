@@ -204,8 +204,9 @@ dependencies = [
     # Essential packages for plugins, leoserver and commands...
     "lxml",         # For leoImport.py importers.
     "pyenchant",    # The spell tab.
-    "PyQt6>= 6.6",  # Installs lxml, PyYAML.
-    "PyQt6-QScintilla>=2.14.1",
+    "PyQt6== 6.12.1",           # Installs lxml, PyYAML.
+    "PyQt6-QScintilla==2.14.1",
+    "PyQt6-WebEngine>=6.140",   # VR, VR3, and freewin plugins.
     "urllib3",
 
     # Optional packages, always installed.
@@ -217,36 +218,12 @@ dependencies = [
     "matplotlib",
     "numpy",
     "pygments",
-    "PyQt6-QScintilla",
-    "PyQt6-WebEngine", # VR, VR3, and freewin plugins.
     "Send2Trash; platform_system == 'Windows'",  # picture_viewer plugin.
     "pytest",          # For coverage testing.
     "pytest-cov",      # For coverage testing.
     "sphinx",
     "sphinx-book-theme",
     "websockets",
-
-    # To support `pip install .[all]`, add the following, removing the optional packages above.
-
-    # [project.optional-dependencies]
-    # all = [
-        # "beautifulsoup4",
-        # "docutils",
-        # "jedi",
-        # "jupytext",
-        # "markdown",
-        # "matplotlib",
-        # "numpy",
-        # "pygments",
-        # "PyQt6-QScintilla",
-        # "PyQt6-WebEngine",                            # VR and VR3 plugins.
-        # "Send2Trash; platform_system == 'Windows'",   # picture_viewer plugin.
-        # "pytest",                                     # Coverage testing.
-        # "pytest-cov",                                 # Coverage testing.
-        # "sphinx",
-        # "sphinx-book-theme",
-        # "websockets",
-    # ]
     #@-<< pyproject.toml: dependencies >>
 ]
 
