@@ -121,7 +121,7 @@
 <v t="ekr.20150425135153.2"><vh>brew install formula</vh></v>
 </v>
 </v>
-<v t="ekr.20260811100339.1" descendentVnodeUnknownAttributes="7d7100285803000000302e3171017d7102580b0000005f5f626f6f6b6d61726b7371037d7104580700000069735f6475706571054930300a73735803000000302e3271067d7107580b0000005f5f626f6f6b6d61726b7371087d7109580700000069735f64757065710a4930300a73735803000000302e35710b7d710c580b0000005f5f626f6f6b6d61726b73710d7d710e580700000069735f64757065710f4930300a73735804000000302e313371107d7111580b0000005f5f626f6f6b6d61726b7371127d7113580700000069735f6475706571144930300a7373752e"><vh>Distribution checklist</vh>
+<v t="ekr.20260811100339.1" descendentVnodeUnknownAttributes="7d7100285803000000302e3171017d7102580b0000005f5f626f6f6b6d61726b7371037d7104580700000069735f6475706571054930300a73735803000000302e3271067d7107580b0000005f5f626f6f6b6d61726b7371087d7109580700000069735f64757065710a4930300a73735803000000302e35710b7d710c580b0000005f5f626f6f6b6d61726b73710d7d710e580700000069735f64757065710f4930300a73735804000000302e313471107d7111580b0000005f5f626f6f6b6d61726b7371127d7113580700000069735f6475706571144930300a7373752e"><vh>Distribution checklist</vh>
 <v t="ekr.20260903120226.1"><vh>Update tools, especially ty and ruff</vh></v>
 <v t="ekr.20260811100339.2" descendentVnodeUnknownAttributes="7d710058010000003071017d7102580b0000005f5f626f6f6b6d61726b7371037d7104580700000069735f6475706571054930300a7373732e"><vh>Pre-testing</vh></v>
 <v t="ekr.20260811100339.3" descendentVnodeUnknownAttributes="7d710058010000003071017d7102580b0000005f5f626f6f6b6d61726b7371037d7104580700000069735f6475706571054930300a7373732e"><vh>Update version data</vh></v>
@@ -130,8 +130,9 @@
 <v t="ekr.20260811100339.6" descendentVnodeUnknownAttributes="7d710058010000003071017d7102580b0000005f5f626f6f6b6d61726b7371037d7104580700000069735f6475706571054930300a7373732e"><vh>LeoDocs.leo</vh></v>
 <v t="ekr.20260811100339.7"><vh>LeoDist.leo</vh></v>
 <v t="ekr.20261201182814.1"><vh>Build Leo locally</vh></v>
-<v t="ekr.20260813091710.1"><vh>Run the publish-doc.yml action</vh></v>
-<v t="ekr.20260811100339.8"><vh>Run the publish.yml action</vh></v>
+<v t="ekr.20261203040219.1"><vh>Create the release tag in "main"</vh></v>
+<v t="ekr.20261203034949.1"><vh>Create the release on GitHub</vh></v>
+<v t="ekr.20260813091710.1"><vh>Optional: Run the publish-doc.yml action</vh></v>
 <v t="ekr.20261201183008.1"><vh>Post install tests</vh></v>
 <v t="ekr.20260813092546.1"><vh>Update leoVersion.py</vh></v>
 <v t="ekr.20260811100339.10"><vh>Update this checklist</vh></v>
@@ -1530,31 +1531,10 @@ Update version in pyproject.toml
 - Make sure no distributed .leo file contains xml-stylesheet elements.
   Run @button check .leo files in leoDist.leo.
 </t>
-<t tx="ekr.20260811100339.8">.. All GitHub actions
+<t tx="ekr.20260813091710.1">Go to GitHub's "Actions" page for Leo:
 https://github.com/leo-editor/leo-editor/blob/main/.github/workflows
 
-.. Step one:  Create the release tag in "main"
-
-git tag -a v6.9.1 -m "Added v6.9.1 tag"
-git push --follow-tags
-
-.. Step Two: Create the release on the ..GitHub release page
-https://github.com/leo-editor/leo-editor/releases
-
-- Click the Draft New Release button.
-- Use the "Select Tag" button to select the v6.9.1.
-- Copy the release notes from LeoDocs.leo.
-- Choose the "Latest" or "Pre-release" in the "Release label" area at the bottom.
-- Click Publish release.
-
-This will automatically create the PyPi release!
-
-
-
-</t>
-<t tx="ekr.20260813091710.1">.. All GitHub actions
-https://github.com/leo-editor/leo-editor/blob/main/.github/workflows
-</t>
+- Run the "publish docs" action from the left sidebar.</t>
 <t tx="ekr.20260813092546.1">leoVersion.py:
 - Update version constant.
 - Update static date.
@@ -1572,6 +1552,17 @@ https://github.com/leo-editor/leo-editor/blob/main/.github/workflows
   Verify the version number.
 - pip uninstall leo
 </t>
+<t tx="ekr.20261203034949.1">Go to GitHub's "Releases" page for Leo:
+https://github.com/leo-editor/leo-editor/releases
+
+- Click the "Draft New Release" button.
+
+- Copy the release notes from LeoDocs.leo.
+
+- Click the "Publish" button. This should run the publish.yml" action!
+</t>
+<t tx="ekr.20261203040219.1">git tag -a v6.9.1.rc1 -m "Added v6.9.1.rc1 tag"
+git push --follow-tags</t>
 <t tx="maphew.20180128212042.1">@language md
 @wrap
 
