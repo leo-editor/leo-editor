@@ -504,26 +504,6 @@ class TestUndo(LeoUnitTest):
             assert p.h == contents, (p.h, contents)
             u.redo()
 
-    # @+node:ekr.20210906172626.14: *3* TestUndo.test_line_to_headline
-    def test_line_to_headline(self):
-        c = self.c
-        before = self.prep(
-            """
-            before
-            headline
-            after
-        """
-        )
-        after = self.prep(
-            """
-            before
-            after
-        """
-        )
-        i, j = 10, 10
-        func = c.line_to_headline
-        self.runTest(before, after, i, j, func)
-
     # @+node:ekr.20250625044932.1: *3* TestUndo.test_multiple_moves
     def test_multiple_moves(self):
         # Test a group of moves.

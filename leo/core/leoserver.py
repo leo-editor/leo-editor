@@ -4134,7 +4134,6 @@ class LeoServer:
             'keyboard-quit',
             'line-number',
             'line-numbering-toggle',
-            'line-to-headline',
             'marked-list',
             'mode-help',
             'open-python-window',

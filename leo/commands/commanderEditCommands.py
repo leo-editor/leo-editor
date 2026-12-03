@@ -697,35 +697,6 @@ def justify_toggle_auto(self: Self, event: LeoKeyEvent | None = None) -> None:
         g.es("Autojustify off")
 
 
-# @+node:ekr.20190210095609.1: ** c_ec.line_to_headline
-@g.commander_command('line-to-headline')
-def line_to_headline(self: Self, event: LeoKeyEvent | None = None) -> None:
-    """
-    Create child node from the selected line.
-
-    Cut the selected line and make it the new node's headline
-    """
-    c = self
-    p = c.p
-    u = c.undoer
-    w = c.frame.body.wrapper
-    ins, s = w.getInsertPoint(), p.b
-    i = g.find_line_start(s, ins)
-    j = g.skip_line(s, i)
-    line = s[i:j].strip()
-    if not line:
-        return
-    with u.change_outline('line-to-headline'):
-        p2 = p.insertAsLastChild()
-        p2.h = line
-        p.b = s[:i] + s[j:]
-        w.setInsertPoint(i)
-        p2.setDirty()
-        p.expand()
-        c.p = p
-        c.bodyWantsFocus()
-
-
 # @+node:ekr.20171123135625.11: ** c_ec.preferences
 @g.commander_command('settings')
 def preferences(self: Self, event: LeoKeyEvent | None = None) -> None:
