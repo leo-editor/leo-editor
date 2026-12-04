@@ -1285,14 +1285,8 @@ class LeoApp:
         app = self
         if not c or not c.exists:
             return
-        if g.unitTesting:
-            app.logWaiting = []
-            g.app.setLog(None)  # Prepare to requeue for other commanders.
-            return
         if app.logInited:
-            print(f"{g.my_name()} lokout!")
             return
-
         app.logInited = True  # Prevent recursive call.
 
         # Write the signon to the log: similar to self.computeSignon().
@@ -3164,9 +3158,7 @@ class LoadManager:
                     # from_redirect is the big difference between this and g.es.
                     log.put(s, color=color, tabName=tabName, from_redirect=True)
                 else:
-                    app.logWaiting.append(
-                        (s, color, newline),
-                    )
+                    app.logWaiting.append((s, color, newline))
 
             # @-others
 

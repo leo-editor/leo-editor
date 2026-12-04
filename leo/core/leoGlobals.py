@@ -6530,10 +6530,11 @@ def es(*args, **kwargs) -> None:
     newline = d.get('newline')
     s = g.translateArgs(args, d)
     # Do not call g.es, g.es_print, g.pr or g.trace here!
-    if app.batchMode:
+    if app.batchMode or g.unitTesting:
         if app.log:
             app.log.put(s)
-    if log and (app.logInited or g.unitTesting):
+        return
+    if log and app.logInited:
         if newline:
             s += '\n'
         log.put(s, color=color, tabName=tabName, nodeLink=d['nodeLink'])
