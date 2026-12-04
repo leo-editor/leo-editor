@@ -26897,6 +26897,8 @@ support the following patterns:
 .. _`PR #5098`: https://github.com/leo-editor/leo-editor/pull/5098
 .. _`PR #5099`: https://github.com/leo-editor/leo-editor/pull/5099
 
+.. _`PR #5104`: https://github.com/leo-editor/leo-editor/pull/5104
+
 Leo 6.9.1:
 
 - `PR #5014`_: Fix quirp in extract command
@@ -26905,7 +26907,7 @@ Leo 6.9.1:
 - `PR #5094`_: Fix a release-blocking bug in the viewrendered3 plugin
 - `PR #5098`_: Fix Asciidoctor rendering in the viewrendered3 plugin
 - `PR #5099`_: Remove line-to-headline command
-
+- `PR #5104`_: Fix a hang on macOS.
 
 .. _`PR #4931`: https://github.com/leo-editor/leo-editor/pull/4931
 .. _`PR #4937`: https://github.com/leo-editor/leo-editor/pull/4937
