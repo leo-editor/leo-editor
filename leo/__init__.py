@@ -1,4 +1,6 @@
-# This file makes the leo directory a package.
+# leo/__init__.py
+
+# Must be @edit to bypyass check_leo_sync.py
 
 # The function allows the following code to work::
 #
@@ -7,7 +9,7 @@
 
 
 def run(*args, **keys) -> None:  # pragma: no cover
-    # import pdb; pdb = pdb.set_trace  # type: ignore[assignment]
+
     from leo.core import runLeo
 
     runLeo.run(*args, **keys)

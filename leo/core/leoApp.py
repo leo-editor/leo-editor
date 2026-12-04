@@ -1296,15 +1296,9 @@ class LeoApp:
             (app.signon1, None),
         ]
         table.reverse()
-        # The log may be locked (see load). setLog does nothing when locked,
-        # leaving app.log None, so g.es would re-queue into app.logWaiting forever.
-        was_locked = app.logIsLocked
-        app.logIsLocked = False
-        try:
-            c.setLog()
-        finally:
-            app.logIsLocked = was_locked
-        app.logInited = True  # Prevent recursive call.
+
+        c.setLog()
+
         # Iterate over a snapshot: g.es may append to app.logWaiting.
         waiting, app.logWaiting = app.logWaiting, []
         if not app.silentMode:
@@ -1728,7 +1722,17 @@ class LoadManager:
         for path in table:
             if g.os_path_exists(path):
                 return path
-        return ''
+
+        # Leo 6.9.0: Require leoSettings.leo.
+        table_s = '\n  '.join(table)
+        print(
+            'Error starting Leo!\n'
+            '\n'
+            f"leoSettings.leo not found in:\n\n  {table_s}\n"
+            '\n'
+            'Please ask for help at https://groups.google.com/g/leo-editor'
+        )
+        sys.exit(1)
 
     # @+node:ekr.20120209051836.10373: *4* LM.computeMyLeoSettingsPath
     def computeMyLeoSettingsPath(self) -> str:

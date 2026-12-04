@@ -1178,7 +1178,7 @@
 <v t="ekr.20101025080245.5791"><vh>@rst html/what-is-new.html</vh>
 <v t="ekr.20071116062917.2"><vh>@rst-no-head links</vh></v>
 <v t="ekr.20221108064449.1"><vh>What's new: Leo 6.x</vh>
-<v t="ekr.20261116101436.1"><vh>What's new in Leo 6.9.0</vh></v>
+<v t="ekr.20261116101436.1"><vh>What's new in Leo 6.9.0 and 6.9.1</vh></v>
 <v t="ekr.20261116101143.1"><vh>What's new: Leo 6.8.x</vh>
 <v t="ekr.20260810021658.1"><vh>What's new in Leo 6.8.10</vh></v>
 <v t="ekr.20260531063902.1"><vh>What's new in Leo 6.8.9</vh></v>
@@ -1374,7 +1374,7 @@
 </v>
 <v t="ekr.20180125034510.1"><vh>Release Notes</vh>
 <v t="ekr.20260812065654.1"><vh>@rst html/release-notes.html</vh>
-<v t="ekr.20261116101656.1"><vh>Leo 6.9.0 release notes</vh></v>
+<v t="ekr.20261116101656.1"><vh>Leo 6.9.0 and 6.9.1 release notes</vh></v>
 <v t="ekr.20250422050948.1"><vh>Leo 6.8.x release notes</vh>
 <v t="ekr.20260716061125.1"><vh>Leo 6.8.10 release notes</vh></v>
 <v t="ekr.20260531063735.1"><vh>Leo 6.8.9 release notes</vh></v>
@@ -2086,7 +2086,6 @@
 </v>
 <v t="ekr.20261116101436.1"></v>
 <v t="ekr.20261116101656.1"></v>
-<v t="ekr.20131008041326.16094"></v>
 </vnodes>
 <tnodes>
 <t tx=".20260810204531.45">Leo: organize code and ideas your way
@@ -26889,6 +26888,25 @@ support the following patterns:
 <t tx="ekr.20261116101143.1"></t>
 <t tx="ekr.20261116101222.1"></t>
 <t tx="ekr.20261116101436.1">.. Use the link-pr abbreviation to create these links.
+.. _`PR #5014`: https://github.com/leo-editor/leo-editor/pull/5014
+
+.. _`PR #5081`: https://github.com/leo-editor/leo-editor/pull/5081
+.. _`PR #5082`: https://github.com/leo-editor/leo-editor/pull/5082
+
+.. _`PR #5094`: https://github.com/leo-editor/leo-editor/pull/5094
+.. _`PR #5098`: https://github.com/leo-editor/leo-editor/pull/5098
+.. _`PR #5099`: https://github.com/leo-editor/leo-editor/pull/5099
+
+Leo 6.9.1:
+
+- `PR #5014`_: Fix quirp in extract command
+- `PR #5081`_: Disable multiple selections in the outline
+- `PR #5082`_: Remove dependence on leoQt.py
+- `PR #5094`_: Fix a release-blocking bug in the viewrendered3 plugin
+- `PR #5098`_: Fix Asciidoctor rendering in the viewrendered3 plugin
+- `PR #5099`_: Remove line-to-headline command
+
+
 .. _`PR #4931`: https://github.com/leo-editor/leo-editor/pull/4931
 .. _`PR #4937`: https://github.com/leo-editor/leo-editor/pull/4937
 .. _`PR #4939`: https://github.com/leo-editor/leo-editor/pull/4939
@@ -26975,17 +26993,17 @@ support the following patterns:
 .. find ^\{\n"number": ([0-9]+),\n"title": "(.*?)"\n}(,)?
 .. repl PR #\1: \2
 
-Urgent security fix
+Leo 6.9.0: Urgent security fix
 
 - `PR #5079`_: Fix a serious security vulnerability.
 
-New and improved commands
+Leo 6.9.0: New and improved commands
 
 - `PR #5037`_: Improve the ``next-line`` and ``prev-line`` commands
 - `PR #4942`_: Add the ``ty`` command
 - `PR #4991`_: Add the ``promote-to-at-others``, ``promote-section-def`` commands
 
-Enhancements
+Leo 6.9.0: Enhancements
 
 - `PR #4931`_: Soften the lion on Leo's website
 - `PR #4957`_: Add docstrings to all commands
@@ -26994,7 +27012,7 @@ Enhancements
     - Non-regex finds treat backspaces as normal characters.
     - Regex finds treat backspaces as escape characters.
 
-Simplify Leo's API for undo
+Leo 6.9.0: Simplify Leo's API for undo
 
 See the ``Undoing commands`` section for details.
 
@@ -27015,11 +27033,11 @@ See the ``Undoing commands`` section for details.
 - `PR #5050`_: Text reversion
 - `PR #5052`_: Improve undo/redo typing
 
-Simplify Leo's text wrapper methods
+Leo 6.9.0: Simplify Leo's text wrapper methods
 
 - `PR #5059`_: Revises string methods
 
-Fix bugs
+Leo 6.9.0: Fix bugs
 
 - `PR #4937`_: Fix crash in autocompleter
 - `PR #4939`_: Fix git-diff-pr
@@ -27046,11 +27064,11 @@ Fix bugs
 - `PR #5070`_: Fix crash in set-ua command
 - `PR #5075`_: Fix blunder in leoMoveCursorHelper
 
-Plugins
+Leo 6.9.0: Plugins
 
 - `PR #4970`_: Move three plugins to the attic.
 
-Distribution
+Leo 6.9.0: Distribution
 
 - `PR #4954`_: Add lxml and PyYAML as declared dependencies
 - `PR #4971`_: Prepare for Python 3.15
@@ -27060,7 +27078,7 @@ Distribution
 - `PR #5000`_: Add support for Python 3.15
 - `PR #5077`_: Remove unused files in leo/doc directory tree
 
-Testing
+Leo 6.9.0: Testing
 
 - `PR #4943`_: Remove mypy-only suppressions
 - `PR #4955`_: Require strict-equality-semantics
@@ -27071,14 +27089,25 @@ Testing
 - `PR #5053`_: Improve tests and coverage for leoUndo.py
 - `PR #5057`_: Move unit tests re undo.
 </t>
-<t tx="ekr.20261116101656.1">Leo https://leo-editor.github.io/leo-editor/ 6.9.0 is now available on [GitHub](https://github.com/leo-editor/leo-editor/releases) and [pypi](https://pypi.org/project/leo/).
+<t tx="ekr.20261116101656.1">Leo https://leo-editor.github.io/leo-editor/ 6.9.1 is now available on [GitHub](https://github.com/leo-editor/leo-editor/releases) and [pypi](https://pypi.org/project/leo/).
 
 Leo is an [outline-oriented text editor](https://leo-editor.github.io/leo-editor/preface.html).
+
+**The highlights of Leo 6.9.1**
+
+Leo 6.9.0 was withdrawn because of a serious bug.
+Leo 6.9.1 contains all of the features listed below.
+
+**Links: 6.9.1**
+
+- [6.9.1 Issues](https://github.com/leo-editor/leo-editor/issues?q=is%3Aissue+milestone%3A6.9.1+)
+- [6.9.1 Pull Requests](https://github.com/leo-editor/leo-editor/pulls?q=is%3Apr+milestone%3A6.9.1)
 
 **The highlights of Leo 6.9.0**
 
 - Fix a serious security vulnerability.
   All of Leo's users should upgrade to Leo 6.9.0 immediately.
+  Many thanks to Dilanka Kaushal Hewage (r3vpwnx), for finding and fixing this vulnerability.
 
 - Remove an long-standing confusion about what backspaces mean in find strings::
 
@@ -27104,11 +27133,14 @@ Codebase changes
 
 - The usual bug fixes.
 
-**Links**
+**Links: 6.9.0**
 
-- [Install Leo](https://leo-editor.github.io/leo-editor/installing.html)
 - [6.9.0 Issues](https://github.com/leo-editor/leo-editor/issues?q=is%3Aissue+milestone%3A6.9.0+)
 - [6.9.0 Pull Requests](https://github.com/leo-editor/leo-editor/pulls?q=is%3Apr+milestone%3A6.9.0)
+
+**General links**
+
+- [Install Leo](https://leo-editor.github.io/leo-editor/installing.html)
 - [Documentation](https://leo-editor.github.io/leo-editor/leo_toc.html)
 - [Tutorials](https://leo-editor.github.io/leo-editor/tutorial.html)
 - [Video tutorials](https://leo-editor.github.io/leo-editor/screencasts.html)
@@ -27117,6 +27149,7 @@ Codebase changes
 - [LeoVue](https://github.com/kaleguy/leovue#leo-vue)
 - [What people are saying about Leo](https://leo-editor.github.io/leo-editor/testimonials.html)
 - [More links](https://leo-editor.github.io/leo-editor/leoLinks.html)
+
 </t>
 <t tx="ekr.20261123043834.1">https_pat = re.compile(r'^.*?(https://.*?)$')
 

@@ -89,6 +89,7 @@
 <v t="tbrown.20130813134319.7224"><vh>@@@bool richtext-cke-autosave = False</vh></v>
 <v t="ekr.20220524035531.1"><vh>@@@int rguide-col = 80</vh></v>
 <v t="ekr.20050126083026"><vh>@@@string undo-granularity = None</vh></v>
+<v t="ekr.20100107060708.6390"><vh>@@@bool qt-tree-multiple-selection = True</vh></v>
 </v>
 <v t="ekr.20200226104131.1"><vh>Future settings</vh>
 <v t="ekr.20190926110217.1"><vh>@string adoc-base-directory = None</vh></v>
@@ -2170,7 +2171,6 @@
 <v t="ekr.20061012122620"><vh>@bool insert-new-nodes-at-end = False</vh></v>
 <v t="tbrown.20110212091818.20118"><vh>@bool inter-outline-drag-moves = False</vh></v>
 <v t="ekr.20181018105945.1"><vh>@bool invisible-outline-navigation = False</vh></v>
-<v t="ekr.20100107060708.6390"><vh>@bool qt-tree-multiple-selection = True</vh></v>
 <v t="ekr.20110601103939.19339"><vh>@bool single-click-auto-edits-headline = False</vh></v>
 <v t="ekr.20061007211759"><vh>@bool sparse-move-outline-left = False</vh></v>
 <v t="ekr.20060122105527.7"><vh>@bool stayInTreeAfterSelect = True</vh></v>

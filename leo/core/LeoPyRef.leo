@@ -192,7 +192,6 @@
 </v>
 <v t="ekr.20180225010707.1"><vh>--- (do not delete) In leo-editor</vh>
 <v t="ekr.20260813051101.1"><vh>--- (do not delete) leo-editor: build files</vh>
-<v t="ekr.20240206161713.1"><vh>@clean ../../setup.cfg</vh></v>
 <v t="ekr.20260821134304.1"><vh>@file ../../ty.toml</vh></v>
 <v t="ekr.20240227064614.1"><vh>@file ../../pyproject.toml</vh></v>
 <v t="ekr.20240406013108.1"><vh>@file ../../ruff.toml</vh></v>
@@ -210,6 +209,9 @@
 <v t="ekr.20231108150521.1"><vh>@edit ../../CONTRIBUTING.md</vh></v>
 <v t="ekr.20240206153029.1"><vh>@edit ../../README.md</vh></v>
 </v>
+</v>
+<v t="ekr.20261204034102.1"><vh>In leo/</vh>
+<v t="ekr.20261204034108.1"><vh>@edit ../__init__.py </vh></v>
 </v>
 <v t="ekr.20180225010913.1"><vh>In leo/core</vh>
 <v t="ekr.20210202110241.1"><vh>@file leoclient.py</vh></v>
@@ -256,13 +258,9 @@
 <v t="ekr.20221204070905.1"><vh>--- (do not delete) In leo/scripts</vh>
 <v t="ekr.20240321122705.1"><vh>--- build scripts</vh>
 <v t="mhw.20190808083008.1"><vh>@file ../scripts/add-desktop-links.leox</vh></v>
-<v t="ekr.20240321123226.1"><vh>@file ../scripts/install_leo_from_pypi.py</vh></v>
-<v t="ekr.20240321123214.1"><vh>@file ../scripts/install_leo_locally.py</vh></v>
-<v t="ekr.20240322173731.1"><vh>@file ../scripts/pip_uninstall_all.py</vh></v>
-<v t="ekr.20240321123224.1"><vh>@file ../scripts/run_installed_leo.py</vh></v>
-<v t="ekr.20240321123225.1"><vh>@file ../scripts/uninstall_leo.py</vh></v>
 <v t="ekr.20260414092941.1"><vh>@file ../scripts/update_leo_tools.py</vh></v>
 <v t="ekr.20260818055843.1"><vh>@clean ../scripts/build_docs.py</vh></v>
+<v t="ekr.20240322173731.1"><vh>@file ../scripts/pip_uninstall_all.py</vh></v>
 </v>
 <v t="ekr.20240321122614.1"><vh>--- test scripts</vh>
 <v t="ekr.20261030054958.1"><vh>@file ../scripts/check_leo_sync.py</vh></v>
@@ -604,6 +602,7 @@
 <v t="ekr.20210907081548.1"><vh>@file ../unittests/plugins/test_plugins.py</vh></v>
 <v t="ekr.20210904064440.2"><vh>@file ../unittests/plugins/test_importers.py</vh></v>
 <v t="ekr.20210910084607.1"><vh>@file ../unittests/plugins/test_gui.py</vh></v>
+<v t="ekr.20261127191851.1"><vh>@file ../unittests/plugins/test_real_qt_gui.py</vh></v>
 </v>
 </v>
 <v t="ekr.20090802181029.5988"><vh>Version</vh>
@@ -1613,7 +1612,7 @@ if c.isChanged():
     print('Saved!')
     c.save()
 
-os.system('test-one.cmd')
+os.system('t1.cmd')
 </t>
 <t tx="ekr.20220318085657.1">"""
 Find and mark all nodes containing underindented trailing comments in c's outline.
@@ -2093,18 +2092,6 @@ print('done')</t>
 <t tx="ekr.20240107154430.1"></t>
 <t tx="ekr.20240204082420.1"></t>
 <t tx="ekr.20240204082924.1"></t>
-<t tx="ekr.20240206161713.1">@language ini
-
-[bdist_wheel]
-
-# Leo only supports Python 3, so universal should be zero.
-universal=0
-
-[metadata]
-
-# Becomes the home-page in `pip show leo`.
-url = https://leo-editor.github.io/leo-editor/
-</t>
 <t tx="ekr.20240321122614.1"># These are Leo's test scripts.
 
 # Run these scripts from the leo-editor folder.
@@ -3182,7 +3169,7 @@ jobs:
         with:
           python-version: "3.15"
           cache: pip
-      - run: pip install "ty==0.0.107"
+      - run: pip install "ty==1.0.0"
           "PyQt6&gt;=6.6" PyQt6-QScintilla PyQt6-WebEngine
           # Install optional packages that Leo's devs should have installed,
           # so ty resolves their imports the same way it does on devs' machines.
@@ -3662,5 +3649,6 @@ with u.change_outline('remove-bs'):
             print(f"Converted {child.h}")
             # break  ###
             </t>
+<t tx="ekr.20261204034102.1"></t>
 </tnodes>
 </leo_file>
