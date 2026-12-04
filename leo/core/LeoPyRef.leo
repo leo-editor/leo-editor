@@ -212,7 +212,7 @@
 </v>
 </v>
 <v t="ekr.20261204034102.1"><vh>In leo/</vh>
-<v t="ekr.20261204034108.1"><vh>@file ../__init__.py </vh></v>
+<v t="ekr.20261204034108.1"><vh>@edit ../__init__.py </vh></v>
 </v>
 <v t="ekr.20180225010913.1"><vh>In leo/core</vh>
 <v t="ekr.20210202110241.1"><vh>@file leoclient.py</vh></v>

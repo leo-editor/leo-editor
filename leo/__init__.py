@@ -1,8 +1,6 @@
-# @+leo-ver=5-thin
-# @+node:ekr.20261204034108.1: * @file ../__init__.py
 # leo/__init__.py
 
-# This file makes the leo directory a package.
+# Must be @edit to bypyass check_leo_sync.py
 
 # The function allows the following code to work::
 #
@@ -11,10 +9,7 @@
 
 
 def run(*args, **keys) -> None:  # pragma: no cover
-    # import pdb; pdb = pdb.set_trace  # type: ignore[assignment]
+
     from leo.core import runLeo
 
     runLeo.run(*args, **keys)
-
-
-# @-leo
