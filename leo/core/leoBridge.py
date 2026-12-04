@@ -259,7 +259,6 @@ class BridgeController:
             g.app.log = g.app.gui.log = log = g.app.nullLog
             log.isNull = False
             log.enabled = True  # Allow prints from NullLog.
-            log.logInited = True
         else:
             g.app.createQtGui(verbose=True)
 
