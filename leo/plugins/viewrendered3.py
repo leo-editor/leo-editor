@@ -2574,15 +2574,15 @@ class ViewRenderedController3(QtWidgets.QWidget):
                              is changed.
 
                              Note that "self" refers to the enclosing viewrendered3 instance.
-
             RETURNS
-            nothing
+            the action
             """
 
             setattr(self, menu_var_name, False)
             _action = QAction(label, self)
             _action.triggered.connect(lambda: set_menu_var(menu_var_name, _action))
             menu.addAction(_action)
+            return _action
 
         # @+node:TomP.20200329223820.8: *5* function: vr3.set_default_kind
         def set_default_kind(kind):
@@ -2611,6 +2611,7 @@ class ViewRenderedController3(QtWidgets.QWidget):
             """
 
             _action = QAction(label, self)
+            _action.setCheckable(True)
             _action.triggered.connect(lambda: set_default_kind(kind))
             group.addAction(_action)
             menu.addAction(_action)
@@ -2642,19 +2643,23 @@ class ViewRenderedController3(QtWidgets.QWidget):
         # @+<< vr3: create menus >>
         # @+node:TomP.20200329223820.13: *5* << vr3: create menus >>
         menu = QtWidgets.QMenu()
-        set_action("Entire Tree", 'show_whole_tree')
+        _action = set_action("Entire Tree", 'show_whole_tree')
+        _action.setCheckable(True)
 
         _action = QAction('Lock to Tree Root', self)
+        _action.setCheckable(True)
         _action.triggered.connect(lambda checked: set_tree_lock(checked))
         menu.addAction(_action)
         self.action_lock_to_tree = _action
 
         _action = QAction('Freeze', self)
+        _action.setCheckable(True)
         _action.triggered.connect(lambda checked: set_freeze(checked))
         menu.addAction(_action)
         self.action_freeze = _action
 
-        set_action("Code Only", 'code_only')
+        _action = set_action("Code Only", 'code_only')
+        _action.setCheckable(True)
         _options_button.setMenu(menu)
 
         menu = QtWidgets.QMenu()
