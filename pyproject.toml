@@ -5,15 +5,15 @@
 
 # leo-editor/pyproject.toml
 
-# Install Leo as follows:
+# To install Leo from GitHub:
 # cd leo-editor
 # pip install .
 
 [tool.setuptools]
 packages = [
+    #@+<< all leo packages >>
+    #@+node:ekr.20240319155009.1: ** << all leo packages >>
     "leo",
-    #@+<< directories that do not contain __init__.py >>
-    #@+node:ekr.20240319155009.1: ** << directories that do not contain __init__.py >>
     "leo.Icons",
     "leo.Icons.Tango",
     "leo.Icons.cleo",
@@ -156,7 +156,7 @@ packages = [
     "leo.unittests.misc_tests",
     "leo.unittests.plugins",
     "leo.www",
-    #@-<< directories that do not contain __init__.py >>
+    #@-<< all leo packages >>
 ]
 
 [project]
@@ -227,15 +227,8 @@ dependencies = [
     #@-<< pyproject.toml: dependencies >>
 ]
 
-# [project.optional-dependencies]
-# all = [
-#     << pyproject.toml: dependencies >>
-# ]
-
 [project.scripts]
 leo = "leo.core.runLeo:run"
-leo-c = "leo.core.runLeo:run_console"
-leo-console = "leo.core.runLeo:run_console"
 
 [project.urls]
 "Documentation" = "https://leo-editor.github.io/leo-editor/leo_toc.html"

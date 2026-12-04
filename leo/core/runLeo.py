@@ -117,13 +117,6 @@ def run(fileName: str = '', pymacs: bool = False, *args, **keywords) -> None:
     g.app.loadManager.load(fileName, pymacs)
 
 
-# @+node:maphew.20180110221247.1: ** run console (runLeo.py)
-def run_console(*args, **keywords) -> None:
-    """Initialize and run Leo in console mode gui"""
-    sys.argv.append('--gui=console')
-    run(*args, **keywords)
-
-
 # @-others
 # @@language python
 # @@tabwidth -4
