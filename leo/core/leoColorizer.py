@@ -1005,6 +1005,7 @@ class JEditColorizer(BaseColorizer):
             """
             Resolve the given color name to a *valid* color.
             """
+            trace = 'coloring' in g.app.debug and not g.unitTesting
             option_name, default_color = self.default_colors_dict[key]
             colors = (
                 c.config.getColor(f"{self.language}.{option_name}"),  # Preferred.
@@ -1024,7 +1025,8 @@ class JEditColorizer(BaseColorizer):
                     if color.startswith('@'):
                         color = color[1:]
                     else:
-                        g.trace('Invalid @color setting:', key, color1)
+                        if trace:
+                            g.trace('Invalid @color setting:', key, color1)
                         break
             return ''
 
