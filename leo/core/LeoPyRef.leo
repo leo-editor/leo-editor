@@ -211,6 +211,9 @@
 <v t="ekr.20240206153029.1"><vh>@edit ../../README.md</vh></v>
 </v>
 </v>
+<v t="ekr.20261204034102.1"><vh>In leo/</vh>
+<v t="ekr.20261204034108.1"><vh>@file ../__init__.py </vh></v>
+</v>
 <v t="ekr.20180225010913.1"><vh>In leo/core</vh>
 <v t="ekr.20210202110241.1"><vh>@file leoclient.py</vh></v>
 <v t="ekr.20031218072017.2605"><vh>@file runLeo.py</vh></v>
@@ -258,6 +261,7 @@
 <v t="mhw.20190808083008.1"><vh>@file ../scripts/add-desktop-links.leox</vh></v>
 <v t="ekr.20260414092941.1"><vh>@file ../scripts/update_leo_tools.py</vh></v>
 <v t="ekr.20260818055843.1"><vh>@clean ../scripts/build_docs.py</vh></v>
+<v t="ekr.20240322173731.1"><vh>@file ../scripts/pip_uninstall_all.py</vh></v>
 </v>
 <v t="ekr.20240321122614.1"><vh>--- test scripts</vh>
 <v t="ekr.20261030054958.1"><vh>@file ../scripts/check_leo_sync.py</vh></v>
@@ -3658,5 +3662,6 @@ with u.change_outline('remove-bs'):
             print(f"Converted {child.h}")
             # break  ###
             </t>
+<t tx="ekr.20261204034102.1"></t>
 </tnodes>
 </leo_file>
