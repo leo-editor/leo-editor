@@ -1289,6 +1289,12 @@ class LeoApp:
             app.logWaiting = []
             g.app.setLog(None)  # Prepare to requeue for other commanders.
             return
+        if app.logInited:
+            print(f"{g.my_name()} lokout!")
+            return
+
+        app.logInited = True  # Prevent recursive call.
+
         # Write the signon to the log: similar to self.computeSignon().
         table = [
             ('Leo Log Window', 'red'),
@@ -1296,15 +1302,9 @@ class LeoApp:
             (app.signon1, None),
         ]
         table.reverse()
-        # The log may be locked (see load). setLog does nothing when locked,
-        # leaving app.log None, so g.es would re-queue into app.logWaiting forever.
-        was_locked = app.logIsLocked
-        app.logIsLocked = False
-        try:
-            c.setLog()
-        finally:
-            app.logIsLocked = was_locked
-        app.logInited = True  # Prevent recursive call.
+
+        c.setLog()
+
         # Iterate over a snapshot: g.es may append to app.logWaiting.
         waiting, app.logWaiting = app.logWaiting, []
         if not app.silentMode:
