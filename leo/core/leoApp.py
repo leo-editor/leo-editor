@@ -1728,7 +1728,17 @@ class LoadManager:
         for path in table:
             if g.os_path_exists(path):
                 return path
-        return ''
+
+        # Leo 6.9.0: Require leoSettings.leo.
+        table_s = '\n  '.join(table)
+        print(
+            'Error starting Leo!\n'
+            '\n'
+            f"leoSettings.leo not found in:\n\n  {table_s}\n"
+            '\n'
+            'Please ask for help at https://groups.google.com/g/leo-editor'
+        )
+        sys.exit(1)
 
     # @+node:ekr.20120209051836.10373: *4* LM.computeMyLeoSettingsPath
     def computeMyLeoSettingsPath(self) -> str:
