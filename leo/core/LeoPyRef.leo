@@ -192,7 +192,6 @@
 </v>
 <v t="ekr.20180225010707.1"><vh>--- (do not delete) In leo-editor</vh>
 <v t="ekr.20260813051101.1"><vh>--- (do not delete) leo-editor: build files</vh>
-<v t="ekr.20240206161713.1"><vh>@clean ../../setup.cfg</vh></v>
 <v t="ekr.20260821134304.1"><vh>@file ../../ty.toml</vh></v>
 <v t="ekr.20240227064614.1"><vh>@file ../../pyproject.toml</vh></v>
 <v t="ekr.20240406013108.1"><vh>@file ../../ruff.toml</vh></v>
@@ -2093,18 +2092,6 @@ print('done')</t>
 <t tx="ekr.20240107154430.1"></t>
 <t tx="ekr.20240204082420.1"></t>
 <t tx="ekr.20240204082924.1"></t>
-<t tx="ekr.20240206161713.1">@language ini
-
-[bdist_wheel]
-
-# Leo only supports Python 3, so universal should be zero.
-universal=0
-
-[metadata]
-
-# Becomes the home-page in `pip show leo`.
-url = https://leo-editor.github.io/leo-editor/
-</t>
 <t tx="ekr.20240321122614.1"># These are Leo's test scripts.
 
 # Run these scripts from the leo-editor folder.
