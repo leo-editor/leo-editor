@@ -9,6 +9,7 @@
 # cd leo-editor
 # pip install .
 
+
 [tool.setuptools]
 packages = [
     #@+<< all leo packages >>
@@ -159,6 +160,11 @@ packages = [
     #@-<< all leo packages >>
 ]
 
+[tool.setuptools.package-data]
+"leo.config" = ["leoSettings.leo"]
+"leo.core" = ["LeoPyRef.leo"]
+"leo.doc" = ["CheatSheet.leo", "LeoDocs.leo"]
+
 [project]
 #@+<< description >>
 #@+node:ekr.20240227162726.1: ** << description >>
@@ -186,7 +192,7 @@ readme = "README.md"
 #@-<< description >>
 requires-python = ">= 3.11"
 # Placeholder: publish.yml set the version from the release tag.
-version = "6.9.1.rc2"
+version = "6.9.1.rc3"
 name = "leo"
 authors =  [
     {"name" = "Edward K. Ream", "email" = "edreamleo@gmail.com"},
@@ -198,6 +204,7 @@ dependencies = [
     #@+<< pyproject.toml: dependencies >>
     #@+node:ekr.20260912080650.1: ** << pyproject.toml: dependencies >>
     # Essential testing.
+    "build",
     "ruff==0.16.5",
     "ty==1.0.0",
 
