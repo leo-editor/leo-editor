@@ -1326,6 +1326,19 @@ class NullFrame(LeoFrame):
     def minimizeAll(self, event: LeoKeyEvent | None = None) -> None:
         pass
 
+    def put(
+        self,
+        s: str,
+        color: str = '',
+        tabName: str = 'Log',
+        from_redirect: bool = False,
+        nodeLink: str = '',
+    ) -> None:
+        pass
+
+    def putnl(self, tabName: str = 'Log') -> None:
+        pass
+
     def resizePanesToRatio(self, ratio: float, secondary_ratio: float) -> None:
         pass
 

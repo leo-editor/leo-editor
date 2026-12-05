@@ -1437,7 +1437,7 @@ class LeoApp:
         g.doHook("end1")
         if trace:
             g.pr('forceShutdown: after end1')
-        self.log = None  # Disable writeWaitingLog
+        self.log = None  # Disable all further log operations.
         self.killed = True  # Disable all further hooks.
         for w in self.windowList[:]:
             if trace:
@@ -3128,8 +3128,6 @@ class LoadManager:
                 # sys.stderr has been redirected on the command line.
                 app = g.app
                 if not app or app.killed:
-                    return
-                if app.gui and app.gui.consoleOnly:
                     return
                 log = app.log
                 # Compute the effective args.

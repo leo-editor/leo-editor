@@ -6509,8 +6509,6 @@ def es(*args, **kwargs) -> None:
     """
     if not app or app.killed:
         return
-    if app.gui and app.gui.consoleOnly:
-        return
     log = app.log
     # Compute the effective args.
     d: dict[str, bool | str] = {
