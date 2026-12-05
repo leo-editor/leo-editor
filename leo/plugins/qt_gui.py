@@ -1447,9 +1447,12 @@ class LeoQtGui(leoGui.LeoGui):
     # @+node:ekr.20110605121601.18518: *4* LeoQtGui.getTreeImage
     @functools.lru_cache(maxsize=128)
     def getTreeImage(self, c: Cmdr, path: str) -> tuple[QPixmap, int] | tuple[None, None]:
-        image = QtGui.QPixmap(path)
-        if image.height() > 0 and image.width() > 0:
-            return image, image.height()
+        pixmap = QtGui.QPixmap(path)
+        if pixmap.isNull():
+            g.trace(f"Null pixmap: {path=}")
+            return None, None
+        if pixmap.height() > 0 and pixmap.width() > 0:
+            return pixmap, pixmap.height()
         return None, None
 
     # @+node:ekr.20111215193352.10220: *3* LeoQtGui: Splash Screen
