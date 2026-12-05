@@ -88,7 +88,7 @@ __author__ = 'Douglas W. Bell, Thomas B. Passin'
 
 TABNAME = 'RPCalc'
 module_path = PurePath(__file__).parent
-iconPath = module_path / 'rpcalc' / 'icons'
+iconPath = module_path / 'rpcalc-assets' / 'icons'
 
 # @+<< rpcalc: LICENCE >>
 # @+node:ekr.20230617002028.1: ** << rpcalc: LICENCE >>
