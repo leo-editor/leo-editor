@@ -252,7 +252,7 @@ class TestRealQtGui(LeoUnitTest):
         dw.insert_vr_frame(vr_frame=frame)
         dw.packLabel(w=widget, n=0)
         dw.set_icon_bar_orientation(c)
-        dw.setGeometry(rect=rect)
+        # dw.setGeometry(rect=rect)
         dw.set_widget_size_policy(widget=widget)
         for orientation in ('h', 'v'):
             dw.setSplitDirection(

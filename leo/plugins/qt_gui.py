@@ -1363,8 +1363,12 @@ class LeoQtGui(leoGui.LeoGui):
             for theDir in (homeIconsDir, iconsDir):
                 fullname = g.finalize_join(theDir, name)
                 if g.os_path_exists(fullname):
-                    self.iconimages[name] = image = QtGui.QIcon(fullname)
-                    return image
+                    image = QtGui.QIcon(fullname)
+                    if image.isNull():
+                        g.trace(f"Null image: {fullname=}")
+                    else:
+                        self.iconimages[name] = image
+                        return image
             # No image found.
             return None
         except Exception:
@@ -1380,6 +1384,8 @@ class LeoQtGui(leoGui.LeoGui):
         try:
             pixmap = QtGui.QPixmap()
             pixmap.load(fullname)
+            if pixmap.isNull():
+                g.trace(f"Null pixmap: {fullname=}")
             return pixmap
         except Exception:
             g.es("exception loading:", name)
@@ -1476,10 +1482,16 @@ class LeoQtGui(leoGui.LeoGui):
                     target_height_px = screen_height // 4
                     scaleby = target_height_px / svg_height
                     target_width_px = int(svg_width * scaleby)
-
                     image = QImage(
-                        target_width_px, target_height_px, QImage.Format(QImage.Format.Format_RGB32)
+                        target_width_px,
+                        target_height_px,
+                        QImage.Format(
+                            QImage.Format.Format_RGB32,
+                        ),
                     )
+                    if image.isNull():
+                        g.trace(f"Null image: {path=}")
+                        continue
                     image.fill(0xFFFFFFFF)  # MUST fill background
                     painter = QPainter(image)
                     renderer.render(painter)
@@ -1488,7 +1500,9 @@ class LeoQtGui(leoGui.LeoGui):
                     pixmap = QtGui.QPixmap.fromImage(image)
                 else:
                     pixmap = QtGui.QPixmap(path)
-                if not pixmap.isNull():
+                if pixmap.isNull():
+                    g.trace(f"Null pixmap: {path=}")
+                else:
                     splash = QtWidgets.QSplashScreen(pixmap, Qt.WindowType.WindowStaysOnTopHint)
                     if not g.unitTesting:  # PR #5082
                         splash.show()
