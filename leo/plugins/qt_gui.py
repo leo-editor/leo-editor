@@ -1363,13 +1363,7 @@ class LeoQtGui(leoGui.LeoGui):
             for theDir in (homeIconsDir, iconsDir):
                 fullname = g.finalize_join(theDir, name)
                 if g.os_path_exists(fullname):
-                    if 0:  # Not needed: use QTreeWidget.setIconsize.
-                        pixmap = QtGui.QPixmap()
-                        pixmap.load(fullname)
-                        image = QtGui.QIcon(pixmap)
-                    else:
-                        image = QtGui.QIcon(fullname)
-                    self.iconimages[name] = image
+                    self.iconimages[name] = image = QtGui.QIcon(fullname)
                     return image
             # No image found.
             return None
@@ -1456,7 +1450,7 @@ class LeoQtGui(leoGui.LeoGui):
     def createSplashScreen(self) -> QWidget | None:
         """Put up a splash screen with Leo's logo."""
         QApplication = QtWidgets.QApplication
-        QPixmap = QtGui.QPixmap
+        # QPixmap = QtGui.QPixmap
         QSvgRenderer = QtSvg.QSvgRenderer
         QPainter = QtGui.QPainter
         QImage = QtGui.QImage
@@ -1491,7 +1485,7 @@ class LeoQtGui(leoGui.LeoGui):
                     renderer.render(painter)
                     painter.end()
 
-                    pixmap = QPixmap.fromImage(image)
+                    pixmap = QtGui.QPixmap.fromImage(image)
                 else:
                     pixmap = QtGui.QPixmap(path)
                 if not pixmap.isNull():
