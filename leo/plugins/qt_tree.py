@@ -789,16 +789,16 @@ class LeoQtTree(leoFrame.LeoTree):
         hsep = self.c.config.getInt('tree-icon-separation') or 0
         images = [x for x in images if x]
         height = max([i.height() for i in images])
-        images = [i.scaledToHeight(height) for i in images]
-        width = sum([i.width() for i in images]) + hsep * (len(images) - 1)
+        heights = [i.scaledToHeight(height) for i in images]
+        width = sum([i.width() for i in images]) + hsep * (len(heights) - 1)
         image = QtGui.QImage(width, height, QtGui.QImage.Format.Format_ARGB32_Premultiplied)
         if image.isNull():
-            g.trace(f"Null pixmap: {path=}")  # Useful only as a warning.
+            g.trace(f"Null pixmap: {images=}")  # Useful only as a warning.
         image.fill(QtGui.QColor(0, 0, 0, 0))
         painter = QtGui.QPainter()
         ok = painter.begin(image)
         x = 0
-        for i in images:
+        for i in heights:
             painter.drawPixmap(x, 0, i)
             x += i.width() + hsep
         if ok:
