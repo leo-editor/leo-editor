@@ -789,19 +789,21 @@ class LeoQtTree(leoFrame.LeoTree):
         hsep = self.c.config.getInt('tree-icon-separation') or 0
         images = [x for x in images if x]
         height = max([i.height() for i in images])
-        images = [i.scaledToHeight(height) for i in images]
-        width = sum([i.width() for i in images]) + hsep * (len(images) - 1)
-        pix = QtGui.QImage(width, height, QtGui.QImage.Format.Format_ARGB32_Premultiplied)
-        pix.fill(QtGui.QColor(0, 0, 0, 0))
+        heights = [i.scaledToHeight(height) for i in images]
+        width = sum([i.width() for i in images]) + hsep * (len(heights) - 1)
+        image = QtGui.QImage(width, height, QtGui.QImage.Format.Format_ARGB32_Premultiplied)
+        if image.isNull():
+            g.trace(f"Null pixmap: {images=}")  # Useful only as a warning.
+        image.fill(QtGui.QColor(0, 0, 0, 0))
         painter = QtGui.QPainter()
-        ok = painter.begin(pix)
+        ok = painter.begin(image)
         x = 0
-        for i in images:
-            painter.drawPixmap(x, 0, i)
-            x += i.width() + hsep
+        for h in heights:
+            painter.drawPixmap(x, 0, h)
+            x += h.width() + hsep
         if ok:
             painter.end()
-        return QtGui.QIcon(QtGui.QPixmap.fromImage(pix))
+        return QtGui.QIcon(QtGui.QPixmap.fromImage(image))
 
     # @+node:ekr.20110605121601.18412: *5* LeoQtTree.getCompositeIconImage
     def getCompositeIconImage(self, v: VNode) -> QIcon:

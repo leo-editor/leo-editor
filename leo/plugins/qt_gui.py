@@ -1363,14 +1363,12 @@ class LeoQtGui(leoGui.LeoGui):
             for theDir in (homeIconsDir, iconsDir):
                 fullname = g.finalize_join(theDir, name)
                 if g.os_path_exists(fullname):
-                    if 0:  # Not needed: use QTreeWidget.setIconsize.
-                        pixmap = QtGui.QPixmap()
-                        pixmap.load(fullname)
-                        image = QtGui.QIcon(pixmap)
+                    image = QtGui.QIcon(fullname)
+                    if image.isNull():
+                        g.trace(f"Null image: {fullname=}")
                     else:
-                        image = QtGui.QIcon(fullname)
-                    self.iconimages[name] = image
-                    return image
+                        self.iconimages[name] = image
+                        return image
             # No image found.
             return None
         except Exception:
@@ -1386,9 +1384,12 @@ class LeoQtGui(leoGui.LeoGui):
         try:
             pixmap = QtGui.QPixmap()
             pixmap.load(fullname)
+            if pixmap.isNull():
+                g.trace(f"Null pixmap: {name=} {fullname=}")
+                return None
             return pixmap
-        except Exception:
-            g.es("exception loading:", name)
+        except Exception as e:
+            g.trace(f"Exception {e} loading {name}")
             g.es_exception()
             return None
 
@@ -1446,9 +1447,12 @@ class LeoQtGui(leoGui.LeoGui):
     # @+node:ekr.20110605121601.18518: *4* LeoQtGui.getTreeImage
     @functools.lru_cache(maxsize=128)
     def getTreeImage(self, c: Cmdr, path: str) -> tuple[QPixmap, int] | tuple[None, None]:
-        image = QtGui.QPixmap(path)
-        if image.height() > 0 and image.width() > 0:
-            return image, image.height()
+        pixmap = QtGui.QPixmap(path)
+        if pixmap.isNull():
+            g.trace(f"Null pixmap: {path=}")
+            return None, None
+        if pixmap.height() > 0 and pixmap.width() > 0:
+            return pixmap, pixmap.height()
         return None, None
 
     # @+node:ekr.20111215193352.10220: *3* LeoQtGui: Splash Screen
@@ -1456,7 +1460,7 @@ class LeoQtGui(leoGui.LeoGui):
     def createSplashScreen(self) -> QWidget | None:
         """Put up a splash screen with Leo's logo."""
         QApplication = QtWidgets.QApplication
-        QPixmap = QtGui.QPixmap
+        # QPixmap = QtGui.QPixmap
         QSvgRenderer = QtSvg.QSvgRenderer
         QPainter = QtGui.QPainter
         QImage = QtGui.QImage
@@ -1482,19 +1486,27 @@ class LeoQtGui(leoGui.LeoGui):
                     target_height_px = screen_height // 4
                     scaleby = target_height_px / svg_height
                     target_width_px = int(svg_width * scaleby)
-
                     image = QImage(
-                        target_width_px, target_height_px, QImage.Format(QImage.Format.Format_RGB32)
+                        target_width_px,
+                        target_height_px,
+                        QImage.Format(
+                            QImage.Format.Format_RGB32,
+                        ),
                     )
+                    if image.isNull():
+                        g.trace(f"Null image: {path=}")
+                        continue
                     image.fill(0xFFFFFFFF)  # MUST fill background
                     painter = QPainter(image)
                     renderer.render(painter)
                     painter.end()
 
-                    pixmap = QPixmap.fromImage(image)
+                    pixmap = QtGui.QPixmap.fromImage(image)
                 else:
                     pixmap = QtGui.QPixmap(path)
-                if not pixmap.isNull():
+                if pixmap.isNull():
+                    g.trace(f"Null pixmap: {path=}")
+                else:
                     splash = QtWidgets.QSplashScreen(pixmap, Qt.WindowType.WindowStaysOnTopHint)
                     if not g.unitTesting:  # PR #5082
                         splash.show()
