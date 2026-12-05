@@ -1386,9 +1386,10 @@ class LeoQtGui(leoGui.LeoGui):
             pixmap.load(fullname)
             if pixmap.isNull():
                 g.trace(f"Null pixmap: {fullname=}")
+                return None
             return pixmap
-        except Exception:
-            g.es("exception loading:", name)
+        except Exception as e:
+            g.trace(f"Exception {e} loading {name}")
             g.es_exception()
             return None
 
