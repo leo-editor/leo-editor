@@ -798,9 +798,9 @@ class LeoQtTree(leoFrame.LeoTree):
         painter = QtGui.QPainter()
         ok = painter.begin(image)
         x = 0
-        for i in heights:
-            painter.drawPixmap(x, 0, i)
-            x += i.width() + hsep
+        for h in heights:
+            painter.drawPixmap(x, 0, h)
+            x += h.width() + hsep
         if ok:
             painter.end()
         return QtGui.QIcon(QtGui.QPixmap.fromImage(image))

@@ -1385,7 +1385,7 @@ class LeoQtGui(leoGui.LeoGui):
             pixmap = QtGui.QPixmap()
             pixmap.load(fullname)
             if pixmap.isNull():
-                g.trace(f"Null pixmap: {fullname=}")
+                g.trace(f"Null pixmap: {name=} {fullname=}")
                 return None
             return pixmap
         except Exception as e:
