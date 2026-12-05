@@ -213,7 +213,7 @@ dependencies = [
     "pyenchant",    # The spell tab.
     "PyQt6== 6.12.1",           # Installs lxml, PyYAML.
     "PyQt6-QScintilla",
-    "PyQt6-WebEngine>",   # VR, VR3, and freewin plugins.
+    "PyQt6-WebEngine",   # VR, VR3, and freewin plugins.
     "urllib3",
 
     # Optional packages, always installed.
