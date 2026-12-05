@@ -6,9 +6,8 @@
 [src]
 include = ["leo"]
 exclude = [
-
-#@+<< ty.toml: exludes >>
-#@+node:ekr.20260902044618.1: ** << ty.toml: exludes >>
+#@+<< ty.toml: excludes >>
+#@+node:ekr.20260902044618.1: ** << ty.toml: excludes >>
     # Mirrors the [mypy] exclude list in .mypy.ini.
     "leo/doc",
     "leo/dist",
@@ -22,12 +21,8 @@ exclude = [
     "leo/unittests",
     "leo/www",
     "leo/plugins/QNCalendarWidget.py",
-    "leo/plugins/freewin.py",
-    "leo/plugins/xdb_pane.py",
-    "leo/test/scriptFile.py",
     "leo/plugins/beautify_node.py",
-    "leo/plugins/viewrendered",  ###
-    "leo/plugins/vr3_assets*",
+    "leo/plugins/freewin.py",
     "leo/plugins/leo_pdf*",
     "leo/plugins/leo_to_rtf*",
     "leo/plugins/mnplugins*",
@@ -36,20 +31,22 @@ exclude = [
     "leo/plugins/settings_finder*",
     "leo/plugins/stickynotes_plus*",
     "leo/plugins/threadutil.py",
+    "leo/plugins/vr3_assets*",
+    "leo/plugins/xdb_pane.py",
+    "leo/test/scriptFile.py",
+
+#@-<< ty.toml: excludes >>
 ]
-#@-<< ty.toml: exludes >>
 
 [analysis]
 strict-equality-semantics = true
 
 [rules]
-
-
+#@+<< ty.toml: rules >>
+#@+node:ekr.20260902044553.1: ** << ty.toml: rules >>
 missing-attribute = "ignore"
 missing-union-attribute = "ignore"
 
-#@+<< ty.toml: rules >>
-#@+node:ekr.20260902044553.1: ** << ty.toml: rules >>
 # EKR's environment does not specify a path to python, so this suppression is required.
 import-not-found = "ignore"  # Do not delete this.
 
