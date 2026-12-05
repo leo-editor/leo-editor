@@ -212,8 +212,8 @@ dependencies = [
     "lxml",         # For leoImport.py importers.
     "pyenchant",    # The spell tab.
     "PyQt6== 6.12.1",           # Installs lxml, PyYAML.
-    "PyQt6-QScintilla==2.14.1",
-    "PyQt6-WebEngine>=6.140",   # VR, VR3, and freewin plugins.
+    "PyQt6-QScintilla",
+    "PyQt6-WebEngine>",   # VR, VR3, and freewin plugins.
     "urllib3",
 
     # Optional packages, always installed.
