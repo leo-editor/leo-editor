@@ -396,7 +396,7 @@ class LeoImportCommands:
         self.encoding = c.getEncoding(p)
         firstLevel = p.level()
         try:
-            with open(fileName, 'w') as theFile:
+            with open(fileName, 'w', encoding=self.encoding) as theFile:
                 for p in p.self_and_subtree(copy=False):
                     head = p.moreHead(firstLevel, useVerticalBar=True)
                     theFile.write(head + nl)
@@ -443,7 +443,7 @@ class LeoImportCommands:
         self.encoding = c.getEncoding(current)
         self.webType = webType
         try:
-            theFile = open(fileName, 'w')
+            theFile = open(fileName, 'w', encoding=self.encoding)
         except OSError:
             g.warning("can not open", fileName)
             return
@@ -498,7 +498,7 @@ class LeoImportCommands:
             # @+node:ekr.20031218072017.1149: *5* << Write s into newFileName >> (remove-sentinels)
             # Remove sentinels command.
             try:
-                with open(newFileName, 'w') as theFile:
+                with open(newFileName, 'w', encoding=self.encoding) as theFile:
                     theFile.write(s)
                 if not g.unitTesting:
                     g.es("created:", newFileName)
