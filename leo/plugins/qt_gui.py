@@ -1381,6 +1381,8 @@ class LeoQtGui(leoGui.LeoGui):
     def getImageImage(self, name: str) -> QPixmap | None:
         """Load the image in file named `name` and return it."""
         fullname = self.getImageFinder(name)
+        if not fullname:
+            return None
         try:
             pixmap = QtGui.QPixmap()
             pixmap.load(fullname)
@@ -1411,21 +1413,24 @@ class LeoQtGui(leoGui.LeoGui):
         # "Just works" for --theme and theme .leo files *provided* that
         # theme .leo files actually contain these settings!
 
-        theme_name1 = getString('color-theme')
-        theme_name2 = getString('theme-name')
+        color_theme = getString('color-theme')
+        theme_name = getString('theme-name')
         roots = [
             g.os_path_join(g.computeHomeDir(), '.leo'),
             g.computeLeoDir(),
         ]
         theme_subs = [
-            "themes/{theme}/Icons",
-            "themes/{theme}",
-            "Icons/{theme}",
+            f"themes/{color_theme}/Icons",
+            f"themes/{theme_name}/Icons",
+            f"themes/{color_theme}",
+            f"themes/{theme_name}",
+            f"Icons/{color_theme}",
+            f"Icons/{theme_name}",
         ]
         # "." for icons referred to as Icons/blah/blah.png
         bare_subs = ["Icons", "."]
         paths = []
-        for theme_name in (theme_name1, theme_name2):
+        for theme_name in (color_theme, theme_name):
             for root in roots:
                 for sub in theme_subs:
                     paths.append(join(root, sub.format(theme=theme_name)))
@@ -1858,7 +1863,7 @@ class StyleSheetManager:
             path = g.finalize_join(directory, s)
             if g.os_path_exists(path):
                 return path
-        g.es_print('no icon found for:', setting)
+        g.es_print(f"no path for {setting=}\n")
         return None
 
     # @+node:ekr.20180316091920.1: *3* StyleSheetManager: Settings
