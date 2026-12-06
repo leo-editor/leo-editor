@@ -84,7 +84,7 @@ class BaseSpellWrapper:
         try:
             return enchant.Dict(language)  # ty:ignore[invalid-explicit-return]
         except Exception:
-            return {}
+            return {}  # ty:ignore[invalid-explicit-return]
 
     # @+node:ekr.20180207073536.1: *3* BaseSpellWrapper.create_dict_from_file
     def create_dict_from_file(self, fn: str, language: str) -> SpellDict:
