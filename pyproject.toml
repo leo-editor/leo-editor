@@ -9,7 +9,6 @@
 # cd leo-editor
 # pip install .
 
-
 [tool.setuptools]
 packages = [
     #@+<< all leo packages >>
@@ -68,6 +67,12 @@ packages = [
     "leo.www",
     #@-<< all leo packages >>
 ]
+
+# [tool.setuptools.packages.find]
+# exclude = ["**/__pycache__"]
+
+[tool.setuptools.exclude-package-data]
+"*" = ["**/__pycache__/*", "**/*.pyc", "**/*.pyo"]
 
 [tool.setuptools.package-data]
 "leo.config" = ["leoSettings.leo"]
