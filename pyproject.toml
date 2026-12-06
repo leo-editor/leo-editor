@@ -9,89 +9,11 @@
 # cd leo-editor
 # pip install .
 
-
 [tool.setuptools]
 packages = [
     #@+<< all leo packages >>
     #@+node:ekr.20240319155009.1: ** << all leo packages >>
     "leo",
-    "leo.Icons",
-    "leo.Icons.Tango",
-    "leo.Icons.cleo",
-    "leo.Icons.cleo.small",
-    "leo.Icons.dark",
-    "leo.Icons.dark.Icons",
-    "leo.Icons.file_icons",
-    "leo.Icons.light",
-    "leo.Icons.plusminus",
-    "leo.Icons.recorder",
-    "leo.Icons.transparent.boxes",
-    "leo.Icons.transparent.boxes.black",
-    "leo.Icons.transparent.boxes.solarized",
-    "leo.Icons.transparent.boxes.white",
-    "leo.Icons.transparent.icons.declutter.directives",
-    "leo.Icons.transparent.icons.declutter.directives.black",
-    "leo.Icons.transparent.icons.declutter.directives.solarized",
-    "leo.Icons.transparent.icons.declutter.directives.white",
-    "leo.Icons.transparent.icons.declutter.file",
-    "leo.Icons.transparent.icons.declutter.file.black.empty",
-    "leo.Icons.transparent.icons.declutter.file.black.text",
-    "leo.Icons.transparent.icons.declutter.file.solarized.empty.outlined",
-    "leo.Icons.transparent.icons.declutter.file.solarized.empty.solid",
-    "leo.Icons.transparent.icons.declutter.file.solarized.text.outlined",
-    "leo.Icons.transparent.icons.declutter.file.solarized.text.solid",       
-    "leo.Icons.transparent.icons.declutter.file.white.empty",
-    "leo.Icons.transparent.icons.declutter.file.white.text",                
-    "leo.Icons.transparent.icons.declutter.folder",
-    "leo.Icons.transparent.icons.declutter.folder.black",
-    "leo.Icons.transparent.icons.declutter.folder.black.horizontal",                
-    "leo.Icons.transparent.icons.declutter.folder.black.path",
-    "leo.Icons.transparent.icons.declutter.folder.black.vertical",
-    "leo.Icons.transparent.icons.declutter.folder.solarized",
-    "leo.Icons.transparent.icons.declutter.folder.solarized.horizontal.outlined",
-    "leo.Icons.transparent.icons.declutter.folder.solarized.horizontal.solid",
-    "leo.Icons.transparent.icons.declutter.folder.solarized.path.outlined",
-    "leo.Icons.transparent.icons.declutter.folder.solarized.path.solid",
-    "leo.Icons.transparent.icons.declutter.folder.solarized.vertical.outlined",
-    "leo.Icons.transparent.icons.declutter.folder.solarized.vertical.solid",
-    "leo.Icons.transparent.icons.declutter.folder.white",
-    "leo.Icons.transparent.icons.declutter.folder.white.horizontal",
-    "leo.Icons.transparent.icons.declutter.folder.white.path",
-    "leo.Icons.transparent.icons.declutter.folder.white.vertical",
-    "leo.Icons.transparent.icons.misc",
-    "leo.Icons.transparent.icons.misc.black",
-    "leo.Icons.transparent.icons.misc.solarized",
-    "leo.Icons.transparent.icons.misc.white",
-    "leo.Icons.transparent.icons.nodes.plusminus.black",
-    "leo.Icons.transparent.icons.nodes.plusminus.solarized",
-    "leo.Icons.transparent.icons.nodes.plusminus.white",
-    "leo.Icons.transparent.icons.nodes.triangles.black",
-    "leo.Icons.transparent.icons.nodes.triangles.solarized",
-    "leo.Icons.transparent.icons.nodes.triangles.white",
-    "leo.Icons.transparent.icons.task.solarized.monochromatic.base0",
-    "leo.Icons.transparent.icons.task.solarized.monochromatic.base00",
-    "leo.Icons.transparent.icons.task.solarized.monochromatic.base01",       
-    "leo.Icons.transparent.icons.task.solarized.monochromatic.base02",
-    "leo.Icons.transparent.icons.task.solarized.monochromatic.base03",
-    "leo.Icons.transparent.icons.task.solarized.monochromatic.base1",
-    "leo.Icons.transparent.icons.task.solarized.monochromatic.base2",
-    "leo.Icons.transparent.icons.task.solarized.monochromatic.base3",                
-    "leo.Icons.transparent.icons.task.solarized.monochromatic.black1",                
-    "leo.Icons.transparent.icons.task.solarized.monochromatic.black2",                
-    "leo.Icons.transparent.icons.task.solarized.monochromatic.blue",
-    "leo.Icons.transparent.icons.task.solarized.monochromatic.cyan",
-    "leo.Icons.transparent.icons.task.solarized.monochromatic.green",
-    "leo.Icons.transparent.icons.task.solarized.monochromatic.magenta",
-    "leo.Icons.transparent.icons.task.solarized.monochromatic.orange",
-    "leo.Icons.transparent.icons.task.solarized.monochromatic.red",
-    "leo.Icons.transparent.icons.task.solarized.monochromatic.violet",
-    "leo.Icons.transparent.icons.task.solarized.monochromatic.white",
-    "leo.Icons.transparent.icons.task.solarized.monochromatic.yellow",
-    "leo.Icons.transparent.icons.task.solarized.regular",
-    "leo.Icons.transparent.icons.task.solarized.small",
-    "leo.Icons.transparent.icons.toolbar",
-    "leo.Icons.transparent.icons.toolbar.black",
-    "leo.Icons.transparent.icons.toolbar.white",
     "leo.commands",
     "leo.config",
     "leo.core",
@@ -136,24 +58,7 @@ packages = [
     "leo.scripts",
     "leo.scripts.win",
     "leo.test",
-    "leo.themes",
-    "leo.themes.dark",
-    "leo.themes.dark.Icons",
-    "leo.themes.dark.Icons.img_src",
-    "leo.themes.ekr_dark",
-    "leo.themes.ekr_dark.Icons",
-    "leo.themes.fixed_width_icons",
-    "leo.themes.generic",
-    "leo.themes.generic.Icons",
-    "leo.themes.leo_dark_0",
-    "leo.themes.leo_dark_0.Icons",
-    "leo.themes.leo_dark_0.Icons.Tango",
-    "leo.themes.leo_dark_0.Icons.cleo",
-    "leo.themes.leo_dark_0.Icons.cleo.small",
-    "leo.themes.leo_dark_0.Icons.file_icons",
-    "leo.themes.light",
-    "leo.themes.light.Icons",
-    "leo.themes.light.Icons.img_src",
+
     "leo.unittests",
     "leo.unittests.commands",
     "leo.unittests.core",
@@ -163,10 +68,17 @@ packages = [
     #@-<< all leo packages >>
 ]
 
+# [tool.setuptools.packages.find]
+# exclude = ["**/__pycache__"]
+
+[tool.setuptools.exclude-package-data]
+"*" = ["**/__pycache__/*", "**/*.pyc", "**/*.pyo"]
+
 [tool.setuptools.package-data]
 "leo.config" = ["leoSettings.leo"]
 "leo.core" = ["LeoPyRef.leo"]
 "leo.doc" = ["CheatSheet.leo", "LeoDocs.leo"]
+"leo" = ["Icons/**/*", "themes/**/*"]
 
 [project]
 #@+<< description >>
