@@ -68,9 +68,6 @@ packages = [
     #@-<< all leo packages >>
 ]
 
-# [tool.setuptools.packages.find]
-# exclude = ["**/__pycache__"]
-
 [tool.setuptools.exclude-package-data]
 "*" = ["**/__pycache__/*", "**/*.pyc", "**/*.pyo"]
 
@@ -78,7 +75,7 @@ packages = [
 "leo.config" = ["leoSettings.leo"]
 "leo.core" = ["LeoPyRef.leo"]
 "leo.doc" = ["CheatSheet.leo", "LeoDocs.leo"]
-"leo" = ["Icons/**/*", "themes/**/*"]
+"leo" = ["Icons/**/*", "plugins/**/*.ui", "themes/**/*"]
 
 [project]
 #@+<< description >>
