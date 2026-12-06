@@ -151,9 +151,9 @@
 <v t="ekr.20180318145515.798"><vh>@string font-family-body =@font-family</vh></v>
 <v t="ekr.20180318145515.799"><vh>@string font-family-log =@font-family</vh></v>
 <v t="ekr.20180318145515.800"><vh>@string font-family-tree =@font-family</vh></v>
-<v t="ekr.20180318145515.801"><vh>@string font-size-body = 12pt</vh></v>
-<v t="ekr.20180318145515.802"><vh>@string font-size-log = 12pt</vh></v>
-<v t="ekr.20180318145515.803"><vh>@string font-size-tree = 12pt</vh></v>
+<v t="ekr.20180318145515.801"><vh>@string font-size-body = 18pt</vh></v>
+<v t="ekr.20180318145515.802"><vh>@string font-size-log = 18pt</vh></v>
+<v t="ekr.20180318145515.803"><vh>@string font-size-tree = 18pt</vh></v>
 </v>
 <v t="ekr.20201221073034.1"><vh>Plugins</vh>
 <v t="ekr.20180318145515.811"><vh>@bool color_theme_is_dark = True</vh></v>
@@ -768,6 +768,7 @@ QTextEdit:focus#log-widget,LeoQTreeWidget:focus#treeWidget, QTextEdit:focus#rich
   border: none;
   padding: 3px;
   margin-right: 5px;
+  font-size: 18pt;
 }
 QPushButton:hover {
   color: @button-hover-fg;
@@ -789,8 +790,13 @@ QTextEdit#log-widget {
 </t>
 <t tx="ekr.20180318145515.819">/* Warning: do not change the order of these items! */
 QMenu {
-  color: @text-foreground-bright
+  color: @text-foreground-bright;
+  font-size: 18pt;
 }
+QMenuBar {
+    font-size: 18pt;
+}
+
 QMenuBar::item:selected {
   color: @button-hover-fg;
   background: @bg-gradient-hover;
@@ -802,6 +808,7 @@ QMenu::item:selected {
 QMenuBar::item {
   color: @text-foreground;
   background: @bg-gradient;
+  font-size: 18pt;
 }
 QMenuBar::item:pressed {
   color: @text-foreground-bright;
@@ -824,7 +831,7 @@ QLabel#minibufferLabel {
 QLineEdit#lineEdit {
   color: @solarized-blue;
   font-family: @font-family;
-  font-size: 16px;
+  font-size: 16pt;
   font-weight: normal; /* normal,bold,100,..,900 */
   font-style: normal; /* normal,italic,oblique */
   border: 1px solid @solarized-blue;
@@ -899,7 +906,11 @@ QLineEdit#status2 {
   border-style: solid;
 }
 </t>
-<t tx="ekr.20180318145515.825">QTabBar::tab {
+<t tx="ekr.20180318145515.825">QTabBar {
+    font-size: 18pt;
+}
+
+QTabBar::tab {
   /* color: @text-foreground; */
   color: @solarized-green;
     /* EKR: Use *lower* visibility for inactive tabs. */
