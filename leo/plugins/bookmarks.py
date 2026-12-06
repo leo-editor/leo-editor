@@ -978,7 +978,7 @@ class BookMarkDisplay:
             def top_mouseReleaseEvent(event, links=links, row_parent=row_parent) -> None:
                 self.background_clicked(event, links, row_parent)
 
-            top.mouseReleaseEvent = top_mouseReleaseEvent  # type:ignore
+            top.mouseReleaseEvent = top_mouseReleaseEvent
 
             top.setMinimumSize(10, 10)  # so there's something to click when empty
             size_policy = QtWidgets.QSizePolicy(Policy.Expanding, Policy.Expanding)
@@ -1010,7 +1010,7 @@ class BookMarkDisplay:
                 def button_mouseReleaseEvent(event, bm=bm, but=but) -> None:
                     self.button_clicked(event, bm, but)
 
-                but.mouseReleaseEvent = button_mouseReleaseEvent  # type:ignore
+                but.mouseReleaseEvent = button_mouseReleaseEvent
                 layout.addWidget(but)
 
                 showing = False
@@ -1068,7 +1068,7 @@ class BookMarkDisplay:
                 def mouseReleaseHandler2(event, bm=bm, but=but):
                     self.button_clicked(event, bm, but, up=True)
 
-                but.mouseReleaseEvent = mouseReleaseHandler2  # type:ignore
+                but.mouseReleaseEvent = mouseReleaseHandler2
                 next_row.addWidget(but)
                 # rotate to start of layout, FlowLayout() has no insertWidget()
                 next_row.itemList[:] = next_row.itemList[-1:] + next_row.itemList[:-1]

@@ -1545,7 +1545,7 @@ class GetArg:
             self.do_state_zero(
                 completion,
                 event,
-                handler,  # type:ignore
+                handler,
                 oneCharacter,
                 returnKind,
                 returnState,
@@ -2503,7 +2503,7 @@ class KeyHandlerClass:
                 tag = bi.kind
                 pane = bi.pane
                 if stroke and pane and not pane.endswith('-mode'):
-                    k.bindKey(pane, stroke, command, commandName, tag=tag)  # type:ignore
+                    k.bindKey(pane, stroke, command, commandName, tag=tag)
 
     # @+node:ekr.20061031131434.104: *3* k.Dispatching
     # @+node:ekr.20061031131434.111: *4* k.fullCommand (alt-x) & helper

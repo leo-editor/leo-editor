@@ -1540,7 +1540,7 @@ class LeoBaseTabWidget(QtWidgets.QTabWidget):
                 a.triggered.connect(lambda checked: self.reattach_all())
 
             global_point = self.mapToGlobal(point)
-            menu.exec(global_point)  # ty: ignore[invalid-argument-type]
+            menu.exec(global_point)
 
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(tabContextMenu)
@@ -4344,7 +4344,7 @@ class TabbedFrameFactory:
     def detachTab(self, wdg: DynamicWindow) -> None:
         """Detach specified tab as individual toplevel window"""
         del self.leoFrames[wdg]
-        wdg.setParent(None)  # ty:ignore
+        wdg.setParent(None)
         wdg.show()
 
     def createTabCommands(self) -> None:

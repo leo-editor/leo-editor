@@ -410,7 +410,7 @@ if asyncore:
             aList = [g.toEncodedString(z) for z in self.buffer]
             self.out_buffer = b''.join(aList)
             del self.buffer
-            self.set_socket(self.socket, None)  # type:ignore
+            self.set_socket(self.socket, None)
             self.socket.setblocking(False)
             self.connected = True
             try:
@@ -1058,7 +1058,7 @@ if asynchat:
             self.set_terminator(bytesToRead)
             self.buffer = StringIO()
             # control will be passed to a new found_terminator
-            self.found_terminator = self.handle_post_data  # type:ignore
+            self.found_terminator = self.handle_post_data
 
         # @+node:EKR.20040517080250.19: *3* handle_post_data
         def handle_post_data(self):
@@ -1114,7 +1114,7 @@ if asynchat:
         def handle_request_line(self):
             """Called when the http request line and headers have been received"""
             # prepare attributes needed in parse_request()
-            self.rfile = BytesIO(self.buffer.getvalue())  # type:ignore
+            self.rfile = BytesIO(self.buffer.getvalue())
             self.raw_requestline = self.rfile.readline()
             self.parse_request()
             # if there is a Query String, decodes it in a QUERY dictionary
@@ -1122,7 +1122,7 @@ if asynchat:
             if self.path.find('?') >= 0:
                 self.qs = self.path[self.path.find('?') + 1 :]
                 self.path_without_qs = self.path[: self.path.find('?')]
-            self.QUERY = self.query(urlparse.parse_qs(self.qs, 1))  # type:ignore
+            self.QUERY = self.query(urlparse.parse_qs(self.qs, 1))
             if self.command in ['GET', 'HEAD']:
                 # if method is GET or HEAD, call do_GET or do_HEAD and finish
                 method = "do_" + self.command

@@ -32,8 +32,8 @@ try:  # #1973
     from leo.core.leoQt import Qsci, QtGui, QtWidgets
     from leo.core.leoQt import UnderlineStyle, Weight  # #2330
 except Exception:
-    Qsci = QtGui = QtWidgets = None  # type:ignore
-    UnderlineStyle = Weight = None  # type:ignore
+    Qsci = QtGui = QtWidgets = None
+    UnderlineStyle = Weight = None
 # @-<< leoColorizer imports >>
 # @+<< leoColorizer annotations >>
 # @+node:ekr.20220901164936.1: ** << leoColorizer annotations >>
@@ -491,7 +491,7 @@ class JEditColorizer(BaseColorizer):
             self.highlighter = LeoHighlighter(
                 c,
                 colorizer=self,
-                document=widget.document(),  # type:ignore
+                document=widget.document(),
             )
 
         # *Global* state data. This is not entirely correct, but it's not worth fixing.
@@ -594,7 +594,7 @@ class JEditColorizer(BaseColorizer):
                         if rules := [z for z in aList2 if z not in aList]:
                             aList.extend(rules)
                             self.rulesDict[key] = aList
-            self.initModeFromModeDescriptor(savedModeDescriptor)  # type:ignore
+            self.initModeFromModeDescriptor(savedModeDescriptor)
 
     # @+node:ekr.20110605121601.18577: *4* jedit.addLeoRules
     def addLeoRules(self, theDict: dict[str, RuleSet]) -> None:
@@ -3370,7 +3370,7 @@ class PygmentsColorizer(JEditColorizer):
             self.highlighter = LeoHighlighter(
                 c,
                 colorizer=self,
-                document=widget.document(),  # type:ignore
+                document=widget.document(),
             )
         # State unique to this class...
         self.color_enabled = self.enabled
