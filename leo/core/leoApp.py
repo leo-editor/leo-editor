@@ -3277,6 +3277,17 @@ class LoadManager:
         if k:
             k.showStateAndMode()
         c.frame.initCompleteHint()
+        if not g.unitTesting:
+            if frameFactory := getattr(g.app.gui, 'frameFactory', None):
+                if (mf := frameFactory.masterFrame) and not mf.isVisible():
+                    if g.app.start_minimized:
+                        mf.showMinimized()
+                    elif g.app.start_maximized:
+                        mf.showMaximized()
+                    elif g.app.start_fullscreen:
+                        mf.showFullScreen()
+                    else:
+                        mf.show()
         c.outerUpdate()  # #181: Honor focus requests.
         c.initialFocusHelper()
 
