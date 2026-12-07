@@ -2,12 +2,17 @@
 #@+node:ekr.20240227064614.1: * @file ../../pyproject.toml
 #@@language toml
 #@@nosearch
-
 # leo-editor/pyproject.toml
 
 # To install Leo from GitHub:
-# cd leo-editor
-# pip install .
+#   cd leo-editor
+#   pip install .
+
+# On modern versions of Linux, you must use venv:
+#   python3 -m venv ~/venv/leo-x
+#   source venv/leo-x/bin/activate
+#   python3 -m pip install leo
+#   python3 -m leo.core.runLeo
 
 [tool.setuptools]
 packages = [
