@@ -222,26 +222,30 @@ class TestCommands(LeoUnitTest):
         c = self.c
         abs_base = '/leo_base'
         c.mFileName = f"{abs_base}/test.leo"
-        os.environ = {  # noqa  # Doesn't *clear* os.environ, but that's fine.
-            'HOME': '/home',  # Linux.
-            'USERPROFILE': r'c:\EKR',  # Windows.
-            'LEO_BASE': abs_base,
-        }
-        home = os.path.expanduser('~')
-        assert home in (os.environ['HOME'], os.environ['USERPROFILE']), repr(home)
+        old_environ = os.environ
+        try:
+            os.environ = {  # noqa  # Doesn't *clear* os.environ, but that's fine.
+                'HOME': '/home',  # Linux.
+                'USERPROFILE': r'c:\EKR',  # Windows.
+                'LEO_BASE': abs_base,
+            }
+            home = os.path.expanduser('~')
+            assert home in (os.environ['HOME'], os.environ['USERPROFILE']), repr(home)
 
-        # c.expand_path_expressions *only* calls os.path.expanduser and os.path.expandvars.
-        seps = ('\\', '/') if g.isWindows else ('/',)
-        for sep in seps:
-            table = (
-                (f"~{sep}a.py",              f"{home}{sep}a.py"),
-                (f"~{sep}x{sep}..{sep}b.py", f"{home}{sep}x{sep}..{sep}b.py"),
-                (f"$LEO_BASE{sep}b.py",      f"{abs_base}{sep}b.py"),
-                ('c.py',                     'c.py'),
-            )  # fmt: skip
-            for s, expected in table:
-                got = c.expand_path_expression(s)
-                self.assertEqual(got, expected, msg=s)
+            # c.expand_path_expressions *only* calls os.path.expanduser and os.path.expandvars.
+            seps = ('\\', '/') if g.isWindows else ('/',)
+            for sep in seps:
+                table = (
+                    (f"~{sep}a.py",              f"{home}{sep}a.py"),
+                    (f"~{sep}x{sep}..{sep}b.py", f"{home}{sep}x{sep}..{sep}b.py"),
+                    (f"$LEO_BASE{sep}b.py",      f"{abs_base}{sep}b.py"),
+                    ('c.py',                     'c.py'),
+                )  # fmt: skip
+                for s, expected in table:
+                    got = c.expand_path_expression(s)
+                    self.assertEqual(got, expected, msg=s)
+        finally:
+            os.environ = old_environ
 
     # @+node:ekr.20210906075242.8: *3* TestCommands.test_c_findMatchingBracket
     def test_c_findMatchingBracket(self):

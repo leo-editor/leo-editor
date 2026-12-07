@@ -433,6 +433,7 @@ class TestRealQtGui(LeoUnitTest):
             env['HOME'] = tmpdir
             env['USERPROFILE'] = tmpdir
             env['QT_QPA_PLATFORM'] = 'offscreen'
+            env.setdefault('PATH', '')
             env.setdefault('USER', 'test_user')
             existing_pypath = env.get('PYTHONPATH', '')
             env['PYTHONPATH'] = (
