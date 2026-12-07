@@ -408,6 +408,48 @@ class TestRealQtGui(LeoUnitTest):
         assert c.exists
         c.close()
 
+    # @+node:mike.20261207023200.1: *3* TestRealQtGui.test_fresh_startup_shows_master_frame
+    def test_fresh_startup_shows_master_frame(self) -> None:
+        import os
+        import subprocess
+        import sys
+        import tempfile
+
+        repo_root = g.os_path_abspath(g.os_path_join(g.app.loadDir, '..', '..'))
+        code = (
+            "import sys\n"
+            "from PyQt6 import QtWidgets\n"
+            "from leo.core import leoGlobals as g, runLeo\n"
+            "def check_and_quit(*args):\n"
+            "    mf = g.app.gui.frameFactory.masterFrame\n"
+            "    assert mf is not None and mf.isVisible(), 'masterFrame is not visible'\n"
+            "    return 0\n"
+            "QtWidgets.QApplication.exec = check_and_quit\n"
+            "sys.argv = ['leo', '--no-splash']\n"
+            "runLeo.run()\n"
+        )
+        with tempfile.TemporaryDirectory() as tmpdir:
+            env = os.environ.copy()
+            env['HOME'] = tmpdir
+            env['USERPROFILE'] = tmpdir
+            env['QT_QPA_PLATFORM'] = 'offscreen'
+            env.setdefault('USER', 'test_user')
+            existing_pypath = env.get('PYTHONPATH', '')
+            env['PYTHONPATH'] = (
+                f"{repo_root}{os.pathsep}{existing_pypath}" if existing_pypath else repo_root
+            )
+            proc = subprocess.run(
+                [sys.executable, '-c', code],
+                capture_output=True,
+                cwd=repo_root,
+                env=env,
+                text=True,
+                timeout=30,
+            )
+        output = proc.stdout + proc.stderr
+        self.assertEqual(proc.returncode, 0, msg=output)
+        self.assertNotIn('Traceback', output)
+
     # @+node:ekr.20261130050736.1: *3* TestRealQtGui.test_wheel_event
     def test_wheel_event(self) -> None:
 
