@@ -1199,14 +1199,10 @@ def open_theme_file(self: Self, event: LeoKeyEvent | None = None) -> None:
     if not fn:
         return
     leo_dir = g.finalize_join(g.app.loadDir, '..', '..')
-    os.chdir(leo_dir)
+    run_leo = g.finalize_join(g.app.loadDir, 'runLeo.py')
 
-    # #1425: Open the theme file in a separate process.
-    # #1564. Use execute_shell_commands.
-    # #1974: allow spaces in path.
-    command = f'"{g.sys.executable}" "{g.app.loadDir}/runLeo.py" "{fn}"'
-    g.execute_shell_commands(command)
-    os.chdir(leo_dir)
+    # #1425, #1564, #1974: Open the theme file in a separate process without blocking.
+    subprocess.Popen([sys.executable, run_leo, fn], cwd=leo_dir)
 
 
 # @-others
