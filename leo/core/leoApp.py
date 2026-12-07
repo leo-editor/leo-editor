@@ -2562,13 +2562,11 @@ class LoadManager:
             lm.reportDirectories()
         # Read settings *after* setting g.app.config and *before* opening plugins.
         # This means if-gui has effect only in per-file settings.
-        if g.app.quit_after_load:
-            localConfigFile = None
-        else:
-            # Read only standard settings files, using a null gui.
-            # uses lm.files[0] to compute the local directory
-            # that might contain myLeoSettings.leo.
-            lm.readGlobalSettingsFiles()
+        # Read only standard settings files, using a null gui.
+        # uses lm.files[0] to compute the local directory
+        # that might contain myLeoSettings.leo.
+        lm.readGlobalSettingsFiles()
+        if not g.app.quit_after_load:
             # Read the recent files file.
             localConfigFile = lm.files[0] if lm.files else None
             g.app.recentFilesManager.readRecentFiles(localConfigFile)
