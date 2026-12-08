@@ -2524,7 +2524,7 @@ class LoadManager:
         )  # fmt: skip
 
         if fn and os.path.exists(fn):
-            c = g.openWithFileName(fn, gui=g.app.gui, old_c=None)
+            c = self.openWithFileName(fn, gui=g.app.gui, old_c=None)
         else:
             # Open the default workbook, renamed to 'Workbook'.
             path = finalize(g.app.loadDir, '../doc/default_workbook.leo')
