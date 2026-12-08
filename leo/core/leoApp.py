@@ -1297,7 +1297,9 @@ class LeoApp:
         ]
         table.reverse()
 
-        c.setLog()
+        # Do not call c.setLog here!
+        app.logIsLocked = False
+        app.log = c.frame.log
 
         # Iterate over a snapshot: g.es may append to app.logWaiting.
         waiting, app.logWaiting = app.logWaiting, []
@@ -1305,10 +1307,7 @@ class LeoApp:
             # Write the signon.
             for s, color in table:
                 if s:
-                    waiting.insert(
-                        0,
-                        (s, color, True),
-                    )
+                    waiting.insert(0, (s, color, True))
             # Write all the queued log entries.
             for msg in waiting:
                 s, color, newline = msg[:3]
@@ -1437,7 +1436,7 @@ class LeoApp:
         g.doHook("end1")
         if trace:
             g.pr('forceShutdown: after end1')
-        self.log = None  # Disable writeWaitingLog
+        self.log = None  # Disable logging.
         self.killed = True  # Disable all further hooks.
         for w in self.windowList[:]:
             if trace:
