@@ -2534,14 +2534,7 @@ class LoadManager:
             g.app.numberOfUntitledWindows += 1
 
         # An ever-present unit test.
-        if c is None:
-            print()
-            g.trace(
-                'Can not create a Leo notebook at {fn}\n'
-                '\n'
-                'Please ask for help at https://groups.google.com/g/leo-editor'
-            )
-            sys.exit(1)
+        assert c is not None, f"Can not create a Leo notebook at {fn}\n"
 
         # Create the outline with workbook's name.
         c.frame.title = title = c.computeWindowTitle()
