@@ -2537,7 +2537,7 @@ class LoadManager:
         if c is None:
             print()
             g.trace(
-                'Can not create a Leo notebook {fn}\n'
+                'Can not create a Leo notebook at {fn}\n'
                 '\n'
                 'Please ask for help at https://groups.google.com/g/leo-editor'
             )
