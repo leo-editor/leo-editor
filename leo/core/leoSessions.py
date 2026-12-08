@@ -24,10 +24,6 @@ class SessionManager:
             if frame.c != c:
                 frame.c.close()
 
-    # @+node:ekr.20120420054855.14417: *3* SessionManager.error
-    # def error (self,s):
-    # # Do not use g.trace or g.es here.
-    # print(s)
     # @+node:ekr.20120420054855.14245: *3* SessionManager.get_session
     def get_session(self) -> list[str]:
         """Return a list of UNLs for open tabs."""
@@ -91,7 +87,7 @@ class SessionManager:
         try:
             session = g.app.db['session']
             if 'startup' in g.app.debug:
-                g.printObj(session, tag='load_snapshot: session data')
+                g.printObj(session, tag="load_snapshot: g.app.db['session']")
             return session
         except KeyError:
             print('SessionManager.load_snapshot: no previous session')

@@ -2,12 +2,17 @@
 #@+node:ekr.20240227064614.1: * @file ../../pyproject.toml
 #@@language toml
 #@@nosearch
-
 # leo-editor/pyproject.toml
 
-# To install Leo from GitHub:
-# cd leo-editor
-# pip install .
+# To install Leo's dependencies after installing Leo from GitHub:
+#   cd leo-editor
+#   pip install .
+
+# On modern versions of Linux, you must install Leo using venv:
+#   python3 -m venv ~/venv/leo-x
+#   source venv/leo-x/bin/activate
+#   python3 -m pip install leo
+#   python3 -m leo.core.runLeo
 
 [tool.setuptools]
 packages = [
@@ -47,9 +52,6 @@ packages = [
     "leo.plugins.pygeotag",
     "leo.plugins.qmlnb",
     "leo.plugins.qmlnb.qml",
-    "leo.plugins.rpcalc",
-    "leo.plugins.rpcalc.doc",
-    "leo.plugins.rpcalc.icons",
     "leo.plugins.test",
     "leo.plugins.vr3_assets",
     "leo.plugins.vr3_assets.asciidoc",
