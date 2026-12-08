@@ -1296,21 +1296,19 @@ class LeoApp:
             (app.signon, None),
             (app.signon1, None),
         )
-        # Iterate over a snapshot: g.es may append to app.logWaiting.
         waiting, app.logWaiting = app.logWaiting, []
         if not app.silentMode:
             # Write the signon.
             for s, color in reversed(table):
                 waiting.insert(0, (s, color, True))
-            # Write all the queued log entries.
+            # Write the queued log entries.
             for msg in waiting:
                 s, color, newline = msg[:3]
                 kwargs = {} if len(msg) < 4 else msg[3]
                 kwargs = {k: v for k, v in kwargs.items() if k not in ('color', 'newline')}
                 g.es('', s, color=color, newline=newline, **kwargs)
         app.logWaiting = []
-        # Essential when opening multiple files...
-        g.app.setLog(None)
+        g.app.setLog(None)  # Essential when opening multiple files...
 
     # @+node:ekr.20180924093227.1: *3* app.c property
     @property
