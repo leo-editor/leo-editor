@@ -2259,12 +2259,11 @@ class Commands:
     # @+node:ekr.20060109164136: *5* c.setLog
     def setLog(self) -> None:
         c = self
-        if c.exists:
-            try:
-                # c.frame or c.frame.log may not exist.
-                g.app.setLog(c.frame.log)
-            except AttributeError:
-                pass
+        try:
+            # c.frame or c.frame.log may not exist.
+            g.app.setLog(c.frame.log)
+        except AttributeError:
+            pass
 
     # @+node:ekr.20060906211138.1: *5* c.setMarked (calls hook)
     def setMarked(self, p: Position) -> None:

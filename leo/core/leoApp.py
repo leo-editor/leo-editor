@@ -1288,26 +1288,20 @@ class LeoApp:
         if app.logInited:
             return
         app.logInited = True  # Prevent recursive call.
-
+        app.logIsLocked = False  # Enable the log.
+        app.log = c.frame.log
         # Write the signon to the log: similar to self.computeSignon().
-        table = [
+        table = (
             ('Leo Log Window', 'red'),
             (app.signon, None),
             (app.signon1, None),
-        ]
-        table.reverse()
-
-        # Do not call c.setLog here!
-        app.logIsLocked = False
-        app.log = c.frame.log
-
+        )
         # Iterate over a snapshot: g.es may append to app.logWaiting.
         waiting, app.logWaiting = app.logWaiting, []
         if not app.silentMode:
             # Write the signon.
-            for s, color in table:
-                if s:
-                    waiting.insert(0, (s, color, True))
+            for s, color in reversed(table):
+                waiting.insert(0, (s, color, True))
             # Write all the queued log entries.
             for msg in waiting:
                 s, color, newline = msg[:3]
