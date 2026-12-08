@@ -76,7 +76,7 @@ packages = [
 [tool.setuptools.package-data]
 "leo.config" = ["leoSettings.leo"]
 "leo.core" = ["LeoPyRef.leo"]
-"leo.doc" = ["CheatSheet.leo", "LeoDocs.leo", "default_workbook.leo"]
+"leo.doc" = ["CheatSheet.leo", "LeoDocs.leo"]
 "leo" = ["Icons/**/*", "plugins/**/*.ui", "themes/**/*"]
 
 [project]

@@ -2526,17 +2526,22 @@ class LoadManager:
         if fn and os.path.exists(fn):
             c = self.openWithFileName(fn, gui=g.app.gui, old_c=None)
         else:
-            # Open the default workbook, renamed to 'Workbook'.
-            path = finalize(g.app.loadDir, '../doc/default_workbook.leo')
-            if not os.path.exists(path):
-                raise ValueError(f"Can not open the default workbook: {path}")
-            c = self.openWithFileName(path, gui=g.app.gui, old_c=None)
-            # Change the name of the file. It *must not* be default_workbook.leo.
-            c.mFileName = fn
+            # Open an empty Outline, renamed to 'Workbook'.
+            c = self.openEmptyLeoFile(fn, gui=g.app.gui, old_c=None)
             if 'startup' in g.app.debug:
-                g.trace(f"Creating a workbook at {fn}")
+                g.trace(f"Creating a empty workbook at {fn}")
             c.rootPosition().h = 'Workbook'
             g.app.numberOfUntitledWindows += 1
+
+        # An ever-present unit test.
+        if c is None:
+            print()
+            g.trace(
+                'Can not create a Leo notebook {fn}\n'
+                '\n'
+                'Please ask for help at https://groups.google.com/g/leo-editor'
+            )
+            sys.exit(1)
 
         # Create the outline with workbook's name.
         c.frame.title = title = c.computeWindowTitle()
