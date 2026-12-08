@@ -85,11 +85,9 @@ class SessionManager:
         Return a list of unls.
         """
         try:
-            # PR #5119: Never include leo/doc/default_workbook.leo
             session = g.app.db['session']
-            session = [z for z in session if 'leo/doc/default_workbook.leo' not in z]
             if 'startup' in g.app.debug:
-                g.printObj(session, tag='load_snapshot: session data')
+                g.printObj(session, tag="load_snapshot: g.app.db['session']")
             return session
         except KeyError:
             print('SessionManager.load_snapshot: no previous session')
