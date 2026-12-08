@@ -1973,7 +1973,7 @@ class LoadManager:
         print(f"theme .leo file not found: {fn}")
         return ''
 
-    # @+node:ekr.20120211121736.10772: *4* LM.computeWorkbookFileName
+    # @+node:ekr.20120211121736.10772: *4* LM.computeWorkbookFileName (no longer used)
     def computeWorkbookFileName(self) -> str | None:
         """
         Return full path to the workbook.
@@ -1981,7 +1981,6 @@ class LoadManager:
         Return None if testing, or in batch mode, or if the containing
         directory does not exist.
         """
-        # lm = self
         # Never create a workbook during unit tests or in batch mode.
         if g.unitTesting or g.app.batchMode:
             return None
@@ -2516,22 +2515,29 @@ class LoadManager:
         Return the new commander.
         """
         # Never create a workbook during unit tests or in batch mode.
+        finalize = g.os_path_finalize_join
         if g.unitTesting or g.app.batchMode:
             return None
-        fn = self.computeWorkbookFileName()
-        exists = fn and os.path.exists(fn)
-        if not fn:
-            # The usual directory does not exist. Create an empty file.
-            fn = ''  # PR #4779
-            c = self.openEmptyLeoFile(fn, gui=g.app.gui, old_c=None)
+        fn = finalize(
+            g.app.config.getString(setting='default_leo_file')
+            or '~/.leo/workbook.leo'
+        )  # fmt: skip
+
+        if fn and os.path.exists(fn):
+            c = g.openWithFileName(fn, gui=g.app.gui, old_c=None)
+        else:
+            # Open the default workbook, renamed to 'Workbook'.
+            path = finalize(g.app.loadDir, '../doc/default_workbook.leo')
+            if not os.path.exists(path):
+                raise ValueError(f"Can not open the default workbook: {path}")
+            c = self.openWithFileName(path, gui=g.app.gui, old_c=None)
+            # Change the name of the file. It *must not* be default_workbook.leo.
+            c.mFileName = fn
+            if 'startup' in g.app.debug:
+                g.trace(f"Creating a workbook at {fn}")
             c.rootPosition().h = 'Workbook'
             g.app.numberOfUntitledWindows += 1
-        else:
-            # Open the workbook or create an empty file.
-            c = g.openWithFileName(fn, gui=g.app.gui, old_c=None)
-            if not exists:
-                c.rootPosition().h = 'Workbook'
-                g.app.numberOfUntitledWindows += 1
+
         # Create the outline with workbook's name.
         c.frame.title = title = c.computeWindowTitle()
         c.frame.setTitle(title)
