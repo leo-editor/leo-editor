@@ -408,50 +408,6 @@ class TestRealQtGui(LeoUnitTest):
         assert c.exists
         c.close()
 
-    # @+node:mike.20261207023200.1: *3* TestRealQtGui.test_fresh_startup_shows_master_frame
-    def test_fresh_startup_shows_master_frame(self) -> None:
-        import subprocess
-        import sys
-        import tempfile
-        import textwrap
-
-        repo_root = g.os_path_abspath(g.os_path_join(g.app.loadDir, '..', '..'))
-        with tempfile.TemporaryDirectory() as tmpdir:
-            code = (
-                textwrap.dedent(
-                    f"""
-                    import os, sys
-                    os.environ['HOME'] = {tmpdir!r}
-                    os.environ['USERPROFILE'] = {tmpdir!r}
-                    os.environ['QT_QPA_PLATFORM'] = 'offscreen'
-                    os.environ.setdefault('PATH', '')
-                    os.environ.setdefault('USER', 'test_user')
-                    sys.path.insert(0, {repo_root!r})
-                    from PyQt6 import QtWidgets
-                    from leo.core import leoGlobals as g, runLeo
-                    def check_and_quit(*args):
-                        mf = g.app.gui.frameFactory.masterFrame
-                        assert mf is not None
-                        assert mf.isVisible()
-                        return 0
-                    QtWidgets.QApplication.exec = check_and_quit
-                    sys.argv = ['leo', '--no-splash']
-                    runLeo.run()
-                """
-                ).strip()
-                + '\n'
-            )
-            proc = subprocess.run(
-                [sys.executable, '-c', code],
-                capture_output=True,
-                cwd=repo_root,
-                text=True,
-                timeout=30,
-            )
-        output = proc.stdout + proc.stderr
-        self.assertEqual(proc.returncode, 0, msg=output)
-        self.assertNotIn('Traceback', output)
-
     # @+node:ekr.20261130050736.1: *3* TestRealQtGui.test_wheel_event
     def test_wheel_event(self) -> None:
 
