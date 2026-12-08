@@ -1620,7 +1620,7 @@ class LeoApp:
         frame = c.frame
         frame.deiconify()
         frame.lift()
-        c.setLog()
+        g.app.setLog(c.frame.log)
         if master := getattr(frame.top, 'leo_master', None):
             # master is a TabbedTopLevel.
             # Selecting the new tab ensures focus is set.
@@ -2406,7 +2406,7 @@ class LoadManager:
         for frame in g.app.windowList:
             c = frame.c
             g.app.writeWaitingLog(c)
-            c.setLog()
+            g.app.setLog(c.frame.log)
             c.frame.log.enable(True)
         g.app.unlockLog()
 
@@ -2489,7 +2489,7 @@ class LoadManager:
 
         g.app.initing = False  # "idle" hooks may now call g.app.forceShutdown.
         g.app.initComplete = True
-        c.setLog()
+        g.app.setLog(c.frame.log)
         g.app.disable_redraw = False
         c.redraw()
         g.doHook("start2", c=c, p=c.p, fileName=c.fileName())
@@ -3237,7 +3237,7 @@ class LoadManager:
             c = frame.c
             if g.os_path_realpath(munge(fn)) == g.os_path_realpath(munge(c.mFileName)):
                 # Don't call frame.bringToFront(), it breaks --minimize
-                c.setLog()
+                g.app.setLog(c.frame.log)
                 # Selecting the new tab ensures focus is set.
                 master = getattr(frame.top, 'leo_master', None)
                 if master:  # master is a TabbedTopLevel.

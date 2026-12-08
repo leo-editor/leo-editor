@@ -2258,12 +2258,13 @@ class Commands:
 
     # @+node:ekr.20060109164136: *5* c.setLog
     def setLog(self) -> None:
+        """
+        c.setLog: retained only for compatibility.
+
+        Use g.app.setLog(c.frame.log) instead!
+        """
         c = self
-        try:
-            # c.frame or c.frame.log may not exist.
-            g.app.setLog(c.frame.log)
-        except AttributeError:
-            pass
+        g.app.setLog(c.frame.log)
 
     # @+node:ekr.20060906211138.1: *5* c.setMarked (calls hook)
     def setMarked(self, p: Position) -> None:
@@ -3180,7 +3181,7 @@ class Commands:
         """
         c = self
         p = c.p
-        c.setLog()
+        g.app.setLog(c.frame.log)
         self.command_count += 1
         # New in Leo 6.2. Set command_function and command_name ivars.
         self.command_function = command_func
