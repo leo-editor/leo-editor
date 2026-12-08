@@ -43,7 +43,6 @@ class LeoGui:
     def __init__(self, guiName: str) -> None:
         """Ctor for the LeoGui class."""
         self.active = False  # Used only by qt_gui.
-        self.consoleOnly = True  # True if g.es goes to console.
         self.globalFindTabManager: FindTabManager | None = None
         self.globalFindTab: Widget = None
         self.idleTimeClass: Any = None  # Hard to annotate.
