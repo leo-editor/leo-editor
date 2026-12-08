@@ -4,11 +4,11 @@
 #@@nosearch
 # leo-editor/pyproject.toml
 
-# To install Leo from GitHub:
+# To install Leo's dependencies after installing Leo from GitHub:
 #   cd leo-editor
 #   pip install .
 
-# On modern versions of Linux, you must use venv:
+# On modern versions of Linux, you must install Leo using venv:
 #   python3 -m venv ~/venv/leo-x
 #   source venv/leo-x/bin/activate
 #   python3 -m pip install leo
