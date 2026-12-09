@@ -89,6 +89,49 @@ class TestCommanderFileCommands(LeoUnitTest):
         finally:
             os.chdir(old_cwd)
 
+    # @+node:alpenj.20261209000000.1: *3* TestCommanderFileCommands.test_write_file_from_node_round_trip
+    def test_write_file_from_node_round_trip(self) -> None:
+        """
+        read-file-into-node reads utf-8 (or the file's BOM encoding), so
+        write-file-from-node and write-file-from-subtree must write utf-8,
+        not the locale's encoding, which is cp949 or cp1252 on many Windows
+        systems.
+        """
+        from leo.commands import commanderFileCommands
+
+        c = self.c
+        old_cwd = os.getcwd()
+        contents = 'Łukasz ✨\n'
+        real_open = open
+
+        def locale_open(file, mode='r', *args, **kwargs):
+            # Simulate a Windows locale that can't encode the text.
+            if 'b' not in mode and not args and 'encoding' not in kwargs:
+                kwargs['encoding'] = 'cp1252'
+            return real_open(file, mode, *args, **kwargs)
+
+        try:
+            with tempfile.TemporaryDirectory() as directory:
+                path = os.path.join(directory, 'notes.txt')
+                with real_open(path, 'wb') as f:
+                    f.write(contents.encode('utf-8'))
+                with mock.patch.object(g.app.gui, 'runOpenFileDialog', return_value=path):
+                    c.readFileIntoNode()
+                self.assertEqual(c.p.h, f'@read-file-into-node {path}')
+                self.assertEqual(c.p.b, '@nocolor\n' + contents)
+                os.remove(path)
+                with mock.patch.object(commanderFileCommands, 'open', locale_open, create=True):
+                    c.writeFileFromNode()
+                    with real_open(path, encoding='utf-8') as f:
+                        self.assertEqual(f.read(), contents)
+                    os.remove(path)
+                    c.writeFileFromSubtree()
+                    with real_open(path, encoding='utf-8') as f:
+                        self.assertEqual(f.read(), contents + '\n')
+                os.chdir(old_cwd)
+        finally:
+            os.chdir(old_cwd)
+
     # @-others
 
 
