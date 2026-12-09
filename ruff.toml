@@ -117,7 +117,6 @@ ignore = [
     "RUF012",   # Mutable default value for class attribute
     "RUF015",   # Prefer `next(...)` over single element slice
     "RUF051",   # Use `pop` instead of `key in dict` followed by `del dict[key]`
-    ### "RUF100",   # Unused blanket `noqa` directive
     "RUF059",   # Unpacked variable is never used
     
     # Security.
