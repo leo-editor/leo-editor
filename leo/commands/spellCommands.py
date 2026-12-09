@@ -80,16 +80,16 @@ class BaseSpellWrapper:
             g.es_exception()
 
     # @+node:ekr.20180207074613.1: *3* BaseSpellWrapper.default_dict
-    def default_dict(self, language: str) -> Any:
+    def default_dict(self, language: str) -> SpellDict:
         try:
-            return enchant.Dict(language)
+            return enchant.Dict(language)  # ty:ignore[invalid-explicit-return]
         except Exception:
             return {}
 
     # @+node:ekr.20180207073536.1: *3* BaseSpellWrapper.create_dict_from_file
-    def create_dict_from_file(self, fn: str, language: str) -> Any:
+    def create_dict_from_file(self, fn: str, language: str) -> SpellDict:
         try:
-            return enchant.DictWithPWL(language, fn)
+            return enchant.DictWithPWL(language, fn)  # ty:ignore[invalid-explicit-return]
         except Exception:
             return {}
 
