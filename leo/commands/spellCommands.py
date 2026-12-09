@@ -22,6 +22,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoGui import LeoKeyEvent
     from leo.core.leoNodes import Position
 
+    SpellDict = dict[str, list[str]]
     KWargs = Any
 # @-<< spellCommands imports & annotations >>
 
@@ -360,7 +361,7 @@ class EnchantWrapper(BaseSpellWrapper):
         self.c = c
         self.init_language()
         fn = self.find_user_dict()
-        self.d: Any = self.open_dict_file(fn)
+        self.d: SpellDict = self.open_dict_file(fn)
         g.app.spellDict = self.d
 
     # @+node:ekr.20180207071114.3: *3* enchant.add
@@ -410,7 +411,7 @@ class EnchantWrapper(BaseSpellWrapper):
         self.language = language
 
     # @+node:ekr.20180207102856.1: *3* enchant.open_dict_file
-    def open_dict_file(self, fn: str) -> Any:
+    def open_dict_file(self, fn: str) -> dict | SpellDict:  # A pyenchant dict or a DefaultDict.
         """Open or create the dict with the given fn."""
         language = self.language
         if not fn or not language:
@@ -440,7 +441,7 @@ class EnchantWrapper(BaseSpellWrapper):
         if not d:
             g.es_print('Error opening dictionary')
             g.es_print('pip install pyenchant, NOT enchant')
-        return d
+        return d  # ty:ignore[invalid-explicit-return]
 
     # @-others
 

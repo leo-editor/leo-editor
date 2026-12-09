@@ -51,7 +51,7 @@ invalid-argument-type = "ignore"        #  112 errors with ty 1.0.0
 missing-attribute = "ignore"            # 1056 errors with ty 1.0.0
 missing-union-attribute = "ignore"      # 1137 errors with ty 1.0.0
 
-# These seem hard to suppress.
-unused-ignore-comment = "warn"
-unused-type-ignore-comment = "warn"
+# Enabling these suppressions is more trouble that it is worth.
+unused-ignore-comment = "ignore"
+unused-type-ignore-comment = "ignore"
 #@-leo
