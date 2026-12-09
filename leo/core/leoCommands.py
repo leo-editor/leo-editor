@@ -377,7 +377,7 @@ class Commands:
         from leo.commands import editCommands  
         from leo.commands import editFileCommands
         from leo.commands import gotoCommands
-        from leo.commands import helpCommands        # noqa # required!
+        from leo.commands import helpCommands
         from leo.commands import keyCommands
         from leo.commands import killBufferCommands
         from leo.commands import rectangleCommands

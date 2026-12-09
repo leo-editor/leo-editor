@@ -2400,7 +2400,7 @@ class TracingNullObject:
     """Tracing NullObject."""
 
     def __init__(self, tag: str, ivars: list[str] | None = None, *args, **kwargs) -> None:
-        tracing_tags[id(self)] = tag  # noqa  # conflict between flake8 and black.
+        tracing_tags[id(self)] = tag
 
     def __call__(self, *args, **kwargs) -> TracingNullObject:
         return self
@@ -6004,7 +6004,7 @@ def checkUnicode(s: str, encoding: str = '') -> str:
         encoding = 'utf-8'
     try:
         s = s.decode(encoding, 'strict')
-    except (UnicodeDecodeError, UnicodeError):  # noqa
+    except (UnicodeDecodeError, UnicodeError):
         # https://wiki.python.org/moin/UnicodeDecodeError
         s = s.decode(encoding, 'replace')
         g.trace(g.callers())
@@ -6806,7 +6806,7 @@ def prettyPrintType(obj: object) -> str:
     t: object = type(obj)
     if t in (types.BuiltinFunctionType, types.FunctionType):
         return 'function'
-    if t == types.ModuleType:  # noqa
+    if t == types.ModuleType:
         return 'module'
     if t in [types.MethodType, types.BuiltinMethodType]:
         return 'method'
