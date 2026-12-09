@@ -194,6 +194,7 @@ Leo 6.9.1 contains all of the features listed below.
 
 - Fix a serious security vulnerability.
   All of Leo's users should upgrade to Leo 6.9.0 immediately.
+  Many thanks to Dilanka Kaushal Hewage (r3vpwnx), for finding and fixing this vulnerability.
 
 - Remove an long-standing confusion about what backspaces mean in find strings::
 
@@ -1545,6 +1546,7 @@ https://github.com/leo-editor/leo-editor/blob/main/.github/workflows
 - If necessary, update the pinned versions in pyproject.toml.</t>
 <t tx="ekr.20261201182814.1">Pre-test the build.yml action:
 
+- git checkout main
 - python -m build
 - Fix any errors.</t>
 <t tx="ekr.20261201183008.1">- pip install leo

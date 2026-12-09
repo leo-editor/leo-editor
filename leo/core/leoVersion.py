@@ -66,7 +66,7 @@ leoVersion.version:     Leo's version number.
 # 6.8.10: August 17, 2026.
 # 6.9.0:  November 24, 2026. Release withdrawn.
 # @-<< version dates >>
-static_version = '6.9.1.rc7'  # Used by publish.yml.
+static_version = '6.9.1'  # Used by publish.yml.
 version = static_version  # Used by app.computeSignon.
 static_date = 'December 9, 2026'
 # @@language python

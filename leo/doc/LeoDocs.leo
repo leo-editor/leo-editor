@@ -27093,8 +27093,6 @@ Leo 6.9.0: Testing
 </t>
 <t tx="ekr.20261116101656.1">Leo https://leo-editor.github.io/leo-editor/ 6.9.1 is now available on [GitHub](https://github.com/leo-editor/leo-editor/releases) and [pypi](https://pypi.org/project/leo/).
 
-To install from pypi: ``pip install leo==6.9.1.rc7``
-
 Leo is an [outline-oriented text editor](https://leo-editor.github.io/leo-editor/preface.html).
 
 **The highlights of Leo 6.9.1**
