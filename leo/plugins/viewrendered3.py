@@ -4581,25 +4581,10 @@ class ViewRenderedController3(QtWidgets.QWidget):
                     rst_directive = RST_FIGURE_DIRECTIVE
 
                 if line.startswith('@image'):
-                    # insert RsT code for image
-                    fields = line.split(' ', 1)
-                    if len(fields) > 1:
-                        url = fields[1].strip()
-                        if url.startswith('data:'):
-                            base = ''
-                            line = f'\n.{RST_IMAGE_DIRECTIVE} {url}\n'
-                        else:
-                            # url might start with 'file:///'
-                            url1 = url
-                            if url.startswith('file:///'):
-                                url1 = url.replace('file:///', '')
-                            is_absolute = Path(url1).is_absolute()
-                            if is_absolute:
-                                url = g.finalize(url1)
-                                line = f'\n{RST_IMAGE_DIRECTIVE} {url}\n'
-                            else:
-                                line = f'\n{RST_IMAGE_DIRECTIVE} {url1}\n'
-                elif rst_directive:
+                    line = line.replace('@image', RST_IMAGE_DIRECTIVE)
+                    rst_directive = RST_IMAGE_DIRECTIVE
+
+                if rst_directive:
                     fields = line.split(rst_directive)
                     if len(fields) > 1:
                         url = fields[1].strip()
