@@ -75,7 +75,6 @@ class LeoQtGui(leoGui.LeoGui):
         """Ctor for LeoQtGui class."""
         super().__init__('qt')  # Initialize the base class.
         self.active = True
-        self.consoleOnly = False  # Console is separate from the log.
         self.iconimages: dict[str, QIcon] = {}  # Keys are paths, values are Icons.
         self.globalFindDialog: QDialog | None = None
         self.idleTimeClass = qt_idle_time.IdleTime

@@ -1332,6 +1332,19 @@ class NullFrame(LeoFrame):
     def resizeToScreen(self, event: LeoKeyEvent | None = None) -> None:
         pass
 
+    def put(
+        self,
+        s: str,
+        color: str = '',
+        tabName: str = 'Log',
+        from_redirect: bool = False,
+        nodeLink: str = '',
+    ) -> None:
+        pass
+
+    def putnl(self, tabName: str = 'Log') -> None:
+        pass
+
     def setInitialWindowGeometry(self) -> None:
         pass
 
@@ -1476,12 +1489,10 @@ class NullLog(LeoLog):
         from_redirect: bool = False,
         nodeLink: str = '',
     ) -> None:
-        if self.enabled and not g.unitTesting:
-            g.pr(g.toUnicode(s), newline=False)  # #4753
+        pass
 
     def putnl(self, tabName: str = 'Log') -> None:
-        if self.enabled and not g.unitTesting:
-            g.pr('')
+        pass
 
     # @+node:ekr.20060124085830: *3* NullLog.tabs
     def clearTab(self, tabName: str, wrap: str = 'none') -> None:
