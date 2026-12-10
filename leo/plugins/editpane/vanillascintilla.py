@@ -62,7 +62,7 @@ if Qsci:
             super().focusOutEvent(e)
             DBG("focusout()")
 
-        # @+node:tbrown.20171028115501.7: *3* new_text
+        # @+node:tbrown.20171028115501.7: *3* LEP_VanillaScintilla.new_text
         def new_text(self, text):
             """new_text - update for new text
 
@@ -71,7 +71,7 @@ if Qsci:
             """
             self.setText(text)
 
-        # @+node:tbrown.20171028115501.8: *3* text_changed
+        # @+node:tbrown.20171028115501.8: *3* LEP_VanillaScintilla.text_changed
         def text_changed(self):
             """text_changed - text editor text changed"""
             if QtWidgets.QApplication.focusWidget() == self:
@@ -80,7 +80,7 @@ if Qsci:
             else:
                 DBG("text changed, NOT focused")
 
-        # @+node:tbrown.20171028115501.9: *3* update_text
+        # @+node:tbrown.20171028115501.9: *3* LEP_VanillaScintilla.update_text
         def update_text(self, text):
             """update_text - update for current text
 

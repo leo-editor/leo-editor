@@ -3186,10 +3186,10 @@ if QtGui:
             self.reloadSettings()
 
         # @+node:ekr.20110605121601.18567: *3* leo_h.highlightBlock
-        def highlightBlock(self, s: str) -> None:
+        def highlightBlock(self, text: str | None, /) -> None:
             """Called by QSyntaxHighlighter"""
             self.n_calls += 1
-            s = g.toUnicode(s)
+            s = g.toUnicode(text)
             self.colorizer.recolor(s)  # Highlight just one line.
 
         # @+node:ekr.20190327052228.1: *3* leo_h.reloadSettings
