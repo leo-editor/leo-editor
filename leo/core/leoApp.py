@@ -185,6 +185,7 @@ class LeoApp:
         self.homeDir = ''  # The user's home directory.
         self.homeLeoDir = ''  # The user's home/.leo directory.
         self.leoEditorDir = ''  # The leo-editor directory.
+        self.leoDir = ''  # The leo-editor/leo directory.
         self.loadDir = ''  # The leo/core directory.
         self.machineDir = ''  # The machine-specific directory.
         # The directory from which the theme file was loaded, if any.
