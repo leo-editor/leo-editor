@@ -8142,16 +8142,19 @@ def run_unit_tests(tests: str = '', verbose: bool = False) -> None:
 
 # @+node:ekr.20120311151914.9916: ** g.Urls & UNLs
 # @+<< About clickable links >>
-# @+node:ekr.20230624100622.1: *3* << About clickable links >>
+# @+node:ekr.20230624100622.1: *3* << About clickable links >> (leoGlobals.py)
 # @@language rest
 # @@wrap
 # @+at
 # Clickable links have four forms:
 #
-# 1. Error messages produced by mypy, python:
+# 1. Error messages produced by mypy, ty, ruff check, and python:
 #
 #    Some of these tools produce clickable links in the log pane when run
 #    *within* Leo. Some do not.
+#
+#    The section <define global error regexes> defines the form of the error
+#    messages for each tool.
 #
 #    When running these tools *outside of* Leo, copying an error message from
 #    the *console* to Leo's log pane will create clickable links in the log
