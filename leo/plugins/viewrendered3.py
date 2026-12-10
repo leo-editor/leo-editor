@@ -1258,6 +1258,7 @@ MD_MATH_FENCE = '```math'
 ASCDOC_CODE_LANG_MARKER = '[source,'
 ASCDOC_FENCE_MARKER = '----'
 
+AT_IMAGE_DIRECTIVE = '@image'
 RST_FIGURE_DIRECTIVE = '.. figure::'
 RST_INDENT = '    '
 RST_IMAGE_DIRECTIVE = '.. image::'
@@ -4580,8 +4581,8 @@ class ViewRenderedController3(QtWidgets.QWidget):
                 elif line.startswith(RST_FIGURE_DIRECTIVE):
                     rst_directive = RST_FIGURE_DIRECTIVE
 
-                if line.startswith('@image'):
-                    line = line.replace('@image', RST_IMAGE_DIRECTIVE)
+                if line.startswith(AT_IMAGE_DIRECTIVE):
+                    line = line.replace(AT_IMAGE_DIRECTIVE, RST_IMAGE_DIRECTIVE)
                     rst_directive = RST_IMAGE_DIRECTIVE
 
                 if rst_directive:
