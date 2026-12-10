@@ -12,7 +12,7 @@ and Asciidoc text, images, movies, sounds, rst, html, etc.
 
 # @+others
 # @+node:tom.20240521004125.1: *3* About
-About Viewrendered3 V5.24
+About Viewrendered3 V5.25
 ===========================
 
 The ViewRendered3 plugin (hereafter "VR3") renders Restructured
@@ -81,10 +81,12 @@ the plugin.
 # @+node:tom.20241124124334.1: *3* New With This Version
 New With This Version
 ======================
-Fix minor bug that prevented rendering of diagrams with Asciidoctor
+ReStructuredText images now work with relative and absolute local image paths, whether or not they are prefixed with "file:///", and whether the image line starts with ".. image::", ".. figure::", or "@image".
 # @+node:tom.20241124124347.1: *3* Previous Recent Changes
 Previous Recent Changes
 ========================
+- Fix minor bug that prevented rendering of diagrams with Asciidoctor
+
 - Minor import bug fixes.
 - Reformatted part of the docstring.
 
