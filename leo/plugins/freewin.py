@@ -16,15 +16,16 @@ is node-locked - that is, it always shows a view of its original host node
 no matter how the user navigates within or between outlines.
 
 :By: T\. B\. Passin
-:Version: 2.41
-:Date: 16 Nov 2024
+:Version: 2.42
+:Date: 6 Dec 2026
 # @+node:tom.20240811231850.1: *3* New With This Version
 New With This Version
 ======================
-Removed diagnostic startup message.
+Images in ReStructuredText nodes are rendered whether the image line starts with ".. image::", ".. figure::", or "@image", and whether or not the local image path starts with "file:///" or not.
 
 Previous Recent Changes
 ========================
+Removed diagnostic startup message.
 
 The "Rendered" view now uses the same text and background colors as the
 underlying host node's editor.
@@ -371,6 +372,7 @@ RST_NO_WARNINGS: int = 5
 RST_CUSTOM_STYLESHEET_LIGHT_FILE: str = 'freewin_rst_light.css'
 RST_CUSTOM_STYLESHEET_DARK_FILE: str = 'freewin_rst_dark.css'
 RST_IMAGE_DIRECTIVE = '.. image::'
+RST_FIGURE_DIRECTIVE = '.. figure::'
 AT_IMAGE_DIRECTIVE = '@image'
 
 FullWidthSelection = 0x06000
@@ -1063,7 +1065,11 @@ class ZEditorWin(QtWidgets.QMainWindow):
             if non_blank and text[0] == '<':
                 html = text
             else:
-                if RST_IMAGE_DIRECTIVE in text or AT_IMAGE_DIRECTIVE in text:
+                if (
+                    RST_IMAGE_DIRECTIVE in text
+                    or AT_IMAGE_DIRECTIVE in text
+                    or RST_FIGURE_DIRECTIVE in text
+                ):
                     lines = text.split('\n')
                     lines1 = []
                     for line in lines:
