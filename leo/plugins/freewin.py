@@ -370,6 +370,8 @@ NAV_VIEW: str = 'nav-view'
 RST_NO_WARNINGS: int = 5
 RST_CUSTOM_STYLESHEET_LIGHT_FILE: str = 'freewin_rst_light.css'
 RST_CUSTOM_STYLESHEET_DARK_FILE: str = 'freewin_rst_dark.css'
+RST_IMAGE_DIRECTIVE = '.. image::'
+AT_IMAGE_DIRECTIVE = '@image'
 
 FullWidthSelection = 0x06000
 
@@ -1061,6 +1063,15 @@ class ZEditorWin(QtWidgets.QMainWindow):
             if non_blank and text[0] == '<':
                 html = text
             else:
+                if RST_IMAGE_DIRECTIVE in text or AT_IMAGE_DIRECTIVE in text:
+                    lines = text.split('\n')
+                    lines1 = []
+                    for line in lines:
+                        if line.startswith(AT_IMAGE_DIRECTIVE):
+                            line = line.replace(AT_IMAGE_DIRECTIVE, RST_IMAGE_DIRECTIVE)
+                        line = line.replace('file:///', '')
+                        lines1.append(line)
+                    text = '\n'.join(lines1)
                 html = self.render_rst(text)
 
             path = self.c.getPath(self.c.p)
