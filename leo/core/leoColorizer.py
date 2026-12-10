@@ -3186,7 +3186,7 @@ if QtGui:
             self.reloadSettings()
 
         # @+node:ekr.20110605121601.18567: *3* leo_h.highlightBlock
-        def highlightBlock(self, text: str | None, /) -> None:
+        def highlightBlock(self, text: str | None) -> None:
             """Called by QSyntaxHighlighter"""
             self.n_calls += 1
             s = g.toUnicode(text)
