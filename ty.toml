@@ -44,8 +44,8 @@ strict-equality-semantics = true
 [rules]
 #@+<< ty.toml: rules >>
 #@+node:ekr.20260902044553.1: ** << ty.toml: rules >>
-missing-attribute = "ignore"
-missing-union-attribute = "ignore"
+missing-attribute = "ignore"         # 1051 errors.
+missing-union-attribute = "ignore"   # 1137 errors.
 
 # EKR's environment does not specify a path to python, so this suppression is required.
 import-not-found = "ignore"  # Do not delete this.
@@ -55,10 +55,10 @@ unused-ignore-comment = "ignore"       # Python 3.14 and 3.15 differ.
 unused-type-ignore-comment = "ignore"  # Python 3.14 and 3.15 differ.
 
 # Ignore warnings about overridden methods.
-incompatible-method-override = "ignore"
+incompatible-method-override = "ignore"         # 42 errors.
 
 # For now.
-lost-keyword-for-regular-parameter = "ignore"
-invalid-argument-type = "ignore"        # 83 failures with ty 0.0.105.
+lost-keyword-for-regular-parameter = "error"   # 0 errors.
+invalid-argument-type = "ignore"               # 86 errors.
 #@-<< ty.toml: rules >>
 #@-leo
