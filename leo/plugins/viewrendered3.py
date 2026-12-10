@@ -12,7 +12,7 @@ and Asciidoc text, images, movies, sounds, rst, html, etc.
 
 # @+others
 # @+node:tom.20240521004125.1: *3* About
-About Viewrendered3 V5.24
+About Viewrendered3 V5.25
 ===========================
 
 The ViewRendered3 plugin (hereafter "VR3") renders Restructured
@@ -81,10 +81,12 @@ the plugin.
 # @+node:tom.20241124124334.1: *3* New With This Version
 New With This Version
 ======================
-Fix minor bug that prevented rendering of diagrams with Asciidoctor
+ReStructuredText images now work with relative and absolute local image paths, whether or not they are prefixed with "file:///", and whether the image line starts with ".. image::", ".. figure::", or "@image".
 # @+node:tom.20241124124347.1: *3* Previous Recent Changes
 Previous Recent Changes
 ========================
+- Fix minor bug that prevented rendering of diagrams with Asciidoctor
+
 - Minor import bug fixes.
 - Reformatted part of the docstring.
 
@@ -1258,6 +1260,7 @@ MD_MATH_FENCE = '```math'
 ASCDOC_CODE_LANG_MARKER = '[source,'
 ASCDOC_FENCE_MARKER = '----'
 
+AT_IMAGE_DIRECTIVE = '@image'
 RST_FIGURE_DIRECTIVE = '.. figure::'
 RST_INDENT = '    '
 RST_IMAGE_DIRECTIVE = '.. image::'
@@ -4580,35 +4583,22 @@ class ViewRenderedController3(QtWidgets.QWidget):
                 elif line.startswith(RST_FIGURE_DIRECTIVE):
                     rst_directive = RST_FIGURE_DIRECTIVE
 
-                if line.startswith('@image'):
-                    # insert RsT code for image
-                    fields = line.split(' ', 1)
-                    if len(fields) > 1:
-                        url = fields[1].strip()
-                        if url.startswith('data:'):
-                            base = ''
-                            line = f'\n.. image:: {url}\n'
-                        else:
-                            is_absolute = Path(url).is_absolute()
-                            if is_absolute:
-                                url = 'file:///' + g.finalize(url)
-                                line = f'\n.. image:: {url}\n'
-                            else:
-                                base = self.base_url + '/' if os.path.isabs(self.base_url) else ''
-                                url = 'file:///' + g.finalize(base + url)
-                                line = f'\n.. image:: {url}\n'
-                elif rst_directive:
+                if line.startswith(AT_IMAGE_DIRECTIVE):
+                    line = line.replace(AT_IMAGE_DIRECTIVE, RST_IMAGE_DIRECTIVE)
+                    rst_directive = RST_IMAGE_DIRECTIVE
+
+                if rst_directive:
                     fields = line.split(rst_directive)
                     if len(fields) > 1:
                         url = fields[1].strip()
                         if url.startswith('data:'):
                             base = ''
                         else:
-                            is_absolute = Path(url).is_absolute()
-                            if not is_absolute:
-                                base = self.base_url + '/' if os.path.isabs(self.base_url) else ''
-                                url = 'file:///' + g.finalize(base + url)
-                                line = f'\n{rst_directive} {url}\n'
+                            url1 = url
+                            if url.startswith('file:///'):
+                                url1 = url.replace('file:///', '')
+                            is_absolute = Path(url1).is_absolute()
+                            line = f'{rst_directive} {url1}'
                     else:
                         # No url for an image: ignore and skip to next line
                         continue
