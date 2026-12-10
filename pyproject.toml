@@ -106,7 +106,7 @@ readme = "README.md"
 #@-<< description >>
 requires-python = ">= 3.11"
 # Placeholder: publish.yml set the version from the release tag.
-version = "6.9.1"
+version = "6.9.1.rc8"
 name = "leo"
 authors =  [
     {"name" = "Edward K. Ream", "email" = "edreamleo@gmail.com"},
