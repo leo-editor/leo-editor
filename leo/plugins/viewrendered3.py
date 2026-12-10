@@ -4587,16 +4587,18 @@ class ViewRenderedController3(QtWidgets.QWidget):
                         url = fields[1].strip()
                         if url.startswith('data:'):
                             base = ''
-                            line = f'\n.. image:: {url}\n'
+                            line = f'\n.{RST_IMAGE_DIRECTIVE} {url}\n'
                         else:
-                            is_absolute = Path(url).is_absolute()
+                            # url might start with 'file:///'
+                            url1 = url
+                            if url.startswith('file:///'):
+                                url1 = url.replace('file:///', '')
+                            is_absolute = Path(url1).is_absolute()
                             if is_absolute:
-                                url = 'file:///' + g.finalize(url)
-                                line = f'\n.. image:: {url}\n'
+                                url = g.finalize(url1)
+                                line = f'\n{RST_IMAGE_DIRECTIVE} {url}\n'
                             else:
-                                base = self.base_url + '/' if os.path.isabs(self.base_url) else ''
-                                url = 'file:///' + g.finalize(base + url)
-                                line = f'\n.. image:: {url}\n'
+                                line = f'\n{RST_IMAGE_DIRECTIVE} {url1}\n'
                 elif rst_directive:
                     fields = line.split(rst_directive)
                     if len(fields) > 1:
@@ -4604,11 +4606,11 @@ class ViewRenderedController3(QtWidgets.QWidget):
                         if url.startswith('data:'):
                             base = ''
                         else:
-                            is_absolute = Path(url).is_absolute()
-                            if not is_absolute:
-                                base = self.base_url + '/' if os.path.isabs(self.base_url) else ''
-                                url = 'file:///' + g.finalize(base + url)
-                                line = f'\n{rst_directive} {url}\n'
+                            url1 = url
+                            if url.startswith('file:///'):
+                                url1 = url.replace('file:///', '')
+                            is_absolute = Path(url1).is_absolute()
+                            line = f'{rst_directive} {url1}'
                     else:
                         # No url for an image: ignore and skip to next line
                         continue
