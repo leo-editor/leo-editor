@@ -32,7 +32,7 @@ exclude = [
     "leo/plugins/settings_finder*",
     "leo/plugins/stickynotes_plus*",
     "leo/plugins/threadutil.py",
-    "leo/plugins/viewrendered3.py",
+    "leo/plugins/viewrendered3.py",  # Hard to annotate.
     "leo/plugins/vr3_assets*",
     "leo/plugins/xdb_pane.py",
     "leo/plugins/xml_edit.py",  # Buggy.
