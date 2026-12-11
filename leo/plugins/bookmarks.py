@@ -518,7 +518,7 @@ class FlowLayout(QtWidgets.QLayout):
             item = self.takeAt(0)
 
     # @+node:ekr.20140917180536.17899: *3* addItem
-    def addItem(self, item: QtWidgets.QLayoutItem) -> None:
+    def addItem(self, item: QtWidgets.QLayoutItem) -> None:  # ty:ignore[incompatible-method-override]
         self.itemList.append(item)
 
     # @+node:ekr.20140917180536.17900: *3* insertWidget

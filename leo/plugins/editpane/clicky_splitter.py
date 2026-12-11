@@ -15,7 +15,7 @@ from leo.core.leoQt import MouseButton, Orientation
 class ClickySplitterHandle(QtWidgets.QSplitterHandle):
     """Handle which notifies splitter when it's clicked"""
 
-    def mouseReleaseEvent(self, event: QtGui.QMouseEvent) -> None:
+    def mouseReleaseEvent(self, event: QtGui.QMouseEvent) -> None:  # ty:ignore[incompatible-method-override]
         """mouse event - mouse released on splitter handle,
 
         Args:

@@ -322,7 +322,7 @@ class ListTable(QtCore.QAbstractTableModel):
 
     # @+node:ekr.20211210174103.8: *3* data
     # This function must exist, but it appears to hide the self._data array!
-    def data(self, index, role):
+    def data(self, index, role) -> None:  # ty:ignore[incompatible-method-override]
         if role in (ItemDataRole.DisplayRole, ItemDataRole.EditRole):  # #2347
             return self._data[index.row()][index.column()]
         return None
@@ -355,7 +355,7 @@ class ListTable(QtCore.QAbstractTableModel):
         return text
 
     # @+node:ekr.20211210174103.10: *3* setData
-    def setData(self, index, value, role):
+    def setData(self, index, value, role) -> bool:  # ty:ignore[incompatible-method-override]
         self._data[index.row()][index.column()] = value
         self.dataChanged.emit(index, index)
         return True

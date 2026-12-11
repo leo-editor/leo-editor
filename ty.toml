@@ -58,7 +58,7 @@ unused-ignore-comment = "error"
 unused-type-ignore-comment = "error"
 
 # Ignore warnings about overridden methods.
-incompatible-method-override = "ignore"         # 18 errors, all in minor plugins.
+incompatible-method-override = "error"  # 33 errors, all in minor plugins.
 
 # For now.
 lost-keyword-for-regular-parameter = "error"   # 0 errors.

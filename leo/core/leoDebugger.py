@@ -300,7 +300,7 @@ class Xdb(pdb.Pdb, threading.Thread):
         return self.breaks
 
     # @+node:ekr.20181002094126.1: *3* xdb.run
-    def run(self) -> None:
+    def run(self) -> None:  # ty:ignore[incompatible-method-override]
         """The thread's run method: called via start."""
         from leo.core.leoQt import QtCore
 
