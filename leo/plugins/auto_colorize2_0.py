@@ -60,7 +60,7 @@ def init_dict(c):
         g.es_trace("This outline has no Headline Formats node\n" + str(e))
         return
     try:
-        formats = yaml.load(fbody)  # ty:ignore[missing-argument]
+        formats = yaml.load(fbody, yaml.Loader)
     except Exception as e:
         g.es_trace("Could not parse Headline Format yaml file\n" + str(e))
         return
