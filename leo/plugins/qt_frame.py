@@ -33,9 +33,9 @@ from leo.plugins.qt_layout import LayoutCacheWidget
 # @+<< qt_frame annotations >>
 # @+node:ekr.20220415080427.1: ** << qt_frame annotations >>
 if TYPE_CHECKING:  # pragma: no cover
-    from typing import TypeAlias  # Requires Python 3.12+
+    from typing import TypeAlias
     from leo.core.leoCommands import Commands as Cmdr
-    from leo.core.leoFrame import NullFrame
+    from leo.core.leoFrame import LeoFrame
     from leo.core.leoGui import LeoGui, LeoKeyEvent
     from leo.core.leoNodes import Position
     from leo.plugins.leoFrame import LeoLog
@@ -2114,7 +2114,8 @@ class LeoQtFrame(leoFrame.LeoFrame):
         for frame in g.app.windowList:
             self.minimize(frame)
 
-    def minimize(self, frame: LeoQtFrame) -> None:
+    ### def minimize(self, frame: LeoQtFrame) -> None:
+    def minimize(self, frame: LeoFrame) -> None:
         # This unit test will fail when run externally.
         if frame and frame.top:
             w = frame.top.leo_master or frame.top
@@ -2865,7 +2866,7 @@ class LeoQtMenu(leoMenu.LeoMenu):
 
         Parent can be None, in which case it will be added to the menuBar.
         """
-        return QtMenuWrapper(self.c, self.frame, parent, label)
+        return QtMenuWrapper(self.c, self.frame, parent, label)  # ty:ignore[invalid-argument-type]
 
     # @+node:ekr.20110605121601.18354: *4* LeoQtMenu.Methods with other spellings
     # @+node:ekr.20110605121601.18355: *5* LeoQtMenu.clearAccel
@@ -3971,7 +3972,7 @@ class QtMenuWrapper(LeoQtMenu, QtWidgets.QMenu):  # ty:ignore[incompatible-metho
     def __init__(
         self,
         c: Cmdr,
-        frame: LeoQtFrame | NullFrame,
+        frame: LeoQtFrame,
         parent: QWidget,
         label: str,
     ) -> None:
@@ -4339,7 +4340,7 @@ class TabbedFrameFactory:
     def detachTab(self, wdg: DynamicWindow) -> None:
         """Detach specified tab as individual toplevel window"""
         del self.leoFrames[wdg]
-        wdg.setParent(None)
+        wdg.setParent(None)  # ty:ignore[invalid-argument-type]
         wdg.show()
 
     def createTabCommands(self) -> None:

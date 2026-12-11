@@ -515,7 +515,7 @@ class LayoutCacheWidget(QWidget):
         }
     """
 
-    def __init__(self, c: Cmdr, parent: QWidget | None) -> None:
+    def __init__(self, c: Cmdr, parent: QWidget) -> None:
         super().__init__(parent)
         self.c = c
         self.setObjectName('leo-layout-cache')

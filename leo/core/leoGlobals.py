@@ -2323,7 +2323,7 @@ class Tracer:
 
 def startTracer(limit: int = 0, trace: bool = False, verbose: bool = False) -> g.Tracer:
     t = g.Tracer(limit=limit, trace=trace, verbose=verbose)
-    sys.settrace(t.tracer)  # t--y:ignore[invalid-argument-type]
+    sys.settrace(t.tracer)  # ty:ignore[invalid-argument-type]
     return t
 
 

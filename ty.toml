@@ -22,13 +22,21 @@ exclude = [
     "leo/www",
     "leo/plugins/QNCalendarWidget.py",
     "leo/plugins/beautify_node.py",
+    "leo/plugins/bigdash.py",
     "leo/plugins/freewin.py",
+    "leo/plugins/leoOPML.py",
     "leo/plugins/leo_pdf*",
     "leo/plugins/leo_to_rtf*",
+    "leo/plugins/livecode.py",
     "leo/plugins/mnplugins*",
+    "leo/plugins/mod_http.py",
     "leo/plugins/mod_speedups*",
+    "leo/plugins/nodetags.py",
+    "leo/plugins/nodewatch.py",
     "leo/plugins/pyplot_backend.py",  # Buggy.
+    "leo/plugins/quicksearch.py",
     "leo/plugins/qt_main*",
+    "leo/plugins/read_only_nodes.py",
     "leo/plugins/settings_finder*",
     "leo/plugins/stickynotes_plus*",
     "leo/plugins/threadutil.py",
@@ -53,15 +61,11 @@ missing-union-attribute = "ignore"   # 1137 errors.
 # EKR's environment does not specify a path to python, so this suppression is required.
 import-not-found = "ignore"  # Do not delete this.
 
-# Warn about unused suppressions.
+# PR #5126: require strict checks.
+incompatible-method-override = "error"
+invalid-argument-type = "error"
+lost-keyword-for-regular-parameter = "error"
 unused-ignore-comment = "error"
 unused-type-ignore-comment = "error"
-
-# Ignore warnings about overridden methods.
-incompatible-method-override = "error"  # 33 errors, all in minor plugins.
-
-# For now.
-lost-keyword-for-regular-parameter = "error"   # 0 errors.
-invalid-argument-type = "ignore"               # 31 errors.
 #@-<< ty.toml: rules >>
 #@-leo

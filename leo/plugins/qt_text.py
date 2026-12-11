@@ -1796,7 +1796,7 @@ class QTextEditWrapper(QTextMixin):
                 w.setTextCursor(cursor)
 
         if kind in ('page-down', 'page-up'):
-            self.pageUpDown(op, mode)
+            self.pageUpDown(op, mode)  # ty:ignore[invalid-argument-type]
         elif kind == 'exchange':  # exchange-point-and-mark
             anchor = cursor.anchor()
             pos = cursor.position()

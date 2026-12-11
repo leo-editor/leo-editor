@@ -1011,13 +1011,13 @@ class ConvertCommandsClass:
                 assert j > progress
                 i = j
 
-        # @+node:ekr.20150514063305.168: *7* handlePossibleFunctionHeader
+        # @+node:ekr.20150514063305.168: *7* handlePossibleFunctionHeader (C_To_Python)
         def handlePossibleFunctionHeader(
             self,
             lines: list[str],
             i: int,
             prevSemi: int,
-            firstOpen: int,
+            firstOpen: int | None,
         ) -> int:
             """
             Converts function header lines from c++ format to python format.
@@ -3351,13 +3351,13 @@ class ConvertCommandsClass:
                     assert j > progress
                     i = j
 
-            # @+node:ekr.20150514063305.185: *7* handlePossibleFunctionHeader
+            # @+node:ekr.20150514063305.185: *7* handlePossibleFunctionHeader (TS_To_Python)
             def handlePossibleFunctionHeader(
                 self,
                 lines: list[str],
                 i: int,
                 prevSemi: int,
-                firstOpen: int,
+                firstOpen: int | None,
             ) -> int:
                 """
                 converts function header lines from typescript format to python format.

@@ -166,8 +166,8 @@ class Xdb(pdb.Pdb, threading.Thread):
         # Init the base classes.
         threading.Thread.__init__(self)
         super().__init__(
-            stdin=stdin_q,  # t--y:ignore[invalid-argument-type]
-            stdout=stdout_q,  # t--y:ignore[invalid-argument-type]
+            stdin=stdin_q,  # ty:ignore[invalid-argument-type]
+            stdout=stdout_q,  # ty:ignore[invalid-argument-type]
             readrc=False,  # Don't read a .rc file.
         )
         sys.stdout = stdout_q

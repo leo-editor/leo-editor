@@ -1615,7 +1615,7 @@ class GetArg:
         self,
         completion: bool,
         event: LeoKeyEvent | None,
-        handler: Callable,
+        handler: Callable | None,
         oneCharacter: bool,
         returnKind: str,
         returnState: int,
@@ -1628,7 +1628,7 @@ class GetArg:
 
         # Set the ga globals...
         k.getArgEscapeFlag = False
-        self.after_get_arg_state = returnKind, returnState, handler
+        self.after_get_arg_state = returnKind, returnState, handler  # ty:ignore[invalid-assignment]
         self.arg_completion = completion
         self.cycling_prefix = ''
         self.handler = handler
@@ -2503,7 +2503,7 @@ class KeyHandlerClass:
                 tag = bi.kind
                 pane = bi.pane
                 if stroke and pane and not pane.endswith('-mode'):
-                    k.bindKey(pane, stroke, command, commandName, tag=tag)
+                    k.bindKey(pane, stroke, command, commandName, tag=tag)  # ty:ignore[invalid-argument-type]
 
     # @+node:ekr.20061031131434.104: *3* k.Dispatching
     # @+node:ekr.20061031131434.111: *4* k.fullCommand (alt-x) & helper
