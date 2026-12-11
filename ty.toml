@@ -62,6 +62,6 @@ incompatible-method-override = "error"  # 33 errors, all in minor plugins.
 
 # For now.
 lost-keyword-for-regular-parameter = "error"   # 0 errors.
-invalid-argument-type = "ignore"               # 86 errors.
+invalid-argument-type = "ignore"               # 31 errors.
 #@-<< ty.toml: rules >>
 #@-leo

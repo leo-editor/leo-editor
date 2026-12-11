@@ -817,7 +817,7 @@ class JEditColorizer(BaseColorizer):
             setattr(self, key, val)
 
     # @+node:ekr.20110605121601.18585: *5* jedit.initModeFromModeDescriptor
-    def initModeFromModeDescriptor(self, mode_descriptor: JEditModeDescriptor) -> None:
+    def initModeFromModeDescriptor(self, mode_descriptor: JEditModeDescriptor | None) -> None:
         self.mode = mode_descriptor
         # Set the ivars.
         self.attributesDict = mode_descriptor.attributesDict
@@ -3169,7 +3169,7 @@ if QtGui:
         # @+others
         # @+node:ekr.20110605121601.18566: *3* leo_h.ctor (sets style)
         def __init__(
-            self, c: Cmdr, colorizer: BaseColorizer, document: QtGui.QTextDocument
+            self, c: Cmdr, colorizer: BaseColorizer, document: QtGui.QTextDocument | None
         ) -> None:
             """ctor for LeoHighlighter class."""
             self.c = c

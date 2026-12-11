@@ -1264,7 +1264,7 @@ class LeoApp:
                 g.error('can not create', tag, 'in', theDir)
 
     # @+node:ekr.20031218072017.1847: *4* app.setLog, lockLog, unlocklog
-    def setLog(self, log: LeoFrame) -> None:
+    def setLog(self, log: LeoFrame | None) -> None:
         """set the frame to which log messages will go"""
         if not self.logIsLocked:
             self.log = log

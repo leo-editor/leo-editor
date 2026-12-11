@@ -67,7 +67,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoFrame import LeoFrame
     from leo.core.leoGui import LeoGui, LeoKeyEvent
     from leo.core.leoNodes import Position, VNode
-    from leo.plugins.qt_frame import QMouseEvent, QWidget, QEvent
+    from leo.plugins.qt_frame import QWidget, QEvent
     from leo.plugins.qt_idle_time import IdleTime as QtIdleTime
 
     Args = Any
@@ -2323,7 +2323,7 @@ class Tracer:
 
 def startTracer(limit: int = 0, trace: bool = False, verbose: bool = False) -> g.Tracer:
     t = g.Tracer(limit=limit, trace=trace, verbose=verbose)
-    sys.settrace(t.tracer)
+    sys.settrace(t.tracer)  # t--y:ignore[invalid-argument-type]
     return t
 
 
@@ -2495,7 +2495,7 @@ def isTextWidget(w: LeoFrame) -> bool:
     return g.app.gui.isTextWidget(w)
 
 
-def isTextWrapper(w: LeoFrame) -> bool:
+def isTextWrapper(w: Any) -> bool:
     return g.app.gui.isTextWrapper(w)
 
 
@@ -5498,7 +5498,7 @@ def gitInfoForOutline(c: Cmdr) -> tuple[str, str]:
 
 # @+node:ekr.20031218072017.3139: ** g.Hooks & Plugins
 # @+node:ekr.20101028131948.5860: *3* g.act_on_node
-def dummy_act_on_node(c: Cmdr, p: Position, event: QEvent) -> None:
+def dummy_act_on_node(c: Cmdr, p: Position, event: Any) -> None:
     pass
 
 
@@ -6126,7 +6126,7 @@ def toEncodedString(s: bytes | str, encoding: str = '', reportErrors: bool = Fal
 
 
 # @+node:ekr.20050208093800.1: *4* g.toUnicode
-def toUnicode(s: bytes | str, encoding: str = '', reportErrors: bool = False) -> str:
+def toUnicode(s: bytes | str | None, encoding: str = '', reportErrors: bool = False) -> str:
     """Convert bytes to unicode if necessary."""
     tag = 'g.toUnicode'
     if isinstance(s, str):
@@ -8676,7 +8676,7 @@ def openUrl(p: Position) -> None:  # pragma: no cover
 
 
 # @+node:ekr.20110605121601.18135: *3* g.openUrlOnClick (open-url-under-cursor)
-def openUrlOnClick(event: QMouseEvent, url: str = '') -> None:
+def openUrlOnClick(event: Any, url: str = '') -> None:
     """Open the URL under the cursor.  Return it for unit testing."""
     from leo.core.leoGui import LeoKeyEvent
     from leo.plugins.qt_text import QTextEditWrapper
