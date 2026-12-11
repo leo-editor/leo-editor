@@ -82,14 +82,14 @@ class BaseSpellWrapper:
     # @+node:ekr.20180207074613.1: *3* BaseSpellWrapper.default_dict
     def default_dict(self, language: str) -> SpellDict:
         try:
-            return enchant.Dict(language)  # type:ignore
+            return enchant.Dict(language)  # ty:ignore[invalid-explicit-return]
         except Exception:
             return {}
 
     # @+node:ekr.20180207073536.1: *3* BaseSpellWrapper.create_dict_from_file
     def create_dict_from_file(self, fn: str, language: str) -> SpellDict:
         try:
-            return enchant.DictWithPWL(language, fn)  # type:ignore
+            return enchant.DictWithPWL(language, fn)  # ty:ignore[invalid-explicit-return]
         except Exception:
             return {}
 
@@ -441,7 +441,7 @@ class EnchantWrapper(BaseSpellWrapper):
         if not d:
             g.es_print('Error opening dictionary')
             g.es_print('pip install pyenchant, NOT enchant')
-        return d  # type:ignore
+        return d  # ty:ignore[invalid-explicit-return]
 
     # @-others
 
