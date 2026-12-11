@@ -193,9 +193,9 @@ class FTPurl:
         try:
             file = StringIO(s)
             if self.mode == '':  # mode='': ASCII mode
-                self.ftp.storlines('STOR %s' % self.path, file)  # type:ignore
+                self.ftp.storlines('STOR %s' % self.path, file)  # ty--pe:ignore
             else:  # mode='b': binary mode
-                self.ftp.storbinary('STOR %s' % self.path, file)  # type:ignore
+                self.ftp.storbinary('STOR %s' % self.path, file)  # ty--pe:ignore
             file.close()
         except Exception:
             exception, msg, tb = sys.exc_info()
