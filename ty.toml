@@ -32,6 +32,7 @@ exclude = [
     "leo/plugins/stickynotes_plus*",
     "leo/plugins/threadutil.py",
     "leo/plugins/vr3_assets*",
+    "leo/plugins/viewrendered3.py",
     "leo/plugins/xdb_pane.py",
     "leo/test/scriptFile.py",
 
