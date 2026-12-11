@@ -35,7 +35,7 @@ exclude = [
     "leo/plugins/viewrendered3.py",
     "leo/plugins/vr3_assets*",
     "leo/plugins/xdb_pane.py",
-    "xml_edit.py",  # Buggy.
+    "leo/plugins/xml_edit.py",  # Buggy.
     "leo/test/scriptFile.py",
 
 #@-<< ty.toml: excludes >>

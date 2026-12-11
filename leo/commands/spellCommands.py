@@ -82,7 +82,7 @@ class BaseSpellWrapper:
     # @+node:ekr.20180207074613.1: *3* BaseSpellWrapper.default_dict
     def default_dict(self, language: str) -> Any:
         try:
-            return enchant.Dict(language)  # t--y:ignore[invalid-explicit-return]
+            return enchant.Dict(language)
         except Exception:
             return {}
 
