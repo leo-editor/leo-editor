@@ -730,7 +730,7 @@ class DynamicWindow(QtWidgets.QMainWindow):
 
     # @+node:ekr.20240730053128.1: *3* dw: events
     # @+node:ekr.20110605121601.18140: *4* dw.closeEvent
-    def closeEvent(self, event: QEvent) -> None:
+    def closeEvent(self, event: QEvent | None) -> None:
         """Handle a close event in the Leo window."""
         c = self.leo_c
         if not c.exists:
@@ -943,12 +943,12 @@ class DynamicWindow(QtWidgets.QMainWindow):
         class VisLineEdit(QtWidgets.QLineEdit):
             """In case user has hidden minibuffer with gui-minibuffer-hide"""
 
-            def focusInEvent(self, event: QFocusEvent) -> None:
+            def focusInEvent(self, event: QFocusEvent | None) -> None:
                 self.parent().show()
                 # Call the base class method.
                 super().focusInEvent(event)
 
-            def focusOutEvent(self, event: QFocusEvent) -> None:
+            def focusOutEvent(self, event: QFocusEvent | None) -> None:
                 self.store_selection()
                 super().focusOutEvent(event)
 
@@ -1088,7 +1088,7 @@ class DynamicWindow(QtWidgets.QMainWindow):
 
     # @+node:ekr.20110605121601.18168: *3* dw: utils
     # @+node:ekr.20110605121601.18178: *4* dw.set_geometry
-    def setGeometry(self, rect: QRect) -> None:
+    def setGeometry(self, rect: QRect) -> None:  # ty:ignore[incompatible-method-override]
         """Set the window geometry, but only once when using the qt gui."""
         assert self.leo_master
         m = self.leo_master
@@ -1621,7 +1621,7 @@ class LeoBaseTabWidget(QtWidgets.QTabWidget):
                 self.setTabToolTip(i, tooltip)  # #4558 also update tooltip if given.
 
     # @+node:ekr.20131115120119.17397: *3* qt_base_tab.closeEvent
-    def closeEvent(self, event: QEvent) -> None:
+    def closeEvent(self, event: QEvent | None) -> None:
         """Handle a close event."""
         g.app.gui.close_event(event)
 
@@ -2998,13 +2998,13 @@ class LeoQTreeWidget(QtWidgets.QTreeWidget):
 
     __str__ = __repr__
 
-    def dragMoveEvent(self, ev: QEvent) -> None:
+    def dragMoveEvent(self, ev: QEvent | None) -> None:
         pass  # Called during drags.
 
     # @+others
     # @+node:ekr.20111022222228.16980: *3* LeoQTreeWidget: Event handlers
     # @+node:ekr.20110605121601.18364: *4* LeoQTreeWidget.dragEnterEvent & helper
-    def dragEnterEvent(self, ev: QEvent) -> None:
+    def dragEnterEvent(self, ev: QEvent | None) -> None:
         """Export c.p's tree as a Leo mime-data."""
         c = self.c
         if not ev:
@@ -3035,7 +3035,7 @@ class LeoQTreeWidget(QtWidgets.QTreeWidget):
         md.setText(f"{fn},{s}")
 
     # @+node:ekr.20110605121601.18365: *4* LeoQTreeWidget.dropEvent & helpers
-    def dropEvent(self, ev: QEvent) -> None:
+    def dropEvent(self, ev: QEvent | None) -> None:
         """Handle a drop event in the QTreeWidget."""
         g.app.dragging = False
         if not ev:
@@ -3610,7 +3610,7 @@ class LeoQtTreeTab:
                 # Fix #458: Chapters drop-down list is not automatically resized.
                 self.setSizeAdjustPolicy(QtWidgets.QComboBox.SizeAdjustPolicy.AdjustToContents)
 
-            def focusInEvent(self, event: QFocusEvent) -> None:
+            def focusInEvent(self, event: QFocusEvent | None) -> None:
                 self.leo_tt.setNames()
                 QtWidgets.QComboBox.focusInEvent(self, event)  # Call the base class
 
@@ -3768,7 +3768,7 @@ class QtIconBarClass:
                 self.text_val = text  # self.text is a method!
                 self.toolbar = toolbar
 
-            def createWidget(self, parent: QWidget) -> QtWidgets.QPushButton:
+            def createWidget(self, parent: QWidget | None) -> QtWidgets.QPushButton:
                 self.button = QtWidgets.QPushButton(self.text_val, parent)
                 self.button.setProperty('button_kind', kind)  # for styling
                 return self.button
@@ -3965,7 +3965,7 @@ class QtIconBarClass:
 
 
 # @+node:ekr.20110605121601.18458: ** class QtMenuWrapper (LeoQtMenu,QMenu)
-class QtMenuWrapper(LeoQtMenu, QtWidgets.QMenu):
+class QtMenuWrapper(LeoQtMenu, QtWidgets.QMenu):  # ty:ignore[incompatible-method-override]
     # @+others
     # @+node:ekr.20110605121601.18459: *3* QtMenuWrapper.__init__ and __repr__
     def __init__(
@@ -4258,7 +4258,7 @@ class QtTabBarWrapper(QtWidgets.QTabBar):
         self.setMovable(True)
 
     # @+node:peckj.20140516114832.10109: *3* QtTabBarWrapper.mouseReleaseEvent
-    def mouseReleaseEvent(self, event: QMouseEvent) -> None:
+    def mouseReleaseEvent(self, event: QMouseEvent | None) -> None:
         # middle click close on tabs -- JMP 20140505
         # closes Launchpad bug: https://bugs.launchpad.net/leo-editor/+bug/1183528
         if event.button() == Qt.MouseButton.MiddleButton:

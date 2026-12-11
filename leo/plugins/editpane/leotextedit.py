@@ -38,13 +38,13 @@ class LEP_LeoTextEdit(QtWidgets.QTextEdit):
         self.highlighter = JEditColorizer(c, self)
 
     # @+node:tbrown.20171028115508.5: *3* focusInEvent
-    def focusInEvent(self, event: QtGui.QFocusEvent) -> None:
+    def focusInEvent(self, event: QtGui.QFocusEvent | None) -> None:
         QtWidgets.QTextEdit.focusInEvent(self, event)
         DBG("focusin()")
         self.lep.edit_widget_focus()
 
     # @+node:tbrown.20171028115508.6: *3* focusOutEvent
-    def focusOutEvent(self, event: QtGui.QFocusEvent) -> None:
+    def focusOutEvent(self, event: QtGui.QFocusEvent | None) -> None:
         QtWidgets.QTextEdit.focusOutEvent(self, event)
         DBG("focusout()")
 

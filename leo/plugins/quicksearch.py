@@ -282,7 +282,7 @@ class QuickSearchEventFilter(QtCore.QObject):
         self.lineEdit = lineedit
 
     # @+node:ekr.20111015194452.15719: *3* quick_ev.eventFilter
-    def eventFilter(self, obj: Any, event: QEvent) -> bool:
+    def eventFilter(self, obj: Any, event: QEvent | None) -> bool:
         eventType = event.type()
         ev = QtCore.QEvent
 

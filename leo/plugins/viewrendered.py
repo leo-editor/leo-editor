@@ -695,7 +695,7 @@ class ViewRenderedController(QtWidgets.QWidget):
         self.layout().setContentsMargins(0, 0, 0, 0)
 
     # @+node:tbrown.20110621120042.22676: *3* vr.closeEvent
-    def closeEvent(self, event: QCloseEvent) -> None:
+    def closeEvent(self, event: QCloseEvent | None) -> None:
         """Deactivate callbacks when an Outline closes."""
         self.active = False
         g.unregisterHandler('select2', self.update_vr)
