@@ -730,7 +730,7 @@ class DynamicWindow(QtWidgets.QMainWindow):
 
     # @+node:ekr.20240730053128.1: *3* dw: events
     # @+node:ekr.20110605121601.18140: *4* dw.closeEvent
-    def closeEvent(self, event: QEvent) -> None:  # ty:ignore[incompatible-method-override]
+    def closeEvent(self, event: QEvent) -> None:
         """Handle a close event in the Leo window."""
         c = self.leo_c
         if not c.exists:
@@ -943,12 +943,12 @@ class DynamicWindow(QtWidgets.QMainWindow):
         class VisLineEdit(QtWidgets.QLineEdit):
             """In case user has hidden minibuffer with gui-minibuffer-hide"""
 
-            def focusInEvent(self, event: QFocusEvent) -> None:  # ty:ignore[incompatible-method-override]
+            def focusInEvent(self, event: QFocusEvent) -> None:
                 self.parent().show()
                 # Call the base class method.
                 super().focusInEvent(event)
 
-            def focusOutEvent(self, event: QFocusEvent) -> None:  # ty:ignore[incompatible-method-override]
+            def focusOutEvent(self, event: QFocusEvent) -> None:
                 self.store_selection()
                 super().focusOutEvent(event)
 
@@ -1088,9 +1088,7 @@ class DynamicWindow(QtWidgets.QMainWindow):
 
     # @+node:ekr.20110605121601.18168: *3* dw: utils
     # @+node:ekr.20110605121601.18178: *4* dw.set_geometry
-    # Mypy complaint because this overrides QMainWindow.setGeometry.
-
-    def setGeometry(self, rect: QRect) -> None:  # ty:ignore[incompatible-method-override]
+    def setGeometry(self, rect: QRect) -> None:
         """Set the window geometry, but only once when using the qt gui."""
         assert self.leo_master
         m = self.leo_master
@@ -1540,7 +1538,7 @@ class LeoBaseTabWidget(QtWidgets.QTabWidget):
                 a.triggered.connect(lambda checked: self.reattach_all())
 
             global_point = self.mapToGlobal(point)
-            menu.exec(global_point)  # ty: ignore[invalid-argument-type]
+            menu.exec(global_point)
 
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(tabContextMenu)
@@ -1623,7 +1621,7 @@ class LeoBaseTabWidget(QtWidgets.QTabWidget):
                 self.setTabToolTip(i, tooltip)  # #4558 also update tooltip if given.
 
     # @+node:ekr.20131115120119.17397: *3* qt_base_tab.closeEvent
-    def closeEvent(self, event: QEvent) -> None:  # ty:ignore[incompatible-method-override]
+    def closeEvent(self, event: QEvent) -> None:
         """Handle a close event."""
         g.app.gui.close_event(event)
 
@@ -2800,7 +2798,7 @@ class LeoQtMenu(leoMenu.LeoMenu):
             menu.removeAction(z)
 
     # @+node:ekr.20110605121601.18349: *5* LeoQtMenu.destroy
-    def destroy(self, menu: QMenu) -> None:  # ty:ignore[incompatible-method-override]
+    def destroy(self, menu: QMenu) -> None:
         """Wrapper for the Tkinter destroy menu method."""
         # Fixed bug https://bugs.launchpad.net/leo-editor/+bug/1193870
         if menu:
@@ -3000,13 +2998,13 @@ class LeoQTreeWidget(QtWidgets.QTreeWidget):
 
     __str__ = __repr__
 
-    def dragMoveEvent(self, ev: QEvent) -> None:  # ty:ignore[incompatible-method-override]
+    def dragMoveEvent(self, ev: QEvent) -> None:
         pass  # Called during drags.
 
     # @+others
     # @+node:ekr.20111022222228.16980: *3* LeoQTreeWidget: Event handlers
     # @+node:ekr.20110605121601.18364: *4* LeoQTreeWidget.dragEnterEvent & helper
-    def dragEnterEvent(self, ev: QEvent) -> None:  # ty:ignore[incompatible-method-override]
+    def dragEnterEvent(self, ev: QEvent) -> None:
         """Export c.p's tree as a Leo mime-data."""
         c = self.c
         if not ev:
@@ -3037,7 +3035,7 @@ class LeoQTreeWidget(QtWidgets.QTreeWidget):
         md.setText(f"{fn},{s}")
 
     # @+node:ekr.20110605121601.18365: *4* LeoQTreeWidget.dropEvent & helpers
-    def dropEvent(self, ev: QEvent) -> None:  # ty:ignore[incompatible-method-override]
+    def dropEvent(self, ev: QEvent) -> None:
         """Handle a drop event in the QTreeWidget."""
         g.app.dragging = False
         if not ev:
@@ -3612,7 +3610,7 @@ class LeoQtTreeTab:
                 # Fix #458: Chapters drop-down list is not automatically resized.
                 self.setSizeAdjustPolicy(QtWidgets.QComboBox.SizeAdjustPolicy.AdjustToContents)
 
-            def focusInEvent(self, event: QFocusEvent) -> None:  # ty:ignore[incompatible-method-override]
+            def focusInEvent(self, event: QFocusEvent) -> None:
                 self.leo_tt.setNames()
                 QtWidgets.QComboBox.focusInEvent(self, event)  # Call the base class
 
@@ -3770,7 +3768,7 @@ class QtIconBarClass:
                 self.text_val = text  # self.text is a method!
                 self.toolbar = toolbar
 
-            def createWidget(self, parent: QWidget) -> QtWidgets.QPushButton:  # ty:ignore[incompatible-method-override]
+            def createWidget(self, parent: QWidget) -> QtWidgets.QPushButton:
                 self.button = QtWidgets.QPushButton(self.text_val, parent)
                 self.button.setProperty('button_kind', kind)  # for styling
                 return self.button
@@ -3967,10 +3965,7 @@ class QtIconBarClass:
 
 
 # @+node:ekr.20110605121601.18458: ** class QtMenuWrapper (LeoQtMenu,QMenu)
-# ty complains about the font ivar and incompatible destroy methods(!)
-
-
-class QtMenuWrapper(LeoQtMenu, QtWidgets.QMenu):  # ty:ignore[incompatible-method-override]
+class QtMenuWrapper(LeoQtMenu, QtWidgets.QMenu):
     # @+others
     # @+node:ekr.20110605121601.18459: *3* QtMenuWrapper.__init__ and __repr__
     def __init__(
@@ -4263,7 +4258,7 @@ class QtTabBarWrapper(QtWidgets.QTabBar):
         self.setMovable(True)
 
     # @+node:peckj.20140516114832.10109: *3* QtTabBarWrapper.mouseReleaseEvent
-    def mouseReleaseEvent(self, event: QMouseEvent) -> None:  # ty:ignore[incompatible-method-override]
+    def mouseReleaseEvent(self, event: QMouseEvent) -> None:
         # middle click close on tabs -- JMP 20140505
         # closes Launchpad bug: https://bugs.launchpad.net/leo-editor/+bug/1183528
         if event.button() == Qt.MouseButton.MiddleButton:
@@ -4344,7 +4339,7 @@ class TabbedFrameFactory:
     def detachTab(self, wdg: DynamicWindow) -> None:
         """Detach specified tab as individual toplevel window"""
         del self.leoFrames[wdg]
-        wdg.setParent(None)  # ty:ignore
+        wdg.setParent(None)
         wdg.show()
 
     def createTabCommands(self) -> None:

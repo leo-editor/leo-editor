@@ -1191,7 +1191,7 @@ class LeoQtTree(leoFrame.LeoTree):
         return e, wrapper
 
     # @+node:ekr.20110605121601.17911: *4* LeoQtTree.endEditLabel
-    def endEditLabel(self) -> QWidget | None:  # ty:ignore[incompatible-method-override]  # For unit test.
+    def endEditLabel(self) -> QWidget | None:  # For unit test.
         """
         Override LeoTree.endEditLabel.
 

@@ -51,7 +51,7 @@ missing-union-attribute = "ignore"   # 1137 errors.
 import-not-found = "ignore"  # Do not delete this.
 
 # Warn about unused suppressions.
-unused-ignore-comment = "ignore"
+unused-ignore-comment = "error"
 unused-type-ignore-comment = "error"
 
 # Ignore warnings about overridden methods.
