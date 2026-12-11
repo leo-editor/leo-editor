@@ -8742,7 +8742,7 @@ def openUrlHelper(event: LeoKeyEvent | None = None, url: str = '') -> None:
                 if g.isValidUrl(url):
                     break
         # @-<< look for url >>
-        if not url:  # type:ignore # ty bug.
+        if not url:
             # @+<< look for unl >>
             # @+node:ekr.20220704211851.1: *5* << look for unl >>
             for match in g.unl_regex.finditer(line):

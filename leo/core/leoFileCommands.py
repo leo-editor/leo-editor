@@ -589,7 +589,7 @@ class FastRead:
                     if uaDict := gnx2ua[gnx]:  # A defaultdict(dict)
                         v.unknownAttributes = uaDict
                     # Recursively create the children.
-                    v_element_visitor(v_dict.get('children', []), v)  # type:ignore
+                    v_element_visitor(v_dict.get('children', []), v)
 
         gnx = 'hidden-root-vnode-gnx'
         hidden_v = leoNodes.VNode(context=c, gnx=gnx)

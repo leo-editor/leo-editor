@@ -52,7 +52,7 @@ import-not-found = "ignore"  # Do not delete this.
 
 # Warn about unused suppressions.
 unused-ignore-comment = "ignore"
-unused-type-ignore-comment = "ignore"  ### Experimental.
+unused-type-ignore-comment = "error"
 
 # Ignore warnings about overridden methods.
 incompatible-method-override = "ignore"         # 18 errors, all in minor plugins.

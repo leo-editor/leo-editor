@@ -187,7 +187,7 @@ class LiveCodeDisplay:
                     while todo:
                         target = todo.pop(0)
                         if isinstance(target, ast.Tuple):
-                            todo.extend(target.elts)  # type:ignore
+                            todo.extend(target.elts)
                             continue
                         code = asttools.dump_python_source(target)
                         node_result.append("%s = %r" % (code.strip(), eval(code, self.scope)))
