@@ -450,22 +450,9 @@ cmd_instance_dict: dict[str, list[str]] = {
     'Undoer':                   ['c', 'undoer'],
     'VimCommands':              ['c', 'vimCommands'],
 }  # fmt: skip
+
+
 # @-<< define global decorator dicts >>
-# @+<< define global error regexes >>
-# @+node:ekr.20220412193109.1: ** << define global error regexes >> (leoGlobals.py)
-# Most code need only know about the *existence* of these patterns.
-
-# For all *present* patterns, m.group(1) is the filename and m.group(2) is the line number.
-
-# See link_table above LeoLog.put_html_links.
-
-mypy_pat = re.compile(r'^(.+?):([0-9]+):\s*(error|note)\s*(.*)\s*$')
-python_pat = re.compile(r'^\s*File\s+"(.*?)",\s*line\s*([0-9]+)\s*$')
-ruff_pat = re.compile(r'^(.+?):([0-9]+):[0-9]+:.*$')  # ruff's --output-format=concise.
-ty_pat = re.compile(r'^\s*-->\s*(.+?):([0-9]+):[0-9]+.*$')
-
-
-# @-<< define global error regexes >>
 # @+<< define g.decorators >>
 # @+node:ekr.20150508165324.1: ** << define g.Decorators >>
 # @+others
@@ -8148,16 +8135,17 @@ def run_unit_tests(tests: str = '', verbose: bool = False) -> None:
 # @+at
 # Clickable links have four forms:
 #
-# 1. Error messages produced by mypy, python:
+# 1. Error messages produced by python, ruff check, and ty:
 #
-#    Some of these tools produce clickable links in the log pane when run
-#    *within* Leo. Some do not.
+#    Python produces clickable links in the log pane when run *within* Leo.
 #
-#    When running these tools *outside of* Leo, copying an error message from
-#    the *console* to Leo's log pane will create clickable links in the log
-#    pane. Control-clicking these links will select the proper node and line
-#    provided the outline contains an `@<file>` node for file mentioned in
-#    the error message.
+#    When running ruff check and ty *outside of* Leo, copying an error
+#    message from the *console* to Leo's log pane creates clickable links in
+#    the log pane. Control-clicking these links selects the proper node and
+#    line provided the outline contains an `@<file>` node for file mentioned
+#    in the error message.
+#
+#    LeoLog.put_html_links defines the valid clickable links.
 #
 # 2. UNLs based on gnx's (global node indices):
 #
