@@ -3967,7 +3967,7 @@ class QtIconBarClass:
 
 
 # @+node:ekr.20110605121601.18458: ** class QtMenuWrapper (LeoQtMenu,QMenu)
-# mypy complains about the font ivar and incompatible destroy methods(!)
+# ty complains about the font ivar and incompatible destroy methods(!)
 
 
 class QtMenuWrapper(LeoQtMenu, QtWidgets.QMenu):  # ty:ignore[incompatible-method-override]
