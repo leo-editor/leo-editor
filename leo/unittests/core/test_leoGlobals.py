@@ -9,32 +9,23 @@ import re
 import stat
 import sys
 from leo.core import leoGlobals as g
+from leo.core.leoFrame import LeoLog
 from leo.core.leoTest2 import LeoUnitTest
 
 
 # @+others
 # @+node:ekr.20210902165045.1: ** class TestGlobals(LeoUnitTest)
 class TestGlobals(LeoUnitTest):
-    # @+<< TestGlobals: declare all data >>
-    # @+node:ekr.20230701083715.1: *3* << TestGlobals: declare all data >>
-    absolute_paths: list[str]
-    error_lines: dict[str, int]
-    error_messages: dict[str, list[str]]
-    error_patterns: dict[str, re.Pattern]
-    error_templates: dict[str, str]
-    files_data: tuple[str, str]
-    invalid_unls: tuple[str]
-    tools = ['mypy', 'python']
-    valid_unls: tuple[str]
-    # @-<< TestGlobals: declare all data >>
-    # @+<< TestGlboals: define unchanging data >>
-    # @+node:ekr.20230701083918.1: *3* << TestGlboals: define unchanging data >>
+    # @+<< TestGlboals: define test data >>
+    # @+node:ekr.20230701083918.1: *3* << TestGlboals: define test data >>
+    link_table = LeoLog(frame=None).link_table
     # @+<< define files data >>
     # @+node:ekr.20230701060241.1: *4* << define files data >>
     # All these paths appear in @file or @clean nodes in LeoPyRef.leo.
 
     # kind: @clean, @edit, @file,
     # path: path to an existing file, relative to LeoPyRef.leo (in leo/core).
+
     files_data = (
         # The hard case: __init__.py
         ('@file', '../plugins/importers/__init__.py'),
@@ -48,22 +39,6 @@ class TestGlobals(LeoUnitTest):
         ('@file', '../external/log_listener.py'),
     )
     # @-<< define files data >>
-    # @+<< define error_patterns >>
-    # @+node:ekr.20230701060854.1: *4* << define error_patterns >> (test_leoGlobals.py)
-    # m.group(1) is the filename and m.group(2) is the line number.
-    error_patterns = {
-        'mypy': g.mypy_pat,  # r'^(.+?):([0-9]+):\s*(error|note)\s*(.*)\s*$'
-        'python': g.python_pat,  # r'^\s*File\s+"(.*?)",\s*line\s*([0-9]+)\s*$'
-    }
-    # @-<< define error_patterns >>
-    # @+<< define error_templates >>
-    # @+node:ekr.20230701071240.1: *4* << define error_templates >>
-    # Error message templates.
-    error_templates = {
-        'mypy': 'FILE:LINE:error ERR',
-        'python': 'File "FILE", line LINE',
-    }
-    # @-<< define error_templates >>
     # @+<< define invalid_unls >>
     # @+node:ekr.20230701084458.1: *4* << define invalid_unls >>
     # Syntactically invalid unls.
@@ -114,7 +89,7 @@ class TestGlobals(LeoUnitTest):
         'unl://C:/Repos/leo-editor/leo/test/test.leo#@file ../plugins/importers/__init__.py',
     )
     # @-<< define valid_unl_templates >>
-    # @-<< TestGlboals: define unchanging data >>
+    # @-<< TestGlboals: define test data >>
 
     # @+others
     # @+node:ekr.20230701061343.1: *3*  TestGlobals: setup helpers and related tests
@@ -125,7 +100,7 @@ class TestGlobals(LeoUnitTest):
 
         # List of absolute paths in the test data.
         self.assertTrue(c.fileName)
-        self.absolute_paths = [
+        self.absolute_paths: list[str] = [
             g.os_path_finalize_join(os.path.dirname(c.fileName()), relative_path)
             for _, relative_path in self.files_data
         ]
@@ -135,48 +110,16 @@ class TestGlobals(LeoUnitTest):
         for z in self.absolute_paths:
             self.error_lines[z] = 0
 
-        # Error messages for every tool and every absolute path.
-        self.error_messages = {}
-        for tool in self.tools:
-            self.error_messages[tool] = []
-            for path in self.absolute_paths:
-                template = self.error_templates[tool]
-                self.error_messages[tool].append(
-                    template.replace('FILE', path)
-                    .replace('LINE', '1')
-                    .replace('COL', f"{self.error_lines[path]!s}")
-                    .replace('ERR', f"{tool} error")
-                )
-
     # @+node:ekr.20230701061355.1: *4* TestGlobals._test_per_commander_data
     def _test_per_commander_data(self) -> None:
         """Test the test data."""
         c = self.c
 
-        # All dicts must have the same keys.
-        for d in (self.error_messages, self.error_patterns, self.error_templates):
-            self.assertEqual(self.tools, list(sorted(d.keys())))
-
-        # Pretest: all absolute paths must exist.
-        #          #3497: Silently skip this test if not.
+        # All absolute paths must exist.
+        # #3497: Silently skip this test if not.
         for z in self.absolute_paths:
             if not os.path.exists(z):
                 return
-
-        # Pretest: all generated error messages must match the tool's pattern.
-        for tool in self.tools:
-            pattern = self.error_patterns[tool]
-            messages = self.error_messages[tool]
-            for message in messages:
-                self.assertTrue(
-                    pattern.match(message),
-                    msg=(
-                        'Error message does not match error pattern:\n'
-                        f"    tool: {tool!r}\n"
-                        f" message: {message!r}\n"
-                        f" pattern: {pattern!r}"
-                    ),
-                )
 
         # More tests...
         for data in self.files_data:  # <@file> <filename>

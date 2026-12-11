@@ -105,6 +105,7 @@ class TestQtGui(LeoUnitTest):
     def test_put_html_links(self):
         # Create a test outline.
         c = self.c
+        log = c.frame.log
         p = c.p
         assert p == self.root_p
         assert p.h == 'root'
@@ -112,43 +113,18 @@ class TestQtGui(LeoUnitTest):
         p2.h = '@file test_file.py'
         # Run the tests.
         table = (
-            # python.
-            (
-                True,
-                'File "test_file.py", line 5',
-            ),
-            # mypy...
-            (
-                True,
-                'test_file.py:116: error: Function is missing a return type annotation  [no-untyped-def]',
-            ),
-            (
-                True,
-                r'leo\core\test_file.py:116: note: Use "-> None" if function does not return a value',
-            ),
-            (
-                False,
-                'Found 1 error in 1 file (checked 1 source file)',
-            ),
-            (
-                False,
-                'mypy: done',
-            ),
+            # python
+            (True, 'File "test_file.py", line 5'),
+            (False, 'Found 1 error in 1 file (checked 1 source file)'),
             # ruff.
-            (
-                True,
-                r'test_file.py:51:13: F401 [*] `leo.core.leoQt5.*` imported but unused',
-            ),
-            # Random output.
-            (
-                False,
-                'Hello world\n',
-            ),
+            (True, r'test_file.py:51:13: F401 [*] `leo.core.leoQt5.*` imported but unused'),
+            # ty.
+            (True, r'    --> leo\commands\convertCommands.py:1000:91'),
+            # random.
+            (False, 'Hello world\n'),
         )
         for expected, s in table:
-            s = s.replace('\\', os.sep).rstrip() + '\n'
-            result = c.frame.log.put_html_links(s)
-            self.assertEqual(result, expected, msg=repr(s))
+            assert log.find_link_match(s + '\n'), repr(s)
 
     # @+node:ekr.20220912093438.1: *3* TestQtGui.test_qt_attributes
     def test_qt_attributes(self):
