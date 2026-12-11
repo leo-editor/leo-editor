@@ -160,7 +160,7 @@ class FTPurl:
                 s = '\n'.join(slist)
             else:  # mode='b': binary mode
                 file = StringIO()
-                self.ftp.retrbinary('RETR %s' % self.path, file.write)  # type:ignore
+                self.ftp.retrbinary('RETR %s' % self.path, file.write)
                 s = file.getvalue()
                 file.close()
             return s
@@ -193,9 +193,9 @@ class FTPurl:
         try:
             file = StringIO(s)
             if self.mode == '':  # mode='': ASCII mode
-                self.ftp.storlines('STOR %s' % self.path, file)  # ty--pe:ignore
+                self.ftp.storlines('STOR %s' % self.path, file)
             else:  # mode='b': binary mode
-                self.ftp.storbinary('STOR %s' % self.path, file)  # ty--pe:ignore
+                self.ftp.storbinary('STOR %s' % self.path, file)
             file.close()
         except Exception:
             exception, msg, tb = sys.exc_info()

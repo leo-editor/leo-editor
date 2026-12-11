@@ -997,7 +997,7 @@ class ConvertCommandsClass:
                     j = i + 1
                     prevSemi = j
                 elif self.match(lines, i, "{"):
-                    j = self.handlePossibleFunctionHeader(lines, i, prevSemi, firstOpen)  # type:ignore
+                    j = self.handlePossibleFunctionHeader(lines, i, prevSemi, firstOpen)
                     if j is None:  # PR #4812
                         j = i + 1
                     else:

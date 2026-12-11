@@ -795,7 +795,7 @@ class LeoLog:
                 if p := self.find_at_file_node(at_file_nodes, filename):
                     unl = p.get_UNL()
                     found_matches += 1
-                    g.trace(f"{kind} {p.h} nodeLink: {unl}::-{line_number}")
+                    # g.trace(f"{kind} {p.h} nodeLink: {unl}::-{line_number}")
                     self.put(line, nodeLink=f"{unl}::-{line_number}")  # Use global line.
                 elif script_p:
                     unl = script_p.get_UNL()

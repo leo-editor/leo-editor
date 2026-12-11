@@ -404,7 +404,7 @@ if QtWidgets:
                 label.setText(tag)
                 label.setObjectName('nodetags-label3')
                 layout.addWidget(label)
-                label.mouseReleaseEvent = self.callback_factory(tag)  # type:ignore
+                label.mouseReleaseEvent = self.callback_factory(tag)
 
         # @+node:peckj.20140804194839.6569: *6* tag_w.callback_factory
         def callback_factory(self, tag: str) -> Callable:

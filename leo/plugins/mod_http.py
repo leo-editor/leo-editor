@@ -1122,7 +1122,7 @@ if asynchat:
             if self.path.find('?') >= 0:
                 self.qs = self.path[self.path.find('?') + 1 :]
                 self.path_without_qs = self.path[: self.path.find('?')]
-            self.QUERY = self.query(urlparse.parse_qs(self.qs, 1))  # type:ignore
+            self.QUERY = self.query(urlparse.parse_qs(self.qs, 1))
             if self.command in ['GET', 'HEAD']:
                 # if method is GET or HEAD, call do_GET or do_HEAD and finish
                 method = "do_" + self.command
