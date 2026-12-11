@@ -1362,9 +1362,9 @@ def find_exe(exename):
         scripts_local_dir = os.path.join(local_python_appdata_dir, 'Scripts')
 
     return (
-        shutil.which(exename, os.X_OK, scriptsdir)            # type:ignore
-        or shutil.which(exename, os.X_OK, scripts_local_dir)  # type:ignore
-        or shutil.which(exename, os.X_OK)                     # type:ignore
+        shutil.which(exename, os.X_OK, scriptsdir)            # ty:ignore[deprecated]
+        or shutil.which(exename, os.X_OK, scripts_local_dir)  # ty:ignore[deprecated]
+        or shutil.which(exename, os.X_OK)                     # ty:ignore[deprecated]
     )  # fmt: skip
 
 

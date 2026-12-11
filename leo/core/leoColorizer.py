@@ -3915,7 +3915,7 @@ if pygments:
 
     # Monkeypatch!
 
-    if pygments:  # type:ignore
+    if pygments is not None:
         RegexLexer.get_tokens_unprocessed = get_tokens_unprocessed
     # @+node:ekr.20190320062624.3: *3* class PygmentsBlockUserData(QTextBlockUserData)
     # Copyright (c) Jupyter Development Team.
