@@ -55,8 +55,8 @@ strict-equality-semantics = true
 [rules]
 #@+<< ty.toml: rules >>
 #@+node:ekr.20260902044553.1: ** << ty.toml: rules >>
-missing-attribute = "ignore"         # 1051 errors.
-missing-union-attribute = "ignore"   # 1137 errors.
+missing-attribute = "ignore"         # 1020 errors.
+missing-union-attribute = "ignore"   # 1094 errors.
 
 # EKR's environment does not specify a path to python, so this suppression is required.
 import-not-found = "ignore"  # Do not delete this.
