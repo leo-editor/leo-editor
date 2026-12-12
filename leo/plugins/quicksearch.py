@@ -282,7 +282,7 @@ class QuickSearchEventFilter(QtCore.QObject):
         self.lineEdit = lineedit
 
     # @+node:ekr.20111015194452.15719: *3* quick_ev.eventFilter
-    def eventFilter(self, obj: Any, event: QEvent) -> bool:
+    def eventFilter(self, obj: Any, event: QEvent | None) -> bool:
         eventType = event.type()
         ev = QtCore.QEvent
 
@@ -318,7 +318,7 @@ class LeoQuickSearchWidget(QtWidgets.QWidget):
     # @+others
     # @+node:ekr.20111015194452.15695: *3* quick_w.ctor
     def __init__(self, c: Cmdr, mode: str = "nav", parent: QWidget | None = None) -> None:
-        super().__init__(parent)  # ty:ignore
+        super().__init__(parent)
         self.ui: Any = qt_quicksearch.Ui_LeoQuickSearchWidget()
         self.ui.setupUi(self)
         self.frozen = False  # True: disable live updates.

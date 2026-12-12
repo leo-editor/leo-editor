@@ -61,13 +61,13 @@ StringIO = io.StringIO
 # @+<< leoGlobals: annotations >>
 # @+node:ekr.20220824084642.1: ** << leoGlobals: annotations >>
 if TYPE_CHECKING:  # pragma: no cover
-    from leo.core import LeoGlobals  # ty:ignore  # Required.
+    from leo.core import LeoGlobals  # ty:ignore[missing-module-member]
     from leo.core.leoApp import LeoApp
     from leo.core.leoCommands import Commands as Cmdr
     from leo.core.leoFrame import LeoFrame
     from leo.core.leoGui import LeoGui, LeoKeyEvent
     from leo.core.leoNodes import Position, VNode
-    from leo.plugins.qt_frame import QMouseEvent, QWidget, QEvent
+    from leo.plugins.qt_frame import QWidget, QEvent
     from leo.plugins.qt_idle_time import IdleTime as QtIdleTime
 
     Args = Any
@@ -450,22 +450,9 @@ cmd_instance_dict: dict[str, list[str]] = {
     'Undoer':                   ['c', 'undoer'],
     'VimCommands':              ['c', 'vimCommands'],
 }  # fmt: skip
+
+
 # @-<< define global decorator dicts >>
-# @+<< define global error regexes >>
-# @+node:ekr.20220412193109.1: ** << define global error regexes >> (leoGlobals.py)
-# Most code need only know about the *existence* of these patterns.
-
-# For all *present* patterns, m.group(1) is the filename and m.group(2) is the line number.
-
-# See link_table above LeoLog.put_html_links.
-
-mypy_pat = re.compile(r'^(.+?):([0-9]+):\s*(error|note)\s*(.*)\s*$')
-python_pat = re.compile(r'^\s*File\s+"(.*?)",\s*line\s*([0-9]+)\s*$')
-ruff_pat = re.compile(r'^(.+?):([0-9]+):[0-9]+:.*$')  # ruff's --output-format=concise.
-ty_pat = re.compile(r'^\s*-->\s*(.+?):([0-9]+):[0-9]+.*$')
-
-
-# @-<< define global error regexes >>
 # @+<< define g.decorators >>
 # @+node:ekr.20150508165324.1: ** << define g.Decorators >>
 # @+others
@@ -2336,7 +2323,7 @@ class Tracer:
 
 def startTracer(limit: int = 0, trace: bool = False, verbose: bool = False) -> g.Tracer:
     t = g.Tracer(limit=limit, trace=trace, verbose=verbose)
-    sys.settrace(t.tracer)
+    sys.settrace(t.tracer)  # ty:ignore[invalid-argument-type]
     return t
 
 
@@ -2400,7 +2387,7 @@ class TracingNullObject:
     """Tracing NullObject."""
 
     def __init__(self, tag: str, ivars: list[str] | None = None, *args, **kwargs) -> None:
-        tracing_tags[id(self)] = tag  # noqa  # conflict between flake8 and black.
+        tracing_tags[id(self)] = tag
 
     def __call__(self, *args, **kwargs) -> TracingNullObject:
         return self
@@ -2508,7 +2495,7 @@ def isTextWidget(w: LeoFrame) -> bool:
     return g.app.gui.isTextWidget(w)
 
 
-def isTextWrapper(w: LeoFrame) -> bool:
+def isTextWrapper(w: Any) -> bool:
     return g.app.gui.isTextWrapper(w)
 
 
@@ -5511,7 +5498,7 @@ def gitInfoForOutline(c: Cmdr) -> tuple[str, str]:
 
 # @+node:ekr.20031218072017.3139: ** g.Hooks & Plugins
 # @+node:ekr.20101028131948.5860: *3* g.act_on_node
-def dummy_act_on_node(c: Cmdr, p: Position, event: QEvent) -> None:
+def dummy_act_on_node(c: Cmdr, p: Position, event: Any) -> None:
     pass
 
 
@@ -6004,7 +5991,7 @@ def checkUnicode(s: str, encoding: str = '') -> str:
         encoding = 'utf-8'
     try:
         s = s.decode(encoding, 'strict')
-    except (UnicodeDecodeError, UnicodeError):  # noqa
+    except (UnicodeDecodeError, UnicodeError):
         # https://wiki.python.org/moin/UnicodeDecodeError
         s = s.decode(encoding, 'replace')
         g.trace(g.callers())
@@ -6139,7 +6126,7 @@ def toEncodedString(s: bytes | str, encoding: str = '', reportErrors: bool = Fal
 
 
 # @+node:ekr.20050208093800.1: *4* g.toUnicode
-def toUnicode(s: bytes | str, encoding: str = '', reportErrors: bool = False) -> str:
+def toUnicode(s: bytes | str | None, encoding: str = '', reportErrors: bool = False) -> str:
     """Convert bytes to unicode if necessary."""
     tag = 'g.toUnicode'
     if isinstance(s, str):
@@ -6806,7 +6793,7 @@ def prettyPrintType(obj: object) -> str:
     t: object = type(obj)
     if t in (types.BuiltinFunctionType, types.FunctionType):
         return 'function'
-    if t == types.ModuleType:  # noqa
+    if t == types.ModuleType:
         return 'module'
     if t in [types.MethodType, types.BuiltinMethodType]:
         return 'method'
@@ -8148,16 +8135,17 @@ def run_unit_tests(tests: str = '', verbose: bool = False) -> None:
 # @+at
 # Clickable links have four forms:
 #
-# 1. Error messages produced by mypy, python:
+# 1. Error messages produced by python, ruff check, and ty:
 #
-#    Some of these tools produce clickable links in the log pane when run
-#    *within* Leo. Some do not.
+#    Python produces clickable links in the log pane when run *within* Leo.
 #
-#    When running these tools *outside of* Leo, copying an error message from
-#    the *console* to Leo's log pane will create clickable links in the log
-#    pane. Control-clicking these links will select the proper node and line
-#    provided the outline contains an `@<file>` node for file mentioned in
-#    the error message.
+#    When running ruff check and ty *outside of* Leo, copying an error
+#    message from the *console* to Leo's log pane creates clickable links in
+#    the log pane. Control-clicking these links selects the proper node and
+#    line provided the outline contains an `@<file>` node for file mentioned
+#    in the error message.
+#
+#    LeoLog.put_html_links defines the valid clickable links.
 #
 # 2. UNLs based on gnx's (global node indices):
 #
@@ -8688,7 +8676,7 @@ def openUrl(p: Position) -> None:  # pragma: no cover
 
 
 # @+node:ekr.20110605121601.18135: *3* g.openUrlOnClick (open-url-under-cursor)
-def openUrlOnClick(event: QMouseEvent, url: str = '') -> None:
+def openUrlOnClick(event: Any, url: str = '') -> None:
     """Open the URL under the cursor.  Return it for unit testing."""
     from leo.core.leoGui import LeoKeyEvent
     from leo.plugins.qt_text import QTextEditWrapper
@@ -8754,7 +8742,7 @@ def openUrlHelper(event: LeoKeyEvent | None = None, url: str = '') -> None:
                 if g.isValidUrl(url):
                     break
         # @-<< look for url >>
-        if not url:  # type:ignore # ty bug.
+        if not url:
             # @+<< look for unl >>
             # @+node:ekr.20220704211851.1: *5* << look for unl >>
             for match in g.unl_regex.finditer(line):

@@ -10,7 +10,7 @@ from typing import Any, TYPE_CHECKING
 from leo.core import leoGlobals as g
 
 if TYPE_CHECKING:  # pragma: no cover
-    from leo.core.leoFrame import LeoQtFrame, NullFrame
+    from leo.core.leoFrame import LeoFrame, NullFrame
     from leo.core.leoGui import LeoKeyEvent
     from leo.plugins.qt_frame import QtMenuWrapper
 
@@ -26,7 +26,7 @@ class LeoMenu:
 
     # @+others
     # @+node:ekr.20120124042346.12938: *3* LeoMenu.Birth
-    def __init__(self, frame: LeoQtFrame | NullFrame) -> None:
+    def __init__(self, frame: LeoFrame) -> None:
         self.c = frame.c
         self.enable_dict: dict[str, Callable] = {}
         self.frame = frame

@@ -185,6 +185,7 @@ class LeoApp:
         self.homeDir = ''  # The user's home directory.
         self.homeLeoDir = ''  # The user's home/.leo directory.
         self.leoEditorDir = ''  # The leo-editor directory.
+        self.leoDir = ''  # The leo-editor/leo directory.
         self.loadDir = ''  # The leo/core directory.
         self.machineDir = ''  # The machine-specific directory.
         # The directory from which the theme file was loaded, if any.
@@ -1263,7 +1264,7 @@ class LeoApp:
                 g.error('can not create', tag, 'in', theDir)
 
     # @+node:ekr.20031218072017.1847: *4* app.setLog, lockLog, unlocklog
-    def setLog(self, log: LeoFrame) -> None:
+    def setLog(self, log: LeoFrame | None) -> None:
         """set the frame to which log messages will go"""
         if not self.logIsLocked:
             self.log = log

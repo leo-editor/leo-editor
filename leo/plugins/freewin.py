@@ -1012,7 +1012,7 @@ class ZEditorWin(QtWidgets.QMainWindow):
         self.deleteLater()
 
     # @+node:tom.20210619000302.1: *3* keyPressEvent
-    def keyPressEvent(self, event: QtGui.QKeyEvent) -> None:
+    def keyPressEvent(self, event: QtGui.QKeyEvent | None) -> None:
         """Take action on keypresses.
 
         A method of this name receives keystrokes for most or all

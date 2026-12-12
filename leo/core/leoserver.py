@@ -74,11 +74,11 @@ if leo_path not in sys.path:
 del core_dir, leo_path
 
 # Leo: suppress ruff warnings about imports not at top of file.
-from leo.core import leoImport  # noqa
-from leo.core.leoCommands import Commands as Cmdr  # noqa
-from leo.core.leoNodes import Position, VNode  # noqa
-from leo.core.leoGui import StringFindTabManager  # noqa
-from leo.core.leoExternalFiles import ExternalFilesController  # noqa
+from leo.core import leoImport
+from leo.core.leoCommands import Commands as Cmdr
+from leo.core.leoNodes import Position, VNode
+from leo.core.leoGui import StringFindTabManager
+from leo.core.leoExternalFiles import ExternalFilesController
 
 # @-<< leoserver imports >>
 # @+<< leoserver annotations >>
@@ -361,8 +361,7 @@ class ServerExternalFilesController(ExternalFilesController):
 
     # @+node:felix.20210626222905.7: *3* sefc.utilities
     # @+node:felix.20210626222905.8: *4* sefc.ask
-    # The base class returns str.
-    def ask(self, c: Cmdr, path: str, p: Position | None = None) -> bool:
+    def ask(self, c: Cmdr, path: str, p: Position | None = None) -> bool:  # ty:ignore[incompatible-method-override]
         """
         Ask user whether to overwrite an @<file> tree.
         Return True if the user agrees by default, or skips and asks

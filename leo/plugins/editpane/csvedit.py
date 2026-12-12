@@ -322,7 +322,7 @@ class ListTable(QtCore.QAbstractTableModel):
 
     # @+node:ekr.20211210174103.8: *3* data
     # This function must exist, but it appears to hide the self._data array!
-    def data(self, index, role):
+    def data(self, index, role) -> None:  # ty:ignore[incompatible-method-override]
         if role in (ItemDataRole.DisplayRole, ItemDataRole.EditRole):  # #2347
             return self._data[index.row()][index.column()]
         return None
@@ -355,7 +355,7 @@ class ListTable(QtCore.QAbstractTableModel):
         return text
 
     # @+node:ekr.20211210174103.10: *3* setData
-    def setData(self, index, value, role):
+    def setData(self, index, value, role) -> bool:  # ty:ignore[incompatible-method-override]
         self._data[index.row()][index.column()] = value
         self.dataChanged.emit(index, index)
         return True
@@ -567,7 +567,7 @@ class LEP_CSVEdit(QtWidgets.QWidget):
         self.ui.table.setFocus(Qt.OtherFocusReason)
 
     # @+node:ekr.20211210174103.19: *3* move
-    def move(self, name):
+    def move(self, name):  # ty:ignore[incompatible-method-override]
         self.insert(name, move=True)
 
     # @+node:ekr.20211210174103.20: *3* prev_tbl
@@ -587,13 +587,13 @@ class LEP_CSVEdit(QtWidgets.QWidget):
         self.update_state()
 
     # @+node:ekr.20211210174103.21: *3* focusInEvent
-    def focusInEvent(self, event: QtGui.QFocusEvent) -> None:
+    def focusInEvent(self, event: QtGui.QFocusEvent | None) -> None:
         QtWidgets.QWidget.focusInEvent(self, event)
         DBG("focusin()")
         self.lep.edit_widget_focus()
 
     # @+node:ekr.20211210174103.22: *3* focusOutEvent
-    def focusOutEvent(self, event: QtGui.QFocusEvent) -> None:
+    def focusOutEvent(self, event: QtGui.QFocusEvent | None) -> None:
         QtWidgets.QWidget.focusOutEvent(self, event)
         DBG("focusout()")
 

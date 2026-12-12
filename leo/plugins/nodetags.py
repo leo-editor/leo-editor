@@ -286,7 +286,7 @@ if QtWidgets:
         # @+others
         # @+node:peckj.20140804114520.15200: *3* tag_w.__init__
         def __init__(self, c: Cmdr, parent: QtWidgets.QWidget | None = None) -> None:
-            super().__init__(parent)  # ty:ignore
+            super().__init__(parent)
             self.c = c
             self.tc = self.c.theTagController
             self.initUI()
@@ -404,7 +404,7 @@ if QtWidgets:
                 label.setText(tag)
                 label.setObjectName('nodetags-label3')
                 layout.addWidget(label)
-                label.mouseReleaseEvent = self.callback_factory(tag)  # type:ignore
+                label.mouseReleaseEvent = self.callback_factory(tag)
 
         # @+node:peckj.20140804194839.6569: *6* tag_w.callback_factory
         def callback_factory(self, tag: str) -> Callable:

@@ -736,7 +736,7 @@ class LeoQtTree(leoFrame.LeoTree):
             return
         c = self.c
         item = self.getCurrentItem()
-        p = self.item2position(item)
+        p = self.item2position(item)  # ty:ignore[invalid-argument-type]
         if not p:
             g.es_print(f"no p for item: {item}")
             return
@@ -935,8 +935,8 @@ class LeoQtTree(leoFrame.LeoTree):
         if e := w.itemWidget(item, 0):  # e is a QLineEdit
             e.setObjectName('headline')
         # Always do these!
-        self.connectEditorWidget(e, item)
-        self.sizeTreeEditor(c, e)
+        self.connectEditorWidget(e, item)  # ty:ignore[invalid-argument-type]
+        self.sizeTreeEditor(c, e)  # ty:ignore[invalid-argument-type]
 
     # @+node:ekr.20110605121601.18421: *4* LeoQtTree.createTreeItem
     def createTreeItem(self, p: Position, parent_item: QTreeWidgetItem | None) -> QTreeWidgetItem:
@@ -1109,7 +1109,7 @@ class LeoQtTree(leoFrame.LeoTree):
         if item := self.position2item(p):
             if e := self.getTreeEditorForItem(item):
                 # Create a wrapper widget for Leo's core.
-                w = self.getWrapper(e, item)
+                w = self.getWrapper(e, item)  # ty:ignore[invalid-argument-type]
                 return w
             # This is not an error
             # But warning: calling this method twice might not work!
@@ -1136,7 +1136,7 @@ class LeoQtTree(leoFrame.LeoTree):
             e = None
             g.es_print(f"no item for {p}")
         if e:
-            self.sizeTreeEditor(c, e)
+            self.sizeTreeEditor(c, e)  # ty:ignore[invalid-argument-type]
             # A nice hack: just set the focus request.
             c.requestedFocusWidget = e
         return e  # For unit tests.
@@ -1181,7 +1181,7 @@ class LeoQtTree(leoFrame.LeoTree):
         e.setSelection(start, n)
         # e.setCursorPosition(ins) # Does not work.
         e.setFocus()
-        wrapper = self.connectEditorWidget(e, item)  # Hook up the widget.
+        wrapper = self.connectEditorWidget(e, item)  # ty:ignore[invalid-argument-type]  # Hook up the widget.
         if vc and c.vim_mode:  # and selectAll
             # For now, *always* enter insert mode.
             if vc.is_text_wrapper(wrapper):
@@ -1191,7 +1191,7 @@ class LeoQtTree(leoFrame.LeoTree):
         return e, wrapper
 
     # @+node:ekr.20110605121601.17911: *4* LeoQtTree.endEditLabel
-    def endEditLabel(self) -> QWidget | None:
+    def endEditLabel(self) -> QWidget | None:  # ty:ignore[incompatible-method-override]  # For unit test.
         """
         Override LeoTree.endEditLabel.
 

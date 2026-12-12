@@ -734,26 +734,24 @@ class LeoLog:
         pass
 
     # @+node:ekr.20220410180439.1: *4* LeoLog.put_html_links & helpers
-    error_patterns = (
-        g.mypy_pat,
-        g.python_pat,
-        g.ruff_pat,
-        g.ty_pat,
-    )
+    # Here are the global patterns:
+    python_pat = re.compile(r'^\s*File\s+"(.*?)",\s*line\s*([0-9]+)\s*$')
+    ruff_pat = re.compile(r'^(.+?):([0-9]+):[0-9]+:.*$')  # ruff's --output-format=concise.
+    ty_pat = re.compile(r'^\s*-->\s*(.+?):([0-9]+):[0-9]+.*$')
 
-    # This table encodes which groups extract the filename and line_number from global regex patterns.
-    # This is the *only* method that should need to know this information!
-
-    link_table: list[tuple[int, int, re.Pattern]] = [
-        # (filename_i, line_number_i, pattern)
-        (1, 2, g.mypy_pat),
-        (1, 2, g.python_pat),
-        (1, 2, g.ruff_pat),
-        (1, 2, g.ty_pat),
-    ]
+    link_table: list[tuple[str, int, int, re.Pattern]] = [
+        # i is the group number of the filename.
+        # j is the group number of the line number
+        # kind,    i, j, pattern,
+        ('python', 1, 2, python_pat),
+        ('ruff',   1, 2, ruff_pat),
+        ('ty',     1, 2, ty_pat),
+    ]  # fmt: skip
 
     def put_html_links(self, s: str, script_p: Position | None = None) -> bool:
         """
+        This method handles all clickable links.
+
         If *any* line in s contains a matches against known error patterns,
         then output *all* lines in s to the log, and return True.
 
@@ -766,36 +764,6 @@ class LeoLog:
             return False  # PR #4812
         assert c
 
-        # @+others  # Define helpers
-        # @+node:ekr.20220420100806.1: *5* function: find_match
-        def find_match(line: str) -> tuple[re.Match, int, int] | tuple[None, None, None]:
-            """Search line for any pattern in link_table."""
-            if not line.strip():
-                return None, None, None
-            for filename_i, line_number_i, pattern in self.link_table:
-                if m := pattern.match(line):
-                    return m, filename_i, line_number_i
-            return None, None, None
-
-        # @+node:ekr.20220412084258.1: *5* function: find_at_file_node
-        def find_at_file_node(filename: str) -> Position | None:
-            """Find a position corresponding to filename s"""
-            target = os.path.normpath(filename)
-            parts = target.split(os.sep)
-            while parts:
-                target = os.sep.join(parts)
-                parts.pop(0)
-                # Search twice, preferring exact matches.
-                for p in at_file_nodes:
-                    if target == os.path.normpath(p.anyAtFileNodeName()):
-                        return p
-                for p in at_file_nodes:
-                    if os.path.normpath(p.anyAtFileNodeName()).endswith(target):
-                        return p
-            return None
-
-        # @-others
-
         # Report any bad chars.
         printables = string.ascii_letters + string.digits + string.punctuation + ' ' + '\n'
         bad = list(set(ch for ch in s if ch not in printables))
@@ -804,10 +772,11 @@ class LeoLog:
             g.trace('Strip unprintables', repr(bad), 'in', repr(s))
             # Strip unprintable chars.
             s = ''.join(ch for ch in s if ch in printables)
-        lines = s.split('\n')
+        lines = g.splitLines(s)
+
         # Return False if no lines match initially. This is an efficiency measure.
         for line in lines:
-            m, _, _ = find_match(line)
+            _kind, m, _filename_i, _line_number_i = self.find_link_match(line)
             if m:
                 break
         else:
@@ -819,14 +788,14 @@ class LeoLog:
         # Output each line using log.put, with or without a nodeLink.
         found_matches = 0
         for i, line in enumerate(lines):
-            m, filename_i, line_number_i = find_match(line)
+            kind, m, filename_i, line_number_i = self.find_link_match(line)
             if m:
                 filename = m.group(filename_i)  # type:ignore
                 line_number = m.group(line_number_i)  # type:ignore
-                if p := find_at_file_node(filename):
+                if p := self.find_at_file_node(at_file_nodes, filename):
                     unl = p.get_UNL()
                     found_matches += 1
-                    # g.trace(f"{p.h} nodeLink: {unl}::-{line_number}")
+                    # g.trace(f"{kind} {p.h} nodeLink: {unl}::-{line_number}")
                     self.put(line, nodeLink=f"{unl}::-{line_number}")  # Use global line.
                 elif script_p:
                     unl = script_p.get_UNL()
@@ -837,6 +806,36 @@ class LeoLog:
             else:  # None of the patterns match.
                 self.put(line)
         return bool(found_matches)
+
+    # @+node:ekr.20261211035459.1: *5* LeoLog.find_link_match
+    def find_link_match(
+        self,
+        line: str,
+    ) -> tuple[str, re.Match, int, int] | tuple[None, None, None, None]:
+        """Search line for any pattern in link_table."""
+        if not line.strip():
+            return None, None, None, None
+        for kind, filename_i, line_number_i, pattern in self.link_table:
+            if m := pattern.match(line):
+                return kind, m, filename_i, line_number_i
+        return None, None, None, None
+
+    # @+node:ekr.20220412084258.1: *5* LeoLog.find_at_file_node
+    def find_at_file_node(self, at_file_nodes: list[Position], filename: str) -> Position | None:
+        """Find a position corresponding to filename s"""
+        target = os.path.normpath(filename)
+        parts = target.split(os.sep)
+        while parts:
+            target = os.sep.join(parts)
+            parts.pop(0)
+            # Search twice, preferring exact matches.
+            for p in at_file_nodes:
+                if target == os.path.normpath(p.anyAtFileNodeName()):
+                    return p
+            for p in at_file_nodes:
+                if os.path.normpath(p.anyAtFileNodeName()).endswith(target):
+                    return p
+        return None
 
     # @+node:ekr.20070302094848.10: *3* LeoLog.renameTab
     def renameTab(self, oldName: str, newName: str) -> None:
@@ -1611,7 +1610,7 @@ class NullTree(LeoTree):
             if w := d.get(key):
                 g.pr('w', w, 'v.h:', key.headString, 's:', repr(w.s))
 
-    # @+node:ekr.20070228163350.1: *3* NullTree.redraw_tree
+    # @+node:ekr.20070228163350.1: *3* NullTree.redraw_tree & redraw_*
     def redraw_tree(self, p: Position | None = None) -> Position | None:
         self.redrawCount += 1
         return p
@@ -1620,7 +1619,9 @@ class NullTree(LeoTree):
     redraw_after_expand = redraw_tree
     redraw_now = redraw_tree
     redraw_after_select = redraw_tree
-    redraw_after_head_changed = redraw_tree
+
+    def redraw_after_head_changed(self) -> None:
+        self.redrawCount += 1
 
     # @+node:ekr.20070228160345: *3* NullTree.setHeadline
     def setHeadline(self, p: Position, s: str) -> None:

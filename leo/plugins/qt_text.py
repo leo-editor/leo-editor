@@ -15,6 +15,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoCommands import Commands as Cmdr
     from leo.core.leoGui import LeoKeyEvent
 
+    QCloseEvent = QtCore.QCloseEvent
     QEvent = QtCore.QEvent
     QFrame = QtWidgets.QFrame
     QKeyEvent = QtGui.QKeyEvent
@@ -544,7 +545,7 @@ class LeoLineTextWidget(QtWidgets.QFrame):
         e.viewport().installEventFilter(self)
 
     # @+node:ekr.20150403094706.10: *3* LeoLineTextWidget.eventFilter
-    def eventFilter(self, obj: QObject, event: QEvent) -> bool:
+    def eventFilter(self, obj: QObject, event: QEvent | None) -> bool:
         """
         Update the line numbers for all events on the text edit and the viewport.
         This is easier than connecting all necessary signals.
@@ -621,7 +622,7 @@ class LeoQTextBrowser(QtWidgets.QTextBrowser):
             self.itemClicked.connect(self.select_callback)
 
         # @+node:ekr.20110605121601.18011: *5* LeoQListWidget.closeEvent
-        def closeEvent(self, event: QEvent) -> None:
+        def closeEvent(self, event: QCloseEvent | None) -> None:
             """Kill completion and close the window."""
             self.leo_c.k.autoCompleter.abort()
 
@@ -645,7 +646,7 @@ class LeoQTextBrowser(QtWidgets.QTextBrowser):
             return self.currentItem().text()
 
         # @+node:ekr.20110605121601.18013: *5* LeoQListWidget.keyPressEvent
-        def keyPressEvent(self, event: QKeyEvent) -> None:
+        def keyPressEvent(self, event: QKeyEvent | None) -> None:
             """
             Handle a key event from QListWidget, used only in completer popups.
             """
@@ -1012,7 +1013,7 @@ class LeoQTextBrowser(QtWidgets.QTextBrowser):
 
     leo_vim_mode: bool | None = None
 
-    def paintEvent(self, event: QPaintEvent) -> None:
+    def paintEvent(self, event: QPaintEvent | None) -> None:
         """
         LeoQTextBrowser.paintEvent.
 
@@ -1096,7 +1097,7 @@ class NumberBar(QtWidgets.QFrame):
         self.y_adjust = c.config.getInt('gutter-y-adjust') or 10
 
     # @+node:ekr.20181005085507.1: *3* NumberBar.mousePressEvent
-    def mousePressEvent(self, event: QMouseEvent) -> None:
+    def mousePressEvent(self, event: QMouseEvent | None) -> None:
         c = self.c
 
         def find_line(y: int) -> int:
@@ -1136,7 +1137,7 @@ class NumberBar(QtWidgets.QFrame):
         QtWidgets.QWidget.update(self, *args)
 
     # @+node:ekr.20150403094706.6: *3* NumberBar.paintEvent
-    def paintEvent(self, event: QPaintEvent) -> None:
+    def paintEvent(self, event: QPaintEvent | None) -> None:
         """
         Enhance QFrame.paintEvent.
         Paint all visible text blocks in the editor's document.
@@ -1747,7 +1748,7 @@ class QTextEditWrapper(QTextMixin):
         return self.widget.textCursor().hasSelection()
 
     # @+node:ekr.20110605121601.18089: *4* QTextEditWrapper.insert (avoid call to setAllText)
-    def insert(self, i: int, s: str) -> None:
+    def insert(self, i: int, s: str) -> int:
         """QTextEditWrapper."""
         w = self.widget
         # i is a Python code-point index; convert it to a Qt offset.
@@ -1760,6 +1761,7 @@ class QTextEditWrapper(QTextMixin):
             w.setTextCursor(cursor)  # Bug fix: 2010/01/27
         finally:
             self.changingText = False
+        return i
 
     # @+node:ekr.20110605121601.18077: *4* QTextEditWrapper.leoMoveCursorHelper & helper
     def leoMoveCursorHelper(self, kind: str, extend: bool = False, linesPerPage: int = 15) -> None:
@@ -1794,7 +1796,7 @@ class QTextEditWrapper(QTextMixin):
                 w.setTextCursor(cursor)
 
         if kind in ('page-down', 'page-up'):
-            self.pageUpDown(op, mode)
+            self.pageUpDown(op, mode)  # ty:ignore[invalid-argument-type]
         elif kind == 'exchange':  # exchange-point-and-mark
             anchor = cursor.anchor()
             pos = cursor.position()

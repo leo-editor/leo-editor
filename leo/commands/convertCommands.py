@@ -429,7 +429,7 @@ class To_Python:  # pragma: no cover
         elif self.match(lines, i, "/*"):
             j = self.skip_c_block_comment(lines, i)
         else:
-            assert False  # noqa
+            assert False
         return j
 
     # @+node:ekr.20150514063305.158: *5* skip_to_matching_bracket
@@ -442,7 +442,7 @@ class To_Python:  # pragma: no cover
         elif ch == '[':
             delim = ']'
         else:
-            assert False  # noqa
+            assert False
         i += 1
         while i < len(lines):
             ch = lines[i]
@@ -948,7 +948,7 @@ class ConvertCommandsClass:
             elif self.match_word(lines, i, "for"):
                 i += 3
             else:
-                assert False  # noqa
+                assert False
             # Make sure one space follows the keyword.
             k = i
             i = self.skip_ws(lines, i)
@@ -997,7 +997,7 @@ class ConvertCommandsClass:
                     j = i + 1
                     prevSemi = j
                 elif self.match(lines, i, "{"):
-                    j = self.handlePossibleFunctionHeader(lines, i, prevSemi, firstOpen)  # type:ignore
+                    j = self.handlePossibleFunctionHeader(lines, i, prevSemi, firstOpen)
                     if j is None:  # PR #4812
                         j = i + 1
                     else:
@@ -1011,13 +1011,13 @@ class ConvertCommandsClass:
                 assert j > progress
                 i = j
 
-        # @+node:ekr.20150514063305.168: *7* handlePossibleFunctionHeader
+        # @+node:ekr.20150514063305.168: *7* handlePossibleFunctionHeader (C_To_Python)
         def handlePossibleFunctionHeader(
             self,
             lines: list[str],
             i: int,
             prevSemi: int,
-            firstOpen: int,
+            firstOpen: int | None,
         ) -> int:
             """
             Converts function header lines from c++ format to python format.
@@ -3261,7 +3261,7 @@ class ConvertCommandsClass:
                 elif self.match_word(lines, i, "for"):
                     i += 3
                 else:
-                    assert False, 'not a keyword'  # noqa
+                    assert False, 'not a keyword'
                 # Make sure one space follows the keyword.
                 k = i
                 i = self.skip_ws(lines, i)
@@ -3337,7 +3337,7 @@ class ConvertCommandsClass:
                         j = i + 1
                         prevSemi = j
                     elif self.match(lines, i, "{"):
-                        j = self.handlePossibleFunctionHeader(lines, i, prevSemi, firstOpen)  # type:ignore
+                        j = self.handlePossibleFunctionHeader(lines, i, prevSemi, firstOpen)
                         if j is None:  # PR #4812
                             j = i + 1
                         else:
@@ -3351,13 +3351,13 @@ class ConvertCommandsClass:
                     assert j > progress
                     i = j
 
-            # @+node:ekr.20150514063305.185: *7* handlePossibleFunctionHeader
+            # @+node:ekr.20150514063305.185: *7* handlePossibleFunctionHeader (TS_To_Python)
             def handlePossibleFunctionHeader(
                 self,
                 lines: list[str],
                 i: int,
                 prevSemi: int,
-                firstOpen: int,
+                firstOpen: int | None,
             ) -> int:
                 """
                 converts function header lines from typescript format to python format.

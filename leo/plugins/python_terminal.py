@@ -249,7 +249,7 @@ class PyInterp(QtWidgets.QTextEdit):
         return False
 
     # @+node:peckj.20150428142729.19: *3* PyInterp.keyPressEvent & helper
-    def keyPressEvent(self, event: QtGui.QKeyEvent) -> None:
+    def keyPressEvent(self, event: QtGui.QKeyEvent | None) -> None:
         completer: Any
         try:
             # #1212: Disable this by default.
@@ -424,7 +424,7 @@ class PyInterp(QtWidgets.QTextEdit):
         self.ensureCursorVisible()
 
     # @+node:peckj.20150428142729.21: *3* PyInterp.focusOutEvent
-    def focusOutEvent(self, event: QtGui.QFocusEvent) -> None:
+    def focusOutEvent(self, event: QtGui.QFocusEvent | None) -> None:
         # set stdout+stderr properly
         QtWidgets.QTextEdit.focusOutEvent(self, event)
         sys.stdout = g.user_dict['old_stdout']

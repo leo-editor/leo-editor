@@ -515,8 +515,8 @@ class LayoutCacheWidget(QWidget):
         }
     """
 
-    def __init__(self, c: Cmdr, parent: QWidget | None) -> None:
-        super().__init__(parent)  # ty:ignore
+    def __init__(self, c: Cmdr, parent: QWidget) -> None:
+        super().__init__(parent)
         self.c = c
         self.setObjectName('leo-layout-cache')
         self.layout_dict: dict | None = None
@@ -557,7 +557,7 @@ class LayoutCacheWidget(QWidget):
         """Contract the VR3 pane if VR3 is running"""
         c = self.c
         if is_module_loaded(VR3_MODULE_NAME):
-            from leo.plugins.viewrendered3 import controllers  # type:ignore
+            from leo.plugins.viewrendered3 import controllers
 
             vr3 = controllers.get(c.hash())
             if vr3:
@@ -596,7 +596,7 @@ class LayoutCacheWidget(QWidget):
         """Expand the VR3 pane if VR3 is running"""
         c = self.c
         if is_module_loaded(VR3_MODULE_NAME):
-            from leo.plugins.viewrendered3 import controllers  # type:ignore
+            from leo.plugins.viewrendered3 import controllers
 
             if vr3 := controllers.get(c.hash()):
                 self.expand_pane(vr3)

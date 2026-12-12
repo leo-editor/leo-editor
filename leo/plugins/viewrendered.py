@@ -591,7 +591,7 @@ class ViewRenderedController(QtWidgets.QWidget):
         """Ctor for ViewRenderedController class."""
         self.c = c
         # Create the widget.
-        super().__init__(parent)  # ty:ignore
+        super().__init__(parent)  # ty:ignore[invalid-argument-type]
         self.create_pane(parent)
         # Ivars set by reloadSettings.
         self.auto_create: bool = False
@@ -695,7 +695,7 @@ class ViewRenderedController(QtWidgets.QWidget):
         self.layout().setContentsMargins(0, 0, 0, 0)
 
     # @+node:tbrown.20110621120042.22676: *3* vr.closeEvent
-    def closeEvent(self, event: QCloseEvent) -> None:
+    def closeEvent(self, event: QCloseEvent | None) -> None:
         """Deactivate callbacks when an Outline closes."""
         self.active = False
         g.unregisterHandler('select2', self.update_vr)

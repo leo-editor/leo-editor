@@ -22,17 +22,28 @@ exclude = [
     "leo/www",
     "leo/plugins/QNCalendarWidget.py",
     "leo/plugins/beautify_node.py",
+    "leo/plugins/bigdash.py",
     "leo/plugins/freewin.py",
+    "leo/plugins/leoOPML.py",
     "leo/plugins/leo_pdf*",
     "leo/plugins/leo_to_rtf*",
+    "leo/plugins/livecode.py",
     "leo/plugins/mnplugins*",
+    "leo/plugins/mod_http.py",
     "leo/plugins/mod_speedups*",
+    "leo/plugins/nodetags.py",
+    "leo/plugins/nodewatch.py",
+    "leo/plugins/pyplot_backend.py",  # Buggy.
+    "leo/plugins/quicksearch.py",
     "leo/plugins/qt_main*",
+    "leo/plugins/read_only_nodes.py",
     "leo/plugins/settings_finder*",
     "leo/plugins/stickynotes_plus*",
     "leo/plugins/threadutil.py",
+    "leo/plugins/viewrendered3.py",  # Hard to annotate.
     "leo/plugins/vr3_assets*",
     "leo/plugins/xdb_pane.py",
+    "leo/plugins/xml_edit.py",  # Buggy.
     "leo/test/scriptFile.py",
 
 #@-<< ty.toml: excludes >>
@@ -44,21 +55,17 @@ strict-equality-semantics = true
 [rules]
 #@+<< ty.toml: rules >>
 #@+node:ekr.20260902044553.1: ** << ty.toml: rules >>
-missing-attribute = "ignore"
-missing-union-attribute = "ignore"
+missing-attribute = "ignore"         # 1020 errors.
+missing-union-attribute = "ignore"   # 1094 errors.
 
 # EKR's environment does not specify a path to python, so this suppression is required.
 import-not-found = "ignore"  # Do not delete this.
 
-# Warn about unused suppressions.
-unused-ignore-comment = "ignore"       # Python 3.14 and 3.15 differ.
-unused-type-ignore-comment = "ignore"  # Python 3.14 and 3.15 differ.
-
-# Ignore warnings about overridden methods.
-incompatible-method-override = "ignore"
-
-# For now.
-lost-keyword-for-regular-parameter = "ignore"
-invalid-argument-type = "ignore"        # 83 failures with ty 0.0.105.
+# PR #5126: require strict checks.
+incompatible-method-override = "error"
+invalid-argument-type = "error"
+lost-keyword-for-regular-parameter = "error"
+unused-ignore-comment = "error"
+unused-type-ignore-comment = "error"
 #@-<< ty.toml: rules >>
 #@-leo

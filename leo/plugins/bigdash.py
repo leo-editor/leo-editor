@@ -344,7 +344,7 @@ class GlobalSearch:
             return
         s = ss[2:]
         for ndxc, c2 in enumerate(g.app.commanders()):
-            hits: Any = c2.find_b(s)  # type:ignore
+            hits: Any = c2.find_b(s)
             for ndxh, h in enumerate(hits):
                 b = h[0].b
                 mlines = self.matchlines(b, h[1])  # [1] Contains matchiter

@@ -166,8 +166,8 @@ class Xdb(pdb.Pdb, threading.Thread):
         # Init the base classes.
         threading.Thread.__init__(self)
         super().__init__(
-            stdin=stdin_q,  # ty:ignore
-            stdout=stdout_q,  # ty:ignore
+            stdin=stdin_q,  # ty:ignore[invalid-argument-type]
+            stdout=stdout_q,  # ty:ignore[invalid-argument-type]
             readrc=False,  # Don't read a .rc file.
         )
         sys.stdout = stdout_q
@@ -178,18 +178,6 @@ class Xdb(pdb.Pdb, threading.Thread):
         self.saved_traceback = None
 
     # @+node:ekr.20181002053718.1: *3* Overrides
-    # @+node:ekr.20190108040329.1: *4* xdb.checkline (overrides Pdb)
-    def checkline(self, path: str, n: int, module_globals=None) -> bool:
-        try:
-            if g.python_version_tuple >= (3, 14, 0):  # Python 3.14+
-                return pdb.Pdb.checkline(self, path, n, module_globals=module_globals)
-            return pdb.Pdb.checkline(self, path, n)  # ty:ignore
-        except AttributeError:
-            return False
-        except Exception:
-            g.es_exception()
-            return False
-
     # @+node:ekr.20181002061627.1: *4* xdb.cmdloop (overrides Cmd)
     def cmdloop(self, intro=None):
         """Override Cmd.cmdloop."""
@@ -312,7 +300,7 @@ class Xdb(pdb.Pdb, threading.Thread):
         return self.breaks
 
     # @+node:ekr.20181002094126.1: *3* xdb.run
-    def run(self):
+    def run(self) -> None:  # ty:ignore[incompatible-method-override]
         """The thread's run method: called via start."""
         from leo.core.leoQt import QtCore
 
