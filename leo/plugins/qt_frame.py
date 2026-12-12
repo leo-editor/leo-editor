@@ -116,6 +116,7 @@ class DynamicWindow(QtWidgets.QMainWindow):
         self.leo_statusBar: QtWidgets.QStatusBar | None = None
         self.layout_name: str | None = None
         self.old_layout_name: str | None = None
+        self.treeWidget: LeoQTreeWidget
         self.verticalLayout: QBoxLayout | None = None
         self.vr_parent_frame: QWidget | None = None
         c._style_deltas = defaultdict(lambda: 0)  # for adjusting styles dynamically
@@ -715,8 +716,8 @@ class DynamicWindow(QtWidgets.QMainWindow):
             cast(Any, w).leo_wrapper = QTextEditWrapper(widget=w, name=name, c=c)
         return w
 
-    # @+node:ekr.20110605121601.18164: *4* dw.createTreeWidget
-    def createTreeWidget(self, parent: QWidget, name: str) -> QWidget:
+    # @+node:ekr.20110605121601.18164: *4* dw.createTreeWidget (changed)
+    def createTreeWidget(self, parent: QWidget, name: str) -> LeoQTreeWidget:
         c = self.leo_c
         w = LeoQTreeWidget(c, parent)
         self.set_widget_size_policy(w)

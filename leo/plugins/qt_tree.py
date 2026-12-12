@@ -64,7 +64,7 @@ class LeoQtTree(leoFrame.LeoTree):
         self.reloadSettings()
         # Components...
         self.canvas = self  # Required! An official ivar used by Leo's core.
-        self.treeWidget: LeoQTreeWidget = frame.top.treeWidget  # ty:ignore
+        self.treeWidget: LeoQTreeWidget = frame.top.treeWidget
         w = self.treeWidget
         # Declutter data...
         # list of pairs of patterns for decluttering
@@ -736,9 +736,10 @@ class LeoQtTree(leoFrame.LeoTree):
             return
         c = self.c
         item = self.getCurrentItem()
+        ### g.print_unique_message(f"{g.my_name()}: item: {item.__class__.__name__}")
         p = self.item2position(item)  # ty:ignore[invalid-argument-type]
         if not p:
-            g.es_print(f"no p for item: {item}")
+            g.es_print(f"no p for item: {item=}")
             return
         # Do **not** set lockouts here.
         # Only methods that actually generate events should set lockouts.
@@ -928,11 +929,14 @@ class LeoQtTree(leoFrame.LeoTree):
     def createTreeEditorForItem(self, item: QTreeWidgetItem) -> None:
         c = self.c
         w = self.treeWidget
+        g.print_unique_message(f"{g.my_name()}: item: {item.__class__.__name__}")
         w.setCurrentItem(item)  # Must do this first.
         if self.use_declutter:
             item.setText(0, item._real_text)
         w.editItem(item)
-        if e := w.itemWidget(item, 0):  # e is a QLineEdit
+        e = w.itemWidget(item, 0)  # e is a QLineEdit
+        ### g.print_unique_message(f"{g.my_name()}: e: {e.__class__.__name_}")
+        if e:
             e.setObjectName('headline')
         # Always do these!
         self.connectEditorWidget(e, item)  # ty:ignore[invalid-argument-type]
@@ -1106,14 +1110,17 @@ class LeoQtTree(leoFrame.LeoTree):
     # @+node:ekr.20110605121601.17908: *4* LeoQtTree.headline_wrapper
     def headline_wrapper(self, p: Position) -> QHeadlineWrapper | None:
         """Returns the edit widget (A QLineEdit) for position p."""
-        if item := self.position2item(p):
-            if e := self.getTreeEditorForItem(item):
-                # Create a wrapper widget for Leo's core.
-                w = self.getWrapper(e, item)  # ty:ignore[invalid-argument-type]
-                return w
-            # This is not an error
-            # But warning: calling this method twice might not work!
+        item = self.position2item(p)
+        ### g.print_unique_message(f"{g.my_name()}: item: {item.__class__.__name__}")
+        if not item:
             return None
+        e = self.getTreeEditorForItem(item)
+        ### g.print_unique_message(f"{g.my_name()}: e: {e.__class__.__name__}")
+        if e:
+            # Create a wrapper widget for Leo's core.
+            w = self.getWrapper(e, item)  # ty:ignore[invalid-argument-type]
+            return w
+        # This is not an error, but calling this method twice might not work!
         return None
 
     edit_widget = headline_wrapper  # Compatibility.
@@ -1128,13 +1135,16 @@ class LeoQtTree(leoFrame.LeoTree):
         c = self.c
         # Do any scheduled redraw.
         c.outerUpdate()
-        if item := self.position2item(p):
+        item = self.position2item(p)
+        ### g.print_unique_message(f"{g.my_name()}: item: {item.__class__.__name__}")
+        if item:
             if self.use_declutter:
                 item.setText(0, item._real_text)
             e, _wrapper = self.editLabelHelper(item, selectAll, selection)
         else:
             e = None
             g.es_print(f"no item for {p}")
+        ### g.print_unique_message(f"{g.my_name()}: e: {e.__class__.__name__}")
         if e:
             self.sizeTreeEditor(c, e)  # ty:ignore[invalid-argument-type]
             # A nice hack: just set the focus request.
@@ -1152,11 +1162,13 @@ class LeoQtTree(leoFrame.LeoTree):
         c = self.c
         vc = c.vimCommands
         w = self.treeWidget
+        g.print_unique_message(f"{g.my_name()}: item: {item.__class__.__name__}")
         # Must do this first.
         # This generates a call to onTreeSelect.
         w.setCurrentItem(item)
         w.editItem(item)  # Generates focus-in event that tree doesn't report.
         e = w.itemWidget(item, 0)  # A QLineEdit.
+        ### g.print_unique_message(f"{g.my_name()}: e: {e.__class__.__name__}")
         s = e.text()
         if s == 'newHeadline':
             selectAll = True
@@ -1199,9 +1211,11 @@ class LeoQtTree(leoFrame.LeoTree):
         This will trigger the editingFinished_callback defined in createEditorForItem.
         """
         item = self.getCurrentItem()
+        ### g.print_unique_message(f"{g.my_name()}: item: {item.__class__.__name__}")
         if not item:
             return None
         e = self.getTreeEditorForItem(item)
+        ### g.print_unique_message(f"{g.my_name()}: e: {e.__class__.__name__}")
         if e is None:  # PR #5082
             return None
         # Trigger the end-editing event.
