@@ -33,7 +33,6 @@ from leo.plugins.qt_layout import LayoutCacheWidget
 # @+<< qt_frame annotations >>
 # @+node:ekr.20220415080427.1: ** << qt_frame annotations >>
 if TYPE_CHECKING:  # pragma: no cover
-    from typing import TypeAlias
     from leo.core.leoCommands import Commands as Cmdr
     from leo.core.leoFrame import LeoFrame
     from leo.core.leoGui import LeoGui, LeoKeyEvent
@@ -45,14 +44,14 @@ if TYPE_CHECKING:  # pragma: no cover
     QBoxLayout = QtWidgets.QBoxLayout
     QComboBox = QtWidgets.QComboBox
     QCursor = QtGui.QCursor
-    QEvent: TypeAlias = QtCore.QEvent
-    QFocusEvent: TypeAlias = QtGui.QFocusEvent
+    QEvent = QtCore.QEvent
+    QFocusEvent = QtGui.QFocusEvent
     QFrame = QtWidgets.QFrame
     QGridLayout = QtWidgets.QGridLayout
     QLayout = QtWidgets.QWidget
     QMenu = QtWidgets.QMenu
     QMenuBar = QtWidgets.QMenuBar
-    QMouseEvent: TypeAlias = QtGui.QMouseEvent
+    QMouseEvent = QtGui.QMouseEvent
     QObject = QtCore.QObject
     QPoint = QtCore.QPoint
     QPushButton = QtWidgets.QPushButton
