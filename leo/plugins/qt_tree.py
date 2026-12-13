@@ -8,6 +8,7 @@ from __future__ import annotations
 from collections.abc import Callable
 import re
 import time
+from types import NoneType
 from typing import Any, cast, TYPE_CHECKING
 from PyQt6 import QtCore, QtGui, QtWidgets
 from PyQt6.QtCore import Qt
@@ -16,11 +17,11 @@ from leo.core import leoFrame
 from leo.core import leoPlugins  # Uses leoPlugins.TryNext.
 from leo.plugins import qt_text
 
+
 # @-<< qt_tree imports >>
 # @+<< qt_tree annotations >>
 # @+node:ekr.20220417193741.1: ** << qt_tree annotations >>
 if TYPE_CHECKING:  # pragma: no cover
-    from typing import TypeAlias  # Requires Python 3.12+
     from leo.core.leoCommands import Commands as Cmdr
     from leo.core.leoGui import LeoKeyEvent
     from leo.core.leoNodes import Position, VNode
@@ -30,7 +31,7 @@ if TYPE_CHECKING:  # pragma: no cover
     QLineEdit = QtWidgets.QLineEdit
     QIcon = QtGui.QIcon
     QPoint = QtCore.QPoint
-    QTreeWidgetItem: TypeAlias = QtWidgets.QTreeWidgetItem
+    QTreeWidgetItem = QtWidgets.QTreeWidgetItem
     QWidget = QtWidgets.QWidget
 
 
@@ -735,15 +736,14 @@ class LeoQtTree(leoFrame.LeoTree):
         if self.busy:  # Required
             return
         c = self.c
-        item = self.getCurrentItem()
-        ### g.print_unique_message(f"{g.my_name()}: item: {item.__class__.__name__}")
-        p = self.item2position(item)  # ty:ignore[invalid-argument-type]
-        if not p:
-            g.es_print(f"no p for item: {item=}")
-            return
-        # Do **not** set lockouts here.
-        # Only methods that actually generate events should set lockouts.
-        self.select(p)  # This is a call to LeoTree.select(!!)
+        # Do *not* set lockouts here.
+        if item := self.getCurrentItem():
+            if p := self.item2position(item):
+                self.select(p)  # Call LeoTree.select.
+            else:
+                g.es_print(f"no p for item: {item}")
+        else:
+            g.es_print('no current item')
         c.outerUpdate()
 
     # @+node:ekr.20110605121601.17944: *3* LeoQtTree: Focus
@@ -878,9 +878,13 @@ class LeoQtTree(leoFrame.LeoTree):
         return [z for z in items if z]  # PR #4812
 
     # @+node:ekr.20110605121601.18418: *4* LeoQtTree.connectEditorWidget & callback
-    def connectEditorWidget(self, w: QLineEdit, item: QTreeWidgetItem) -> QHeadlineWrapper | None:
+    def connectEditorWidget(
+        self,
+        e: QLineEdit | None,
+        item: QTreeWidgetItem,
+    ) -> QHeadlineWrapper | None:
         """
-        Connect QLineEdit w to QTreeItem item.
+        Connect QLineEdit e to QTreeItem item.
 
         Also callback for when the editor ends.
 
@@ -890,11 +894,14 @@ class LeoQtTree(leoFrame.LeoTree):
         p = c.p
         u = c.undoer
 
+        assert isinstance(e, (QtWidgets.QLineEdit, NoneType)), repr(e)
+        assert isinstance(item, QtWidgets.QTreeWidgetItem), repr(item)
+
         # @+others  # define the callback.
         # @+node:ekr.20201109043641.1: *5* function: editingFinished_callback
         def editingFinished_callback() -> None:
             """Called when Qt emits the editingFinished signal."""
-            s = w.text()
+            s = e.text()
             # #3633: Replace newlines with a blank.
             if '\n' in s:
                 s = re.sub(r'\s*\n\s*', ' ', s).replace('  ', ' ').rstrip()
@@ -911,11 +918,12 @@ class LeoQtTree(leoFrame.LeoTree):
             c.outerUpdate()
 
         # @-others
-        if w:
+
+        if e:
             # Hook up the widget.
-            wrapper = self.getWrapper(w, item)
-            w.editingFinished.connect(editingFinished_callback)
-            return wrapper  # 2011/02/12
+            wrapper = self.getWrapper(e, item)
+            e.editingFinished.connect(editingFinished_callback)
+            return wrapper
         return None
 
     # @+node:ekr.20110605121601.18419: *4* LeoQtTree.contractItem & expandItem
@@ -929,18 +937,18 @@ class LeoQtTree(leoFrame.LeoTree):
     def createTreeEditorForItem(self, item: QTreeWidgetItem) -> None:
         c = self.c
         w = self.treeWidget
-        g.print_unique_message(f"{g.my_name()}: item: {item.__class__.__name__}")
+        assert isinstance(item, QtWidgets.QTreeWidgetItem), repr(item)
         w.setCurrentItem(item)  # Must do this first.
         if self.use_declutter:
             item.setText(0, item._real_text)
         w.editItem(item)
-        e = w.itemWidget(item, 0)  # e is a QLineEdit
-        ### g.print_unique_message(f"{g.my_name()}: e: {e.__class__.__name_}")
+        e = w.itemWidget(item, 0)
+        assert isinstance(e, (QtWidgets.QLineEdit, NoneType)), repr(e)  # For ty.
         if e:
             e.setObjectName('headline')
         # Always do these!
-        self.connectEditorWidget(e, item)  # ty:ignore[invalid-argument-type]
-        self.sizeTreeEditor(c, e)  # ty:ignore[invalid-argument-type]
+        self.connectEditorWidget(e, item)
+        self.sizeTreeEditor(c, e)
 
     # @+node:ekr.20110605121601.18421: *4* LeoQtTree.createTreeItem
     def createTreeItem(self, p: Position, parent_item: QTreeWidgetItem | None) -> QTreeWidgetItem:
@@ -959,8 +967,9 @@ class LeoQtTree(leoFrame.LeoTree):
 
     # @+node:ekr.20110605121601.18423: *4* LeoQtTree.getCurrentItem
     def getCurrentItem(self) -> QTreeWidgetItem | None:
-        w = self.treeWidget
-        return w.currentItem()
+        item = self.treeWidget.currentItem()
+        assert isinstance(item, (QtWidgets.QTreeWidgetItem, NoneType)), repr(item)
+        return item
 
     # @+node:ekr.20110605121601.18424: *4* LeoQtTree.getItemText
     def getItemText(self, item: QTreeWidgetItem) -> str:
@@ -977,13 +986,14 @@ class LeoQtTree(leoFrame.LeoTree):
         return w.selectedItems()
 
     # @+node:ekr.20110605121601.18427: *4* LeoQtTree.getTreeEditorForItem
-    def getTreeEditorForItem(self, item: QTreeWidgetItem) -> QWidget | None:
+    def getTreeEditorForItem(self, item: QTreeWidgetItem) -> QLineEdit | None:
         """
         Return the edit widget if it exists.
         Do *not* create one if it does not exist.
         """
         w = self.treeWidget
         e = w.itemWidget(item, 0)
+        assert isinstance(e, (QtWidgets.QLineEdit, NoneType)), repr(e)  # For ty.
         return e
 
     # @+node:ekr.20110605121601.18428: *4* LeoQtTree.getWrapper
@@ -1035,15 +1045,15 @@ class LeoQtTree(leoFrame.LeoTree):
                 cast(Any, item)._real_text = s
 
     # @+node:tbrown.20160406221505.1: *4* LeoQtTree.sizeTreeEditor
-    @staticmethod
-    def sizeTreeEditor(c: Cmdr, editor: QLineEdit) -> None:
+    def sizeTreeEditor(self, c: Cmdr, e: QLineEdit | None) -> None:
         """Size a QLineEdit in a tree headline so scrolling occurs"""
+        assert isinstance(e, QtWidgets.QLineEdit), repr(e)
         # space available in tree widget
         space = c.frame.tree.treeWidget.size().width()
-        # left hand edge of editor within tree widget
-        used = editor.geometry().x() + 4  # + 4 for edit cursor
+        # left hand edge of the editor within tree widget
+        used = e.geometry().x() + 4  # + 4 for edit cursor
         # limit width to available space
-        editor.resize(space - used, editor.size().height())
+        e.resize(space - used, e.size().height())
 
     # @+node:ekr.20110605121601.18433: *3* LeoQtTree: Scroll bars
     # @+node:ekr.20110605121601.18434: *4* LeoQtTree.getSCroll
@@ -1111,14 +1121,12 @@ class LeoQtTree(leoFrame.LeoTree):
     def headline_wrapper(self, p: Position) -> QHeadlineWrapper | None:
         """Returns the edit widget (A QLineEdit) for position p."""
         item = self.position2item(p)
-        ### g.print_unique_message(f"{g.my_name()}: item: {item.__class__.__name__}")
         if not item:
             return None
         e = self.getTreeEditorForItem(item)
-        ### g.print_unique_message(f"{g.my_name()}: e: {e.__class__.__name__}")
         if e:
             # Create a wrapper widget for Leo's core.
-            w = self.getWrapper(e, item)  # ty:ignore[invalid-argument-type]
+            w = self.getWrapper(e, item)
             return w
         # This is not an error, but calling this method twice might not work!
         return None
@@ -1127,7 +1135,10 @@ class LeoQtTree(leoFrame.LeoTree):
 
     # @+node:ekr.20110605121601.17909: *4* LeoQtTree.editLabel and helper
     def editLabel(
-        self, p: Position, selectAll: bool = False, selection: tuple | None = None
+        self,
+        p: Position,
+        selectAll: bool = False,
+        selection: tuple | None = None,
     ) -> QWidget | None:
         """Start editing p's headline."""
         if self.busy:
@@ -1136,7 +1147,6 @@ class LeoQtTree(leoFrame.LeoTree):
         # Do any scheduled redraw.
         c.outerUpdate()
         item = self.position2item(p)
-        ### g.print_unique_message(f"{g.my_name()}: item: {item.__class__.__name__}")
         if item:
             if self.use_declutter:
                 item.setText(0, item._real_text)
@@ -1144,9 +1154,8 @@ class LeoQtTree(leoFrame.LeoTree):
         else:
             e = None
             g.es_print(f"no item for {p}")
-        ### g.print_unique_message(f"{g.my_name()}: e: {e.__class__.__name__}")
         if e:
-            self.sizeTreeEditor(c, e)  # ty:ignore[invalid-argument-type]
+            self.sizeTreeEditor(c, e)
             # A nice hack: just set the focus request.
             c.requestedFocusWidget = e
         return e  # For unit tests.
@@ -1157,18 +1166,18 @@ class LeoQtTree(leoFrame.LeoTree):
         item: QTreeWidgetItem,
         selectAll: bool = False,
         selection: tuple | None = None,
-    ) -> tuple[QWidget | None, QHeadlineWrapper | None]:
+    ) -> tuple[QtWidgets.QLineEdit, QHeadlineWrapper | None]:
         """Helper for qtree.editLabel."""
         c = self.c
         vc = c.vimCommands
         w = self.treeWidget
-        g.print_unique_message(f"{g.my_name()}: item: {item.__class__.__name__}")
         # Must do this first.
         # This generates a call to onTreeSelect.
+        assert isinstance(item, QtWidgets.QTreeWidgetItem), repr(item)
         w.setCurrentItem(item)
         w.editItem(item)  # Generates focus-in event that tree doesn't report.
-        e = w.itemWidget(item, 0)  # A QLineEdit.
-        ### g.print_unique_message(f"{g.my_name()}: e: {e.__class__.__name__}")
+        e = w.itemWidget(item, 0)
+        assert isinstance(e, QtWidgets.QLineEdit), repr(e)  # For ty.
         s = e.text()
         if s == 'newHeadline':
             selectAll = True
@@ -1193,7 +1202,7 @@ class LeoQtTree(leoFrame.LeoTree):
         e.setSelection(start, n)
         # e.setCursorPosition(ins) # Does not work.
         e.setFocus()
-        wrapper = self.connectEditorWidget(e, item)  # ty:ignore[invalid-argument-type]  # Hook up the widget.
+        wrapper = self.connectEditorWidget(e, item)
         if vc and c.vim_mode:  # and selectAll
             # For now, *always* enter insert mode.
             if vc.is_text_wrapper(wrapper):
@@ -1203,7 +1212,7 @@ class LeoQtTree(leoFrame.LeoTree):
         return e, wrapper
 
     # @+node:ekr.20110605121601.17911: *4* LeoQtTree.endEditLabel
-    def endEditLabel(self) -> QWidget | None:  # ty:ignore[incompatible-method-override]  # For unit test.
+    def endEditLabel(self) -> QtWidgets.QLineEdit | None:
         """
         Override LeoTree.endEditLabel.
 
@@ -1211,18 +1220,18 @@ class LeoQtTree(leoFrame.LeoTree):
         This will trigger the editingFinished_callback defined in createEditorForItem.
         """
         item = self.getCurrentItem()
-        ### g.print_unique_message(f"{g.my_name()}: item: {item.__class__.__name__}")
         if not item:
             return None
+        assert isinstance(item, QtWidgets.QTreeWidgetItem), repr(item)
         e = self.getTreeEditorForItem(item)
-        ### g.print_unique_message(f"{g.my_name()}: e: {e.__class__.__name__}")
-        if e is None:  # PR #5082
+        if e is None:
             return None
         # Trigger the end-editing event.
+        assert isinstance(e, QtWidgets.QLineEdit), repr(e)
         w = self.treeWidget
         w.closeEditor(e, QtWidgets.QAbstractItemDelegate.EndEditHint.NoHint)
         w.setCurrentItem(item)
-        return e
+        return e  # For unit tests.
 
     # @+node:ekr.20110605121601.17915: *4* LeoQtTree.getSelectedPositions
     def getSelectedPositions(self) -> list[Position]:

@@ -1085,7 +1085,7 @@ class LeoTree:
 
     # @+node:ekr.20061109165848: *3* LeoTree: Must be defined in base class
     # @+node:ekr.20040803072955.126: *4* LeoTree.endEditLabel
-    def endEditLabel(self) -> None:
+    def endEditLabel(self) -> Any:  # Subclasses may return values for unit tests.
         """End editing of a headline and update p.h."""
         # Important: this will redraw if necessary.
         self.onHeadChanged(self.c.p)
