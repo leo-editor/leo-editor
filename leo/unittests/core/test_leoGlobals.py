@@ -366,7 +366,7 @@ class TestGlobals(LeoUnitTest):
         child.h = '@path abc'
         grand = child.insertAsLastChild()
         grand.h = '@file xyz'
-        path = g.fullPath(c, grand)
+        path = c.fullPath(grand)
         end = g.os_path_normpath('abc/xyz')
         assert path.endswith(end), repr(path)
 
@@ -378,7 +378,7 @@ class TestGlobals(LeoUnitTest):
         child.h = '@path abc2'
         grand = child.insertAsLastChild()
         grand.h = '@file xyz2'
-        path = g.fullPath(c, grand)
+        path = c.fullPath(grand)
         end = g.os_path_normpath('abc2/xyz2')
         assert path.endswith(end), repr(path)
 

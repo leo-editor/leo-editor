@@ -1111,7 +1111,7 @@ class NumberBar(QtWidgets.QFrame):
         xdb = getattr(g.app, 'xdb', None)
         if not xdb:
             return
-        path = xdb.canonic(g.fullPath(c, c.p))
+        path = xdb.canonic(c.fullPath(c.p))
         if not path:
             return
         n = find_line(event.y())
@@ -1199,7 +1199,7 @@ class NumberBar(QtWidgets.QFrame):
             return
         if not xdb.has_breakpoints():
             return
-        path = g.fullPath(c, c.p)
+        path = c.fullPath(c.p)
         if xdb.has_breakpoint(path, n):
             target_r = QtCore.QRect(self.fm.width(s) + 16, top_left.y() + self.y_adjust - 2, 16, 16)
             if self.image:

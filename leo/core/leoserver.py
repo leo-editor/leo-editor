@@ -227,7 +227,8 @@ class ServerExternalFilesController(ExternalFilesController):
 
         path = ""
         if self.lastPNode:
-            path = g.fullPath(self.lastCommander, self.lastPNode)
+            c = self.lastCommander
+            path = c.fullPath(self.lastPNode)
             # 4- if yes: REFRESH self.lastPNode, and unblock 'ask'
             # 5- if yesAll: REFRESH self.lastPNode, set yesAll, and unblock 'ask'
             if bool(p_result and 'yes' in p_result.lower()):

@@ -607,7 +607,7 @@ def xdb_command(event=None):
     c = event.get('c') if event else None
     if not c:
         return
-    path = g.fullPath(c, c.p)
+    path = c.fullPath(c.p)
     if not path:
         g.trace('Not in an @<file> tree')
         return

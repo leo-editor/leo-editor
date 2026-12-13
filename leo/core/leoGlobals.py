@@ -70,9 +70,9 @@ if TYPE_CHECKING:  # pragma: no cover
 # @-<< leoGlobals: annotations >>
 # @+<< leoGlobals: global constants >>
 # @+node:ekr.20240515093718.1: ** << leoGlobals: global constants >>
-in_bridge: bool = False  # True: leoApp object loads a null Gui by default.
+in_bridge: bool = False
 in_leo_server: bool = False
-in_vs_code: bool = False  # #2098.
+in_vs_code: bool = False
 minimum_python_version = '3.11'
 minimum_python_version_tuple = (3, 11, 0)
 python_version_tuple = sys.version_info[:3]
@@ -733,8 +733,6 @@ class BindingInfo:
 
     __slots__ = ['commandName', 'func', 'kind', 'nextMode', 'pane', 'stroke']
 
-    # Important: The startup code uses this class,
-    # so it is convenient to define it in leoGlobals.py.
     # @+others
     # @+node:ekr.20120129040823.10254: *4* BindingInfo.__init__
     def __init__(
@@ -837,8 +835,6 @@ class Bunch:
         result = [f'g.Bunch({tag or ""})']
         result.extend(entries)
         return '\n    '.join(result) + '\n'
-
-    # Used by new undo code.
 
     def __setitem__(self, key: str, value: Value) -> Value:
         """Support aBunch[key] = val"""
@@ -959,9 +955,6 @@ class EmergencyDialog:
 # @+node:ekr.20120123143207.10223: *3* class g.GeneralSetting
 class GeneralSetting:
     """A class representing any kind of setting except shortcuts."""
-
-    # Important: The startup code uses this class,
-    # so it is convenient to define it in leoGlobals.py.
 
     def __init__(
         self,
@@ -1417,9 +1410,8 @@ class MatchBrackets:
     """
     A class implementing the match-brackets command.
 
-    In the interest of speed, the code assumes that the user invokes the
-    match-bracket command outside of any string, comment or (for perl or
-    javascript) regex.
+    The code assumes that the caller invokes the match-bracket command
+    outside of any string, comment or (for perl or javascript) regex.
     """
 
     # @+others
@@ -1867,7 +1859,6 @@ class OptionsUtils:
     """
 
     def __init__(self, usage: str, obsolete_options: list[str]) -> None:
-        # This class is essentially stateless because these ivars never change.
         self.usage = usage
         self.obsolete_options = obsolete_options
         self.valid_options = self.compute_valid_options()
@@ -1988,8 +1979,6 @@ class RedirectClass:
         return self.old is not None
 
     # @+node:ekr.20041012082437.2: *5* flush
-    # For LeoN: just for compatibility.
-
     def flush(self, *args: Args) -> None:
         return
 
@@ -2112,9 +2101,8 @@ class SettingsDict(dict):
 
     # @+others
     # @+node:ekr.20120223062418.10422: *4* SettingsDict.copy
-    def copy(self, name: str = '') -> Value:
+    def copy(self, name: str = '') -> SettingsDict:
         """Return a new dict with the same contents."""
-        # The result is a g.SettingsDict.
         return copy.deepcopy(self)
 
     # @+node:ekr.20190904052828.1: *4* SettingsDict.add_to_list
@@ -2208,13 +2196,13 @@ class TkIDDialog(EmergencyDialog):
         self.val = ''
 
     # @+others
-    # @+node:ekr.20191013145710.1: *4* leo_id_dialog.onKey
+    # @+node:ekr.20191013145710.1: *4* TkIDDialog.onKey
     def onKey(self, event: QEvent) -> None:
         """Handle Key events in askOk dialogs."""
         if event.char in '\n\r':
             self.okButton()
 
-    # @+node:ekr.20191013145757.1: *4* leo_id_dialog.createTopFrame
+    # @+node:ekr.20191013145757.1: *4* TkIDDialog.createTopFrame
     def createTopFrame(self) -> None:
         """Create the Tk.Toplevel widget for a leoTkinterDialog."""
         self.root = Tk.Tk()
@@ -2229,7 +2217,7 @@ class TkIDDialog(EmergencyDialog):
         self.entry.pack()
         self.entry.focus_set()
 
-    # @+node:ekr.20191013150158.1: *4* leo_id_dialog.okButton
+    # @+node:ekr.20191013150158.1: *4* TkIDDialog.okButton
     def okButton(self) -> None:
         """Do default click action in ok button."""
         self.val = self.entry.get()  # Return is not possible.
@@ -2249,7 +2237,7 @@ class Tracer:
     """
 
     # @+others
-    # @+node:ekr.20080531075119.2: *4*  __init__ (Tracer)
+    # @+node:ekr.20080531075119.2: *4* Tracer.__init__
     def __init__(self, limit: int = 0, trace: bool = False, verbose: bool = False) -> None:
         # Keys are function names.
         # Values are the number of times the function was called by the caller.
@@ -2264,7 +2252,7 @@ class Tracer:
         self.trace = trace
         self.verbose = verbose  # True: print returns as well as calls.
 
-    # @+node:ekr.20080531075119.3: *4* computeName
+    # @+node:ekr.20080531075119.3: *4* Tracer.computeName
     def computeName(self, frame: LeoFrame) -> str:
         if not frame:
             return ''
@@ -2288,7 +2276,7 @@ class Tracer:
         result.append(code.co_name)
         return '.'.join(result)
 
-    # @+node:ekr.20080531075119.4: *4* report
+    # @+node:ekr.20080531075119.4: *4* Tracer.report
     def report(self) -> None:
         from leo.core import leoGlobals as g
 
@@ -2306,12 +2294,12 @@ class Tracer:
                 for key2 in sorted(d):
                     g.pr(f"{d.get(key2):8d} {key2}")
 
-    # @+node:ekr.20080531075119.5: *4* stop
+    # @+node:ekr.20080531075119.5: *4* Tracer.stop
     def stop(self) -> None:
         sys.settrace(None)
         self.report()
 
-    # @+node:ekr.20080531075119.6: *4* tracer
+    # @+node:ekr.20080531075119.6: *4* Tracer.tracer
     def tracer(self, frame: LeoFrame, event: QEvent, arg: object) -> Callable | None:
         """A function to be passed to sys.settrace."""
         from leo.core import leoGlobals as g
@@ -2352,7 +2340,7 @@ class Tracer:
             return None
         return self.tracer
 
-    # @+node:ekr.20080531075119.7: *4* updateStats
+    # @+node:ekr.20080531075119.7: *4* Tracer.updateStats
     def updateStats(self, name: str) -> None:
         if not self.stack:
             return
@@ -2501,7 +2489,7 @@ class TracingNullObject:
         g.null_object_print(id(self), '__setitem__')
 
 
-# @+node:ekr.20190330072832.1: *4* g.null_object_print
+# @+node:ekr.20190330072832.1: *4* TracingNullObject.null_object_print
 def null_object_print(id_: int, kind: str, *args) -> None:
     from leo.core import leoGlobals as g
 
@@ -2685,7 +2673,7 @@ def my_name(i: int = 1) -> str:
     return g.callers(-1).split(',')[0]
 
 
-# @+node:ekr.20260330144349.1: *4* g.checkClass/QtTextWidget/TextWidget/Widget
+# @+node:ekr.20260330144349.1: *4* g.check*
 
 
 # @+node:ekr.20260401135657.1: *5* g._check_class_helper
@@ -2818,7 +2806,7 @@ def checkWidget(obj: Any) -> None:
     g._check_class_helper(obj, key=key, class_names=widget_classes)
 
 
-# @+node:ekr.20031218072017.3109: *4* g.dump
+# @+node:ekr.20031218072017.3109: *4* g.dump & g.oldDump
 def dump(s: str) -> str:
     out = ""
     for i in s:
@@ -2894,7 +2882,7 @@ def dump_encoded_string(encoding: str, s: str) -> None:
             in_comment = False
 
 
-# @+node:ekr.20031218072017.1317: *4* g.file/module/plugin_date
+# @+node:ekr.20031218072017.1317: *4* g.*_date
 def module_date(mod: ModuleType, format: str = '') -> str:
     from leo.core import leoGlobals as g
 
@@ -3099,7 +3087,7 @@ printTuple = printObj
 # @+node:ekr.20031218072017.1589: *4* g.clearAllIvars
 def clearAllIvars(o: object) -> None:
     """Clear all ivars of o, a member of some class."""
-    if o:
+    if o is not None:
         o.__dict__.clear()
 
 
@@ -3298,45 +3286,8 @@ def timeSince(start: float) -> str:
 
 
 # @+node:ekr.20031218072017.1380: ** g.Directives
-# @+node:EKR.20040504150046.4: *3* g.comment_delims_from_extension
-def comment_delims_from_extension(filename: str) -> tuple[str, str, str]:
-    """
-    Return the comment delims corresponding to the filename's extension.
-    """
-    from leo.core import leoGlobals as g
-
-    if filename.startswith('.'):
-        root, ext = '', filename
-    else:
-        root, ext = os.path.splitext(filename)
-    if ext == '.tmp':
-        root, ext = os.path.splitext(root)
-    language = g.app.extension_dict.get(ext[1:], '')
-    if ext:
-        return g.set_delims_from_language(language)
-    g.trace(f"unknown extension: {ext!r}, filename: {filename!r}, root: {root!r}")
-    return '', '', ''
-
-
-# @+node:ekr.20170201150505.1: *3* g.findAllValidLanguageDirectives
-def findAllValidLanguageDirectives(s: str) -> list:
-    """
-    Return list of all languages for which there is a valid @language
-    directive in s.
-    """
-    from leo.core import leoGlobals as g
-
-    if not s.strip():
-        return []
-    languages = set()
-    for m in g.g_language_pat.finditer(s):
-        language = m.group(1)
-        if g.isValidLanguage(language):
-            languages.add(language)
-    return list(sorted(languages))
-
-
-# @+node:ekr.20090214075058.8: *3* g.findAtTabWidthDirectives (not used)
+# @+node:ekr.20250403040834.1: *3* --- deprecated/unused directives functions
+# @+node:ekr.20090214075058.8: *4* g.findAtTabWidthDirectives (not used)
 def findTabWidthDirectives(c: Cmdr, p: Position) -> int | None:
     """Return the tab width in effect at position p."""
     from leo.core import leoGlobals as g
@@ -3362,78 +3313,6 @@ def findTabWidthDirectives(c: Cmdr, p: Position) -> int | None:
     return w
 
 
-# @+node:ekr.20170127142001.5: *3* g.findFirstAtLanguageDirective
-def findFirstValidAtLanguageDirective(s: str) -> str:
-    """
-    Return the first language for which there is a valid @language
-    directive in s.
-    """
-    from leo.core import leoGlobals as g
-
-    if not s.strip():
-        return ''
-    for m in g.g_language_pat.finditer(s):
-        language = m.group(1)
-        if g.isValidLanguage(language):
-            return language
-    return ''
-
-
-# @+node:ekr.20090214075058.6: *3* g.findLanguageDirectives (must be fast)
-def findLanguageDirectives(c: Cmdr, p: Position) -> str:
-    """Return the language in effect at position p."""
-    from leo.core import leoGlobals as g
-
-    if c is None or p is None:
-        return None  # c may be None for testing.
-
-    v0 = p.v
-    assert v0
-
-    def find_language(p_or_v: Position | VNode) -> str:
-        for s in p_or_v.h, p_or_v.b:
-            for m in g_language_pat.finditer(s):
-                language = m.group(1)
-                if g.isValidLanguage(language):
-                    return language
-        return ''
-
-    # First, search up the tree.
-    for p in p.self_and_parents(copy=False):
-        if language := find_language(p):
-            return language
-    # #1625: Second, expand the search for cloned nodes.
-    seen = []  # vnodes that have already been searched.
-    parents = v0.parents[:]  # vnodes whose ancestors are to be searched.
-    while parents:
-        parent_v = parents.pop()
-        if parent_v in seen:
-            continue
-        seen.append(parent_v)
-        if language := find_language(parent_v):
-            return language
-        for grand_parent_v in parent_v.parents:
-            if grand_parent_v not in seen:
-                parents.append(grand_parent_v)
-    # Finally, fall back to the defaults.
-    return c.target_language.lower() if c.target_language else 'python'
-
-
-# @+node:ekr.20031218072017.1385: *3* g.findReference
-# Called from the syntax coloring method that colorizes section references.
-# Also called from write at.putRefAt.
-
-
-def findReference(name: str, root: Position) -> Position | None:
-    """Return the position containing the section definition for name."""
-    for p in root.subtree(copy=False):
-        assert p != root
-        if p.matchHeadline(name) and not p.isAtIgnoreNode():
-            return p.copy()
-    return None
-
-
-# @+node:ekr.20250403041557.1: *3* --- deprecated helpers
 # @+node:ekr.20090214075058.9: *4* g.get_directives_dict (deprecated)
 def get_directives_dict(p: Position) -> dict[str, str]:
     """
@@ -3487,7 +3366,7 @@ def get_directives_dict_list(p: Position) -> list[dict]:
     return result
 
 
-# @+node:ekr.20111010082822.15545: *3* g.getLanguageFromAncestorAtFileNode (deprecated)
+# @+node:ekr.20111010082822.15545: *4* g.getLanguageFromAncestorAtFileNode (deprecated)
 def getLanguageFromAncestorAtFileNode(p: Position) -> str:
     """Return the language in effect at node p."""
     from leo.core import leoGlobals as g
@@ -3498,7 +3377,7 @@ def getLanguageFromAncestorAtFileNode(p: Position) -> str:
     return c.getLanguage(p)
 
 
-# @+node:ekr.20150325075144.1: *3* g.getLanguageFromPosition (deprecated)
+# @+node:ekr.20150325075144.1: *4* g.getLanguageFromPosition (deprecated)
 def getLanguageAtPosition(c: Cmdr, p: Position) -> str:
     """
     Return the language in effect at position p.
@@ -3510,74 +3389,6 @@ def getLanguageAtPosition(c: Cmdr, p: Position) -> str:
     return c.getLanguage(p)
 
 
-# @+node:ekr.20031218072017.1386: *3* g.getOutputNewline
-def getOutputNewline(c: Cmdr | None = None, name: str = '') -> str:
-    """Convert the name of a line ending to the line ending itself.
-
-    Priority:
-    - Use name if name given
-    - Use c.config.output_newline if c given,
-    - Otherwise use g.app.config.output_newline.
-    """
-    if name:
-        s = name
-    elif c:
-        s = c.config.getString('output-newline')
-    else:
-        s = 'nl'  # Legacy value. Perhaps dubious.
-    if not s:
-        s = ''
-    s = s.lower()
-    if s in ("nl", "lf"):
-        s = '\n'
-    elif s == "cr":
-        s = '\r'
-    elif s == "platform":
-        s = os.linesep  # 12/2/03: emakital
-    elif s == "crlf":
-        s = "\r\n"
-    else:
-        s = '\n'  # Default for erroneous values.
-    assert isinstance(s, str), repr(s)
-    return s
-
-
-# @+node:ekr.20200521075143.1: *3* g.inAtNosearch
-def inAtNosearch(p: Position) -> bool:
-    """Return True if p or p's ancestors contain an @nosearch directive."""
-    if not p:
-        return False  # #2288.
-    for p in p.self_and_parents():
-        if p.is_at_ignore() or re.search(r'(^@|\n@)nosearch\b', p.b):
-            return True
-    return False
-
-
-# @+node:ekr.20131230090121.16528: *3* g.isDirective
-def isDirective(s: str) -> bool:
-    """Return True if s starts with a directive."""
-    from leo.core import leoGlobals as g
-
-    if m := g_is_directive_pattern.match(s):
-        s2 = s[m.end(1) :]
-        if s2 and s2[0] in ".(":
-            return False
-        return bool(m.group(1) in g.globalDirectiveList)
-    return False
-
-
-# @+node:ekr.20200810074755.1: *3* g.isValidLanguage
-def isValidLanguage(language: str) -> bool:
-    """True if the given language may be used as an external file."""
-    from leo.core import leoGlobals as g
-
-    return bool(
-        language
-        and (language in g.app.language_delims_dict or language in g.app.delegate_language_dict)
-    )
-
-
-# @+node:ekr.20250403040834.1: *3* --- to be deprecated! Using directives list
 # @+node:ekr.20080827175609.52: *4* g.scanAtCommentAndLanguageDirectives (deprecated)
 def scanAtCommentAndAtLanguageDirectives(aList: list) -> dict[str, Any] | None:
     """
@@ -3741,20 +3552,7 @@ def scanAllAtWrapDirectives(c: Cmdr, p: Position) -> bool | None:
     return ret
 
 
-# @+node:ekr.20040715155607: *3* g.scanForAtIgnore
-def scanForAtIgnore(c: Cmdr, p: Position) -> bool:
-    """Scan position p and its ancestors looking for @ignore directives."""
-    from leo.core import leoGlobals as g
-
-    if g.unitTesting:
-        return False  # For unit tests.
-    for p in p.self_and_parents(copy=False):
-        if p.findDirective('ignore'):
-            return True
-    return False
-
-
-# @+node:ekr.20040712084911.1: *3* g.scanForAtLanguage (deprecated)
+# @+node:ekr.20040712084911.1: *4* g.scanForAtLanguage (deprecated)
 def scanForAtLanguage(c: Cmdr, p: Position) -> str:
     """
     Scan position p and p's ancestors for @language and @ignore directives.
@@ -3772,6 +3570,192 @@ def scanForAtLanguage(c: Cmdr, p: Position) -> str:
                 language, delim1, delim2, delim3 = g.set_language(z, 0)
                 return language
     return c.target_language
+
+
+# @+node:EKR.20040504150046.4: *3* g.comment_delims_from_extension
+def comment_delims_from_extension(filename: str) -> tuple[str, str, str]:
+    """
+    Return the comment delims corresponding to the filename's extension.
+    """
+    from leo.core import leoGlobals as g
+
+    if filename.startswith('.'):
+        root, ext = '', filename
+    else:
+        root, ext = os.path.splitext(filename)
+    if ext == '.tmp':
+        root, ext = os.path.splitext(root)
+    language = g.app.extension_dict.get(ext[1:], '')
+    if ext:
+        return g.set_delims_from_language(language)
+    g.trace(f"unknown extension: {ext!r}, filename: {filename!r}, root: {root!r}")
+    return '', '', ''
+
+
+# @+node:ekr.20170201150505.1: *3* g.findAllValidLanguageDirectives
+def findAllValidLanguageDirectives(s: str) -> list:
+    """
+    Return list of all languages for which there is a valid @language
+    directive in s.
+    """
+    from leo.core import leoGlobals as g
+
+    if not s.strip():
+        return []
+    languages = set()
+    for m in g.g_language_pat.finditer(s):
+        language = m.group(1)
+        if g.isValidLanguage(language):
+            languages.add(language)
+    return list(sorted(languages))
+
+
+# @+node:ekr.20170127142001.5: *3* g.findFirstAtLanguageDirective
+def findFirstValidAtLanguageDirective(s: str) -> str:
+    """
+    Return the first language for which there is a valid @language
+    directive in s.
+    """
+    from leo.core import leoGlobals as g
+
+    if not s.strip():
+        return ''
+    for m in g.g_language_pat.finditer(s):
+        language = m.group(1)
+        if g.isValidLanguage(language):
+            return language
+    return ''
+
+
+# @+node:ekr.20090214075058.6: *3* g.findLanguageDirectives (must be fast)
+def findLanguageDirectives(c: Cmdr, p: Position) -> str:
+    """Return the language in effect at position p."""
+    from leo.core import leoGlobals as g
+
+    if c is None or p is None:
+        return None  # c may be None for testing.
+
+    v0 = p.v
+    assert v0
+
+    def find_language(p_or_v: Position | VNode) -> str:
+        for s in p_or_v.h, p_or_v.b:
+            for m in g_language_pat.finditer(s):
+                language = m.group(1)
+                if g.isValidLanguage(language):
+                    return language
+        return ''
+
+    # First, search up the tree.
+    for p in p.self_and_parents(copy=False):
+        if language := find_language(p):
+            return language
+    # #1625: Second, expand the search for cloned nodes.
+    seen = []  # vnodes that have already been searched.
+    parents = v0.parents[:]  # vnodes whose ancestors are to be searched.
+    while parents:
+        parent_v = parents.pop()
+        if parent_v in seen:
+            continue
+        seen.append(parent_v)
+        if language := find_language(parent_v):
+            return language
+        for grand_parent_v in parent_v.parents:
+            if grand_parent_v not in seen:
+                parents.append(grand_parent_v)
+    # Finally, fall back to the defaults.
+    return c.target_language.lower() if c.target_language else 'python'
+
+
+# @+node:ekr.20031218072017.1385: *3* g.findReference
+def findReference(name: str, root: Position) -> Position | None:
+    """Return the position containing the section definition for name."""
+    for p in root.subtree(copy=False):
+        assert p != root
+        if p.matchHeadline(name) and not p.isAtIgnoreNode():
+            return p.copy()
+    return None
+
+
+# @+node:ekr.20031218072017.1386: *3* g.getOutputNewline
+def getOutputNewline(c: Cmdr | None = None, name: str = '') -> str:
+    """
+    Convert the name of a line ending to the line ending itself.
+
+    Priority:
+    - Use name if name given
+    - Use c.config.output_newline if c given,
+    - Otherwise use g.app.config.output_newline.
+    """
+    if name:
+        s = name
+    elif c:
+        s = c.config.getString('output-newline')
+    else:
+        s = 'nl'  # Legacy value. Perhaps dubious.
+    if not s:
+        s = ''
+    s = s.lower()
+    if s in ("nl", "lf"):
+        s = '\n'
+    elif s == "cr":
+        s = '\r'
+    elif s == "platform":
+        s = os.linesep  # 12/2/03: emakital
+    elif s == "crlf":
+        s = "\r\n"
+    else:
+        s = '\n'  # Default for erroneous values.
+    assert isinstance(s, str), repr(s)
+    return s
+
+
+# @+node:ekr.20200521075143.1: *3* g.inAtNosearch
+def inAtNosearch(p: Position) -> bool:
+    """Return True if p or p's ancestors contain an @nosearch directive."""
+    if not p:
+        return False
+    for p in p.self_and_parents():
+        if p.is_at_ignore() or re.search(r'(^@|\n@)nosearch\b', p.b):
+            return True
+    return False
+
+
+# @+node:ekr.20131230090121.16528: *3* g.isDirective
+def isDirective(s: str) -> bool:
+    """Return True if s starts with a directive."""
+    from leo.core import leoGlobals as g
+
+    if m := g_is_directive_pattern.match(s):
+        s2 = s[m.end(1) :]
+        if s2 and s2[0] in ".(":
+            return False
+        return bool(m.group(1) in g.globalDirectiveList)
+    return False
+
+
+# @+node:ekr.20200810074755.1: *3* g.isValidLanguage
+def isValidLanguage(language: str) -> bool:
+    """True if the given language may be used as an external file."""
+    from leo.core import leoGlobals as g
+
+    return bool(
+        language
+        and (language in g.app.language_delims_dict or language in g.app.delegate_language_dict)
+    )
+
+
+# @+node:ekr.20040715155607: *3* g.scanForAtIgnore
+def scanForAtIgnore(c: Cmdr, p: Position) -> bool:
+    """Scan position p and its ancestors looking for @ignore directives."""
+    from leo.core import leoGlobals as g
+
+    if g.unitTesting:
+        return False  # For unit tests.
+    for p in p.self_and_parents(copy=False):
+        if p.findDirective('ignore'):
+            return True
+    return False
 
 
 # @+node:ekr.20041123094807: *3* g.scanForAtSettings
@@ -4042,6 +4026,9 @@ def fullPath(c: Cmdr, p: Position) -> str:
 
     Neither the path nor the fileName will be created if it does not exist.
     """
+    from leo.core import leoGlobals as g
+
+    g.deprecated()
     return c.fullPath(p)
 
 
