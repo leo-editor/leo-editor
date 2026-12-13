@@ -715,7 +715,7 @@ class DynamicWindow(QtWidgets.QMainWindow):
             cast(Any, w).leo_wrapper = QTextEditWrapper(widget=w, name=name, c=c)
         return w
 
-    # @+node:ekr.20110605121601.18164: *4* dw.createTreeWidget (changed)
+    # @+node:ekr.20110605121601.18164: *4* dw.createTreeWidget
     def createTreeWidget(self, parent: QWidget, name: str) -> LeoQTreeWidget:
         c = self.leo_c
         w = LeoQTreeWidget(c, parent)

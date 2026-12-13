@@ -98,7 +98,7 @@ class ExternalFilesController:
         g.app.idleTimeManager.add_callback(self.on_idle)
 
     # @+node:ekr.20150405105938.1: *3* efc.entries
-    # @+node:ekr.20150405194745.1: *4* efc.check_overwrite (called from c.checkTimeStamp)
+    # @+node:ekr.20150405194745.1: *4* efc.check_overwrite
     def check_overwrite(self, c: Cmdr, path: str) -> bool:
         """
         Implements c.checkTimeStamp.
@@ -123,7 +123,7 @@ class ExternalFilesController:
             self.destroy_temp_file(ef)
         self.files = [z for z in self.files if z.path not in paths]
 
-    # @+node:ekr.20150407141838.1: *4* efc.find_path_for_node (called from vim.py)
+    # @+node:ekr.20150407141838.1: *4* efc.find_path_for_node
     def find_path_for_node(self, p: Position) -> str | None:
         """
         Find the path corresponding to node p.

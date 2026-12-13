@@ -416,7 +416,7 @@ tips: list[UserTip] = [
 
     """,
     ),
-    # @+node:ekr.20180324072452.1: *4* g.callers()
+    # @+node:ekr.20180324072452.1: *4* g.callers
     UserTip(
         n=610,
         tags=['Scripting', 'Debugging', 'Beginner'],

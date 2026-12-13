@@ -29,7 +29,7 @@ class TestAtShadow(LeoUnitTest):
         self.shadow_controller = ShadowController(c)
         self.marker = self.shadow_controller.Marker(delims)
 
-    # @+node:ekr.20210902210953.1: *4* TestAtShadow.deleteShadowDir (was a function)
+    # @+node:ekr.20210902210953.1: *4* TestAtShadow.deleteShadowDir
     def deleteShadowDir(self, shadow_dir):
         if not g.os_path_exists(shadow_dir):
             return

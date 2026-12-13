@@ -2451,7 +2451,7 @@ class EditCommandsClass:
             c.k.resetLabel()
 
     # @+node:ekr.20150514063305.285: *3* ec: move cursor
-    # @+node:ekr.20150514063305.286: *4* ec. helpers (fully converted)
+    # @+node:ekr.20150514063305.286: *4* ec. helpers
     # @+node:ekr.20150514063305.287: *5* ec.extendHelper
     def extendHelper(
         self,

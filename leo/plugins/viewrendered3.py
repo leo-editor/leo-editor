@@ -1333,7 +1333,7 @@ positions: dict[int, Any] = {}  # values: OPENED_IN_TAB, OPENED_IN_SPLITTER, OPE
 
 
 # @+others
-# @+node:TomP.20200508124457.1: ** find_exe()
+# @+node:TomP.20200508124457.1: ** find_exe
 def find_exe(exename):
     """Locate an executable and return its path.
 
@@ -1368,7 +1368,7 @@ def find_exe(exename):
     )  # fmt: skip
 
 
-# @+node:tom.20211127234312.1: ** find_dir()
+# @+node:tom.20211127234312.1: ** find_dir
 def find_dir(name, path):
     """Given a starting directory, return the full path to the named directory.
 
@@ -1401,7 +1401,7 @@ def is_theme_dark(c):
     return fg.value() > bg.value()
 
 
-# @+node:tom.20241005134508.1: ** tinker with colors()
+# @+node:tom.20241005134508.1: ** tinker with colors
 def tinker_with_colors(c, kind: str = REST):
     """Use Editor's fore- and back-ground colors.
 

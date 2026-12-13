@@ -902,7 +902,7 @@ class TestGlobals(LeoUnitTest):
             for gnx in (f"{p.gnx}", f"{p.gnx}::0"):
                 self.assertEqual(p, g.findGnx(gnx, c), msg=gnx)
 
-    # @+node:ekr.20230703175743.1: *4* TestGlobals.test_g_findUnl (legacy)
+    # @+node:ekr.20230703175743.1: *4* TestGlobals.test_g_findUnl
     def test_g_findUnl(self):
         c = self.c
 
