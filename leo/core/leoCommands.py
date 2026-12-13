@@ -2273,18 +2273,6 @@ class Commands:
         p.setDirty()  # Defensive programming.
         g.doHook("set-mark", c=c, p=p)
 
-    # @+node:ekr.20040803140033.3: *5* c.setRootPosition (A do-nothing)
-    def setRootPosition(self, unused_p: Position | None = None) -> None:
-        """Set c._rootPosition."""
-        # 2011/03/03: No longer used.
-
-    # @+node:ekr.20060906131836: *5* c.setRootVnode (A do-nothing)
-    def setRootVnode(self, v: VNode) -> None:
-        pass
-        # c = self
-        # # 2011/02/25: c.setRootPosition needs no arguments.
-        # c.setRootPosition()
-
     # @+node:ekr.20040311173238: *5* c.topPosition & c.setTopPosition
     def topPosition(self) -> Position | None:
         """Return the root position."""
@@ -4490,7 +4478,7 @@ class Commands:
         # c = self
         # c.requestedFocusWidget = None
 
-    # @+node:ekr.20080514131122.16: *5* c.traceFocus (not used)
+    # @+node:ekr.20080514131122.16: *5* c.traceFocus
     def traceFocus(self, w: Any) -> None:
         c = self
         if 'focus' in g.app.debug:

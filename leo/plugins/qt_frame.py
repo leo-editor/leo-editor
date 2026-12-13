@@ -1156,10 +1156,6 @@ class DynamicWindow(QtWidgets.QMainWindow):
             g.trace('***(DynamicWindow)', s, self.parent())
             # Call the base class method.
             QtWidgets.QMainWindow.setWindowTitle(self, s)
-    # @+node:ekr.20110605121601.18171: *4* dw.tr (no longer used)
-    # def tr(self, s: str) -> str:
-    # return QtWidgets.QApplication.translate('MainWindow', s, None)
-
     # @-others
 
 
@@ -3127,7 +3123,6 @@ class LeoQTreeWidget(QtWidgets.QTreeWidget):
         back = pasted.back()
         if back and back.isExpanded():
             pasted.moveToNthChildOf(back, 0)
-        c.setRootPosition(c.findRootPosition())
         c.redraw(pasted)
 
     # @+node:ekr.20110605121601.18368: *6* LeoQTreeWidget.intraFileDrop
