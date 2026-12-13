@@ -2965,12 +2965,6 @@ class LeoQtMenu(leoMenu.LeoMenu):
         else:
             g.trace(f"can not happen: no action for {menu}")
 
-    # @+node:ekr.20120922041923.10613: *3* LeoQtMenu.deactivateMenuBar
-    # def deactivateMenuBar (self):
-    # """Activate the menu with the given name"""
-    # menubar = self.c.frame.top.leo_menubar
-    # menubar.setActiveAction(None)
-    # menubar.repaint()
     # @-others
 
 

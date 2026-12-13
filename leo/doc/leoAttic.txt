@@ -1302,6 +1302,19 @@ def recolor(self, p: Position) -> None:
     self.c.recolor()
     
 recolor_now = recolor
+# @+node:ekr.20120922041923.10613: *4* LeoQtMenu.deactivateMenuBar
+# def deactivateMenuBar (self):
+# """Activate the menu with the given name"""
+# menubar = self.c.frame.top.leo_menubar
+# menubar.setActiveAction(None)
+# menubar.repaint()
+# @+node:ekr.20140907201613.18986: *4* LeoQtTree.repaint (not used)
+def repaint(self) -> None:
+    """Repaint the widget."""
+    w = self.treeWidget
+    w.repaint()
+    w.resizeColumnToContents(0)
+
 # @+node:ekr.20210905203541.4: *4* TestGlobals.test_g_checkVersion
 def test_g_checkVersion(self):
     # for condition in ('<','<=','>','>='):

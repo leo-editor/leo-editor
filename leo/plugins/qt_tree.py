@@ -43,7 +43,7 @@ class LeoQtTree(leoFrame.LeoTree):
 
     # @+others
     # @+node:ekr.20110605121601.18405: *3*  LeoQtTree.__init__
-    def __init__(self, c: Cmdr, frame: LeoQtFrame) -> None:  # Frame is a LeoQtFrame.
+    def __init__(self, c: Cmdr, frame: LeoQtFrame) -> None:
         """Ctor for the LeoQtTree class."""
         super().__init__(frame)
         self.c = c
@@ -397,7 +397,11 @@ class LeoQtTree(leoFrame.LeoTree):
             self.contractItem(parent_item)
 
     # @+node:ekr.20110605121601.17875: *5* LeoQtTree.drawNode
-    def drawNode(self, p: Position, parent_item: QTreeWidgetItem | None) -> QTreeWidgetItem:
+    def drawNode(
+        self,
+        p: Position,
+        parent_item: QTreeWidgetItem | None,
+    ) -> QTreeWidgetItem:
         """Draw the node p."""
         c = self.c
         v = p.v
@@ -522,13 +526,6 @@ class LeoQtTree(leoFrame.LeoTree):
                 if self.use_declutter:  # #2844.
                     icon = self.declutter_node(c, p.v, item)
                     item.setIcon(0, icon)  # 0 is the column number.
-
-    # @+node:ekr.20140907201613.18986: *4* LeoQtTree.repaint (not used)
-    def repaint(self) -> None:
-        """Repaint the widget."""
-        w = self.treeWidget
-        w.repaint()
-        w.resizeColumnToContents(0)  # 2009/12/22
 
     # @+node:ekr.20110605121601.17885: *3* LeoQtTree: Event handlers
     # @+node:ekr.20110605121601.17887: *4*  LeoQtTree: Click box event handlers
@@ -748,7 +745,7 @@ class LeoQtTree(leoFrame.LeoTree):
 
     # @+node:ekr.20110605121601.17944: *3* LeoQtTree: Focus
     def getFocus(self) -> QWidget:
-        return g.app.gui.get_focus(self.c)  # Bug fix: 2009/6/30
+        return g.app.gui.get_focus(self.c)
 
     findFocus = getFocus
 
@@ -835,12 +832,12 @@ class LeoQtTree(leoFrame.LeoTree):
 
     def item2position(self, item: QTreeWidgetItem) -> Position | None:
         itemHash = self.itemHash(item)
-        p = self.item2positionDict.get(itemHash)  # was item
+        p = self.item2positionDict.get(itemHash)
         return p
 
     def item2vnode(self, item: QTreeWidgetItem) -> VNode | None:
         itemHash = self.itemHash(item)
-        return self.item2vnodeDict.get(itemHash)  # was item
+        return self.item2vnodeDict.get(itemHash)
 
     def position2item(self, p: Position) -> QTreeWidgetItem | None:
         item = self.position2itemDict.get(p.key())
