@@ -876,7 +876,9 @@ def dragToNthChildOf(self, p: Position, parent: Position, n: int) -> None:
         c.p = p
 
 # @+node:ekr.20261213101624.1: *3* --- deleted deprecated methods & functions
+@nosearch
 # @+node:ekr.20250403040834.1: *4* --- deprecated/unused directives functions
+@nosearch
 # @+node:ekr.20090214075058.8: *5* g.findAtTabWidthDirectives (not used)
 def findTabWidthDirectives(c: Cmdr, p: Position) -> int | None:
     """Return the tab width in effect at position p."""
@@ -1162,6 +1164,13 @@ def scanForAtLanguage(c: Cmdr, p: Position) -> str:
     return c.target_language
 
 
+# @+node:ekr.20081006100835.1: *4* c.getNodePath (deprecated)
+def getNodePath(self, p: Position) -> str:
+    """Return the path in effect at node p."""
+    g.deprecated()
+    c = self
+    return c.getPath(p)
+
 # @+node:ekr.20080827175609.39: *4* c.scanAllDirectives (deprecated)
 def scanAllDirectives(self, p: Position) -> dict[str, Value]:
     """
@@ -1376,6 +1385,18 @@ def pdb(message: str = '') -> None:
     breakpoint()
 
 
+# @+node:ekr.20031218072017.1463: *4* ic.setEncoding (deprecated)
+def setEncoding(self, p: Position, default: str = '') -> None:
+    g.deprecated()
+    c = self.c
+    self.encoding = c.getEncoding(p)
+
+# @+node:ekr.20261213103038.1: *4* LeoBody.recolor & recolor_now (deprecated)
+def recolor(self, p: Position) -> None:
+    g.deprecated()
+    self.c.recolor()
+    
+recolor_now = recolor
 # @+node:ekr.20210905203541.4: *4* TestGlobals.test_g_checkVersion
 def test_g_checkVersion(self):
     # for condition in ('<','<=','>','>='):

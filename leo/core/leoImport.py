@@ -742,7 +742,7 @@ class LeoImportCommands:
                 isThin = at.scanHeaderForThin(fileName)
                 p = parent.insertAfter()
                 if isThin:
-                    # Create @file node, not a deprecated @thin node.
+                    # Create @file node.
                     p.initHeadString("@file " + fileName)
                     at.read(p)
                 else:
@@ -1356,12 +1356,6 @@ class LeoImportCommands:
         # @-<< Replace abbreviated names with full names >>
         s = s.rstrip()
         return s
-
-    # @+node:ekr.20031218072017.1463: *4* ic.setEncoding (deprecated)
-    def setEncoding(self, p: Position, default: str = '') -> None:
-        g.deprecated()
-        c = self.c
-        self.encoding = c.getEncoding(p)
 
     # @-others
 

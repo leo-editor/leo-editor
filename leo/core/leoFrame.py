@@ -132,12 +132,6 @@ class LeoBody:
         if p:
             self.colorizer.updateSyntaxColorer(p.copy())
 
-    def recolor(self, p: Position) -> None:
-        g.print_unique_message(f"LeoBody.recolor is deprecated: callers: {g.callers(6)}")
-        self.c.recolor()
-
-    recolor_now = recolor
-
     # @+node:ekr.20060528100747: *3* LeoBody: Editors
     # @+node:ekr.20070424053629.1: *4* LeoBody.utils
     # @+node:ekr.20060530204135: *5* LeoBody.recolorWidget (QScintilla only)

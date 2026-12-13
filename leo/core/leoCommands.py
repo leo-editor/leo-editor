@@ -3051,13 +3051,6 @@ class Commands:
                 n += len(s)
         return language
 
-    # @+node:ekr.20081006100835.1: *4* c.getNodePath (deprecated)
-    def getNodePath(self, p: Position) -> str:
-        """Return the path in effect at node p."""
-        g.deprecated()
-        c = self
-        return c.getPath(p)
-
     # @+node:ekr.20171123135625.32: *4* c.hasAmbiguousLanguage
     def hasAmbiguousLanguage(self, p: Position) -> int:
         """Return True if p.b contains different @language directives."""

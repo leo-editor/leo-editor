@@ -2606,7 +2606,7 @@ class TokenOrderGenerator:
 
     # ExtSlice(slice* dims)
 
-    def do_ExtSlice(self, node: Node) -> None:  # pragma: no cover (deprecated)
+    def do_ExtSlice(self, node: Node) -> None:
         # ','.join(node.dims)
         for i, z in enumerate(node.dims):
             self.visit(z)
@@ -2628,7 +2628,7 @@ class TokenOrderGenerator:
         raise AssignLinksError(f"do_FormattedValue called: {g.callers()}")
 
     # @+node:ekr.20191113063144.40: *5* tog.Index
-    def do_Index(self, node: Node) -> None:  # pragma: no cover (deprecated)
+    def do_Index(self, node: Node) -> None:
         self.visit(node.value)
 
     # @+node:ekr.20250731052836.1: *5* tog.Interpolation
