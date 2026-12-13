@@ -49,9 +49,6 @@ try:
     import tkinter as Tk
 except Exception:
     Tk = None
-
-# Abbreviations...
-StringIO = io.StringIO
 # @-<< leoGlobals: imports >>
 # @+<< leoGlobals: annotations >>
 # @+node:ekr.20220824084642.1: ** << leoGlobals: annotations >>
