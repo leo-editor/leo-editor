@@ -7607,7 +7607,7 @@ def os_startfile(fname: str) -> None:
             g.es_exception()
         try:
             itoPoll = g.IdleTime(
-                (lambda ito: itPoll(fname, ree, subPopen, g, ito)),
+                (lambda ito: itPoll(fname, ree, subPopen, ito)),
                 delay=1000,
             )
             assert itoPoll is not None  # PR #4826
