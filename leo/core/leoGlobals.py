@@ -2019,8 +2019,8 @@ class RedirectClass:
         from leo.core import leoGlobals as g
 
         if self.old:
-            if app.log:
-                app.log.put(s, from_redirect=True)
+            if g.app.log:
+                g.app.log.put(s, from_redirect=True)
             else:
                 self.old.write(s + '\n')
         else:
@@ -6769,14 +6769,16 @@ def ecnl(tabName: str = 'Log') -> None:
 def ecnls(n: int, tabName: str = 'Log') -> None:
     from leo.core import leoGlobals as g
 
-    log = app.log
+    log = g.app.log
     if log and not log.isNull:
         while log.newlines < n:
             g.enl(tabName)
 
 
 def enl(tabName: str = 'Log') -> None:
-    log = app.log
+    from leo.core import leoGlobals as g
+
+    log = g.app.log
     if log and not log.isNull:
         log.newlines += 1
         log.putnl(tabName)
