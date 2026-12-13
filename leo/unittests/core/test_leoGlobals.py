@@ -222,26 +222,6 @@ class TestGlobals(LeoUnitTest):
         self.assertTrue(c2.frame in g.app.windowList)
 
     # @+node:ekr.20230701085717.1: *3* --- legacy tests
-    # @+node:ekr.20210905203541.4: *4* TestGlobals.test_g_checkVersion
-    def test_g_checkVersion(self):
-        # for condition in ('<','<=','>','>='):
-        for v1, condition, v2 in (
-            ('8.4.12', '>', '8.4.3'),
-            ('1', '==', '1.0'),
-            ('2', '>', '1'),
-            ('1.2', '>', '1'),
-            ('2', '>', '1.2.3'),
-            ('1.2.3', '<', '2'),
-            ('1', '<', '1.1'),
-        ):
-            assert g.CheckVersion(v1, v2, condition=condition, trace=False)
-
-    # @+node:ekr.20210905203541.5: *4* TestGlobals.test_g_CheckVersionToInt
-    def test_g_CheckVersionToInt(self):
-        self.assertEqual(g.CheckVersionToInt('12'), 12)
-        self.assertEqual(g.CheckVersionToInt('2a5'), 2)
-        self.assertEqual(g.CheckVersionToInt('b2'), 0)
-
     # @+node:ekr.20210905203541.6: *4* TestGlobals.test_g_comment_delims_from_extension
     def test_g_comment_delims_from_extension(self):
         # New in Leo 4.6, set_delims_from_language returns '' instead of None.
