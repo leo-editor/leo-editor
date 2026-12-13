@@ -665,6 +665,8 @@ url_regex = re.compile(rf"""\b{url_kinds}://[^\s'"]+""")
 
 # fmt: on
 # @-<< define regexes >>
+childrenModifiedSet: set[VNode] = set()
+contentModifiedSet: set[VNode] = set()
 tree_popup_handlers: list[Callable] = []  # Set later.
 user_dict: dict[str, Value] = {}  # Non-persistent dictionary for scripts and plugins.
 
@@ -4429,7 +4431,6 @@ def setGlobalOpenDir(fileName: str) -> None:
 
     if fileName:
         g.app.globalOpenDir = g.os_path_dirname(fileName)
-        # g.es('current directory:',g.app.globalOpenDir)
 
 
 # @+node:ekr.20031218072017.3125: *3* g.shortFileName & shortFilename
@@ -4625,11 +4626,11 @@ def scanError(s: str) -> None:
     g.es('', s)
 
 
-# @+node:ekr.20031218072017.3157: *3* g.scanf
-# A quick and dirty sscanf.  Understands only %s and %d.
-
-
+# @+node:ekr.20031218072017.3157: *3* g.scanf (not used)
 def scanf(s: str, pat: str) -> list[str]:
+    """
+    A minimal sscanf that understands only %s and %d.
+    """
     count = pat.count("%s") + pat.count("%d")
     pat = pat.replace("%s", r"(\S+)")
     pat = pat.replace("%d", r"(\d+)")
@@ -4977,7 +4978,6 @@ def splitLines(s: str) -> list[str]:
     Split s into lines, preserving the number of lines and
     the endings of all lines, including the last line.
     """
-    # The guard protects only against s == None.
     return s.splitlines(True) if s else []  # This is a Python string function!
 
 
@@ -5002,10 +5002,8 @@ def splitLinesAtNewline(s: str) -> list[str]:
 
 # @+node:ekr.20031218072017.3173: *3* Scanners: no error messages
 # @+node:ekr.20031218072017.3174: *4* g.escaped
-# Returns True if s[i] is preceded by an odd number of backslashes.
-
-
 def escaped(s: str, i: int) -> bool:
+    """Return True if s[i] is preceded by an odd number of backslashes."""
     count = 0
     while i - 1 >= 0 and s[i - 1] == '\\':
         count += 1
@@ -5017,8 +5015,7 @@ def escaped(s: str, i: int) -> bool:
 def find_line_start(s: str, i: int) -> int:
     """Return the index in s of the start of the line containing s[i]."""
     if i < 0:
-        return 0  # New in Leo 4.4.5: add this defensive code.
-    # bug fix: 11/2/02: change i to i+1 in rfind
+        return 0
     i = s.rfind('\n', 0, i + 1)  # Finds the highest index in the range.
     return 0 if i == -1 else i + 1
 
@@ -5172,11 +5169,9 @@ def skip_id(s: str, i: int, chars: str = '') -> int:
 
 
 # @+node:ekr.20031218072017.3187: *4* g.skip_line, skip_to_start/end_of_line
-# @+at These methods skip to the next newline, regardless of whether the
-# newline may be preceded by a backslash. Consequently, they should be
-# used only when we know that we are not in a preprocessor directive or
-# string.
-# @@c
+# These methods skip to the next newline,
+# whether or not the newline is preceded by a backslash.
+# They should be used only when s is not in a preprocessor directive or string.
 
 
 def skip_line(s: str, i: int) -> int:
@@ -5259,10 +5254,8 @@ def skip_non_ws(s: str, i: int) -> int:
 
 
 # @+node:ekr.20031218072017.3192: *4* g.skip_pascal_braces
-# Skips from the opening { to the matching }.
-
-
 def skip_pascal_braces(s: str, i: int) -> int:
+    """Skips from the opening { to the matching }"""
     # No constructs are recognized inside Pascal block comments!
     if i == -1:
         return len(s)
@@ -5695,9 +5688,7 @@ def gitDescribe(path: str = '') -> tuple[str, str, str]:
 
 # @+node:ekr.20170414034616.6: *3* g.gitHeadPath
 def gitHeadPath(path_s: str) -> str:
-    """
-    Compute the path to .git/HEAD given the path.
-    """
+    """Compute the path to .git/HEAD given the path."""
     path = Path(path_s)
     # #1780: Look up the directory tree, looking the .git directory.
     while os.path.exists(path):
@@ -5794,9 +5785,6 @@ def dummy_act_on_node(c: Cmdr, p: Position, event: Any) -> None:
 # Plugins can change this.
 
 act_on_node = dummy_act_on_node
-# @+node:ville.20120502221057.7500: *3* g.childrenModifiedSet, g.contentModifiedSet
-childrenModifiedSet: set[VNode] = set()
-contentModifiedSet: set[VNode] = set()
 
 
 # @+node:ekr.20031218072017.1596: *3* g.doHook
@@ -5846,8 +5834,7 @@ def doHook(tag: str, *args, **kwargs) -> Any:
         return None
 
 
-# @+node:ekr.20100910075900.5950: *3* g.Wrappers for g.app.pluginController methods
-# @+node:ekr.20100910075900.5951: *4* g.Loading & registration
+# @+node:ekr.20100910075900.5951: *3* g.Loading & registration
 def loadOnePlugin(pluginName: str, verbose: bool = False) -> Any:
     from leo.core import leoGlobals as g
 
@@ -5904,7 +5891,7 @@ def unregisterHandler(tags: Tags, fn: Callable) -> None:
     pc.unregisterHandler(tags, fn)
 
 
-# @+node:ekr.20100910075900.5952: *4* g.Information
+# @+node:ekr.20100910075900.5952: *3* g.Information
 def getHandlersForTag(tags: list[str]) -> list:
     from leo.core import leoGlobals as g
 
@@ -6004,7 +5991,7 @@ def IdleTime(handler: Callable | None, delay: int = 500, tag: str = '') -> QtIdl
         return None
 
 
-# @+node:ekr.20161027205025.1: *3* g.idleTimeHookHandler (stub)
+# @+node:ekr.20161027205025.1: *3* g.idleTimeHookHandler
 def idleTimeHookHandler(timer: Callable) -> None:
     """This function exists for compatibility."""
     from leo.core import leoGlobals as g
@@ -6491,10 +6478,8 @@ def toUnicode(s: bytes | str | None, encoding: str = '', reportErrors: bool = Fa
 
 # @+node:ekr.20031218072017.3197: *3* g.Whitespace
 # @+node:ekr.20031218072017.3198: *4* g.computeLeadingWhitespace
-# Returns optimized whitespace corresponding to width with the indicated tab_width.
-
-
 def computeLeadingWhitespace(width: int, tab_width: int) -> str:
+    """Return optimized whitespace corresponding to width with the indicated tab_width."""
     if width <= 0:
         return ""
     if tab_width > 1:
@@ -6506,10 +6491,8 @@ def computeLeadingWhitespace(width: int, tab_width: int) -> str:
 
 
 # @+node:ekr.20120605172139.10263: *4* g.computeLeadingWhitespaceWidth
-# Returns optimized whitespace corresponding to width with the indicated tab_width.
-
-
 def computeLeadingWhitespaceWidth(s: str, tab_width: int) -> int:
+    """Returns optimized whitespace corresponding to width with the indicated tab_width."""
     w = 0
     for ch in s:
         if ch == ' ':
@@ -6522,10 +6505,8 @@ def computeLeadingWhitespaceWidth(s: str, tab_width: int) -> int:
 
 
 # @+node:ekr.20031218072017.3199: *4* g.computeWidth
-# Returns the width of s, assuming s starts a line, with indicated tab_width.
-
-
 def computeWidth(s: str, tab_width: int) -> int:
+    """Return the width of s, assuming s starts a line, with indicated tab_width."""
     w = 0
     for ch in s:
         if ch == '\t':
@@ -6638,7 +6619,7 @@ def optimizeLeadingWhitespace(line: str, tab_width: int) -> str:
 
 # @+node:ekr.20040723093558: *4* g.regularizeTrailingNewlines (not used)
 def regularizeTrailingNewlines(s: str, kind: str) -> None:
-    """Kind is 'asis', 'zero' or 'one'."""
+    pass
 
 
 # @+node:ekr.20091229090857.11698: *4* g.removeBlankLines
@@ -6667,10 +6648,8 @@ def removeLeadingBlankLines(s: str) -> str:
 
 
 # @+node:ekr.20031218072017.3202: *4* g.removeLeadingWhitespace
-# Remove whitespace up to first_ws wide in s, given tab_width, the width of a tab.
-
-
 def removeLeadingWhitespace(s: str, first_ws: int, tab_width: int) -> str:
+    """Remove whitespace up to first_ws wide in s, given tab_width, the width of a tab."""
     j = 0
     ws = 0
     first_ws = abs(first_ws)
@@ -6691,10 +6670,8 @@ def removeLeadingWhitespace(s: str, first_ws: int, tab_width: int) -> str:
 
 
 # @+node:ekr.20031218072017.3203: *4* g.removeTrailingWs
-# Warning: string.rstrip also removes newlines!
-
-
 def removeTrailingWs(s: str) -> str:
+    # Warning: string.rstrip also removes newlines!
     j = len(s) - 1
     while j >= 0 and (s[j] == ' ' or s[j] == '\t'):
         j -= 1
@@ -6702,10 +6679,8 @@ def removeTrailingWs(s: str) -> str:
 
 
 # @+node:ekr.20031218072017.3204: *4* g.skip_leading_ws
-# Skips leading up to width leading whitespace.
-
-
 def skip_leading_ws(s: str, i: int, ws: int, tab_width: int) -> int:
+    """Skips leading ws up to width leading whitespace."""
     count = 0
     while count < ws and i < len(s):
         ch = s[i]
@@ -6722,10 +6697,12 @@ def skip_leading_ws(s: str, i: int, ws: int, tab_width: int) -> int:
 
 # @+node:ekr.20031218072017.3205: *4* g.skip_leading_ws_with_indent
 def skip_leading_ws_with_indent(s: str, i: int, tab_width: int) -> tuple[int, int]:
-    """Skips leading whitespace and returns (i, indent),
+    """
+    Skips leading whitespace and returns (i, indent),
 
     - i points after the whitespace
-    - indent is the width of the whitespace, assuming tab_width wide tabs."""
+    - indent is the width of the whitespace, assuming tab_width wide tabs.
+    """
     count = 0
     n = len(s)
     while i < n:
@@ -6843,7 +6820,8 @@ def warning(*args, **kwargs) -> None:
 
 # @+node:ekr.20070626132332: *3* g.es
 def es(*args, **kwargs) -> None:
-    """Put all non-keyword args to the log pane.
+    """
+    Put all non-keyword args to the log pane.
     The first, third, fifth, etc. arg translated by g.translateString.
     Supports color, comma, newline, spaces and tabName keyword arguments.
     """
@@ -7461,9 +7439,6 @@ def actualColor(color: str) -> str:
 
 
 # @+node:ekr.20060921100435: *3* g.CheckVersion & helpers (deprecated)
-# Simplified version by EKR: stringCompare not used.
-
-
 def CheckVersion(
     s1: str,
     s2: str,
@@ -7475,6 +7450,7 @@ def CheckVersion(
     Return True if the indicated relationship holds.
     Deprecated: not used in Leo's core.
     """
+    # Simplified version by EKR: stringCompare not used.
     from leo.core import leoGlobals as g
 
     vals1 = [g.CheckVersionToInt(s) for s in s1.split(delimiter)]
@@ -7654,12 +7630,10 @@ def issueSecurityWarning(setting: str) -> None:
     g.es('leoSettings.leo or myLeoSettings.leo')
 
 
-# @+node:ekr.20031218072017.3144: *3* g.makeDict (Python Cookbook)
-# From the Python cookbook.
-
-
+# @+node:ekr.20031218072017.3144: *3* g.makeDict (Python Cookbook) (not used)
 def makeDict(**kwargs) -> dict:
     """Returns a Python dictionary from using the optional keyword arguments."""
+    # From the Python cookbook.
     return kwargs
 
 
@@ -7688,9 +7662,7 @@ if 0:  # Testing:
 
 # @+node:ekr.20160417174224.1: *3* g.plural
 def plural(obj: Any) -> str:
-    """
-    Return "s" or "" depending on n or len(n).
-    """
+    """Return "s" or "" depending on n or len(n)."""
     if isinstance(obj, int):
         return '' if obj == 1 else 's'
     if isinstance(obj, (list, tuple, str)):
@@ -7703,7 +7675,6 @@ def truncate(s: str, n: int) -> str:
     """Return s truncated to n characters."""
     if len(s) <= n:
         return s
-    # Fail: weird ws.
     s2 = s[: n - 3] + f"...({len(s)})"
     if s.endswith('\n'):
         return s2 + '\n'
@@ -7882,9 +7853,7 @@ def os_path_isfile(path: str) -> bool:
 
 # @+node:ekr.20031218072017.2154: *3* g.os_path_join
 def os_path_join(*args, **kwargs) -> str:
-    """
-    Wrap os.path.join, *without* finalizing the result.
-    """
+    """Wrap os.path.join, *without* finalizing the result."""
     from leo.core import leoGlobals as g
 
     uargs = [z for z in args if z]
@@ -7935,7 +7904,8 @@ def os_path_normslashes(path: str) -> str:
 
 # @+node:ekr.20080605064555.2: *3* g.os_path_realpath
 def os_path_realpath(path: str) -> str:
-    """Return the canonical path of the specified filename, eliminating any
+    """
+    Return the canonical path of the specified filename, eliminating any
     symbolic links encountered in the path (if they are supported by the
     operating system).
     """
@@ -7970,7 +7940,7 @@ def os_startfile(fname: str) -> None:
 
     # @+others
     # @+node:bob.20170516112250.1: *4* g.stderr2log()
-    def stderr2log(g: LeoGlobals, ree: io.FileIO, fname: str) -> None:
+    def stderr2log(ree: io.FileIO, fname: str) -> None:
         """Display stderr output in the Leo-Editor log pane
 
         Arguments:
@@ -7994,7 +7964,6 @@ def os_startfile(fname: str) -> None:
         fname: str,
         ree: io.FileIO,
         subPopen: subprocess.Popen,
-        g: LeoGlobals,
         ito: Callable,
     ) -> None:
         """Poll for subprocess done
@@ -8011,14 +7980,14 @@ def os_startfile(fname: str) -> None:
         """
         from leo.core import leoGlobals as g
 
-        stderr2log(g, ree, fname)
+        stderr2log(ree, fname)
         rc = subPopen.poll()
         if rc is not None:
             ito.stop()
             ito.destroy_self()
             if rc != 0:
                 g.es_print(f"xdg-open {fname} failed with exit code {rc}")
-            stderr2log(g, ree, fname)
+            stderr2log(ree, fname)
             ree.close()
 
     # @-others
@@ -8226,7 +8195,6 @@ def executeFile(filename: str, options: str = '') -> None:
     if not os.access(filename, os.R_OK):
         return
     fdir, fname = g.os_path_split(filename)
-    # New in Leo 4.10: always use subprocess.
 
     def subprocess_wrapper(cmdlst: str) -> tuple:
         proc = subprocess.Popen(
@@ -8245,7 +8213,7 @@ def executeFile(filename: str, options: str = '') -> None:
     g.pr(so, se)
 
 
-# @+node:ekr.20040321065415: *3* g.find*Node*
+# @+node:ekr.20040321065415: *3* g.find*
 # @+others
 # @+node:ekr.20210303123423.3: *4* g.findNodeAnywhere
 def findNodeAnywhere(c: Cmdr, headline: str, exact: bool = True) -> Position | None:
