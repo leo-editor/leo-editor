@@ -25,8 +25,6 @@ import operator
 import os
 from pathlib import Path
 import pickle
-
-# import pdb  # Do NOT import pdb here! g.pdb is a *function*
 import pprint
 import re
 import shlex
@@ -58,7 +56,7 @@ StringIO = io.StringIO
 # @+<< leoGlobals: annotations >>
 # @+node:ekr.20220824084642.1: ** << leoGlobals: annotations >>
 if TYPE_CHECKING:  # pragma: no cover
-    from leo.core import LeoGlobals  # ty:ignore[missing-module-member]
+    from leo.core import LeoGlobals  # ty:ignore[missing-module-member] # required
     from leo.core.leoApp import LeoApp
     from leo.core.leoCommands import Commands as Cmdr
     from leo.core.leoFrame import LeoFrame
@@ -674,7 +672,9 @@ tree_popup_handlers: list[Callable] = []  # Set later.
 user_dict: dict[str, Value] = {}  # Non-persistent dictionary for scripts and plugins.
 
 # The singleton app object. Set by runLeo.py.
-# We can't use a cast here because we can't import anything at the top level.
+# This suppression is essential:
+# - We *must* annotate g.app as LeoApp to avoid suppressions in Leo's startup code.
+# - We *can't* use a cast here because we can't import leo.core.leoApp at the top level.
 app: LeoApp = None  # ty:ignore[invalid-assignment]
 
 # Global status vars.
