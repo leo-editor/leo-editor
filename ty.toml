@@ -8,7 +8,6 @@ include = ["leo"]
 exclude = [
 #@+<< ty.toml: excludes >>
 #@+node:ekr.20260902044618.1: ** << ty.toml: excludes >>
-    # Mirrors the [mypy] exclude list in .mypy.ini.
     "leo/doc",
     "leo/dist",
     "leo/editpane",
@@ -41,8 +40,7 @@ exclude = [
     "leo/plugins/threadutil.py",
     "leo/plugins/vr3_assets*",
     "leo/plugins/xdb_pane.py",
-    "leo/plugins/xml_edit.py",  # Buggy.
-    "leo/test/scriptFile.py",
+    "leo/test/scriptFile.py",  # Created dynamically.
 
 #@-<< ty.toml: excludes >>
 ]
