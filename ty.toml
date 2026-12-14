@@ -33,7 +33,7 @@ exclude = [
     "leo/plugins/mod_speedups*",
     "leo/plugins/nodetags.py",
     "leo/plugins/nodewatch.py",
-    "leo/plugins/pyplot_backend.py",  # Buggy.
+    # "leo/plugins/pyplot_backend.py",  # Buggy.
     "leo/plugins/quicksearch.py",
     "leo/plugins/qt_main*",
     "leo/plugins/read_only_nodes.py",
