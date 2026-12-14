@@ -3522,18 +3522,13 @@ class LoadManager:
         lm = self
         fc = c.fileCommands
         fn = c.mFileName
-        if not fn:
-            return
-        if not os.path.exists(fn):
-            return
-        if not lm.isLeoFile(fn):
+        if not fn or not os.path.exists(fn) or not lm.isLeoFile(fn):
             return
         # Re-read the file.
         c.fileCommands.initIvars()
         try:
             g.app.reverting = True
             v = fc.getAnyLeoFileByName(fn, readAtFileNodesFlag=True)
-            # Report failure.
             if not v:
                 g.error(f"Revert failed: {fn!r}")
                 return
@@ -3542,6 +3537,8 @@ class LoadManager:
                 sc.createAllButtons()
             if not g.unitTesting:
                 g.es_print(f"Reverted {c.fileName()}")
+            # #5126: Show the proper node.
+            c.redraw()
         finally:
             g.app.reverting = False
 
