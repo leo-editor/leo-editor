@@ -282,7 +282,7 @@ class QTextMixin:
             QtWidgets.QLineEdit,
             QtWidgets.QTextEdit,
         ]
-        if Qsci:  # ty:ignore
+        if Qsci is not None:
             classes.append(Qsci.QsciScintilla)
         assert isinstance(self.widget, tuple(classes)), self.widget
         QtWidgets.QTextBrowser.setFocus(self.widget)
@@ -1796,7 +1796,8 @@ class QTextEditWrapper(QTextMixin):
                 w.setTextCursor(cursor)
 
         if kind in ('page-down', 'page-up'):
-            self.pageUpDown(op, mode)  # ty:ignore[invalid-argument-type]
+            assert isinstance(op, cursor.MoveOperation), repr(op)  # for ty.
+            self.pageUpDown(op, mode)
         elif kind == 'exchange':  # exchange-point-and-mark
             anchor = cursor.anchor()
             pos = cursor.position()
