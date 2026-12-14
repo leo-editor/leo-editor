@@ -1134,11 +1134,11 @@ class LeoApp:
         table = (self.setIDFromSys, self.setIDFromFile, self.setIDFromEnv)
         for func in table:
             func(verbose)
-            if len(self.leoID) > 0:
+            if len(self.leoID) >= 2:
                 return self.leoID
         if useDialog:
             self.setIdFromDialog()
-            if len(self.leoID) > 0:
+            if len(self.leoID) >= 2:
                 self.setIDFile()
         return self.leoID
 
