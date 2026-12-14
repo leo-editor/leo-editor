@@ -198,7 +198,7 @@ class LeoApp:
         self.globalKillBuffer: list[str] = []  # The global kill buffer.
         self.globalRegisters: dict[str, str] = {}  # The global register list.
         self.initial_cwd: str = os.getcwd()  # For restart-leo.
-        self.leoID = ''  # The id part of gnx's.
+        self.leoID: str  # The id part of gnx's.
         self.lossage: list[LossageData] = []  # List of last 100 keystrokes.
         self.paste_c: Cmdr | None = None  # The commander that pasted the last outline.
         self.spellDict: Any = None  # A pyenchant dict or a DefaultDict.
@@ -1134,11 +1134,11 @@ class LeoApp:
         table = (self.setIDFromSys, self.setIDFromFile, self.setIDFromEnv)
         for func in table:
             func(verbose)
-            if self.leoID:  # type:ignore # ty bug.
+            if len(self.leoID) > 0:
                 return self.leoID
         if useDialog:
             self.setIdFromDialog()
-            if self.leoID:  # type:ignore # ty bug.
+            if len(self.leoID) > 0:
                 self.setIDFile()
         return self.leoID
 
