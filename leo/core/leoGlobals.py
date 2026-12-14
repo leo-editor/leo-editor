@@ -6468,10 +6468,8 @@ def es(*args, **kwargs) -> None:
     """
     from leo.core import leoGlobals as g
 
-    app = g.app
-    if not app or app.killed:
+    if not g.app or g.app.killed:
         return
-    log = app.log
     # Compute the effective args.
     d: dict[str, bool | str] = {
         'color': '',
@@ -6490,25 +6488,25 @@ def es(*args, **kwargs) -> None:
     newline = d.get('newline')
     s = g.translateArgs(args, d)
     # Do not call g.es, g.es_print, g.pr or g.trace here!
-    if app.batchMode or g.unitTesting:
-        if log:
-            log.put(s)
+    if g.app.batchMode or g.unitTesting:
+        if g.app.log:
+            g.app.log.put(s)
         return
-    if log and app.logInited:
+    if g.app.log and g.app.logInited:
         if newline:
             s += '\n'
-        log.put(s, color=color, tabName=tabName, nodeLink=d['nodeLink'])
+        g.app.log.put(s, color=color, tabName=tabName, nodeLink=d['nodeLink'])
         # Count the number of *trailing* newlines.
         for ch in s:
             if ch == '\n':
-                log.newlines += 1
+                g.app.log.newlines += 1
             else:
-                log.newlines = 0  # ty:ignore  # ty bug.
+                g.app.log.newlines = 0  # ty:ignore  # ty bug.
     else:
-        app.logWaiting.append((s, color, newline, d))
+        g.app.logWaiting.append((s, color, newline, d))
 
 
-log = es
+### log = es
 
 
 # @+node:ekr.20060917120951: *3* g.es_dump
