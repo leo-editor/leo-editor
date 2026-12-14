@@ -1090,11 +1090,11 @@ class DynamicWindow(QtWidgets.QMainWindow):
     # @+node:ekr.20110605121601.18178: *4* dw.set_geometry
     def setGeometry(self, rect: QRect) -> None:  # ty:ignore[incompatible-method-override]
         """Set the window geometry, but only once when using the qt gui."""
-        assert self.leo_master
         m = self.leo_master
+        assert m.__class__.__name__ == 'LeoTabbedTopLevel', repr(m)
         # Only set the geometry once, even for new files.
         if not hasattr(m, 'leo_geom_inited'):
-            cast(Any, m).leo_geom_inited = True
+            m.leo_geom_inited = True  # ty:ignore[invalid-assignment]
             self.leo_master.setGeometry(rect)
             super().setGeometry(rect)
 
