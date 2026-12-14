@@ -676,9 +676,6 @@ class LeoMenu:
     def delete_range(self, menu: QtMenuWrapper, n1: int, n2: int) -> None:
         pass
 
-    def destroy(self, menu: QtMenuWrapper) -> None:
-        pass
-
     def insert(
         self,
         menuName: str,

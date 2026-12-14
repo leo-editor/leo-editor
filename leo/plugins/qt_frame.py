@@ -1088,6 +1088,9 @@ class DynamicWindow(QtWidgets.QMainWindow):
 
     # @+node:ekr.20110605121601.18168: *3* dw: utils
     # @+node:ekr.20110605121601.18178: *4* dw.set_geometry
+    # ty wants the signature to be:
+    # def setGeometry(self, ax: int, ay: int, aw: int, ah: int) -> None:
+
     def setGeometry(self, rect: QRect) -> None:  # ty:ignore[incompatible-method-override]
         """Set the window geometry, but only once when using the qt gui."""
         m = self.leo_master
@@ -2794,13 +2797,6 @@ class LeoQtMenu(leoMenu.LeoMenu):
         for z in menu.actions()[n1:n2]:
             menu.removeAction(z)
 
-    # @+node:ekr.20110605121601.18349: *5* LeoQtMenu.destroy
-    def destroy(self, menu: QMenu) -> None:
-        """Wrapper for the Tkinter destroy menu method."""
-        # Fixed bug https://bugs.launchpad.net/leo-editor/+bug/1193870
-        if menu:
-            menu.menuBar.removeAction(menu.menuAction())
-
     # @+node:ekr.20110605121601.18350: *5* LeoQtMenu.index
     def index(self, label: str) -> int:
         """Return the index of the menu with the given label."""
@@ -2854,15 +2850,14 @@ class LeoQtMenu(leoMenu.LeoMenu):
         return menu
 
     # @+node:ekr.20110605121601.18353: *5* LeoQtMenu.new_menu
-    def new_menu(
-        self, parent: QWidget, tearoff: int = 0, label: str = ''
-    ) -> QtMenuWrapper:  # label is for debugging.
+    def new_menu(self, parent: QWidget, tearoff: int = 0, label: str = '') -> QtMenuWrapper:
         """
         Wrapper for the Tkinter new_menu menu method.
 
         Parent can be None, in which case it will be added to the menuBar.
         """
-        return QtMenuWrapper(self.c, self.frame, parent, label)  # ty:ignore[invalid-argument-type]
+        assert isinstance(self.frame, LeoQtFrame)  # for ty.
+        return QtMenuWrapper(self.c, self.frame, parent, label)
 
     # @+node:ekr.20110605121601.18354: *4* LeoQtMenu.Methods with other spellings
     # @+node:ekr.20110605121601.18355: *5* LeoQtMenu.clearAccel
@@ -3955,7 +3950,7 @@ class QtIconBarClass:
 
 
 # @+node:ekr.20110605121601.18458: ** class QtMenuWrapper (LeoQtMenu,QMenu)
-class QtMenuWrapper(LeoQtMenu, QtWidgets.QMenu):  # ty:ignore[incompatible-method-override]
+class QtMenuWrapper(LeoQtMenu, QtWidgets.QMenu):
     # @+others
     # @+node:ekr.20110605121601.18459: *3* QtMenuWrapper.__init__ and __repr__
     def __init__(
@@ -4329,7 +4324,7 @@ class TabbedFrameFactory:
     def detachTab(self, wdg: DynamicWindow) -> None:
         """Detach specified tab as individual toplevel window"""
         del self.leoFrames[wdg]
-        wdg.setParent(None)  # ty:ignore[invalid-argument-type]
+        wdg.setParent(None)  # ty:ignore[invalid-argument-type]  # ty bug?
         wdg.show()
 
     def createTabCommands(self) -> None:
