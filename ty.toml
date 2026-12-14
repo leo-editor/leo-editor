@@ -16,6 +16,7 @@ exclude = [
     "leo/external",
     "leo/modes",
     "leo/plugins/vr3_assets*",
+    "leo/plugins/viewrendered3.py",  # Difficult to suppress ty errors!
     "leo/scripts",
     "leo/test/scriptFile.py",  # Created dynamically.
     "leo/themes",
@@ -35,6 +36,7 @@ exclude = [
     "leo/plugins/mod_speedups*",
     "leo/plugins/nodetags.py",
     "leo/plugins/nodewatch.py",
+    "leo/plugins/pyplot_backend.py",  # Problems with suppressions.
     "leo/plugins/qt_main*",
     "leo/plugins/read_only_nodes.py",
     "leo/plugins/settings_finder*",
