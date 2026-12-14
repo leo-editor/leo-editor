@@ -3364,14 +3364,22 @@ class ViewRenderedController3(QtWidgets.QWidget):
         for i in range(layout.count()):
             layout.removeItem(layout.itemAt(0))
         self.layout().addWidget(w)
-        # w.show()
+
+        settings = w.settings()
+        settings.setAttribute(
+            QWebEngineSettings.WebAttribute.LocalContentCanAccessFileUrls,
+            True,
+        )
+
+        settings.setAttribute(
+            QWebEngineSettings.WebAttribute.LocalContentCanAccessRemoteUrls,
+            True,
+        )
 
         # Special inits for text widgets...
         if w.__class__ == QtWidgets.QTextBrowser:
             text_name = 'body-text-renderer'
             w.setObjectName(text_name)
-            # Do not do this! It interferes with themes.
-            # self.setBackgroundColor(self.background_color, text_name, w)
             w.setReadOnly(True)
             # Create the standard Leo bindings in a wrapper widget.
             wrapper_widget = qt_text.QTextEditWrapper(widget=w, name='rendering-pane-wrapper', c=c)

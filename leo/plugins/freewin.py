@@ -274,6 +274,7 @@ from typing import TYPE_CHECKING, Any
 from os.path import exists, join as osp_join
 import re
 
+from PyQt6.QtWebEngineCore import QWebEngineSettings
 from leo.core import leoColorizer
 from leo.plugins import qt_text
 
@@ -697,7 +698,15 @@ class ZEditorWin(QtWidgets.QMainWindow):
 
         browser = self.browser = QWebEngineView()
         settings = browser.settings()
-        settings.localContentCanAccessRemoteUrls = True
+        settings.setAttribute(
+            QWebEngineSettings.WebAttribute.LocalContentCanAccessFileUrls,
+            True,
+        )
+        settings.setAttribute(
+            QWebEngineSettings.WebAttribute.LocalContentCanAccessRemoteUrls,
+            True,
+        )
+
         self.render_pane_type = BROWSER_VIEW
 
         self.editor = QTextEdit()

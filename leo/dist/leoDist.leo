@@ -1463,7 +1463,7 @@ python -m pip uninstall leo
 <t tx="ekr.20260811100339.1">@language rest
 
 </t>
-<t tx="ekr.20260811100339.10">- Change 6.9.1 (the old version) to 6.9.2.
+<t tx="ekr.20260811100339.10">- Change 6.9.2 (the old version) to 6.9.3.
   Be careful about the new version in this node!
 </t>
 <t tx="ekr.20260811100339.11" __bookmarks="7d7100580700000069735f6475706571014930300a732e">- Announce to leo-editor first.
@@ -1563,7 +1563,7 @@ https://github.com/leo-editor/leo-editor/releases
 
 - Click the "Publish" button. This should run the publish.yml" action!
 </t>
-<t tx="ekr.20261203040219.1">git tag -a v6.9.1.rc1 -m "Added v6.9.1.rc1 tag"
+<t tx="ekr.20261203040219.1">git tag -a v6.9.2.rc1 -m "Added v6.9.2.rc1 tag"
 git push --follow-tags</t>
 <t tx="maphew.20180128212042.1">@language md
 @wrap
