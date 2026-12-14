@@ -6506,9 +6506,6 @@ def es(*args, **kwargs) -> None:
         g.app.logWaiting.append((s, color, newline, d))
 
 
-### log = es
-
-
 # @+node:ekr.20060917120951: *3* g.es_dump
 def es_dump(s: str, n: int = 30, title: str = '') -> None:
     from leo.core import leoGlobals as g
