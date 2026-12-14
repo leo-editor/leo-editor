@@ -33,14 +33,12 @@ exclude = [
     "leo/plugins/mod_speedups*",
     "leo/plugins/nodetags.py",
     "leo/plugins/nodewatch.py",
-    # "leo/plugins/pyplot_backend.py",  # Buggy.
     "leo/plugins/quicksearch.py",
     "leo/plugins/qt_main*",
     "leo/plugins/read_only_nodes.py",
     "leo/plugins/settings_finder*",
     "leo/plugins/stickynotes_plus*",
     "leo/plugins/threadutil.py",
-    "leo/plugins/viewrendered3.py",  # Hard to annotate.
     "leo/plugins/vr3_assets*",
     "leo/plugins/xdb_pane.py",
     "leo/plugins/xml_edit.py",  # Buggy.
