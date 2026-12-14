@@ -6509,8 +6509,6 @@ def es(*args, **kwargs) -> None:
     """
     if not app or app.killed:
         return
-    if app.gui and app.gui.consoleOnly:
-        return
     log = app.log
     # Compute the effective args.
     d: dict[str, bool | str] = {
@@ -6531,8 +6529,8 @@ def es(*args, **kwargs) -> None:
     s = g.translateArgs(args, d)
     # Do not call g.es, g.es_print, g.pr or g.trace here!
     if app.batchMode or g.unitTesting:
-        if app.log:
-            app.log.put(s)
+        if log:
+            log.put(s)
         return
     if log and app.logInited:
         if newline:
