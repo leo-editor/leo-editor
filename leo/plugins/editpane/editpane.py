@@ -7,7 +7,7 @@
 from collections import defaultdict
 from importlib import import_module
 import os
-from leo.core.leoQt import QtWidgets
+from leo.core.leoQt import QtGui, QtWidgets
 from leo.core.leoQt import QAction, ContextMenuPolicy, Orientation, Policy
 from leo.core.leoQt import WidgetAttribute  # 2347
 from leo.core import leoGlobals as g
@@ -555,7 +555,7 @@ class LeoEditPane(QtWidgets.QWidget):
             self.view_widget.update_text(text)
 
     # @+node:tbrown.20171028115438.36: *3* render
-    def render(self, checked) -> None:  # ty:ignore[incompatible-method-override]
+    def render(self, *args, **kwargs) -> None:
         pass
 
     # @+node:tbrown.20171028115438.37: *3* set_widget

@@ -2503,6 +2503,7 @@ class KeyHandlerClass:
                 tag = bi.kind
                 pane = bi.pane
                 if stroke and pane and not pane.endswith('-mode'):
+                    # A likely bug.
                     k.bindKey(pane, stroke, command, commandName, tag=tag)  # ty:ignore[invalid-argument-type]
 
     # @+node:ekr.20061031131434.104: *3* k.Dispatching

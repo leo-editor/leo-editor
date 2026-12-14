@@ -362,6 +362,8 @@ class ServerExternalFilesController(ExternalFilesController):
 
     # @+node:felix.20210626222905.7: *3* sefc.utilities
     # @+node:felix.20210626222905.8: *4* sefc.ask
+    # Another definition of ask returns str.
+
     def ask(self, c: Cmdr, path: str, p: Position | None = None) -> bool:  # ty:ignore[incompatible-method-override]
         """
         Ask user whether to overwrite an @<file> tree.

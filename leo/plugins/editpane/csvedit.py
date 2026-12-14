@@ -567,7 +567,7 @@ class LEP_CSVEdit(QtWidgets.QWidget):
         self.ui.table.setFocus(Qt.OtherFocusReason)
 
     # @+node:ekr.20211210174103.19: *3* move
-    def move(self, name):  # ty:ignore[incompatible-method-override]
+    def move(self, name):  # ty:ignore[incompatible-method-override] # A likely bug in class LEP_CSVEdit
         self.insert(name, move=True)
 
     # @+node:ekr.20211210174103.20: *3* prev_tbl
