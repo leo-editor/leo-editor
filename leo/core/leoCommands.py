@@ -286,6 +286,7 @@ class Commands:
         self.navPrefix: str = ''  # Must always be a string.
         self.navTime: float | None = None
         self.recent_commands_list: list[str] = []  # List of command names.
+        self.vr: Any | None = None
 
     # @+node:ekr.20120217070122.10466: *5* c.initDebugIvars
     def initDebugIvars(self) -> None:
