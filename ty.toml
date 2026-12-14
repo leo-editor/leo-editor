@@ -15,33 +15,32 @@ exclude = [
     "leo/extensions",
     "leo/external",
     "leo/modes",
+    "leo/plugins/vr3_assets*",
     "leo/scripts",
+    "leo/test/scriptFile.py",  # Created dynamically.
     "leo/themes",
     "leo/unittests",
     "leo/www",
-    "leo/plugins/QNCalendarWidget.py",
-    "leo/plugins/beautify_node.py",
-    "leo/plugins/bigdash.py",
-    "leo/plugins/freewin.py",
-    "leo/plugins/leoOPML.py",
+    # To do:
     "leo/plugins/leo_pdf*",
     "leo/plugins/leo_to_rtf*",
+    "leo/plugins/quicksearch.py",
+    # Unsupported plugings...
+    "leo/plugins/QNCalendarWidget.py",
+    "leo/plugins/bigdash.py",
+    "leo/plugins/freewin.py",
     "leo/plugins/livecode.py",
     "leo/plugins/mnplugins*",
-    "leo/plugins/mod_http.py",
+    "leo/plugins/mod_http.py",  # Deprecated.
     "leo/plugins/mod_speedups*",
     "leo/plugins/nodetags.py",
     "leo/plugins/nodewatch.py",
-    "leo/plugins/quicksearch.py",
     "leo/plugins/qt_main*",
     "leo/plugins/read_only_nodes.py",
     "leo/plugins/settings_finder*",
     "leo/plugins/stickynotes_plus*",
     "leo/plugins/threadutil.py",
-    "leo/plugins/vr3_assets*",
     "leo/plugins/xdb_pane.py",
-    "leo/test/scriptFile.py",  # Created dynamically.
-
 #@-<< ty.toml: excludes >>
 ]
 
