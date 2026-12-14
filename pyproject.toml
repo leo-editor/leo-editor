@@ -119,7 +119,7 @@ dependencies = [
     #@+node:ekr.20260912080650.1: ** << pyproject.toml: dependencies >>
     # Essential testing.
     "build",
-    "ruff==0.16.5",
+    "ruff==0.17.7",
     "ty==1.4.0",
 
     # Essential packages for plugins, leoserver and commands...
