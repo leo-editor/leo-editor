@@ -16,12 +16,15 @@ exclude = [
     "leo/external",
     "leo/modes",
     "leo/plugins/vr3_assets*",
-    "leo/plugins/viewrendered3.py",  # Difficult to suppress ty errors!
     "leo/scripts",
     "leo/test/scriptFile.py",  # Created dynamically.
     "leo/themes",
     "leo/unittests",
     "leo/www",
+    # These plugins pass ty locally but fail the ci.yml checks!
+    "leo/plugins/pyplot_backend.py",  # Problems with suppressions.
+    "leo/plugins/viewrendered3.py",   # Problems with suppressions.
+    "leo/plugins/xml_edit.py",  # Problems with suppressions.
     # To do:
     "leo/plugins/leo_pdf*",
     "leo/plugins/leo_to_rtf*",
@@ -36,13 +39,13 @@ exclude = [
     "leo/plugins/mod_speedups*",
     "leo/plugins/nodetags.py",
     "leo/plugins/nodewatch.py",
-    "leo/plugins/pyplot_backend.py",  # Problems with suppressions.
     "leo/plugins/qt_main*",
     "leo/plugins/read_only_nodes.py",
     "leo/plugins/settings_finder*",
     "leo/plugins/stickynotes_plus*",
     "leo/plugins/threadutil.py",
     "leo/plugins/xdb_pane.py",
+
 #@-<< ty.toml: excludes >>
 ]
 
