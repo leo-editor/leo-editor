@@ -38,7 +38,7 @@ exclude = [
     "leo/plugins/mnplugins.py",
     "leo/plugins/mod_speedups.py",
     "leo/plugins/nodewatch.py",
-    "leo/plugins/threadutil.py",
+
 
     
 #@-<< ty.toml: excludes >>
