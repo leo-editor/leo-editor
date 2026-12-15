@@ -5326,7 +5326,7 @@ class Commands:
     # @+node:ekr.20230307155313.4: *5* c.find_b
     def find_b(
         self,
-        regex: re.Pattern,
+        regex: str,
         flags: re.RegexFlag = re.IGNORECASE,
         it: Iterable[Position] | None = None,
     ) -> list[Position]:
@@ -5347,7 +5347,7 @@ class Commands:
     # @+node:ekr.20230307155313.3: *5* c.find_h
     def find_h(
         self,
-        regex: re.Pattern,
+        regex: str,
         flags: re.RegexFlag = re.IGNORECASE,
         it: Iterable[Position] | None = None,
     ) -> list[Position]:
