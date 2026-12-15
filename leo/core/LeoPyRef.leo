@@ -201,7 +201,7 @@
 <v t="ekr.20181014073705.1"><vh>@file ../../run_pytest_tests.py</vh></v>
 </v>
 <v t="ekr.20260813051148.1"><vh>--- (do not delete) leo-editor: other scripts</vh>
-<v t="ekr.20210302164046.1"><vh>@edit ../../launchLeo.py</vh></v>
+<v t="ekr.20210302164046.1"><vh>@file ../../launchLeo.py</vh></v>
 <v t="ekr.20150304125314.4"><vh>@file ../../leo_to_html.xsl</vh></v>
 <v t="ekr.20150304130753.4"><vh>leo-viewer/leo_to_html.xsl</vh></v>
 </v>
@@ -467,6 +467,7 @@
 <v t="ekr.20120309073748.9872"><vh>@file ../plugins/bigdash.py</vh></v>
 <v t="peckj.20140804114520.9427"><vh>@file ../plugins/nodetags.py</vh></v>
 <v t="peckj.20131130132659.5964"><vh>@file ../plugins/nodewatch.py</vh></v>
+<v t="ekr.20170313020320.1"><vh>@file ../plugins/settings_finder.py</vh></v>
 </v>
 <v t="ekr.20050111122605"><vh>Servers &amp; web stuff</vh>
 <v t="ekr.20170925083314.1"><vh>@file ../plugins/leo_cloud.py</vh></v>
@@ -631,7 +632,7 @@ in LeoDocs.leo for full details.
 <t tx="edream.110203113231.872">@nocolor-node
 
 These plugins create new kinds of nodes, some of which affect the file system.</t>
-<t tx="ekr.20031218072017.2406"># This file contains almost all of Leo's sources.
+<t tx="ekr.20031218072017.2406">f# This file contains almost all of Leo's sources.
 # See the "About this file" node for important notes.
 </t>
 <t tx="ekr.20031218072017.2604"></t>
@@ -3169,7 +3170,7 @@ jobs:
         with:
           python-version: "3.15"
           cache: pip
-      - run: pip install "ty==1.0.0"
+      - run: pip install "ty==1.4.0"
           "PyQt6&gt;=6.6" PyQt6-QScintilla PyQt6-WebEngine
           # Install optional packages that Leo's devs should have installed,
           # so ty resolves their imports the same way it does on devs' machines.
@@ -3253,7 +3254,7 @@ jobs:
 
       - uses: pypa/gh-action-pypi-publish@release/v1
 </t>
-<t tx="ekr.20260809041420.1">ty 0.0.107
+<t tx="ekr.20260809041420.1">ty 1.3.0
 ruff 0.17.6</t>
 <t tx="ekr.20260811072323.1">name: Publish docs
 
