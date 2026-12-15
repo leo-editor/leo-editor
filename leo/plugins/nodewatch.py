@@ -157,7 +157,7 @@ class LeoNodewatchWidget(QtWidgets.QWidget):
     # @+others
     # @+node:peckj.20131101132841.6454: *3* __init__
     def __init__(self, c, parent=None):
-        super().__init__(parent)
+        super().__init__(parent)  # ty:ignore[invalid-argument-type] # Possible ty bug.
         self.c = c
         self.initUI()
         self.registerCallbacks()

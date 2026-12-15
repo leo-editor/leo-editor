@@ -37,7 +37,7 @@ exclude = [
     "leo/plugins/livecode.py",
     "leo/plugins/mnplugins.py",
     "leo/plugins/mod_speedups.py",
-    "leo/plugins/nodewatch.py",
+
 
 
     
