@@ -26,9 +26,9 @@ exclude = [
     "leo/plugins/viewrendered3.py",   # Problems with suppressions.
     "leo/plugins/xml_edit.py",  # Problems with suppressions.
     # # To do:
-    # "leo/plugins/leo_pdf*",
-    "leo/plugins/leo_to_rtf*",
-    "leo/plugins/quicksearch.py",
+
+    # "leo/plugins/quicksearch.py",
+
     # Unsupported plugings...
     "leo/plugins/QNCalendarWidget.py",
     "leo/plugins/bigdash.py",
