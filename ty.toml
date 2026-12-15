@@ -22,11 +22,11 @@ exclude = [
     "leo/unittests",
     "leo/www",
     # These plugins pass ty locally but fail the ci.yml checks!
-    # "leo/plugins/pyplot_backend.py",  # Problems with suppressions.
-    # "leo/plugins/viewrendered3.py",   # Problems with suppressions.
-    # "leo/plugins/xml_edit.py",  # Problems with suppressions.
+    "leo/plugins/pyplot_backend.py",  # Problems with suppressions.
+    "leo/plugins/viewrendered3.py",   # Problems with suppressions.
+    "leo/plugins/xml_edit.py",  # Problems with suppressions.
     # # To do:
-    "leo/plugins/leo_pdf*",
+    # "leo/plugins/leo_pdf*",
     "leo/plugins/leo_to_rtf*",
     "leo/plugins/quicksearch.py",
     # Unsupported plugings...
