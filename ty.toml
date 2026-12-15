@@ -31,16 +31,11 @@ exclude = [
     # Deprecated plugins...
     "leo/plugins/mod_http.py",          # Deprecated.
     "leo/plugins/stickynotes_plus.py",  # Deprecated.
+    "leo/plugins/mod_speedups.py",      # Deprecated.
     
     # Unsupported plugings...
     "leo/plugins/QNCalendarWidget.py",
-    "leo/plugins/livecode.py",
-    "leo/plugins/mnplugins.py",
-    "leo/plugins/mod_speedups.py",
 
-
-
-    
 #@-<< ty.toml: excludes >>
 ]
 
