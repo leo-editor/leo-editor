@@ -66,8 +66,6 @@ import urllib.parse as urlparse
 from urllib.request import urlopen
 from leo.core import leoGlobals as g
 
-# Abbreviation.
-StringIO = io.StringIO
 # @-<< imports >>
 insertOnTime = None
 insertOffTime = None
@@ -159,10 +157,9 @@ class FTPurl:
                 self.ftp.retrlines('RETR %s' % self.path, slist.append)
                 s = '\n'.join(slist)
             else:  # mode='b': binary mode
-                file = StringIO()
-                self.ftp.retrbinary('RETR %s' % self.path, file.write)
-                s = file.getvalue()
-                file.close()
+                with io.BytesIO() as f:
+                    self.ftp.retrbinary('RETR %s' % self.path, f.write)
+                    s = f.getvalue()
             return s
         except Exception:
             exception, msg, tb = sys.exc_info()
@@ -191,12 +188,11 @@ class FTPurl:
             raise OSError('filename not specified')
 
         try:
-            file = StringIO(s)
-            if self.mode == '':  # mode='': ASCII mode
-                self.ftp.storlines('STOR %s' % self.path, file)
-            else:  # mode='b': binary mode
-                self.ftp.storbinary('STOR %s' % self.path, file)
-            file.close()
+            with io.BytesIO(s) as f:
+                if self.mode == '':  # mode='': ASCII mode
+                    self.ftp.storlines('STOR %s' % self.path, f)
+                else:  # mode='b': binary mode
+                    self.ftp.storbinary('STOR %s' % self.path, f)
         except Exception:
             exception, msg, tb = sys.exc_info()
             raise OSError(msg)
@@ -319,7 +315,7 @@ def insert_read_only_node(c, p, name):
     if ext.lower() in ['.htm', '.html']:
         # @+<< convert HTML to text >>
         # @+node:edream.110203113231.895: *3* << convert HTML to text >>
-        fh = StringIO()
+        fh = io.StringIO()
         fmt = AbstractFormatter(DumbWriter(fh))
         # the parser stores parsed data into fh (file-like handle)
         parser = HTMLParser(fmt)  # type:ignore
