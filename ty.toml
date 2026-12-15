@@ -41,7 +41,7 @@ exclude = [
     "leo/plugins/read_only_nodes.py",
     "leo/plugins/settings_finder.py",
     "leo/plugins/threadutil.py",
-    "leo/plugins/xdb_pane.py",
+
     
 #@-<< ty.toml: excludes >>
 ]

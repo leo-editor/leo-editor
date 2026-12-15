@@ -56,7 +56,7 @@ if g.app.gui.guiName() == "qt":
 
         # @+others
         # @+node:ekr.20181005043209.1: *3* create & helpers
-        def create(self):
+        def create(self, *args, **kwargs) -> None:
             """Create the Debug tab in the Log pane."""
             c = self.c
             layout = QtWidgets.QVBoxLayout(self)
