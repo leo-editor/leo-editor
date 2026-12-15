@@ -26,23 +26,19 @@ exclude = [
     # These plugins pass ty locally but fail the ci.yml checks!
     "leo/plugins/pyplot_backend.py",  # Problems with suppressions.
     "leo/plugins/viewrendered3.py",   # Problems with suppressions.
-    "leo/plugins/xml_edit.py",  # Problems with suppressions.
-    
-    # # To do...
-
-    "leo/plugins/freewin.py",
+    "leo/plugins/xml_edit.py",        # Problems with suppressions.
 
     # Unsupported plugings...
     "leo/plugins/QNCalendarWidget.py",
     "leo/plugins/livecode.py",
-    "leo/plugins/mnplugins*",
+    "leo/plugins/mnplugins.py",
     "leo/plugins/mod_http.py",  # Deprecated.
-    "leo/plugins/mod_speedups*",
+    "leo/plugins/mod_speedups.py",
     "leo/plugins/nodetags.py",
     "leo/plugins/nodewatch.py",
     "leo/plugins/read_only_nodes.py",
-    "leo/plugins/settings_finder*",
-    "leo/plugins/stickynotes_plus*",
+    "leo/plugins/settings_finder.py",
+    "leo/plugins/stickynotes_plus.py",
     "leo/plugins/threadutil.py",
     "leo/plugins/xdb_pane.py",
 

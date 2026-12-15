@@ -378,7 +378,7 @@ AT_IMAGE_DIRECTIVE = '@image'
 
 FullWidthSelection = 0x06000
 
-instances: dict[str, ZEditorWin] = {}
+instances: dict[str, ZEditorWin | None] = {}
 
 # @+others
 # @+node:tom.20210709130401.1: *3* Fonts and Text
@@ -555,7 +555,7 @@ def open_z_window(event: LeoKeyEvent | None = None) -> None:
 
 
 # @+node:tom.20210625145842.1: ** getGnx
-def getGnx(line: str) -> str:
+def getGnx(line: str) -> str | None:
     """Find and return a gnx in a line of text, or None.
 
     The gnx may be enclosed in parens or brackets.
@@ -567,7 +567,7 @@ def getGnx(line: str) -> str:
 
 
 # @+node:tom.20210625145905.1: ** getLine
-def getLine(text_edit: QtWidgets.QTextEdit) -> str:
+def getLine(text_edit: QtWidgets.QTextEdit | QtWidgets.QWebEngineView) -> str:
     """Return line of text at cursor position.
 
     Cursor may not be visible, but its location
@@ -592,7 +592,7 @@ def getLine(text_edit: QtWidgets.QTextEdit) -> str:
 
 
 # @+node:tom.20210625161018.1: ** gotoHostGnx
-def gotoHostGnx(c: Cmdr, target: str) -> bool:
+def gotoHostGnx(c: Cmdr, target: str | None) -> bool:
     """Change host node selection to target gnx.
 
     This will not change the node displayed by the
@@ -620,7 +620,7 @@ def copy2clip(text: str) -> None:
 
 
 # @+node:tom.20220329145952.1: ** change_css_prop
-def change_css_prop(css: str, prop: str, newval: str) -> str:
+def change_css_prop(css: str, prop: str, newval: str) -> str | None:
     """Change the value of a named property in a css stylesheet fragment.
 
     If there is more than one instance of prop, only
@@ -934,8 +934,7 @@ class ZEditorWin(QtWidgets.QMainWindow):
         self.editor.setExtraSelections([selection])
 
     # @+node:tom.20210528090313.1: *3* update
-    # Must have this signature: called by leoPlugins.callTagHandler.
-    def update(self, tag: str, keywords: Any) -> None:
+    def update(self, *args, **kwargs) -> None:
         """Update host node if this card's text has changed.
 
         Otherwise if the host node's text has changed, update
@@ -957,7 +956,7 @@ class ZEditorWin(QtWidgets.QMainWindow):
                     found_us = True
                     break
             if not found_us:
-                self.teardown(tag)
+                self.teardown(tag='')
                 return
 
         if self.switching:
@@ -1001,7 +1000,7 @@ class ZEditorWin(QtWidgets.QMainWindow):
 
         self.closing = True
         g.unregisterHandler(tag, self.update)
-        self.central_widget.keyPressEvent = None
+        self.central_widget.keyPressEvent = None  # ty:ignore[invalid-assignment]
         id_ = self.host_id
         self.editor.deleteLater()
         self.browser.deleteLater()
@@ -1069,9 +1068,8 @@ class ZEditorWin(QtWidgets.QMainWindow):
             self.stacked_widget.setCurrentIndex(self.render_kind)
 
         if self.render_kind == BROWSER:
-            text = self.doc.toPlainText() or ''
-            non_blank = text.strip()
-            if non_blank and text[0] == '<':
+            text = self.doc.toPlainText().strip() or ''
+            if text and text[0] == '<':
                 html = text
             else:
                 if (
