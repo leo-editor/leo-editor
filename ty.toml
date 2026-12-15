@@ -39,7 +39,7 @@ exclude = [
     "leo/plugins/mod_speedups.py",
     "leo/plugins/nodewatch.py",
     "leo/plugins/read_only_nodes.py",
-    "leo/plugins/settings_finder.py",
+    # "leo/plugins/settings_finder.py",
     "leo/plugins/threadutil.py",
 
     
