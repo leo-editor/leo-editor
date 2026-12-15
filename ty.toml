@@ -28,20 +28,21 @@ exclude = [
     "leo/plugins/viewrendered3.py",   # Problems with suppressions.
     "leo/plugins/xml_edit.py",        # Problems with suppressions.
 
+    # Deprecated plugins...
+    "leo/plugins/mod_http.py",          # Deprecated.
+    "leo/plugins/stickynotes_plus.py",  # Deprecated.
+    
     # Unsupported plugings...
     "leo/plugins/QNCalendarWidget.py",
     "leo/plugins/livecode.py",
     "leo/plugins/mnplugins.py",
-    "leo/plugins/mod_http.py",  # Deprecated.
     "leo/plugins/mod_speedups.py",
-    "leo/plugins/nodetags.py",
     "leo/plugins/nodewatch.py",
     "leo/plugins/read_only_nodes.py",
     "leo/plugins/settings_finder.py",
-    "leo/plugins/stickynotes_plus.py",
     "leo/plugins/threadutil.py",
     "leo/plugins/xdb_pane.py",
-
+    
 #@-<< ty.toml: excludes >>
 ]
 
