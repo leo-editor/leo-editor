@@ -433,7 +433,7 @@ class ScriptingController:
         """Scan for @button, @rclick, @command, @plugin and @script nodes."""
         c = self.c
 
-        g.trace(f"{c.fileName()}")  ###
+        g.trace(f"name: {c.fileName()!r}")  ###
 
         if g.app.reverting:
             self.deleteAllButtons()
