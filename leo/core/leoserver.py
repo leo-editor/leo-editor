@@ -5561,7 +5561,7 @@ def main() -> None:  # pragma: no cover (tested in client)
         Close the server by stopping the loop
         """
         global gLoop
-        if gLoop and gLoop.is_running():
+        if gLoop is not None and gLoop.is_running():  # PR #5126
             print('Closing Leo Server', flush=True)
             gLoop.stop()
             gLoop = None

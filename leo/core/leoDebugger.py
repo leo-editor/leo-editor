@@ -265,13 +265,13 @@ class Xdb(pdb.Pdb, threading.Thread):
     do_exit = do_quit
 
     # @+node:ekr.20180701050839.8: *4* xdb.interaction (overrides Pdb)
-    def interaction(self, frame, traceback):
+    def interaction(self, frame, tb_or_exc) -> None:  # PR #5126
         """Override."""
         self.saved_frame = frame
-        self.saved_traceback = traceback
-        self.select_line(frame, traceback)
+        self.saved_traceback = tb_or_exc
+        self.select_line(frame, tb_or_exc)
         # Call the base class method.
-        pdb.Pdb.interaction(self, frame, traceback)
+        pdb.Pdb.interaction(self, frame, tb_or_exc)
 
     # @+node:ekr.20180701050839.10: *4* xdb.set_continue (overrides Bdb)
     def set_continue(self):

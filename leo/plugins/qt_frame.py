@@ -3320,7 +3320,7 @@ class LeoQTreeWidget(QtWidgets.QTreeWidget):
         c = self.c
         base_fn = g.os_path_normcase(g.os_path_abspath(c.mFileName))
         abs_fn = g.os_path_normcase(g.os_path_abspath(fn))
-        prefix = os.path.commonprefix([abs_fn, base_fn])
+        prefix = os.path.commonpath([abs_fn, base_fn])  # PR #5126
         if prefix and len(prefix) > 3:  # Don't just strip off c:\.
             p.h = abs_fn[len(prefix) :].strip()
         else:
