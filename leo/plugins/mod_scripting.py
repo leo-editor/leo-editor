@@ -253,7 +253,7 @@ def init() -> bool:
 
 
 # @+node:ekr.20060328125248.5: *3* mod_scripting.onCreate
-controllers: set[bool] = set()
+controllers: set[str] = set()
 
 
 def onCreate(tag: str, keys: KWargs) -> None:
