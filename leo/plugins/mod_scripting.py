@@ -253,12 +253,22 @@ def init() -> bool:
 
 
 # @+node:ekr.20060328125248.5: *3* mod_scripting.onCreate
+controllers: set[bool] = set()
+
+
 def onCreate(tag: str, keys: KWargs) -> None:
     """Handle the onCreate event in the mod_scripting plugin."""
-    if c := keys.get('c'):
-        sc = g.app.gui.ScriptingControllerClass(c)
-        c.theScriptingController = sc
-        sc.createAllButtons()
+    c = keys.get('c')
+    if not c:
+        return
+    file_name = c.fileName()
+    if file_name and file_name in controllers:
+        return
+    controllers.add(file_name)
+    g.trace(f"{tag=} {file_name=}")  ###
+    sc = g.app.gui.ScriptingControllerClass(c)
+    c.theScriptingController = sc
+    sc.createAllButtons()
 
 
 # @+node:ekr.20141031053508.7: ** class AtButtonCallback
@@ -354,15 +364,15 @@ class ScriptingController:
         self.c = c
         self.gui = c.frame.gui
         getBool = c.config.getBool
-        self.scanned = False
         kind = c.config.getString('debugger-kind') or 'idle'
         self.buttonsDict: dict[
             QtWidgets.QButton, str
         ] = {}  # Keys are buttons, values are button names (strings).
         self.debuggerKind = kind.lower()
-        # True: adds a button for every @button node.
+
+        # True: adds a button for every @button node. True in leoSettings.leo
         self.atButtonNodes = getBool('scripting-at-button-nodes')
-        # True: define a minibuffer command for every @command node.
+        # True: define a minibuffer command for every @command node. True in leoSettings.leo
         self.atCommandsNodes = getBool('scripting-at-commands-nodes')
         # True: define a minibuffer command for every @rclick node.
         self.atRclickNodes = getBool('scripting-at-rclick-nodes')
@@ -379,11 +389,9 @@ class ScriptingController:
                 val = False
             g.es('Restoring value to', val, color='red')
             self.atScriptNodes = val
-        # True: create Debug Script button.
-        self.createDebugButton = getBool('scripting-create-debug-button')
         # True: create Run Script button.
         self.createRunScriptButton = getBool('scripting-create-run-script-button')
-        # True: create Script Button button.
+        # True: create Script Button button.True in leoSettings.leo
         self.createScriptButtonButton = getBool('scripting-create-script-button-button')
         # Maximum length of button names.
         self.maxButtonSize = c.config.getInt('scripting-max-button-size') or 18
@@ -408,65 +416,6 @@ class ScriptingController:
         self.createLocalAtButtonHelper(p, h, statusLine, kind='script-button', verbose=True)
         c.bodyWantsFocus()
 
-    # @+node:ekr.20060522105937.1: *4* sc.runDebugScriptCommand
-    def runDebugScriptCommand(self, event: Event | None = None) -> None:
-        """Called when user presses the 'debug-script' button or executes the debug-script command."""
-        c = self.c
-        p = c.p
-        if script := g.getScript(c, p, useSelectedText=True, useSentinels=False):
-            # @+<< set debugging if debugger is active >>
-            # @+node:ekr.20060523084441: *5* << set debugging if debugger is active >>
-            g.trace(self.debuggerKind)
-            if self.debuggerKind == 'winpdb':
-                try:
-                    import rpdb2
-
-                    debugging = rpdb2.g_debugger is not None
-                except ImportError:
-                    debugging = False
-            elif self.debuggerKind == 'idle':
-                # import idlelib.Debugger.py as Debugger
-                # debugging = Debugger.interacting
-                debugging = True
-            else:
-                debugging = False
-            # @-<< set debugging if debugger is active >>
-            if debugging:
-                # @+<< create leoScriptModule >>
-                # @+node:ekr.20060524073716: *5* << create leoScriptModule >> (mod_scripting.py)
-                target = g.os_path_join(g.app.loadDir, 'leoScriptModule.py')
-                with open(target, 'w') as f:
-                    f.write('# A module holding the script to be debugged.\n')
-                    if self.debuggerKind == 'idle':
-                        # This works, but uses the lame pdb debugger.
-                        f.write('import pdb\n')
-                        f.write('pdb.set_trace() # Hard breakpoint.\n')
-                    elif self.debuggerKind == 'winpdb':
-                        f.write('import rpdb2\n')
-                        f.write(
-                            'if rpdb2.g_debugger is not None: # don\'t hang if the debugger isn\'t running.\n'
-                        )
-                        f.write(
-                            '  rpdb2.start_embedded_debugger(pwd="",fAllowUnencrypted=True) # Hard breakpoint.\n'
-                        )
-                    # f.write('# Remove all previous variables.\n')
-                    f.write('# Predefine c, g and p.\n')
-                    f.write('from leo.core import leoGlobals as g\n')
-                    f.write('c = g.app.scriptDict.get("c")\n')
-                    f.write('script_gnx = g.app.scriptDict.get("script_gnx")\n')
-                    f.write('p = c.p\n')
-                    f.write('# Actual script starts here.\n')
-                    f.write(script + '\n')
-                # @-<< create leoScriptModule >>
-                g.app.scriptDict['c'] = c
-                g.app.scriptDict = {'script_gnx': p.gnx}
-                if 'leoScriptModule' in sys.modules.keys():
-                    del sys.modules['leoScriptModule']  # Essential.
-                from leo.core import leoScriptModule  # ty:ignore
-            else:
-                g.error('No debugger active')
-        c.bodyWantsFocus()
-
     # @+node:ekr.20060328125248.21: *4* sc.runScriptCommand
     def runScriptCommand(self, event: Event | None = None) -> None:
         """Called when user presses the 'run-script' button or executes the run-script command."""
@@ -484,19 +433,16 @@ class ScriptingController:
         """Scan for @button, @rclick, @command, @plugin and @script nodes."""
         c = self.c
 
+        g.trace(f"{c.shortFileName()}")  ###
+
         if g.app.reverting:
             self.deleteAllButtons()
-        elif self.scanned:
-            return  # Defensive.
-        self.scanned = True
 
         # First, create standard buttons.
         if self.createRunScriptButton:
             self.createRunScriptIconButton()
         if self.createScriptButtonButton:
             self.createScriptButtonIconButton()
-        if self.createDebugButton:
-            self.createDebugIconButton()
 
         # Next, create common buttons and commands.
         self.createCommonButtons()

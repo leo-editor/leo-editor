@@ -1967,7 +1967,6 @@
 <v t="ekr.20060930111325.3"><vh>@bool scripting-at-commands-nodes = True</vh></v>
 <v t="ekr.20060930111325.4"><vh>@bool scripting-at-plugin-nodes = False</vh></v>
 <v t="ekr.20060930111325.5"><vh>@bool scripting-at-script-nodes = False</vh></v>
-<v t="ekr.20060930111325.6"><vh>@bool scripting-create-debug-button = False</vh></v>
 <v t="ekr.20060930111325.7"><vh>@bool scripting-create-run-script-button = False</vh></v>
 <v t="ekr.20060930112030"><vh>@bool scripting-create-script-button-button = True</vh></v>
 <v t="ekr.20060930111325.1"><vh>@int scripting-max-button-size = 18</vh></v>
@@ -3613,8 +3612,6 @@ False: The find command expands nodes needed to show the match, but does not col
 <t tx="ekr.20060930111325.4">True: dynamically loads plugins in @plugins nodes when a window is created.
 </t>
 <t tx="ekr.20060930111325.5">True: dynamically executes script in @script nodes when a window is created.  DANGEROUS!
-</t>
-<t tx="ekr.20060930111325.6">True: create Debug Script button.
 </t>
 <t tx="ekr.20060930111325.7">True: create Run Script button.
 
