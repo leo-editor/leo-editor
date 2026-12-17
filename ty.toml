@@ -24,9 +24,8 @@ exclude = [
     "leo/www",
 
     # These plugins pass ty locally but fail the ci.yml checks!
-    "leo/plugins/pyplot_backend.py",  # Problems with suppressions.
+    # "leo/plugins/pyplot_backend.py",  # Problems with suppressions.
     "leo/plugins/viewrendered3.py",   # Problems with suppressions.
-    # "leo/plugins/xml_edit.py",        # Problems with suppressions.
 
     # Deprecated plugins...
     "leo/plugins/mod_http.py",          # Deprecated.
