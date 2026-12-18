@@ -992,7 +992,7 @@ class LeoFind:
         else:
             c.frame.log.selectTab('Find')
 
-    # @+node:ekr.20031218072017.3068: *4* find.replace (change)
+    # @+node:ekr.20031218072017.3068: *4* find.replace
     @cmd('replace')
     @cmd('change')
     def change(self, event: LeoKeyEvent | None = None) -> None:

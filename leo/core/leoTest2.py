@@ -104,7 +104,8 @@ class LeoUnitTest(unittest.TestCase):
         # g.app.log is (confusingly) a LeoFrame
         assert isinstance(g.app.log, (NullFrame, LeoQtFrame)), g.app.log.__class__.__name__
         lm = g.app.loadManager
-        c.config.settingsDict = lm.globalSettingsDict  # ty:ignore
+        assert c.config is not None
+        c.config.settingsDict = lm.globalSettingsDict
         g.app.loadManager.finishOpen(c)
         g.app.initComplete = True
 

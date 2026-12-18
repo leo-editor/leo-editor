@@ -37,7 +37,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoNodes import Position, VNode
 
     Conn = sqlite3.Connection
-    Element = ElementTree.Element
+    Element = Any
     Value = Any
 
 
@@ -197,9 +197,9 @@ class FastRead:
             print('')
             return None, None
 
-        g_element: Element = xroot.find('globals')  # type:ignore
-        v_elements: Element = xroot.find('vnodes')  # type:ignore
-        t_elements: Element = xroot.find('tnodes')  # type:ignore
+        g_element: Element = xroot.find('globals')
+        v_elements: Element = xroot.find('vnodes')
+        t_elements: Element = xroot.find('tnodes')
         gnx2body, gnx2ua = self.scanTnodes(t_elements)
         hidden_v = self.scanVnodes(gnx2body, self.gnx2vnode, gnx2ua, v_elements)
         self.handleBits()
@@ -589,7 +589,7 @@ class FastRead:
                     if uaDict := gnx2ua[gnx]:  # A defaultdict(dict)
                         v.unknownAttributes = uaDict
                     # Recursively create the children.
-                    v_element_visitor(v_dict.get('children', []), v)  # type:ignore
+                    v_element_visitor(v_dict.get('children', []), v)
 
         gnx = 'hidden-root-vnode-gnx'
         hidden_v = leoNodes.VNode(context=c, gnx=gnx)

@@ -457,13 +457,11 @@ class TestNodes(LeoUnitTest):
         root_h = p.h
         child = p.next()
         child.moveToRoot()  # Does not change child position.
-        c.setRootPosition(child)
         self.assertTrue(c.positionExists(child))
         self.assertEqual(c.rootPosition().h, child.h)
         next = c.rootPosition().next()
         self.assertEqual(next.h, root_h)
         c.rootPosition().doDelete(newNode=next)
-        c.setRootPosition(next)
 
     # @+node:ekr.20210830095545.45: *4* TestNodes.test_demote
     def test_demote(self):

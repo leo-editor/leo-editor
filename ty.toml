@@ -8,7 +8,6 @@ include = ["leo"]
 exclude = [
 #@+<< ty.toml: excludes >>
 #@+node:ekr.20260902044618.1: ** << ty.toml: excludes >>
-    # Mirrors the [mypy] exclude list in .mypy.ini.
     "leo/doc",
     "leo/dist",
     "leo/editpane",
@@ -16,27 +15,23 @@ exclude = [
     "leo/extensions",
     "leo/external",
     "leo/modes",
+    "leo/plugins/qt_main*",  # Generated automatically.
+    "leo/plugins/vr3_assets*",
     "leo/scripts",
+    "leo/test/scriptFile.py",  # Created dynamically.
     "leo/themes",
     "leo/unittests",
     "leo/www",
-    "leo/plugins/QNCalendarWidget.py",
-    "leo/plugins/beautify_node.py",
-    "leo/plugins/freewin.py",
-    "leo/plugins/leo_pdf*",
-    "leo/plugins/leo_to_rtf*",
-    "leo/plugins/mnplugins*",
-    "leo/plugins/mod_speedups*",
-    "leo/plugins/qt_main*",
-    "leo/plugins/settings_finder*",
-    "leo/plugins/stickynotes_plus*",
-    "leo/plugins/threadutil.py",
-    "leo/plugins/vr3_assets*",
-    "leo/plugins/xdb_pane.py",
-    "leo/test/scriptFile.py",
 
+    # Deprecated plugins...
+    "leo/plugins/mod_http.py",          # Deprecated.
+    "leo/plugins/stickynotes_plus.py",  # Deprecated.
+    "leo/plugins/mod_speedups.py",      # Deprecated.
 #@-<< ty.toml: excludes >>
 ]
+
+[environment]
+python-version = "3.15"
 
 [analysis]
 strict-equality-semantics = true
@@ -44,21 +39,17 @@ strict-equality-semantics = true
 [rules]
 #@+<< ty.toml: rules >>
 #@+node:ekr.20260902044553.1: ** << ty.toml: rules >>
-missing-attribute = "ignore"
-missing-union-attribute = "ignore"
+missing-attribute = "ignore"         # 1020 errors.
+missing-union-attribute = "ignore"   # 1094 errors.
 
 # EKR's environment does not specify a path to python, so this suppression is required.
 import-not-found = "ignore"  # Do not delete this.
 
-# Warn about unused suppressions.
-unused-ignore-comment = "ignore"       # Python 3.14 and 3.15 differ.
-unused-type-ignore-comment = "ignore"  # Python 3.14 and 3.15 differ.
-
-# Ignore warnings about overridden methods.
-incompatible-method-override = "ignore"
-
-# For now.
-lost-keyword-for-regular-parameter = "ignore"
-invalid-argument-type = "ignore"        # 83 failures with ty 0.0.105.
+# PR #5126: require strict checks.
+incompatible-method-override = "error"
+invalid-argument-type = "error"
+lost-keyword-for-regular-parameter = "error"
+unused-ignore-comment = "error"
+unused-type-ignore-comment = "error"
 #@-<< ty.toml: rules >>
 #@-leo

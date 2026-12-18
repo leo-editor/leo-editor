@@ -201,6 +201,8 @@ class SettingsFinder:
             path = path.replace("file://", "").replace("unl://", "")
             src_unl = src_unl.replace('%20', ' ').split("-->")
             c2 = g.app.loadManager.openSettingsFile(path)
+            if not c2:
+                return
             maxp = g.findUNL(src_unl, c2)
             if not maxp:
                 return  # 2022/01/30

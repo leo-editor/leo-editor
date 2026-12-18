@@ -25,8 +25,6 @@ import operator
 import os
 from pathlib import Path
 import pickle
-
-# import pdb  # Do NOT import pdb here! g.pdb is a *function*
 import pprint
 import re
 import shlex
@@ -47,27 +45,21 @@ import urllib.parse as urlparse
 # Third-party tools.
 import webbrowser
 
-# Leo never imports any other Leo module.
-from leo.core import leoGlobals as g
-
 try:
     import tkinter as Tk
 except Exception:
     Tk = None
-
-# Abbreviations...
-StringIO = io.StringIO
 # @-<< leoGlobals: imports >>
 # @+<< leoGlobals: annotations >>
 # @+node:ekr.20220824084642.1: ** << leoGlobals: annotations >>
 if TYPE_CHECKING:  # pragma: no cover
-    from leo.core import LeoGlobals  # ty:ignore  # Required.
+    from leo.core import LeoGlobals  # ty:ignore[missing-module-member] # required
     from leo.core.leoApp import LeoApp
     from leo.core.leoCommands import Commands as Cmdr
     from leo.core.leoFrame import LeoFrame
     from leo.core.leoGui import LeoGui, LeoKeyEvent
     from leo.core.leoNodes import Position, VNode
-    from leo.plugins.qt_frame import QMouseEvent, QWidget, QEvent
+    from leo.plugins.qt_frame import QWidget, QEvent
     from leo.plugins.qt_idle_time import IdleTime as QtIdleTime
 
     Args = Any
@@ -78,9 +70,9 @@ if TYPE_CHECKING:  # pragma: no cover
 # @-<< leoGlobals: annotations >>
 # @+<< leoGlobals: global constants >>
 # @+node:ekr.20240515093718.1: ** << leoGlobals: global constants >>
-in_bridge: bool = False  # True: leoApp object loads a null Gui by default.
+in_bridge: bool = False
 in_leo_server: bool = False
-in_vs_code: bool = False  # #2098.
+in_vs_code: bool = False
 minimum_python_version = '3.11'
 minimum_python_version_tuple = (3, 11, 0)
 python_version_tuple = sys.version_info[:3]
@@ -450,22 +442,9 @@ cmd_instance_dict: dict[str, list[str]] = {
     'Undoer':                   ['c', 'undoer'],
     'VimCommands':              ['c', 'vimCommands'],
 }  # fmt: skip
+
+
 # @-<< define global decorator dicts >>
-# @+<< define global error regexes >>
-# @+node:ekr.20220412193109.1: ** << define global error regexes >> (leoGlobals.py)
-# Most code need only know about the *existence* of these patterns.
-
-# For all *present* patterns, m.group(1) is the filename and m.group(2) is the line number.
-
-# See link_table above LeoLog.put_html_links.
-
-mypy_pat = re.compile(r'^(.+?):([0-9]+):\s*(error|note)\s*(.*)\s*$')
-python_pat = re.compile(r'^\s*File\s+"(.*?)",\s*line\s*([0-9]+)\s*$')
-ruff_pat = re.compile(r'^(.+?):([0-9]+):[0-9]+:.*$')  # ruff's --output-format=concise.
-ty_pat = re.compile(r'^\s*-->\s*(.+?):([0-9]+):[0-9]+.*$')
-
-
-# @-<< define global error regexes >>
 # @+<< define g.decorators >>
 # @+node:ekr.20150508165324.1: ** << define g.Decorators >>
 # @+others
@@ -475,6 +454,8 @@ def check_cmd_instance_dict(c: Cmdr, g: LeoGlobals) -> None:
     Check g.check_cmd_instance_dict.
     This is a permanent unit test, called from c.finishCreate.
     """
+    from leo.core import leoGlobals as g
+
     d = cmd_instance_dict
     for key in d:
         ivars = d.get(key, [])
@@ -507,6 +488,8 @@ class Command:
 
     def __call__(self, func: Callable) -> Callable:
         """Register command for all future commanders."""
+        from leo.core import leoGlobals as g
+
         global_commands_dict[self.name] = func
         if not g.app:  # PR #4773
             # This module has not been fully imported.
@@ -594,6 +577,8 @@ def ivars2instance(c: Cmdr, g: LeoGlobals, ivars: list[str]) -> Any:
     ivars is a list of strings.
     A special case: ivars may be 'g', indicating the leoGlobals module.
     """
+    from leo.core import leoGlobals as g
+
     if not ivars:
         g.trace('can not happen: no ivars')
         return None
@@ -619,6 +604,7 @@ def new_cmd_decorator(name: str, ivars: list[str]) -> Callable:
     Don't even think about removing the @cmd decorators!
     See https://github.com/leo-editor/leo-editor/issues/325
     """
+    from leo.core import leoGlobals as g
 
     def _decorator(func: Callable) -> Callable:
 
@@ -679,11 +665,16 @@ url_regex = re.compile(rf"""\b{url_kinds}://[^\s'"]+""")
 
 # fmt: on
 # @-<< define regexes >>
+childrenModifiedSet: set[VNode] = set()
+contentModifiedSet: set[VNode] = set()
 tree_popup_handlers: list[Callable] = []  # Set later.
 user_dict: dict[str, Value] = {}  # Non-persistent dictionary for scripts and plugins.
 
 # The singleton app object. Set by runLeo.py.
-app: LeoApp = None  # type:ignore # There seems to be no way to init g.app here.
+# This suppression is essential:
+# - We *must* annotate g.app as LeoApp to avoid suppressions in Leo's startup code.
+# - We *can't* use a cast here because we can't import leo.core.leoApp at the top level.
+app: LeoApp = None  # ty:ignore[invalid-assignment]
 
 # Global status vars.
 inScript: bool = False  # A synonym for app.inScript
@@ -708,6 +699,8 @@ def get_backup_path(sub_directory: str) -> str:
     1. os.environ['LEO_BACKUP']
     2. ~/Backup
     """
+    from leo.core import leoGlobals as g
+
     # Compute the main backup directory.
     # First, try the LEO_BACKUP directory.
     backup = ''
@@ -742,8 +735,6 @@ class BindingInfo:
 
     __slots__ = ['commandName', 'func', 'kind', 'nextMode', 'pane', 'stroke']
 
-    # Important: The startup code uses this class,
-    # so it is convenient to define it in leoGlobals.py.
     # @+others
     # @+node:ekr.20120129040823.10254: *4* BindingInfo.__init__
     def __init__(
@@ -756,6 +747,8 @@ class BindingInfo:
         pane: str = '',
         stroke: KeyStroke | None = None,
     ) -> None:
+        from leo.core import leoGlobals as g
+
         if not g.isStrokeOrNone(stroke):
             g.trace('***** (BindingInfo) oops', repr(stroke))
         self.kind = kind
@@ -841,12 +834,9 @@ class Bunch:
             for key in self.ivars()
             if key != 'tag'
         ]
-        # Fail.
         result = [f'g.Bunch({tag or ""})']
         result.extend(entries)
         return '\n    '.join(result) + '\n'
-
-    # Used by new undo code.
 
     def __setitem__(self, key: str, value: Value) -> Value:
         """Support aBunch[key] = val"""
@@ -968,9 +958,6 @@ class EmergencyDialog:
 class GeneralSetting:
     """A class representing any kind of setting except shortcuts."""
 
-    # Important: The startup code uses this class,
-    # so it is convenient to define it in leoGlobals.py.
-
     def __init__(
         self,
         kind: str,
@@ -993,6 +980,8 @@ class GeneralSetting:
 
     def __repr__(self) -> str:
         # Better for g.printObj.
+        from leo.core import leoGlobals as g
+
         val = str(self.val).replace('\n', ' ')
         return (
             f"GS: path: {g.shortFileName(self.path or '')} "
@@ -1065,6 +1054,8 @@ class KeyStroke:
     # @+node:ekr.20180417160703.1: *4* ks.dump
     def dump(self) -> None:
         """Show results of printable chars."""
+        from leo.core import leoGlobals as g
+
         for i in range(128):
             s = chr(i)
             stroke = g.KeyStroke(s)
@@ -1077,6 +1068,8 @@ class KeyStroke:
     # @+node:ekr.20180415082249.1: *4* ks.finalize_binding
     def finalize_binding(self, binding: str) -> str:
         # This trace is good for devs only.
+        from leo.core import leoGlobals as g
+
         trace = False and 'keys' in g.app.debug
         self.mods = self.find_mods(binding)
         s = self.strip_mods(binding)
@@ -1089,6 +1082,7 @@ class KeyStroke:
     # @+node:ekr.20180415083926.1: *4* ks.finalize_char & helper
     def finalize_char(self, s: str) -> str:
         """Perform very-last-minute translations on bindings."""
+        from leo.core import leoGlobals as g
 
         # Retain "bigger" spelling for gang-of-four bindings with modifiers.
         shift_d = {
@@ -1296,6 +1290,8 @@ class KeyStroke:
 
     # @+node:ekr.20120203053243.10121: *4* ks.isFKey
     def isFKey(self) -> bool:
+        from leo.core import leoGlobals as g
+
         return self.s in g.app.gui.FKeys
 
     # @+node:ekr.20180417102341.1: *4* ks.isPlainKey (does not handle alt-ctrl chars)
@@ -1307,6 +1303,8 @@ class KeyStroke:
 
         **Note**: The caller is responsible for handling Alt-Ctrl keys.
         """
+        from leo.core import leoGlobals as g
+
         s = self.s
         if s in g.app.gui.ignoreChars:
             # For unit tests.
@@ -1414,15 +1412,16 @@ class MatchBrackets:
     """
     A class implementing the match-brackets command.
 
-    In the interest of speed, the code assumes that the user invokes the
-    match-bracket command outside of any string, comment or (for perl or
-    javascript) regex.
+    The code assumes that the caller invokes the match-bracket command
+    outside of any string, comment or (for perl or javascript) regex.
     """
 
     # @+others
     # @+node:ekr.20160119104510.1: *4* mb.ctor
     def __init__(self, c: Cmdr, p: Position, language: str) -> None:
         """Ctor for MatchBrackets class."""
+        from leo.core import leoGlobals as g
+
         self.c = c
         self.p = p.copy()
         self.language = language
@@ -1607,6 +1606,8 @@ class MatchBrackets:
     # @+node:ekr.20160119090634.1: *5* mb.scan_comment
     def scan_comment(self, s: str, i: int) -> int | None:
         """Return the index of the character after a comment."""
+        from leo.core import leoGlobals as g
+
         i1 = i
         start = self.start_comment if self.forward else self.end_comment
         end = self.end_comment if self.forward else self.start_comment
@@ -1647,6 +1648,8 @@ class MatchBrackets:
     # @+node:ekr.20160119101851.1: *5* mb.starts_comment
     def starts_comment(self, s: str, i: int) -> bool:
         """Return True if s[i] starts a comment."""
+        from leo.core import leoGlobals as g
+
         assert 0 <= i < len(s)
         if self.forward:
             if self.single_comment and g.match(s, i, self.single_comment):
@@ -1696,6 +1699,8 @@ class MatchBrackets:
     # @+node:ekr.20160119230141.2: *5* mb.back_scan_comment
     def back_scan_comment(self, s: str, i: int) -> int:
         """Return the index of the character after a comment."""
+        from leo.core import leoGlobals as g
+
         i1 = i
         if g.match(s, i, self.end_comment):
             i1 += len(self.end_comment)  # For traces.
@@ -1725,6 +1730,8 @@ class MatchBrackets:
         Return True if s[i] ends a comment. This is called while scanning
         backward, so this is a bit of a guess.
         """
+        from leo.core import leoGlobals as g
+
         if s[i] == '\n':
             # This is the hard (dubious) case.
             # Let w, x, y and z stand for any strings not containing // or quotes.
@@ -1765,6 +1772,8 @@ class MatchBrackets:
     # @+node:ekr.20160119104148.1: *4* mb.oops
     def oops(self, s: str) -> None:
         """Report an error in the match-brackets command."""
+        from leo.core import leoGlobals as g
+
         g.es(s, color='red')
 
     # @+node:ekr.20160119094053.1: *4* mb.run
@@ -1777,6 +1786,7 @@ class MatchBrackets:
         With selected range: the first time, move cursor back to other end of
         range. The second time, select enclosing range.
         """
+        from leo.core import leoGlobals as g
 
         # A partial fix for bug 127: Bracket matching is buggy.
         w = self.c.frame.body.wrapper
@@ -1851,7 +1861,6 @@ class OptionsUtils:
     """
 
     def __init__(self, usage: str, obsolete_options: list[str]) -> None:
-        # This class is essentially stateless because these ivars never change.
         self.usage = usage
         self.obsolete_options = obsolete_options
         self.valid_options = self.compute_valid_options()
@@ -1885,6 +1894,8 @@ class OptionsUtils:
         Return a list of valid options by parsing the given usage message.
         Options requiring an argument end with '='.
         """
+        from leo.core import leoGlobals as g
+
         # Abbreviations (-whatever) must appear before full options (--whatever).
         option_pattern = re.compile(r'\s*(-\w)?,?\s*(--[\w-]+=?)')
         valid = [
@@ -1920,6 +1931,8 @@ class OptionsUtils:
     # @+node:ekr.20230616075049.1: *4* OptionsUtils.option_error
     def option_error(self, arg: str, message: str) -> None:
         """Print an error message and help message, then exit."""
+        from leo.core import leoGlobals as g
+
         g.trace(g.callers(6))
         message2 = f"Invalid {arg!r} option: {message}"
         print(message2)
@@ -1935,6 +1948,8 @@ class ReadLinesClass:
     """A class whose next method provides a readline method for Python's tokenize module."""
 
     def __init__(self, s: str) -> None:
+        from leo.core import leoGlobals as g
+
         self.lines = g.splitLines(s)
         self.i = 0
 
@@ -1966,13 +1981,13 @@ class RedirectClass:
         return self.old is not None
 
     # @+node:ekr.20041012082437.2: *5* flush
-    # For LeoN: just for compatibility.
-
     def flush(self, *args: Args) -> None:
         return
 
     # @+node:ekr.20041012091252: *5* rawPrint
     def rawPrint(self, s: str) -> None:
+        from leo.core import leoGlobals as g
+
         if self.old:
             self.old.write(s + '\n')
         else:
@@ -1980,6 +1995,8 @@ class RedirectClass:
 
     # @+node:ekr.20041012082437.3: *5* redirect
     def redirect(self, stdout: bool = True) -> None:
+        from leo.core import leoGlobals as g
+
         if g.app.batchMode:
             # Redirection is futile in batch mode.
             return
@@ -1999,9 +2016,11 @@ class RedirectClass:
 
     # @+node:ekr.20041012082437.5: *5* write
     def write(self, s: str) -> None:
+        from leo.core import leoGlobals as g
+
         if self.old:
-            if app.log:
-                app.log.put(s, from_redirect=True)
+            if g.app.log:
+                g.app.log.put(s, from_redirect=True)
             else:
                 self.old.write(s + '\n')
         else:
@@ -2084,14 +2103,15 @@ class SettingsDict(dict):
 
     # @+others
     # @+node:ekr.20120223062418.10422: *4* SettingsDict.copy
-    def copy(self, name: str = '') -> Value:
+    def copy(self, name: str = '') -> SettingsDict:
         """Return a new dict with the same contents."""
-        # The result is a g.SettingsDict.
         return copy.deepcopy(self)
 
     # @+node:ekr.20190904052828.1: *4* SettingsDict.add_to_list
     def add_to_list(self, key: str, val: BindingInfo) -> None:
         """Update the *list*, self.d [key]"""
+        from leo.core import leoGlobals as g
+
         if key is None:
             g.trace('TypeDict: None is not a valid key', g.callers())
             return
@@ -2149,7 +2169,7 @@ class TestLeoGlobals(unittest.TestCase):
         # C.
         c_delims = leo_g.comment_delims_from_extension('.c')
         assert leo_g.is_sentinel("//@+node", c_delims)
-        assert not g.is_sentinel("//comment", c_delims)
+        assert not leo_g.is_sentinel("//comment", c_delims)
         # Html.
         html_delims = leo_g.comment_delims_from_extension('.html')
         assert leo_g.is_sentinel("<!--@+node-->", html_delims)
@@ -2178,13 +2198,13 @@ class TkIDDialog(EmergencyDialog):
         self.val = ''
 
     # @+others
-    # @+node:ekr.20191013145710.1: *4* leo_id_dialog.onKey
+    # @+node:ekr.20191013145710.1: *4* TkIDDialog.onKey
     def onKey(self, event: QEvent) -> None:
         """Handle Key events in askOk dialogs."""
         if event.char in '\n\r':
             self.okButton()
 
-    # @+node:ekr.20191013145757.1: *4* leo_id_dialog.createTopFrame
+    # @+node:ekr.20191013145757.1: *4* TkIDDialog.createTopFrame
     def createTopFrame(self) -> None:
         """Create the Tk.Toplevel widget for a leoTkinterDialog."""
         self.root = Tk.Tk()
@@ -2199,7 +2219,7 @@ class TkIDDialog(EmergencyDialog):
         self.entry.pack()
         self.entry.focus_set()
 
-    # @+node:ekr.20191013150158.1: *4* leo_id_dialog.okButton
+    # @+node:ekr.20191013150158.1: *4* TkIDDialog.okButton
     def okButton(self) -> None:
         """Do default click action in ok button."""
         self.val = self.entry.get()  # Return is not possible.
@@ -2219,7 +2239,7 @@ class Tracer:
     """
 
     # @+others
-    # @+node:ekr.20080531075119.2: *4*  __init__ (Tracer)
+    # @+node:ekr.20080531075119.2: *4* Tracer.__init__
     def __init__(self, limit: int = 0, trace: bool = False, verbose: bool = False) -> None:
         # Keys are function names.
         # Values are the number of times the function was called by the caller.
@@ -2234,7 +2254,7 @@ class Tracer:
         self.trace = trace
         self.verbose = verbose  # True: print returns as well as calls.
 
-    # @+node:ekr.20080531075119.3: *4* computeName
+    # @+node:ekr.20080531075119.3: *4* Tracer.computeName
     def computeName(self, frame: LeoFrame) -> str:
         if not frame:
             return ''
@@ -2258,8 +2278,10 @@ class Tracer:
         result.append(code.co_name)
         return '.'.join(result)
 
-    # @+node:ekr.20080531075119.4: *4* report
+    # @+node:ekr.20080531075119.4: *4* Tracer.report
     def report(self) -> None:
+        from leo.core import leoGlobals as g
+
         if 0:
             g.pr('\nstack')
             for z in self.stack:
@@ -2274,14 +2296,16 @@ class Tracer:
                 for key2 in sorted(d):
                     g.pr(f"{d.get(key2):8d} {key2}")
 
-    # @+node:ekr.20080531075119.5: *4* stop
+    # @+node:ekr.20080531075119.5: *4* Tracer.stop
     def stop(self) -> None:
         sys.settrace(None)
         self.report()
 
-    # @+node:ekr.20080531075119.6: *4* tracer
+    # @+node:ekr.20080531075119.6: *4* Tracer.tracer
     def tracer(self, frame: LeoFrame, event: QEvent, arg: object) -> Callable | None:
         """A function to be passed to sys.settrace."""
+        from leo.core import leoGlobals as g
+
         n = len(self.stack)
         if event == 'return':
             n = max(0, n - 1)
@@ -2318,7 +2342,7 @@ class Tracer:
             return None
         return self.tracer
 
-    # @+node:ekr.20080531075119.7: *4* updateStats
+    # @+node:ekr.20080531075119.7: *4* Tracer.updateStats
     def updateStats(self, name: str) -> None:
         if not self.stack:
             return
@@ -2334,9 +2358,11 @@ class Tracer:
     # @-others
 
 
-def startTracer(limit: int = 0, trace: bool = False, verbose: bool = False) -> g.Tracer:
+def startTracer(limit: int = 0, trace: bool = False, verbose: bool = False) -> Tracer:
+    from leo.core import leoGlobals as g
+
     t = g.Tracer(limit=limit, trace=trace, verbose=verbose)
-    sys.settrace(t.tracer)
+    sys.settrace(t.tracer)  # ty:ignore[invalid-argument-type]
     return t
 
 
@@ -2400,7 +2426,7 @@ class TracingNullObject:
     """Tracing NullObject."""
 
     def __init__(self, tag: str, ivars: list[str] | None = None, *args, **kwargs) -> None:
-        tracing_tags[id(self)] = tag  # noqa  # conflict between flake8 and black.
+        tracing_tags[id(self)] = tag
 
     def __call__(self, *args, **kwargs) -> TracingNullObject:
         return self
@@ -2416,42 +2442,59 @@ class TracingNullObject:
         return None
 
     def __getattr__(self, attr: str) -> TracingNullObject:
+        from leo.core import leoGlobals as g
+
         g.null_object_print(id(self), f"attr: {attr}")
         return self  # Required.
 
     def __setattr__(self, attr: str, val: Value) -> None:
+        from leo.core import leoGlobals as g
+
         g.null_object_print(id(self), f"__setattr__: {attr} {val!r}")
 
     # All other methods...
     def __bool__(self) -> bool:
+        from leo.core import leoGlobals as g
+
         g.null_object_print(id(self), '__bool__')
         return False
 
     def __contains__(self, item: object) -> bool:
+        from leo.core import leoGlobals as g
+
         g.null_object_print(id(self), '__contains__')
         return False
 
     def __getitem__(self, key: str) -> None:
+        from leo.core import leoGlobals as g
+
         g.null_object_print(id(self), '__getitem__')
 
     def __iter__(self) -> TracingNullObject:
+        from leo.core import leoGlobals as g
+
         g.null_object_print(id(self), '__iter__')
         return self
 
     def __len__(self) -> int:
-        # g.null_object_print(id(self), '__len__')
         return 0
 
     def __next__(self) -> None:
+        from leo.core import leoGlobals as g
+
         g.null_object_print(id(self), '__next__')
         raise StopIteration
 
     def __setitem__(self, key: str, val: Value) -> None:
+        from leo.core import leoGlobals as g
+
         g.null_object_print(id(self), '__setitem__')
 
 
-# @+node:ekr.20190330072832.1: *4* g.null_object_print
+# @+node:ekr.20190330072832.1: *4* TracingNullObject.null_object_print
 def null_object_print(id_: int, kind: str, *args) -> None:
+    from leo.core import leoGlobals as g
+
     tag = tracing_tags.get(id_, "<NO TAG>")
     callers = g.callers(3).split(',')
     callers_s = ','.join(callers[:-1])
@@ -2499,16 +2542,22 @@ class UiTypeException(Exception):
 
 
 def assertUi(uitype: str) -> None:
+    from leo.core import leoGlobals as g
+
     if not g.app.gui.guiName() == uitype:
         raise UiTypeException
 
 
 # @+node:ekr.20140904112935.18526: *3* g.isTextWrapper & isTextWidget
 def isTextWidget(w: LeoFrame) -> bool:
+    from leo.core import leoGlobals as g
+
     return g.app.gui.isTextWidget(w)
 
 
-def isTextWrapper(w: LeoFrame) -> bool:
+def isTextWrapper(w: Any) -> bool:
+    from leo.core import leoGlobals as g
+
     return g.app.gui.isTextWrapper(w)
 
 
@@ -2516,6 +2565,8 @@ def isTextWrapper(w: LeoFrame) -> bool:
 # @+node:ekr.20031218072017.3104: *3* g.Debugging
 # @+node:ekr.20180415144534.1: *4* g.assert_is
 def assert_is(obj: object, list_or_class: Any, warn: bool = True) -> bool:
+    from leo.core import leoGlobals as g
+
     if warn:
         ok = isinstance(obj, list_or_class)
         if not ok:
@@ -2534,6 +2585,8 @@ def assert_is(obj: object, list_or_class: Any, warn: bool = True) -> bool:
 # @+node:ekr.20180420081530.1: *4* g._assert
 def _assert(condition: Any, show_callers: bool = True) -> bool:
     """A safer alternative to a bare assert."""
+    from leo.core import leoGlobals as g
+
     if g.unitTesting:
         assert condition
         return True
@@ -2609,16 +2662,20 @@ def _callerName(n: int) -> str:
 # @+node:ekr.20180328170441.1: *5* g.caller
 def caller(i: int = 1) -> str:
     """Return the caller name i levels up the stack."""
+    from leo.core import leoGlobals as g
+
     return g.callers(i + 1).split(',')[0]
 
 
 # @+node:ekr.20230929150105.1: *5* g.my_name
 def my_name(i: int = 1) -> str:
     """Return the name of the function or method calling this function"""
+    from leo.core import leoGlobals as g
+
     return g.callers(-1).split(',')[0]
 
 
-# @+node:ekr.20260330144349.1: *4* g.checkClass/QtTextWidget/TextWidget/Widget
+# @+node:ekr.20260330144349.1: *4* g.check*
 
 
 # @+node:ekr.20260401135657.1: *5* g._check_class_helper
@@ -2627,6 +2684,8 @@ def _check_class_helper(obj: Any, *, key: str, class_names: list[str]) -> None:
     Check that the given object is of the expected class.
     Give a message (unique to each caller) if the check fails.
     """
+    from leo.core import leoGlobals as g
+
     if obj is None:
         return
     class_name = obj.__class__.__name__
@@ -2646,6 +2705,8 @@ def checkClass(obj: Any, class_names: list[str]) -> None:
     """
     Check that an object has the appropriate class.
     """
+    from leo.core import leoGlobals as g
+
     if obj is None:
         return
     if False and g.unitTesting:
@@ -2674,6 +2735,8 @@ def checkQtTextWidget(obj: Any, *, other_classes: list[str] | None = None) -> No
     """
     Check that an object has the appropriate class.
     """
+    from leo.core import leoGlobals as g
+
     if obj is None:
         return
     if False and g.unitTesting:
@@ -2690,6 +2753,8 @@ def checkTextWidget(obj: Any) -> None:
     """
     Check that an object has the appropriate class.
     """
+    from leo.core import leoGlobals as g
+
     if obj is None:
         return
     if False and g.unitTesting:
@@ -2733,16 +2798,17 @@ def checkWidget(obj: Any) -> None:
     """
     Check that a Widget has the appropriate class.
     """
+    from leo.core import leoGlobals as g
+
     if obj is None:
         return
-    if False and g.unitTesting:
-        g.traceUniqueClass(obj, n=2)
+    # g.traceUniqueClass(obj, n=2)
     # g.stat()
     key = f"{g.my_name()}:{g.caller()}"
     g._check_class_helper(obj, key=key, class_names=widget_classes)
 
 
-# @+node:ekr.20031218072017.3109: *4* g.dump
+# @+node:ekr.20031218072017.3109: *4* g.dump & g.oldDump
 def dump(s: str) -> str:
     out = ""
     for i in s:
@@ -2772,6 +2838,8 @@ def oldDump(s: str) -> str:
 
 # @+node:ekr.20210904114446.1: *4* g.dump_tree & g.tree_to_string
 def dump_tree(c: Cmdr, dump_body: bool = False, msg: str = '') -> None:
+    from leo.core import leoGlobals as g
+
     if msg:
         print(msg.rstrip())
     else:
@@ -2784,6 +2852,8 @@ def dump_tree(c: Cmdr, dump_body: bool = False, msg: str = '') -> None:
 
 
 def tree_to_string(c: Cmdr, dump_body: bool = False, msg: str = '') -> str:
+    from leo.core import leoGlobals as g
+
     result = ['\n']
     if msg:
         result.append(msg)
@@ -2798,7 +2868,9 @@ def tree_to_string(c: Cmdr, dump_body: bool = False, msg: str = '') -> str:
 # @+node:ekr.20150227102835.8: *4* g.dump_encoded_string
 def dump_encoded_string(encoding: str, s: str) -> None:
     """Dump s, assumed to be an encoded string."""
-    # Can't use g.trace here: it calls this function!
+    # Do not call g.trace here: it calls this function!
+    from leo.core import leoGlobals as g
+
     print(f"dump_encoded_string: {g.callers()}")
     print(f"dump_encoded_string: encoding {encoding}\n")
     print(s)
@@ -2812,20 +2884,26 @@ def dump_encoded_string(encoding: str, s: str) -> None:
             in_comment = False
 
 
-# @+node:ekr.20031218072017.1317: *4* g.file/module/plugin_date
+# @+node:ekr.20031218072017.1317: *4* g.*_date
 def module_date(mod: ModuleType, format: str = '') -> str:
+    from leo.core import leoGlobals as g
+
     theFile = g.os_path_join(app.loadDir, mod.__file__)
     root, ext = g.os_path_splitext(theFile)
     return g.file_date(root + ".py", format=format)
 
 
 def plugin_date(plugin_mod: ModuleType, format: str = '') -> str:
+    from leo.core import leoGlobals as g
+
     theFile = g.os_path_join(app.loadDir, "..", "plugins", plugin_mod.__file__)
     root, ext = g.os_path_splitext(theFile)
     return g.file_date(root + ".py", format=format)
 
 
 def file_date(theFile: str, format: str = '') -> str:
+    from leo.core import leoGlobals as g
+
     if theFile and g.os_path_exists(theFile):
         try:
             n = g.os_path_getmtime(theFile)
@@ -2838,10 +2916,9 @@ def file_date(theFile: str, format: str = '') -> str:
 
 
 # @+node:ekr.20031218072017.3127: *4* g.get_line & get_line__after
-# Very useful for tracing.
-
-
 def get_line(s: str, i: int) -> str:
+    from leo.core import leoGlobals as g
+
     nl = ""
     if g.is_nl(s, i):
         i = g.skip_nl(s, i)
@@ -2856,6 +2933,8 @@ def get_line(s: str, i: int) -> str:
 
 
 def get_line_after(s: str, i: int) -> str:
+    from leo.core import leoGlobals as g
+
     nl = ""
     if g.is_nl(s, i):
         i = g.skip_nl(s, i)
@@ -2885,6 +2964,8 @@ def checkUnchangedIvars(
     d: dict[str, Value],
     exceptions: Sequence[str] | None = None,
 ) -> bool:
+    from leo.core import leoGlobals as g
+
     if not exceptions:
         exceptions = []
     ok = True
@@ -2902,25 +2983,12 @@ def checkUnchangedIvars(
 
 # @+node:ekr.20031218072017.3128: *4* g.pause
 def pause(s: str) -> None:
+    from leo.core import leoGlobals as g
+
     g.pr(s)
     i = 0
     while i < 1000 * 1000:
         i += 1
-
-
-# @+node:ekr.20041105091148: *4* g.pdb
-def pdb(message: str = '') -> None:
-    """Fall into pdb."""
-    if g.app:
-        try:
-            from leo.core.leoQt import QtCore
-
-            QtCore.pyqtRemoveInputHook()
-        except Exception:
-            pass
-    if message:
-        print(message)
-    breakpoint()  # New in Python 3.7.
 
 
 # @+node:ekr.20050819064157: *4* g.objToString & aliases
@@ -2933,6 +3001,8 @@ def objToString(
     offset: int = 0,  # Offset into array-like objects.
 ) -> str:
     """Pretty print any Python object to a string."""
+    from leo.core import leoGlobals as g
+
     if isinstance(obj, dict):
         if obj:
             result_list = ['{\n']
@@ -2987,6 +3057,8 @@ def sleep(n: float) -> None:
 # @+node:ekr.20171023140544.1: *4* g.printObj & aliases
 def printObj(obj: object, *, tag: str = '', indent: int = 0, offset: int = 0) -> None:
     """Pretty print any Python object using g.pr."""
+    from leo.core import leoGlobals as g
+
     g.pr(objToString(obj, indent=indent, tag=tag, offset=offset))
 
 
@@ -2999,7 +3071,7 @@ printTuple = printObj
 # @+node:ekr.20031218072017.1589: *4* g.clearAllIvars
 def clearAllIvars(o: object) -> None:
     """Clear all ivars of o, a member of some class."""
-    if o:
+    if o is not None:
         o.__dict__.clear()
 
 
@@ -3018,11 +3090,10 @@ def enable_gc_debug() -> None:
 
 
 # @+node:ekr.20031218072017.1592: *4* g.printGc
-# Formerly called from unit tests.
-
-
 def printGc() -> None:
-    """Called from trace_gc_plugin."""
+    """Print garbage collection stats."""
+    from leo.core import leoGlobals as g
+
     g.printGcSummary()
     g.printGcObjects()
     g.printGcRefs()
@@ -3067,6 +3138,8 @@ def printGcRefs() -> None:
 
 # @+node:ekr.20060205043324.1: *4* g.printGcSummary
 def printGcSummary() -> None:
+    from leo.core import leoGlobals as g
+
     g.enable_gc_debug()
     try:
         n = len(gc.garbage)
@@ -3084,6 +3157,8 @@ def printTimes(times: list) -> None:
 
     times: an array of times (calls to time.process_time()).
     """
+    from leo.core import leoGlobals as g
+
     for n, _junk in enumerate(times[:-1]):
         t = times[n + 1] - times[n]
         if t > 0.1:
@@ -3093,6 +3168,8 @@ def printTimes(times: list) -> None:
 # @+node:ekr.20031218072017.3133: *3* g.Statistics
 # @+node:ekr.20031218072017.3134: *4* g.clearStats
 def clearStats() -> None:
+    from leo.core import leoGlobals as g
+
     g.app.statsDict = {}
 
 
@@ -3104,6 +3181,7 @@ def printStats(
     """
     Print all stats created by g.stat(), counts first.
     """
+    from leo.core import leoGlobals as g
 
     # Print the signon.
     d = g.app.statsDict
@@ -3137,6 +3215,8 @@ def stat(obj: Any | None = None) -> None:
     When `obj` is given, add obj to a set associated with name.
     Example: `g.stat(obj=w.__class__.__name__)`.
     """
+    from leo.core import leoGlobals as g
+
     d = g.app.statsDict
     name = g._callerName(n=2)  # Get caller name 2 levels back.
 
@@ -3155,6 +3235,8 @@ def statObj(obj: Any) -> None:
     """
     Add obj to a set associated with name *without* updating count stats.
     """
+    from leo.core import leoGlobals as g
+
     d = g.app.statsDict
     name = g._callerName(n=2)  # Get caller name 2 levels back.
     aSet = d.get(name, set())
@@ -3168,12 +3250,16 @@ def getTime() -> float:
 
 
 def esDiffTime(message: str, start: float) -> float:
+    from leo.core import leoGlobals as g
+
     delta = time.time() - start
     g.es('', f"{message} {delta:5.2f} sec.")
     return time.time()
 
 
 def printDiffTime(message: str, start: float) -> float:
+    from leo.core import leoGlobals as g
+
     delta = time.time() - start
     g.pr(f"{message} {delta:5.2f} sec.")
     return time.time()
@@ -3189,6 +3275,8 @@ def comment_delims_from_extension(filename: str) -> tuple[str, str, str]:
     """
     Return the comment delims corresponding to the filename's extension.
     """
+    from leo.core import leoGlobals as g
+
     if filename.startswith('.'):
         root, ext = '', filename
     else:
@@ -3208,6 +3296,8 @@ def findAllValidLanguageDirectives(s: str) -> list:
     Return list of all languages for which there is a valid @language
     directive in s.
     """
+    from leo.core import leoGlobals as g
+
     if not s.strip():
         return []
     languages = set()
@@ -3218,36 +3308,14 @@ def findAllValidLanguageDirectives(s: str) -> list:
     return list(sorted(languages))
 
 
-# @+node:ekr.20090214075058.8: *3* g.findAtTabWidthDirectives (not used)
-def findTabWidthDirectives(c: Cmdr, p: Position) -> int | None:
-    """Return the tab width in effect at position p."""
-    if c is None:
-        return None  # c may be None for testing.
-    w = None
-    # 2009/10/02: no need for copy arg to iter
-    for p in p.self_and_parents(copy=False):
-        if w:
-            break
-        for s in p.h, p.b:
-            if w:
-                break
-            anIter = g_tabwidth_pat.finditer(s)
-            for m in anIter:
-                word = m.group(0)
-                i = m.start(0)
-                j = g.skip_ws(s, i + len(word))
-                _, w = g.skip_long(s, j)
-                if w == 0:
-                    w = None
-    return w
-
-
 # @+node:ekr.20170127142001.5: *3* g.findFirstAtLanguageDirective
 def findFirstValidAtLanguageDirective(s: str) -> str:
     """
     Return the first language for which there is a valid @language
     directive in s.
     """
+    from leo.core import leoGlobals as g
+
     if not s.strip():
         return ''
     for m in g.g_language_pat.finditer(s):
@@ -3260,6 +3328,8 @@ def findFirstValidAtLanguageDirective(s: str) -> str:
 # @+node:ekr.20090214075058.6: *3* g.findLanguageDirectives (must be fast)
 def findLanguageDirectives(c: Cmdr, p: Position) -> str:
     """Return the language in effect at position p."""
+    from leo.core import leoGlobals as g
+
     if c is None or p is None:
         return None  # c may be None for testing.
 
@@ -3296,10 +3366,6 @@ def findLanguageDirectives(c: Cmdr, p: Position) -> str:
 
 
 # @+node:ekr.20031218072017.1385: *3* g.findReference
-# Called from the syntax coloring method that colorizes section references.
-# Also called from write at.putRefAt.
-
-
 def findReference(name: str, root: Position) -> Position | None:
     """Return the position containing the section definition for name."""
     for p in root.subtree(copy=False):
@@ -3309,77 +3375,10 @@ def findReference(name: str, root: Position) -> Position | None:
     return None
 
 
-# @+node:ekr.20250403041557.1: *3* --- deprecated helpers
-# @+node:ekr.20090214075058.9: *4* g.get_directives_dict (deprecated)
-def get_directives_dict(p: Position) -> dict[str, str]:
-    """
-    Scan p for Leo directives found in globalDirectiveList.
-
-    Returns a dict containing the stripped remainder of the line
-    following the first occurrence of each recognized directive.
-    """
-    g.deprecated()
-    d = {}
-    # The headline has higher precedence because it is more visible.
-    for kind, s in (('head', p.h), ('body', p.b)):
-        anIter = g.directives_pat.finditer(s)  # anIter will exist
-        for m in anIter:
-            word = m.group(1).strip()
-            i = m.start(1)
-            if word in d:
-                continue
-            j = i + len(word)
-            if j < len(s) and s[j] not in ' \t\n':
-                # Not a valid directive: just ignore it.
-                continue
-            # Warning if @path is in the body of an @file node.
-            if word == 'path' and kind == 'body' and p.isAtFileNode():
-                message = '\n@path is not allowed in the body text of @file nodes\n'
-                g.print_unique_message(message)
-                continue
-            k = g.skip_line(s, j)
-            val = s[j:k].strip()
-            d[word] = val
-    return d
-
-
-# @+node:ekr.20080827175609.1: *4* g.get_directives_dict_list (must be fast) (deprecate)
-def get_directives_dict_list(p: Position) -> list[dict]:
-    """Scans p and all its ancestors for directives.
-
-    Returns a list of dicts containing pointers to
-    the start of each directive"""
-    g.deprecated()
-    result = []
-    p1 = p.copy()
-    for p in p1.self_and_parents(copy=False):
-        # No copy necessary: g.get_directives_dict does not change p.
-        result.append(g.get_directives_dict(p))
-    return result
-
-
-# @+node:ekr.20111010082822.15545: *3* g.getLanguageFromAncestorAtFileNode (deprecated)
-def getLanguageFromAncestorAtFileNode(p: Position) -> str:
-    """Return the language in effect at node p."""
-    g.deprecated()
-    assert p.v
-    c = p.v.context
-    return c.getLanguage(p)
-
-
-# @+node:ekr.20150325075144.1: *3* g.getLanguageFromPosition (deprecated)
-def getLanguageAtPosition(c: Cmdr, p: Position) -> str:
-    """
-    Return the language in effect at position p.
-    This is always a lowercase language name, never None.
-    """
-    g.deprecated()
-    return c.getLanguage(p)
-
-
 # @+node:ekr.20031218072017.1386: *3* g.getOutputNewline
 def getOutputNewline(c: Cmdr | None = None, name: str = '') -> str:
-    """Convert the name of a line ending to the line ending itself.
+    """
+    Convert the name of a line ending to the line ending itself.
 
     Priority:
     - Use name if name given
@@ -3413,7 +3412,7 @@ def getOutputNewline(c: Cmdr | None = None, name: str = '') -> str:
 def inAtNosearch(p: Position) -> bool:
     """Return True if p or p's ancestors contain an @nosearch directive."""
     if not p:
-        return False  # #2288.
+        return False
     for p in p.self_and_parents():
         if p.is_at_ignore() or re.search(r'(^@|\n@)nosearch\b', p.b):
             return True
@@ -3423,6 +3422,8 @@ def inAtNosearch(p: Position) -> bool:
 # @+node:ekr.20131230090121.16528: *3* g.isDirective
 def isDirective(s: str) -> bool:
     """Return True if s starts with a directive."""
+    from leo.core import leoGlobals as g
+
     if m := g_is_directive_pattern.match(s):
         s2 = s[m.end(1) :]
         if s2 and s2[0] in ".(":
@@ -3434,157 +3435,19 @@ def isDirective(s: str) -> bool:
 # @+node:ekr.20200810074755.1: *3* g.isValidLanguage
 def isValidLanguage(language: str) -> bool:
     """True if the given language may be used as an external file."""
+    from leo.core import leoGlobals as g
+
     return bool(
         language
         and (language in g.app.language_delims_dict or language in g.app.delegate_language_dict)
     )
 
 
-# @+node:ekr.20250403040834.1: *3* --- to be deprecated! Using directives list
-# @+node:ekr.20080827175609.52: *4* g.scanAtCommentAndLanguageDirectives (deprecated)
-def scanAtCommentAndAtLanguageDirectives(aList: list) -> dict[str, Any] | None:
-    """
-    Scan aList for @comment and @language directives.
-
-    @comment should follow @language if both appear in the same node.
-    """
-    g.deprecated()
-    lang = None
-    for d in aList:
-        comment = d.get('comment')
-        language = d.get('language')
-        # Important: assume @comment follows @language.
-        if language:
-            lang, delim1, delim2, delim3 = g.set_language(language, 0)
-        if comment:
-            delim1, delim2, delim3 = g.set_delims_from_string(comment)
-        if comment or language:
-            delims = delim1, delim2, delim3
-            d = {'language': lang, 'comment': comment, 'delims': delims}
-            return d
-    return None
-
-
-# @+node:ekr.20080827175609.32: *4* g.scanAtEncodingDirectives (deprecated)
-def scanAtEncodingDirectives(aList: list) -> str:
-    """Scan aList for @encoding directives."""
-    g.deprecated()
-    for d in aList:
-        encoding = d.get('encoding')
-        if encoding and g.isValidEncoding(encoding):
-            return encoding
-        if encoding and not g.unitTesting:
-            g.error("invalid @encoding:", encoding)
-    return ''
-
-
-# @+node:ekr.20080827175609.53: *4* g.scanAtHeaderDirectives (deprecated)
-def scanAtHeaderDirectives(aList: list) -> None:
-    """scan aList for @header and @noheader directives."""
-    g.deprecated()
-    for d in aList:
-        if d.get('header') and d.get('noheader'):
-            g.error("conflicting @header and @noheader directives")
-
-
-# @+node:ekr.20080827175609.33: *4* g.scanAtLineendingDirectives (deprecated)
-def scanAtLineendingDirectives(aList: list) -> str:
-    """Scan aList for @lineending directives."""
-    g.deprecated()
-    for d in aList:
-        e = d.get('lineending')
-        if e in ("cr", "crlf", "lf", "nl", "platform"):
-            lineending = g.getOutputNewline(name=e)
-            return lineending
-        # else:
-        # g.error("invalid @lineending directive:",e)
-    return ''
-
-
-# @+node:ekr.20080827175609.34: *4* g.scanAtPagewidthDirectives (deprecated)
-def scanAtPagewidthDirectives(aList: list, issue_error_flag: bool = False) -> int | None:
-    """Scan aList for @pagewidth directives. Return the page width or None"""
-    g.deprecated()
-    for d in aList:
-        s = d.get('pagewidth')
-        if s is not None:
-            i, val = g.skip_long(s, 0)
-            if val is not None and val > 0:
-                return val
-            if issue_error_flag and not g.unitTesting:
-                g.error("ignoring @pagewidth", s)
-    return None
-
-
-# @+node:ekr.20101022172109.6108: *4* g.scanAtPathDirectives & scanAllAtPathDirectives (deprecated)
-def scanAtPathDirectives(c: Cmdr, aList: list) -> str:
-    g.deprecated()
-    path = c.scanAtPathDirectives(aList)
-    return path
-
-
-def scanAllAtPathDirectives(c: Cmdr, p: Position) -> str:
-    g.deprecated()
-    aList = g.get_directives_dict_list(p)
-    path = c.scanAtPathDirectives(aList)
-    return path
-
-
-# @+node:ekr.20080827175609.37: *4* g.scanAtTabwidthDirectives & scanAllAtTabWidthDirectives (deprecated)
-def scanAtTabwidthDirectives(aList: list, issue_error_flag: bool = False) -> int | None:
-    """Scan aList for @tabwidth directives."""
-    g.deprecated()
-    for d in aList:
-        s = d.get('tabwidth')
-        if s is not None:
-            _, val = g.skip_long(s, 0)
-            if val not in (None, 0):
-                return val
-            if issue_error_flag and not g.unitTesting:
-                g.error("ignoring @tabwidth", s)
-    return None
-
-
-def scanAllAtTabWidthDirectives(c: Cmdr, p: Position) -> int | None:
-    """Scan p and all ancestors looking for @tabwidth directives."""
-    g.deprecated()
-    if c and p:
-        aList = g.get_directives_dict_list(p)
-        val = g.scanAtTabwidthDirectives(aList)
-        ret = c.tab_width if val is None else val
-    else:
-        ret = None
-    return ret
-
-
-# @+node:ekr.20080831084419.4: *4* g.scanAtWrapDirectives & scanAllAtWrapDirectives (deprecated)
-def scanAtWrapDirectives(aList: list, issue_error_flag: bool = False) -> bool | None:
-    """Scan aList for @wrap and @nowrap directives."""
-    g.deprecated()
-    for d in aList:
-        if d.get('wrap') is not None:
-            return True
-        if d.get('nowrap') is not None:
-            return False
-    return None
-
-
-def scanAllAtWrapDirectives(c: Cmdr, p: Position) -> bool | None:
-    """Scan p and all ancestors looking for @wrap/@nowrap directives."""
-    g.deprecated()
-    if c and p:
-        default = bool(c and c.config.getBool("body-pane-wraps"))
-        aList = g.get_directives_dict_list(p)
-        val = g.scanAtWrapDirectives(aList)
-        ret = default if val is None else val
-    else:
-        ret = None
-    return ret
-
-
 # @+node:ekr.20040715155607: *3* g.scanForAtIgnore
 def scanForAtIgnore(c: Cmdr, p: Position) -> bool:
     """Scan position p and its ancestors looking for @ignore directives."""
+    from leo.core import leoGlobals as g
+
     if g.unitTesting:
         return False  # For unit tests.
     for p in p.self_and_parents(copy=False):
@@ -3593,25 +3456,11 @@ def scanForAtIgnore(c: Cmdr, p: Position) -> bool:
     return False
 
 
-# @+node:ekr.20040712084911.1: *3* g.scanForAtLanguage (deprecated)
-def scanForAtLanguage(c: Cmdr, p: Position) -> str:
-    """Scan position p and p's ancestors looking only for @language and @ignore directives.
-
-    Returns the language found, or c.target_language."""
-    g.deprecated()
-    if c and p:
-        for p in p.self_and_parents(copy=False):
-            d = g.get_directives_dict(p)
-            if 'language' in d:
-                z = d["language"]
-                language, delim1, delim2, delim3 = g.set_language(z, 0)
-                return language
-    return c.target_language
-
-
 # @+node:ekr.20041123094807: *3* g.scanForAtSettings
 def scanForAtSettings(p: Position) -> bool:
     """Scan position p and its ancestors looking for @settings nodes."""
+    from leo.core import leoGlobals as g
+
     assert g.app.config
     for p in p.self_and_parents(copy=False):
         h = p.h
@@ -3624,6 +3473,8 @@ def scanForAtSettings(p: Position) -> bool:
 # @+node:ekr.20031218072017.1382: *3* g.set_delims_from_language
 def set_delims_from_language(language: str) -> tuple[str, str, str]:
     """Return a tuple (single,start,end) of comment delims."""
+    from leo.core import leoGlobals as g
+
     if val := g.app.language_delims_dict.get(language):
         delim1, delim2, delim3 = g.set_delims_from_string(val)
         if delim2 and not delim3:
@@ -3642,6 +3493,8 @@ def set_delims_from_string(s: str) -> tuple[str, str, str]:
     This code can be called from @language logic, in which case s can
     point at @comment
     """
+    from leo.core import leoGlobals as g
+
     # Skip an optional @comment
     tag = "@comment"
     fail = '', '', ''
@@ -3692,6 +3545,8 @@ def set_language(s: str, i: int, issue_errors_flag: bool = False) -> tuple[str, 
 
     Returns (language, delim1, delim2, delim3)
     """
+    from leo.core import leoGlobals as g
+
     tag = "@language"
     assert i is not None
     if g.match_word(s, i, tag):
@@ -3729,9 +3584,11 @@ def stripPathCruft(path: str) -> str:
 # @+node:ekr.20090214075058.10: *3* g.update_directives_pat
 def update_directives_pat() -> None:
     """Init/update g.directives_pat"""
-    global directives_pat  # globalDirectiveList
+    from leo.core import leoGlobals as g
+
+    global directives_pat
     # Use a pattern that guarantees word matches.
-    aList = [rf"\b{z}\b" for z in globalDirectiveList if z != 'others']
+    aList = [rf"\b{z}\b" for z in g.globalDirectiveList if z != 'others']
     pat = "^@(%s)" % "|".join(aList)
     directives_pat = re.compile(pat, re.MULTILINE)
 
@@ -3744,6 +3601,8 @@ update_directives_pat()
 # @+node:ekr.20080606074139.2: *3* g.chdir
 def chdir(path: str) -> None:
     """Change current directory to the directory corresponding to path."""
+    from leo.core import leoGlobals as g
+
     if g.unitTesting:
         return  # Don't change the global environment in unit tests!
     if not g.os_path_isdir(path):
@@ -3757,31 +3616,43 @@ def chdir(path: str) -> None:
 
 
 def computeGlobalConfigDir() -> str:
+    from leo.core import leoGlobals as g
+
     assert g.app.loadManager
     return g.app.loadManager.computeGlobalConfigDir()
 
 
 def computeHomeDir() -> str:
+    from leo.core import leoGlobals as g
+
     assert g.app.loadManager
     return g.app.loadManager.computeHomeDir()
 
 
 def computeLeoDir() -> str:
+    from leo.core import leoGlobals as g
+
     assert g.app.loadManager
     return g.app.loadManager.computeLeoDir()
 
 
 def computeLoadDir() -> str:
+    from leo.core import leoGlobals as g
+
     assert g.app.loadManager
     return g.app.loadManager.computeLoadDir()
 
 
 def computeMachineName() -> str:
+    from leo.core import leoGlobals as g
+
     assert g.app.loadManager
     return g.app.loadManager.computeMachineName()
 
 
 def computeStandardDirectories() -> None:
+    from leo.core import leoGlobals as g
+
     assert g.app.loadManager
     g.app.loadManager.computeStandardDirectories()
 
@@ -3794,6 +3665,8 @@ def create_temp_file(textMode: bool = False) -> tuple[IO | None, str]:
     theFile: a file object open for writing.
     theFileName: the name of the temporary file.
     """
+    from leo.core import leoGlobals as g
+
     try:
         # fd is an handle to an open file as would be returned by os.open()
         fd, theFileName = tempfile.mkstemp(text=textMode)
@@ -3809,6 +3682,8 @@ def create_temp_file(textMode: bool = False) -> tuple[IO | None, str]:
 # @+node:ekr.20210307060731.1: *3* g.createHiddenCommander
 def createHiddenCommander(fn: str) -> Cmdr | None:
     """Read the given outline into a hidden commander."""
+    from leo.core import leoGlobals as g
+
     lm = g.app.loadManager
     assert lm
     if lm.isLeoFile(fn):
@@ -3818,6 +3693,8 @@ def createHiddenCommander(fn: str) -> Cmdr | None:
 
 # @+node:vitalije.20170714085545.1: *3* g.defaultLeoFileExtension
 def defaultLeoFileExtension(c: Cmdr | None = None) -> str:
+    from leo.core import leoGlobals as g
+
     config = c.config if c else g.app.config
     assert config
     return config.getString('default-leo-extension') or '.leo'
@@ -3825,6 +3702,8 @@ def defaultLeoFileExtension(c: Cmdr | None = None) -> str:
 
 # @+node:ekr.20031218072017.3118: *3* g.ensure_extension
 def ensure_extension(name: str, ext: str) -> str:
+    from leo.core import leoGlobals as g
+
     theFile, old_ext = g.os_path_splitext(name)
     if not name:
         return name  # don't add to an empty name.
@@ -3833,19 +3712,6 @@ def ensure_extension(name: str, ext: str) -> str:
     if old_ext and old_ext == ext:
         return name
     return name + ext
-
-
-# @+node:ekr.20150403150655.1: *3* g.fullPath (deprecated)
-def fullPath(c: Cmdr, p: Position) -> str:
-    """
-    Return the full path in effect at p.
-
-    If p is an @<file> node, return the path, including the filename.
-    Otherwise the return the path to the enclosing directory.
-
-    Neither the path nor the fileName will be created if it does not exist.
-    """
-    return c.fullPath(p)
 
 
 # @+node:ekr.20190327192721.1: *3* g.get_files_in_directory
@@ -3858,6 +3724,8 @@ def get_files_in_directory(
     Return a list of all files of the given file extensions in the directory.
     Default kinds: ['*.py'].
     """
+    from leo.core import leoGlobals as g
+
     files: list[str] = []
     sep = os.path.sep
     if not g.os.path.exists(directory):
@@ -3883,41 +3751,11 @@ def get_files_in_directory(
         return []
 
 
-# @+node:ekr.20031218072017.1264: *3* g.getBaseDirectory
-def getBaseDirectory(c: Cmdr) -> str:
-    """
-    This function is deprecated.
-
-    Previously it convert '!' or '.' to proper directory references using
-    @string relative-path-base-directory.
-    """
-    return ''
-
-
-# @+node:ekr.20170223093758.1: *3* g.getEncodingAt (deprecated)
-def getEncodingAt(p: Position, b: bytes) -> str:
-    """
-    Return the encoding in effect at p and/or for string s.
-
-    Read logic:  s is not None.
-    Write logic: s is None.
-    """
-    g.deprecated()
-    # A BOM overrides everything.
-    if b:
-        e, junk_s = g.stripBOM(b)
-        if e:
-            return e
-    aList = g.get_directives_dict_list(p)
-    e = g.scanAtEncodingDirectives(aList)
-    if b and b.strip() and not e:
-        e = 'utf-8'
-    return e
-
-
 # @+node:ville.20090701144325.14942: *3* g.guessExternalEditor
 def guessExternalEditor(c: Cmdr | None = None) -> str:
     """Return a 'sensible' external editor"""
+    from leo.core import leoGlobals as g
+
     editor = (
         c
         and c.config.getString('external-editor')
@@ -3945,6 +3783,8 @@ or do g.app.db['LEO_EDITOR'] = "gvim"''',
 # @+node:ekr.20160330204014.1: *3* g.init_dialog_folder
 def init_dialog_folder(c: Cmdr | None, p: Position | None, use_at_path: bool = True) -> str:
     """Return the most convenient folder to open or save a file."""
+    from leo.core import leoGlobals as g
+
     if c and p and use_at_path:
         if path := c.fullPath(p):
             dir_ = g.os_path_dirname(path)
@@ -3966,15 +3806,12 @@ def is_binary_file(f: io.IOBase) -> bool:
 
 
 def is_binary_external_file(fileName: str) -> bool:
+    from leo.core import leoGlobals as g
+
     if not fileName:
         return False
     _root, ext = os.path.splitext(fileName)
     return ext in g.binary_file_extensions
-
-
-def is_binary_string(s: str) -> bool:
-    g.deprecated()
-    return False
 
 
 # @+node:ekr.20031218072017.3119: *3* g.makeAllNonExistentDirectories
@@ -3985,6 +3822,8 @@ def makeAllNonExistentDirectories(theDir: str) -> str:
 
     Return True if the directory exists or was created successfully.
     """
+    from leo.core import leoGlobals as g
+
     # Return True if the directory already exists.
     theDir = g.os_path_normpath(theDir)
     if g.os_path_isdir(theDir) and g.os_path_exists(theDir):
@@ -4018,6 +3857,8 @@ def openWithFileName(
 
     Return the commander of the newly-opened file, which may be old_c or another commander.
     """
+    from leo.core import leoGlobals as g
+
     assert g.app.loadManager
     return g.app.loadManager.openWithFileName(fileName, gui, old_c)
 
@@ -4044,6 +3885,8 @@ def readFile(file_name: str) -> str:
 # @+node:ekr.20150306035851.7: *3* g.readFileIntoEncodedString
 def readFileIntoEncodedString(fn: str, silent: bool = False) -> bytes:
     """Return the raw contents of the file whose full path is fn."""
+    from leo.core import leoGlobals as g
+
     try:
         with open(fn, 'rb') as f:
             return f.read()
@@ -4075,6 +3918,8 @@ def readFileIntoString(
     - The encoding given by the 'encoding' keyword arg.
     - None, which typically means 'utf-8'.
     """
+    from leo.core import leoGlobals as g
+
     fail = None, ''
     if not fileName:
         if verbose:
@@ -4117,6 +3962,8 @@ def readFileIntoString(
 # @+node:ekr.20160504062833.1: *3* g.readFileIntoUnicodeString
 def readFileIntoUnicodeString(fn: str, encoding: str = '', silent: bool = False) -> str:
     """Return the raw contents of the file whose full path is fn."""
+    from leo.core import leoGlobals as g
+
     try:
         with open(fn, 'rb') as f:
             s = f.read()
@@ -4131,16 +3978,17 @@ def readFileIntoUnicodeString(fn: str, encoding: str = '', silent: bool = False)
 
 
 # @+node:ekr.20031218072017.3120: *3* g.readlineForceUnixNewline
-# @+at Stephen P. Schaefer 9/7/2002
-#
-# The Unix readline() routine delivers "\r\n" line end strings verbatim,
-# while the windows versions force the string to use the Unix convention
-# of using only "\n". This routine causes the Unix readline to do the
-# same.
-# @@c
-
-
 def readlineForceUnixNewline(f: IO, fileName: str = '') -> str:
+    """
+    Stephen P. Schaefer 9/7/2002
+
+    The Unix readline() routine delivers "\r\n" line end strings verbatim,
+    while the windows versions force the string to use the Unix convention
+    of using only "\n". This routine causes the Unix readline to do the
+    same.
+    """
+    from leo.core import leoGlobals as g
+
     try:
         s = f.readline()
     except UnicodeDecodeError:
@@ -4158,6 +4006,7 @@ def relativeDirectory(baseDir: str, path: str) -> str:
     Return 'path' relative to the base directory.
     Return 'path' if 'baseDir' is not an ancestor of 'path'.
     """
+    from leo.core import leoGlobals as g
 
     def oops(message: str) -> None:
         if not g.unitTesting:
@@ -4217,14 +4066,17 @@ def sanitize_filename(s: str) -> str:
 
 # @+node:ekr.20060328150113: *3* g.setGlobalOpenDir
 def setGlobalOpenDir(fileName: str) -> None:
+    from leo.core import leoGlobals as g
+
     if fileName:
         g.app.globalOpenDir = g.os_path_dirname(fileName)
-        # g.es('current directory:',g.app.globalOpenDir)
 
 
 # @+node:ekr.20031218072017.3125: *3* g.shortFileName & shortFilename
 def shortFileName(fileName: str, n: int | None = None) -> str:
     """Return the base name of a path."""
+    from leo.core import leoGlobals as g
+
     if n is not None:
         g.trace('"n" keyword argument is no longer used')
     return g.os_path_basename(fileName) if fileName else ''
@@ -4253,6 +4105,8 @@ def splitLongFileName(fn: str, limit: int = 40) -> str:
 # @+node:ekr.20190114061452.26: *3* g.writeFile
 def writeFile(contents: bytes | str, encoding: str, fileName: str) -> bool:
     """Create a file with the given contents."""
+    from leo.core import leoGlobals as g
+
     try:
         bytes_contents = (  # #4753
             contents if isinstance(contents, bytes)
@@ -4274,6 +4128,8 @@ def write_file_if_changed(fn: str, s: str, encoding: str = 'utf-8') -> bool:
 
     Return True if the file was written.
     """
+    from leo.core import leoGlobals as g
+
     try:
         encoded_s = g.toEncodedString(s, encoding=encoding, reportErrors=True)
         if os.path.exists(fn):
@@ -4299,6 +4155,8 @@ def find_word(s: str, word: str, i: int = 0) -> int:
     g.find_word is *not* the same as s.find(i,word);
     g.find_word ensures that only word-matches are reported.
     """
+    from leo.core import leoGlobals as g
+
     while i < len(s):
         progress = i
         i = s.find(word, i)
@@ -4399,21 +4257,19 @@ def findRootsWithPredicate(
 
 
 # @+node:ekr.20031218072017.3156: *3* g.scanError
-# It is dubious to bump the Tangle error count here, but it really doesn't hurt.
-
-
 def scanError(s: str) -> None:
     """Bump the error count in the tangle command."""
-    # New in Leo 4.4: just set this global.
+    from leo.core import leoGlobals as g
+
     g.app.scanErrors += 1
     g.es('', s)
 
 
-# @+node:ekr.20031218072017.3157: *3* g.scanf
-# A quick and dirty sscanf.  Understands only %s and %d.
-
-
+# @+node:ekr.20031218072017.3157: *3* g.scanf (not used)
 def scanf(s: str, pat: str) -> list[str]:
+    """
+    A minimal sscanf that understands only %s and %d.
+    """
     count = pat.count("%s") + pat.count("%d")
     pat = pat.replace("%s", r"(\S+)")
     pat = pat.replace("%d", r"(\d+)")
@@ -4426,17 +4282,11 @@ def scanf(s: str, pat: str) -> list[str]:
 
 
 # @+node:ekr.20031218072017.3158: *3* g.Scanners: calling scanError
-# @+at These scanners all call g.scanError() directly or indirectly, so they
-# will call g.es if they find an error. g.scanError() also bumps
-# c.tangleCommands.errors, which is harmless if we aren't tangling, and
-# useful if we are.
-#
-# These routines are called by the Import routines and the Tangle routines.
 # @+node:ekr.20031218072017.3159: *4* g.skip_block_comment
-# Scans past a block comment (an old_style C comment).
-
-
 def skip_block_comment(s: str, i: int) -> int:
+    """Scan past a block comment (an old_style C comment)"""
+    from leo.core import leoGlobals as g
+
     assert g.match(s, i, "/*")
     j = i
     i += 2
@@ -4449,19 +4299,14 @@ def skip_block_comment(s: str, i: int) -> int:
 
 
 # @+node:ekr.20031218072017.3160: *4* g.skip_braces
-# @+at This code is called only from the import logic, so we are allowed to
-# try some tricks. In particular, we assume all braces are matched in
-# if blocks.
-# @@c
-
-
 def skip_braces(s: str, i: int) -> int:
     """
     Skips from the opening to the matching brace.
 
-    If no matching is found i is set to len(s)
+    Return len(s) if no matching brace is found.
     """
-    # start = g.get_line(s,i)
+    from leo.core import leoGlobals as g
+
     assert g.match(s, i, '{')
     level = 0
     n = len(s)
@@ -4501,6 +4346,8 @@ def skip_parens(s: str, i: int) -> int:
 
     If no matching is found i is set to len(s).
     """
+    from leo.core import leoGlobals as g
+
     level = 0
     n = len(s)
     assert g.match(s, i, '('), repr(s[i])
@@ -4532,6 +4379,8 @@ def skip_pascal_begin_end(s: str, i: int) -> int:
     If found, i points to the end. Otherwise, i >= len(s)
     The end keyword matches begin, case, class, record, and try.
     """
+    from leo.core import leoGlobals as g
+
     assert g.match_c_word(s, i, "begin")
     level = 1
     i = g.skip_c_id(s, i)  # Skip the opening begin.
@@ -4564,6 +4413,8 @@ def skip_pascal_begin_end(s: str, i: int) -> int:
 # @+node:ekr.20031218072017.3164: *4* g.skip_pascal_block_comment
 def skip_pascal_block_comment(s: str, i: int) -> int:
     """Scan past a pascal comment delimited by (* and *)."""
+    from leo.core import leoGlobals as g
+
     j = i
     assert g.match(s, i, "(*")
     i = s.find("*)", i)
@@ -4575,6 +4426,8 @@ def skip_pascal_block_comment(s: str, i: int) -> int:
 
 # @+node:ekr.20031218072017.3165: *4* g.skip_pascal_string
 def skip_pascal_string(s: str, i: int) -> int:
+    from leo.core import leoGlobals as g
+
     j = i
     delim = s[i]
     i += 1
@@ -4602,6 +4455,8 @@ def skip_heredoc_string(s: str, i: int) -> int:
     It begins with <<< plus a token (naming same as PHP variable names).
     It ends with the token on a line by itself (must start in first position.
     """
+    from leo.core import leoGlobals as g
+
     j = i
     assert g.match(s, i, "<<<")
     m = re.match(r"\<\<\<([a-zA-Z_\x7f-\xff][a-zA-Z0-9_\x7f-\xff]*)", s[i:])
@@ -4624,6 +4479,8 @@ def skip_heredoc_string(s: str, i: int) -> int:
 # @+node:ekr.20031218072017.3167: *4* g.skip_pp_directive
 def skip_pp_directive(s: str, i: int) -> int:
     """Now handles continuation lines and block comments."""
+    from leo.core import leoGlobals as g
+
     while i < len(s):
         if g.is_nl(s, i):
             if g.escaped(s, i):
@@ -4640,10 +4497,10 @@ def skip_pp_directive(s: str, i: int) -> int:
 
 
 # @+node:ekr.20031218072017.3168: *4* g.skip_pp_if
-# Skips an entire if or if def statement, including any nested statements.
-
-
 def skip_pp_if(s: str, i: int) -> tuple[int, int]:
+    """Skip an entire `if` or `if def` statement, including any nested statements."""
+    from leo.core import leoGlobals as g
+
     start_line = g.get_line(s, i)  # used for error messages.
     assert (
         g.match_word(s, i, "#if") or g.match_word(s, i, "#ifdef") or g.match_word(s, i, "#ifndef")
@@ -4666,10 +4523,13 @@ def skip_pp_if(s: str, i: int) -> tuple[int, int]:
 
 
 # @+node:ekr.20031218072017.3169: *4* g.skip_pp_part
-# Skip to an #else or #endif.  The caller has eaten the #if, #ifdef, #ifndef or #else
-
-
 def skip_pp_part(s: str, i: int) -> tuple[int, int]:
+    """
+    Skip to an #else or #endif.
+    The caller has eaten the #if, #ifdef, #ifndef or #else
+    """
+    from leo.core import leoGlobals as g
+
     delta = 0
     while i < len(s):
         c = s[i]
@@ -4700,10 +4560,10 @@ def skip_pp_part(s: str, i: int) -> tuple[int, int]:
 
 
 # @+node:ekr.20031218072017.3171: *4* g.skip_to_semicolon
-# Skips to the next semicolon that is not in a comment or a string.
-
-
 def skip_to_semicolon(s: str, i: int) -> int:
+    """Skip to the next semicolon that is not in a comment or a string."""
+    from leo.core import leoGlobals as g
+
     n = len(s)
     while i < n:
         c = s[i]
@@ -4722,6 +4582,8 @@ def skip_to_semicolon(s: str, i: int) -> int:
 
 # @+node:ekr.20031218072017.3172: *4* g.skip_typedef
 def skip_typedef(s: str, i: int) -> int:
+    from leo.core import leoGlobals as g
+
     n = len(s)
     while i < n and g.is_c_id(s[i]):
         i = g.skip_c_id(s, i)
@@ -4737,6 +4599,8 @@ def see_more_lines(s: str, ins: int, n: int = 4) -> int:
     """
     Extend index i within string s to include n more lines.
     """
+    from leo.core import leoGlobals as g
+
     # Show more lines, if they exist.
     if n > 0:
         for _z in range(n):
@@ -4753,7 +4617,6 @@ def splitLines(s: str) -> list[str]:
     Split s into lines, preserving the number of lines and
     the endings of all lines, including the last line.
     """
-    # The guard protects only against s == None.
     return s.splitlines(True) if s else []  # This is a Python string function!
 
 
@@ -4778,10 +4641,8 @@ def splitLinesAtNewline(s: str) -> list[str]:
 
 # @+node:ekr.20031218072017.3173: *3* Scanners: no error messages
 # @+node:ekr.20031218072017.3174: *4* g.escaped
-# Returns True if s[i] is preceded by an odd number of backslashes.
-
-
 def escaped(s: str, i: int) -> bool:
+    """Return True if s[i] is preceded by an odd number of backslashes."""
     count = 0
     while i - 1 >= 0 and s[i - 1] == '\\':
         count += 1
@@ -4793,8 +4654,7 @@ def escaped(s: str, i: int) -> bool:
 def find_line_start(s: str, i: int) -> int:
     """Return the index in s of the start of the line containing s[i]."""
     if i < 0:
-        return 0  # New in Leo 4.4.5: add this defensive code.
-    # bug fix: 11/2/02: change i to i+1 in rfind
+        return 0
     i = s.rfind('\n', 0, i + 1)  # Finds the highest index in the range.
     return 0 if i == -1 else i + 1
 
@@ -4823,6 +4683,8 @@ def is_special(s: str, directive: str) -> tuple[bool, int]:
 
 # @+node:ekr.20031218072017.3177: *4* g.is_c_id
 def is_c_id(ch: str) -> bool:
+    from leo.core import leoGlobals as g
+
     return g.isWordChar(ch)
 
 
@@ -4837,6 +4699,8 @@ def is_ws(ch: str) -> bool:
 
 
 def is_ws_or_nl(s: str, i: int) -> bool:
+    from leo.core import leoGlobals as g
+
     return g.is_nl(s, i) or (i < len(s) and g.is_ws(s[i]))
 
 
@@ -4853,8 +4717,13 @@ def match(s: str, i: int, pattern: str) -> bool:
 
 # @+node:ekr.20031218072017.3182: *4* g.match_c_word
 def match_c_word(s: str, i: int, name: str) -> bool:
+    from leo.core import leoGlobals as g
+
     n = len(name)
-    return bool(name and name == s[i : i + n] and (i + n == len(s) or not g.is_c_id(s[i + n])))
+    return bool(
+        name and name == s[i : i + n]
+        and (i + n == len(s) or not g.is_c_id(s[i + n]))
+    )  # fmt: skip
 
 
 # @+node:ekr.20031218072017.3183: *4* g.match_ignoring_case
@@ -4865,11 +4734,15 @@ def match_ignoring_case(s1: str, s2: str) -> bool:
 # @+node:ekr.20031218072017.3184: *4* g.match_word & g.match_words
 def match_words(s: str, i: int, patterns: Sequence[str], *, ignore_case: bool = False) -> bool:
     """Return true if any of the given patterns match at s[i]"""
+    from leo.core import leoGlobals as g
+
     return any(g.match_word(s, i, pattern, ignore_case=ignore_case) for pattern in patterns)
 
 
 def match_word(s: str, i: int, pattern: str, *, ignore_case: bool = False) -> bool:
     """Return True if s[i] starts the word given by pattern."""
+    from leo.core import leoGlobals as g
+
     if not pattern:
         return False
 
@@ -4892,12 +4765,13 @@ def match_word(s: str, i: int, pattern: str, *, ignore_case: bool = False) -> bo
 
 
 # @+node:ekr.20031218072017.3185: *4* g.skip_blank_lines
-# This routine differs from skip_ws_and_nl in that
-# it does not advance over whitespace at the start
-# of a non-empty or non-nl terminated line
-
-
 def skip_blank_lines(s: str, i: int) -> int:
+    """
+    Unlike skip_ws_and_nl, this method does not advance over whitespace at
+    the startof a non-empty or non-nl terminated line
+    """
+    from leo.core import leoGlobals as g
+
     while i < len(s):
         if g.is_nl(s, i):
             i = g.skip_nl(s, i)
@@ -4914,6 +4788,8 @@ def skip_blank_lines(s: str, i: int) -> int:
 
 # @+node:ekr.20031218072017.3186: *4* g.skip_c_id
 def skip_c_id(s: str, i: int) -> int:
+    from leo.core import leoGlobals as g
+
     n = len(s)
     while i < n and g.isWordChar(s[i]):
         i += 1
@@ -4922,6 +4798,8 @@ def skip_c_id(s: str, i: int) -> int:
 
 # @+node:ekr.20040705195048: *4* g.skip_id
 def skip_id(s: str, i: int, chars: str = '') -> int:
+    from leo.core import leoGlobals as g
+
     chars = g.toUnicode(chars) if chars else ''
     n = len(s)
     while i < n and (g.isWordChar(s[i]) or s[i] in chars):
@@ -4930,11 +4808,9 @@ def skip_id(s: str, i: int, chars: str = '') -> int:
 
 
 # @+node:ekr.20031218072017.3187: *4* g.skip_line, skip_to_start/end_of_line
-# @+at These methods skip to the next newline, regardless of whether the
-# newline may be preceded by a backslash. Consequently, they should be
-# used only when we know that we are not in a preprocessor directive or
-# string.
-# @@c
+# These methods skip to the next newline,
+# whether or not the newline is preceded by a backslash.
+# They should be used only when s is not in a preprocessor directive or string.
 
 
 def skip_line(s: str, i: int) -> int:
@@ -4975,6 +4851,8 @@ def skip_long(s: str, i: int) -> tuple[int, int | None]:
     Scan s[i:] for a valid int.
     Return (i, val) or (i, None) if s[i] does not point at a number.
     """
+    from leo.core import leoGlobals as g
+
     val = 0
     i = g.skip_ws(s, i)
     n = len(s)
@@ -4993,11 +4871,10 @@ def skip_long(s: str, i: int) -> tuple[int, int | None]:
 
 
 # @+node:ekr.20031218072017.3190: *4* g.skip_nl
-# We need this function because different systems have different end-of-line conventions.
-
-
 def skip_nl(s: str, i: int) -> int:
     """Skips a single "logical" end-of-line character."""
+    from leo.core import leoGlobals as g
+
     if g.match(s, i, "\r\n"):
         return i + 2
     if g.match(s, i, '\n') or g.match(s, i, '\r'):
@@ -5007,6 +4884,8 @@ def skip_nl(s: str, i: int) -> int:
 
 # @+node:ekr.20031218072017.3191: *4* g.skip_non_ws
 def skip_non_ws(s: str, i: int) -> int:
+    from leo.core import leoGlobals as g
+
     n = len(s)
     while i < n and not g.is_ws(s[i]):
         i += 1
@@ -5014,10 +4893,8 @@ def skip_non_ws(s: str, i: int) -> int:
 
 
 # @+node:ekr.20031218072017.3192: *4* g.skip_pascal_braces
-# Skips from the opening { to the matching }.
-
-
 def skip_pascal_braces(s: str, i: int) -> int:
+    """Skips from the opening { to the matching }"""
     # No constructs are recognized inside Pascal block comments!
     if i == -1:
         return len(s)
@@ -5026,6 +4903,8 @@ def skip_pascal_braces(s: str, i: int) -> int:
 
 # @+node:ekr.20031218072017.3170: *4* g.skip_python_string
 def skip_python_string(s: str, i: int) -> int:
+    from leo.core import leoGlobals as g
+
     if g.match(s, i, "'''") or g.match(s, i, '"""'):
         delim = s[i] * 3
         i += 3
@@ -5065,6 +4944,8 @@ def skip_to_char(s: str, i: int, ch: str) -> tuple[int, str]:
 
 # @+node:ekr.20031218072017.3194: *4* g.skip_ws, skip_ws_and_nl
 def skip_ws(s: str, i: int) -> int:
+    from leo.core import leoGlobals as g
+
     n = len(s)
     while i < n and g.is_ws(s[i]):
         i += 1
@@ -5072,6 +4953,8 @@ def skip_ws(s: str, i: int) -> int:
 
 
 def skip_ws_and_nl(s: str, i: int) -> int:
+    from leo.core import leoGlobals as g
+
     n = len(s)
     while i < n and (g.is_ws(s[i]) or g.is_nl(s, i)):
         i += 1
@@ -5082,6 +4965,8 @@ def skip_ws_and_nl(s: str, i: int) -> int:
 # @+node:ekr.20180325025502.1: *3* g.backupGitIssues
 def backupGitIssues(c: Cmdr, base_url: str = '') -> None:
     """Get a list of issues from Leo's GitHub site."""
+    from leo.core import leoGlobals as g
+
     if not base_url:
         base_url = 'https://api.github.com/repos/leo-editor/leo-editor/issues'
     root = c.lastTopLevel().insertAfter()
@@ -5101,6 +4986,8 @@ def execGitCommand(command: str, directory: str) -> list[str]:
 
     Return a list of lines, with newlines stripped off.
     """
+    from leo.core import leoGlobals as g
+
     git_dir = g.finalize_join(directory, '.git')
     if not g.os_path_exists(git_dir):
         g.trace('.git directory not found:', git_dir, g.callers())
@@ -5133,6 +5020,8 @@ def getGitIssues(
     state: str = '',  # in (None, 'closed', 'open')
 ) -> None:
     """Get a list of issues from Leo's GitHub site."""
+    from leo.core import leoGlobals as g
+
     if not base_url:
         base_url = 'https://api.github.com/repos/leo-editor/leo-editor/issues'
     if isinstance(label_list, (list, tuple)):
@@ -5165,6 +5054,8 @@ class GitIssueController:
         root: Position,
         state: str = '',
     ) -> None:
+        from leo.core import leoGlobals as g
+
         self.base_url = base_url
         self.root = root
         self.milestone = ''
@@ -5187,6 +5078,8 @@ class GitIssueController:
         self, label_list: list, root: Position, state: str, limit: int = 100
     ) -> None:
         """Get all issues for the base url."""
+        from leo.core import leoGlobals as g
+
         try:
             import requests
         except Exception:
@@ -5238,6 +5131,8 @@ class GitIssueController:
     # @+node:ekr.20180126043719.3: *5* git.get_one_issue
     def get_one_issue(self, label: str, state: str, limit: int = 20) -> None:
         """Create a list of issues with the given label."""
+        from leo.core import leoGlobals as g
+
         try:
             import requests
         except Exception:
@@ -5320,6 +5215,7 @@ class GitIssueController:
 # @+node:ekr.20190428173354.1: *3* g.getGitVersion
 def getGitVersion(directory: str = '') -> tuple[str, str, str]:
     """Return a tuple (author, build, date) from the git log, where all may be empty."""
+    from leo.core import leoGlobals as g
 
     # -n: Get only the last log.
     trace = 'git' in g.app.debug
@@ -5389,6 +5285,8 @@ def gitBranchName(path: str = '') -> str:
     string if path/.git does not exist. If path is empty, use the leo-editor
     directory.
     """
+    from leo.core import leoGlobals as g
+
     branch, commit = g.gitInfo(path)
     return branch
 
@@ -5400,6 +5298,8 @@ def gitCommitNumber(path: str = '') -> str:
     string if path/.git does not exist. If path is empty, use the leo-editor
     directory.
     """
+    from leo.core import leoGlobals as g
+
     branch, commit = g.gitInfo(path)
     return commit
 
@@ -5413,6 +5313,8 @@ def gitDescribe(path: str = '') -> tuple[str, str, str]:
     Given `git describe` cmd line output: `x-leo-v5.6-55-ge1129da\n`
     This function returns ('x-leo-v5.6', '55', 'e1129da')
     """
+    from leo.core import leoGlobals as g
+
     describe = g.execGitCommand('git describe --tags --long', path)
     # rsplit not split, as '-' might be in tag name.
     tag, distance, commit = describe[0].rsplit('-', 2)
@@ -5425,9 +5327,7 @@ def gitDescribe(path: str = '') -> tuple[str, str, str]:
 
 # @+node:ekr.20170414034616.6: *3* g.gitHeadPath
 def gitHeadPath(path_s: str) -> str:
-    """
-    Compute the path to .git/HEAD given the path.
-    """
+    """Compute the path to .git/HEAD given the path."""
     path = Path(path_s)
     # #1780: Look up the directory tree, looking the .git directory.
     while os.path.exists(path):
@@ -5447,6 +5347,8 @@ def gitInfo(path: str = '') -> tuple[str, str]:
 
     Return the branch and commit number or ('', '').
     """
+    from leo.core import leoGlobals as g
+
     branch, commit = '', ''  # Set defaults.
     if not path:
         # Default to leo/core.
@@ -5498,6 +5400,8 @@ def gitInfoForFile(filename: str) -> tuple[str, str]:
     Return the git (branch, commit) info associated for the given file.
     """
     # g.gitInfo and g.gitHeadPath now do all the work.
+    from leo.core import leoGlobals as g
+
     return g.gitInfo(filename)
 
 
@@ -5506,21 +5410,20 @@ def gitInfoForOutline(c: Cmdr) -> tuple[str, str]:
     """
     Return the git (branch, commit) info associated for commander c.
     """
+    from leo.core import leoGlobals as g
+
     return g.gitInfoForFile(c.fileName())
 
 
 # @+node:ekr.20031218072017.3139: ** g.Hooks & Plugins
 # @+node:ekr.20101028131948.5860: *3* g.act_on_node
-def dummy_act_on_node(c: Cmdr, p: Position, event: QEvent) -> None:
+def dummy_act_on_node(c: Cmdr, p: Position, event: Any) -> None:
     pass
 
 
 # Plugins can change this.
 
 act_on_node = dummy_act_on_node
-# @+node:ville.20120502221057.7500: *3* g.childrenModifiedSet, g.contentModifiedSet
-childrenModifiedSet: set[VNode] = set()
-contentModifiedSet: set[VNode] = set()
 
 
 # @+node:ekr.20031218072017.1596: *3* g.doHook
@@ -5540,6 +5443,8 @@ def doHook(tag: str, *args, **kwargs) -> Any:
     Set app.hookError on all exceptions.
     Scripts may reset app.hookError to try again.
     """
+    from leo.core import leoGlobals as g
+
     if g.app.killed or g.app.hookError:
         return None
     if g.unitTesting:
@@ -5568,10 +5473,10 @@ def doHook(tag: str, *args, **kwargs) -> Any:
         return None
 
 
-# @+node:ekr.20100910075900.5950: *3* g.Wrappers for g.app.pluginController methods
-# Important: we can not define g.pc here!
-# @+node:ekr.20100910075900.5951: *4* g.Loading & registration
+# @+node:ekr.20100910075900.5951: *3* g.Loading & registration
 def loadOnePlugin(pluginName: str, verbose: bool = False) -> Any:
+    from leo.core import leoGlobals as g
+
     if g.unitTesting:
         return None
     pc = g.app.pluginsController
@@ -5580,6 +5485,8 @@ def loadOnePlugin(pluginName: str, verbose: bool = False) -> Any:
 
 
 def registerExclusiveHandler(tags: Tags, fn: Callable) -> None:
+    from leo.core import leoGlobals as g
+
     if g.unitTesting:
         return
     pc = g.app.pluginsController
@@ -5588,6 +5495,8 @@ def registerExclusiveHandler(tags: Tags, fn: Callable) -> None:
 
 
 def registerHandler(tags: Tags, fn: Callable) -> None:
+    from leo.core import leoGlobals as g
+
     if g.unitTesting:
         return
     pc = g.app.pluginsController
@@ -5596,6 +5505,8 @@ def registerHandler(tags: Tags, fn: Callable) -> None:
 
 
 def plugin_signon(module_name: str, verbose: bool = False) -> None:
+    from leo.core import leoGlobals as g
+
     if g.unitTesting:
         return
     pc = g.app.pluginsController
@@ -5604,37 +5515,49 @@ def plugin_signon(module_name: str, verbose: bool = False) -> None:
 
 
 def unloadOnePlugin(moduleOrFileName: str, verbose: bool = False) -> None:
+    from leo.core import leoGlobals as g
+
     pc = g.app.pluginsController
     assert pc
     pc.unloadOnePlugin(moduleOrFileName, verbose)
 
 
 def unregisterHandler(tags: Tags, fn: Callable) -> None:
+    from leo.core import leoGlobals as g
+
     pc = g.app.pluginsController
     assert pc
     pc.unregisterHandler(tags, fn)
 
 
-# @+node:ekr.20100910075900.5952: *4* g.Information
+# @+node:ekr.20100910075900.5952: *3* g.Information
 def getHandlersForTag(tags: list[str]) -> list:
+    from leo.core import leoGlobals as g
+
     pc = g.app.pluginsController
     assert pc
     return pc.getHandlersForTag(tags)
 
 
 def getLoadedPlugins() -> list:
+    from leo.core import leoGlobals as g
+
     pc = g.app.pluginsController
     assert pc
     return pc.getLoadedPlugins()
 
 
 def getPluginModule(moduleName: str) -> ModuleType | None:
+    from leo.core import leoGlobals as g
+
     pc = g.app.pluginsController
     assert pc
     return pc.getPluginModule(moduleName)
 
 
 def pluginIsLoaded(fn: str) -> bool:
+    from leo.core import leoGlobals as g
+
     pc = g.app.pluginsController
     assert pc
     return pc.isLoaded(fn)
@@ -5644,12 +5567,16 @@ def pluginIsLoaded(fn: str) -> bool:
 # @+node:EKR.20040602125018.1: *3* g.disableIdleTimeHook
 def disableIdleTimeHook() -> None:
     """Disable the global idle-time hook."""
+    from leo.core import leoGlobals as g
+
     g.app.idle_time_hooks_enabled = False
 
 
 # @+node:EKR.20040602125018: *3* g.enableIdleTimeHook
 def enableIdleTimeHook(*args, **kwargs) -> None:
     """Enable idle-time processing."""
+    from leo.core import leoGlobals as g
+
     g.app.idle_time_hooks_enabled = True
 
 
@@ -5695,15 +5622,19 @@ def IdleTime(handler: Callable | None, delay: int = 500, tag: str = '') -> QtIdl
             timer1.start()
             timer2.start()
     """
+    from leo.core import leoGlobals as g
+
     try:
         return g.app.gui.idleTimeClass(handler, delay, tag)
     except Exception:
         return None
 
 
-# @+node:ekr.20161027205025.1: *3* g.idleTimeHookHandler (stub)
+# @+node:ekr.20161027205025.1: *3* g.idleTimeHookHandler
 def idleTimeHookHandler(timer: Callable) -> None:
     """This function exists for compatibility."""
+    from leo.core import leoGlobals as g
+
     g.es_print('Replaced by IdleTimeManager.on_idle')
     g.trace(g.callers())
 
@@ -5712,6 +5643,8 @@ def idleTimeHookHandler(timer: Callable) -> None:
 # @+node:ekr.20040917061619: *3* g.cantImport
 def cantImport(moduleName: str, pluginName: str = '', verbose: bool = True) -> None:
     """Print a "Can't Import" message and return None."""
+    from leo.core import leoGlobals as g
+
     s = f"Can not import {moduleName}"
     if pluginName:
         s = s + f" from {pluginName}"
@@ -5725,9 +5658,9 @@ def cantImport(moduleName: str, pluginName: str = '', verbose: bool = True) -> N
 
 # @+node:ekr.20191220044128.1: *3* g.import_module
 def import_module(name: str, package: str = '') -> ModuleType | None:
-    """
-    A thin wrapper over importlib.import_module.
-    """
+    """A thin wrapper over importlib.import_module."""
+    from leo.core import leoGlobals as g
+
     trace = 'plugins' in g.app.debug and not g.unitTesting
     exceptions: list[str] = []
     try:
@@ -5761,6 +5694,8 @@ def convertPythonIndexToRowCol(s: str, i: int) -> tuple[int, int]:
 # @+node:ekr.20050315071727: *4* g.convertRowColToPythonIndex
 def convertRowColToPythonIndex(s: str, row: int, col: int, lines: list[str] | None = None) -> int:
     """Convert zero-based row/col indices into a python index into string s."""
+    from leo.core import leoGlobals as g
+
     if row < 0:
         return 0
     if not lines:
@@ -5778,6 +5713,8 @@ def convertRowColToPythonIndex(s: str, row: int, col: int, lines: list[str] | No
 # @+node:ekr.20061031102333.2: *4* g.getWord & getLine
 def getWord(s: str, i: int) -> tuple[int, int]:
     """Return i,j such that s[i:j] is the word surrounding s[i]."""
+    from leo.core import leoGlobals as g
+
     if i >= len(s):
         i = len(s) - 1
     i = max(i, 0)
@@ -5822,6 +5759,8 @@ def toPythonIndex(s: str, index: str | None) -> int:
 
     index may be a Tk index (x.y) or 'end'.
     """
+    from leo.core import leoGlobals as g
+
     if index is None:
         return 0
     if isinstance(index, int):
@@ -5854,11 +5793,15 @@ virtual_event_name = angleBrackets
 
 # @+node:ekr.20090516135452.5777: *4* g.ensureLeading/TrailingNewlines
 def ensureLeadingNewlines(s: str, n: int) -> str:
+    from leo.core import leoGlobals as g
+
     s = g.removeLeading(s, '\t\n\r ')
     return ('\n' * n) + s
 
 
 def ensureTrailingNewlines(s: str, n: int) -> str:
+    from leo.core import leoGlobals as g
+
     s = g.removeTrailing(s, '\t\n\r ')
     return s + '\n' * n
 
@@ -5888,6 +5831,8 @@ def itemsMatchingPrefixInList(
 
     It also returns the longest common prefix of all the matches.
     """
+    from leo.core import leoGlobals as g
+
     if s:
         pmatches = [a for a in aList if a.startswith(s)]
     elif matchEmptyPrefix:
@@ -5964,6 +5909,8 @@ def unCamel(s: str) -> list[str]:
 # @+node:ekr.20240325175438.1: *4* g.bytesToStr
 def bytesToStr(b: bytes, reportErrors: bool = False) -> str:
     """Convert bytes to unicode."""
+    from leo.core import leoGlobals as g
+
     tag = 'g.bytesToStr'
     if isinstance(b, bytes):
         try:
@@ -5985,6 +5932,8 @@ def checkUnicode(s: str, encoding: str = '') -> str:
     these errors, but they might arise as the result of problems in
     user-defined plugins or scripts.
     """
+    from leo.core import leoGlobals as g
+
     tag = 'g.checkUnicode'
     if not s and g.unitTesting:
         return ''
@@ -6004,7 +5953,7 @@ def checkUnicode(s: str, encoding: str = '') -> str:
         encoding = 'utf-8'
     try:
         s = s.decode(encoding, 'strict')
-    except (UnicodeDecodeError, UnicodeError):  # noqa
+    except (UnicodeDecodeError, UnicodeError):
         # https://wiki.python.org/moin/UnicodeDecodeError
         s = s.decode(encoding, 'replace')
         g.trace(g.callers())
@@ -6021,6 +5970,8 @@ def getPythonEncodingFromString(s: bytes | str) -> str:
     """Return the encoding given by Python's encoding line.
     s is the entire file.
     """
+    from leo.core import leoGlobals as g
+
     encoding = 'utf-8'
     tag, tag2 = '# -*- coding:', '-*-'
     n1, n2 = len(tag), len(tag2)
@@ -6051,6 +6002,8 @@ def getPythonEncodingFromString(s: bytes | str) -> str:
 # @+node:ekr.20031218072017.1500: *4* g.isValidEncoding
 def isValidEncoding(encoding: str) -> bool:
     """Return True if the encoding is valid."""
+    from leo.core import leoGlobals as g
+
     if not encoding:
         return False
     if sys.platform == 'cli':
@@ -6108,6 +6061,8 @@ def stripBOM(s_bytes: bytes) -> tuple[str, bytes]:
 # @+node:ekr.20240325175449.1: *4* g.strToBytes
 def strToBytes(s: str, reportErrors: bool = False) -> bytes:
     """Convert unicode string to an encoded string."""
+    from leo.core import leoGlobals as g
+
     assert isinstance(s, str), g.callers()
     encoding = 'utf-8'
     try:
@@ -6123,6 +6078,8 @@ def strToBytes(s: str, reportErrors: bool = False) -> bytes:
 # @+node:ekr.20050208093800: *4* g.toEncodedString
 def toEncodedString(s: bytes | str, encoding: str = '', reportErrors: bool = False) -> bytes:
     """Convert unicode string to an encoded string."""
+    from leo.core import leoGlobals as g
+
     tag = 'g.toEncodedString'
     if isinstance(s, bytes):
         return s
@@ -6139,8 +6096,10 @@ def toEncodedString(s: bytes | str, encoding: str = '', reportErrors: bool = Fal
 
 
 # @+node:ekr.20050208093800.1: *4* g.toUnicode
-def toUnicode(s: bytes | str, encoding: str = '', reportErrors: bool = False) -> str:
+def toUnicode(s: bytes | str | None, encoding: str = '', reportErrors: bool = False) -> str:
     """Convert bytes to unicode if necessary."""
+    from leo.core import leoGlobals as g
+
     tag = 'g.toUnicode'
     if isinstance(s, str):
         return s
@@ -6158,10 +6117,8 @@ def toUnicode(s: bytes | str, encoding: str = '', reportErrors: bool = False) ->
 
 # @+node:ekr.20031218072017.3197: *3* g.Whitespace
 # @+node:ekr.20031218072017.3198: *4* g.computeLeadingWhitespace
-# Returns optimized whitespace corresponding to width with the indicated tab_width.
-
-
 def computeLeadingWhitespace(width: int, tab_width: int) -> str:
+    """Return optimized whitespace corresponding to width with the indicated tab_width."""
     if width <= 0:
         return ""
     if tab_width > 1:
@@ -6173,10 +6130,8 @@ def computeLeadingWhitespace(width: int, tab_width: int) -> str:
 
 
 # @+node:ekr.20120605172139.10263: *4* g.computeLeadingWhitespaceWidth
-# Returns optimized whitespace corresponding to width with the indicated tab_width.
-
-
 def computeLeadingWhitespaceWidth(s: str, tab_width: int) -> int:
+    """Returns optimized whitespace corresponding to width with the indicated tab_width."""
     w = 0
     for ch in s:
         if ch == ' ':
@@ -6189,10 +6144,8 @@ def computeLeadingWhitespaceWidth(s: str, tab_width: int) -> int:
 
 
 # @+node:ekr.20031218072017.3199: *4* g.computeWidth
-# Returns the width of s, assuming s starts a line, with indicated tab_width.
-
-
 def computeWidth(s: str, tab_width: int) -> int:
+    """Return the width of s, assuming s starts a line, with indicated tab_width."""
     w = 0
     for ch in s:
         if ch == '\t':
@@ -6205,21 +6158,20 @@ def computeWidth(s: str, tab_width: int) -> int:
 
 
 # @+node:ekr.20110727091744.15083: *4* g.wrap_lines
-# @@language rest
-# @+at
-# Important note: this routine need not deal with leading whitespace.
-#
-# Instead, the caller should simply reduce pageWidth by the width of
-# leading whitespace wanted, then add that whitespace to the lines
-# returned here.
-#
-# The key to this code is the invariant that line never ends in whitespace.
-# @@c
-# @@language python
-
-
 def wrap_lines(lines: list[str], pageWidth: int, firstLineWidth: int | None = None) -> list[str]:
-    """Returns a list of lines, consisting of the input lines wrapped to the given pageWidth."""
+    """
+    Returns a list of lines, consisting of the input lines wrapped to the given pageWidth.
+
+    This routine need not deal with leading whitespace.
+
+    Instead, the caller should simply reduce pageWidth by the width of
+    leading whitespace wanted, then add that whitespace to the lines
+    returned here.
+
+    The key to this code is the invariant that line never ends in whitespace.
+    """
+    from leo.core import leoGlobals as g
+
     pageWidth = max(pageWidth, 10)
     # First line is special
     if not firstLineWidth:
@@ -6295,31 +6247,24 @@ def get_leading_ws(s: str) -> str:
 
 
 # @+node:ekr.20031218072017.3201: *4* g.optimizeLeadingWhitespace
-# Optimize leading whitespace in s with the given tab_width.
-
-
 def optimizeLeadingWhitespace(line: str, tab_width: int) -> str:
+    """Optimize leading whitespace in s with the given tab_width."""
+    from leo.core import leoGlobals as g
+
     i, width = g.skip_leading_ws_with_indent(line, 0, tab_width)
     s = g.computeLeadingWhitespace(width, tab_width) + line[i:]
     return s
 
 
-# @+node:ekr.20040723093558: *4* g.regularizeTrailingNewlines
-# @+at The caller should call g.stripBlankLines before calling this routine
-# if desired.
-#
-# This routine does _not_ simply call rstrip(): that would delete all
-# trailing whitespace-only lines, and in some cases that would change
-# the meaning of program or data.
-# @@c
-
-
+# @+node:ekr.20040723093558: *4* g.regularizeTrailingNewlines (not used)
 def regularizeTrailingNewlines(s: str, kind: str) -> None:
-    """Kind is 'asis', 'zero' or 'one'."""
+    pass
 
 
 # @+node:ekr.20091229090857.11698: *4* g.removeBlankLines
 def removeBlankLines(s: str) -> str:
+    from leo.core import leoGlobals as g
+
     lines = g.splitLines(s)
     lines = [z for z in lines if z.strip()]
     return ''.join(lines)
@@ -6327,6 +6272,8 @@ def removeBlankLines(s: str) -> str:
 
 # @+node:ekr.20091229075924.6235: *4* g.removeLeadingBlankLines
 def removeLeadingBlankLines(s: str) -> str:
+    from leo.core import leoGlobals as g
+
     lines = g.splitLines(s)
     result = []
     remove = True
@@ -6340,10 +6287,8 @@ def removeLeadingBlankLines(s: str) -> str:
 
 
 # @+node:ekr.20031218072017.3202: *4* g.removeLeadingWhitespace
-# Remove whitespace up to first_ws wide in s, given tab_width, the width of a tab.
-
-
 def removeLeadingWhitespace(s: str, first_ws: int, tab_width: int) -> str:
+    """Remove whitespace up to first_ws wide in s, given tab_width, the width of a tab."""
     j = 0
     ws = 0
     first_ws = abs(first_ws)
@@ -6364,10 +6309,8 @@ def removeLeadingWhitespace(s: str, first_ws: int, tab_width: int) -> str:
 
 
 # @+node:ekr.20031218072017.3203: *4* g.removeTrailingWs
-# Warning: string.rstrip also removes newlines!
-
-
 def removeTrailingWs(s: str) -> str:
+    # Warning: string.rstrip also removes newlines!
     j = len(s) - 1
     while j >= 0 and (s[j] == ' ' or s[j] == '\t'):
         j -= 1
@@ -6375,10 +6318,8 @@ def removeTrailingWs(s: str) -> str:
 
 
 # @+node:ekr.20031218072017.3204: *4* g.skip_leading_ws
-# Skips leading up to width leading whitespace.
-
-
 def skip_leading_ws(s: str, i: int, ws: int, tab_width: int) -> int:
+    """Skips leading ws up to width leading whitespace."""
     count = 0
     while count < ws and i < len(s):
         ch = s[i]
@@ -6395,10 +6336,12 @@ def skip_leading_ws(s: str, i: int, ws: int, tab_width: int) -> int:
 
 # @+node:ekr.20031218072017.3205: *4* g.skip_leading_ws_with_indent
 def skip_leading_ws_with_indent(s: str, i: int, tab_width: int) -> tuple[int, int]:
-    """Skips leading whitespace and returns (i, indent),
+    """
+    Skips leading whitespace and returns (i, indent),
 
     - i points after the whitespace
-    - indent is the width of the whitespace, assuming tab_width wide tabs."""
+    - indent is the width of the whitespace, assuming tab_width wide tabs.
+    """
     count = 0
     n = len(s)
     while i < n:
@@ -6416,6 +6359,8 @@ def skip_leading_ws_with_indent(s: str, i: int, tab_width: int) -> tuple[int, in
 
 # @+node:ekr.20040723093558.1: *4* g.stripBlankLines
 def stripBlankLines(s: str) -> str:
+    from leo.core import leoGlobals as g
+
     lines = g.splitLines(s)
     for i, line in enumerate(lines):
         j = g.skip_ws(line, 0)
@@ -6455,61 +6400,76 @@ def doKeywordArgs(keys: dict, d: dict | None = None) -> dict:
 
 # @+node:ekr.20031218072017.1474: *3* g.enl, ecnl & ecnls
 def ecnl(tabName: str = 'Log') -> None:
+    from leo.core import leoGlobals as g
+
     g.ecnls(1, tabName)
 
 
 def ecnls(n: int, tabName: str = 'Log') -> None:
-    log = app.log
+    from leo.core import leoGlobals as g
+
+    log = g.app.log
     if log and not log.isNull:
         while log.newlines < n:
             g.enl(tabName)
 
 
 def enl(tabName: str = 'Log') -> None:
-    log = app.log
+    from leo.core import leoGlobals as g
+
+    log = g.app.log
     if log and not log.isNull:
         log.newlines += 1
         log.putnl(tabName)
 
 
 # @+node:ekr.20100914094836.5892: *3* g.error, g.note, g.warning, g.red, g.blue
-# PR #4827
-
-
 def blue(*args, **kwargs) -> None:
+    from leo.core import leoGlobals as g
+
     kwargs['color'] = 'blue'
     g.es_print(*args, **kwargs)
 
 
 def error(*args, **kwargs) -> None:
+    from leo.core import leoGlobals as g
+
     kwargs['color'] = 'error'
     g.es_print(*args, **kwargs)
 
 
 def note(*args, **kwargs) -> None:
+    from leo.core import leoGlobals as g
+
     kwargs['color'] = 'note'
     g.es_print(*args, **kwargs)
 
 
 def red(*args, **kwargs) -> None:
+    from leo.core import leoGlobals as g
+
     kwargs['color'] = 'red'
     g.es_print(*args, **kwargs)
 
 
 def warning(*args, **kwargs) -> None:
+    from leo.core import leoGlobals as g
+
     kwargs['color'] = 'warning'
     g.es_print(*args, **kwargs)
 
 
 # @+node:ekr.20070626132332: *3* g.es
 def es(*args, **kwargs) -> None:
-    """Put all non-keyword args to the log pane.
+    """
+    Put all non-keyword args to the log pane.
     The first, third, fifth, etc. arg translated by g.translateString.
     Supports color, comma, newline, spaces and tabName keyword arguments.
     """
-    if not app or app.killed:
+    from leo.core import leoGlobals as g
+
+    if not g.app or g.app.killed:
         return
-    log = app.log
     # Compute the effective args.
     d: dict[str, bool | str] = {
         'color': '',
@@ -6528,29 +6488,28 @@ def es(*args, **kwargs) -> None:
     newline = d.get('newline')
     s = g.translateArgs(args, d)
     # Do not call g.es, g.es_print, g.pr or g.trace here!
-    if app.batchMode or g.unitTesting:
-        if log:
-            log.put(s)
+    if g.app.batchMode or g.unitTesting:
+        if g.app.log:
+            g.app.log.put(s)
         return
-    if log and app.logInited:
+    if g.app.log and g.app.logInited:
         if newline:
             s += '\n'
-        log.put(s, color=color, tabName=tabName, nodeLink=d['nodeLink'])
+        g.app.log.put(s, color=color, tabName=tabName, nodeLink=d['nodeLink'])
         # Count the number of *trailing* newlines.
         for ch in s:
             if ch == '\n':
-                log.newlines += 1
+                g.app.log.newlines += 1
             else:
-                log.newlines = 0  # ty:ignore  # ty bug.
+                g.app.log.newlines = 0  # ty:ignore  # ty bug.
     else:
-        app.logWaiting.append((s, color, newline, d))
-
-
-log = es
+        g.app.logWaiting.append((s, color, newline, d))
 
 
 # @+node:ekr.20060917120951: *3* g.es_dump
 def es_dump(s: str, n: int = 30, title: str = '') -> None:
+    from leo.core import leoGlobals as g
+
     if title:
         g.es_print('', title)
     i = 0
@@ -6562,6 +6521,8 @@ def es_dump(s: str, n: int = 30, title: str = '') -> None:
 
 # @+node:ekr.20031218072017.3110: *3* g.es_error & es_print_error
 def es_error(*args, **kwargs) -> None:
+    from leo.core import leoGlobals as g
+
     color = kwargs.get('color')
     if not color and g.app.config:
         kwargs['color'] = g.app.config.getColor("log-error-color") or 'red'
@@ -6569,6 +6530,8 @@ def es_error(*args, **kwargs) -> None:
 
 
 def es_print_error(*args, **kwargs) -> None:
+    from leo.core import leoGlobals as g
+
     color = kwargs.get('color')
     if not color and g.app and g.app.config:
         kwargs['color'] = g.app.config.getColor("log-error-color") or 'red'
@@ -6577,6 +6540,8 @@ def es_print_error(*args, **kwargs) -> None:
 
 # @+node:ekr.20031218072017.3111: *3* g.es_event_exception
 def es_event_exception(eventName: str, full: bool = False) -> None:
+    from leo.core import leoGlobals as g
+
     g.es("exception handling ", eventName, "event")
     typ, val, tb = sys.exc_info()
     if full:
@@ -6592,6 +6557,8 @@ def es_event_exception(eventName: str, full: bool = False) -> None:
 # @+node:ekr.20031218072017.3112: *3* g.es_exception
 def es_exception(*args: Sequence, **kwargs: Sequence) -> None:
     """Print the last exception."""
+    from leo.core import leoGlobals as g
+
     # val is the second argument to the raise statement.
     typ, val, tb = sys.exc_info()
     for line in traceback.format_exception(typ, val, tb):
@@ -6599,7 +6566,9 @@ def es_exception(*args: Sequence, **kwargs: Sequence) -> None:
 
 
 # @+node:ekr.20061015090538: *3* g.es_exception_type
-def es_exception_type(color: str = "red") -> None:  # PR #4772: remove unused c arg.
+def es_exception_type(color: str = "red") -> None:
+    from leo.core import leoGlobals as g
+
     # exctype is a Exception class object; value is the error message.
     exctype, value = sys.exc_info()[:2]
     if exctype:
@@ -6607,9 +6576,6 @@ def es_exception_type(color: str = "red") -> None:  # PR #4772: remove unused c 
 
 
 # @+node:ekr.20050707064040: *3* g.es_print
-# see: http://www.diveintopython.org/xml_processing/unicode.html
-
-
 def es_print(*args, **kwargs) -> None:
     """
     Print all non-keyword args, and put them to the log pane.
@@ -6617,6 +6583,8 @@ def es_print(*args, **kwargs) -> None:
     The first, third, fifth, etc. arg translated by g.translateString.
     Supports color, comma, newline, spaces and tabName keyword arguments.
     """
+    from leo.core import leoGlobals as g
+
     g.pr(*args, **kwargs)
     if g.app and not g.unitTesting:
         g.es(*args, **kwargs)
@@ -6624,6 +6592,8 @@ def es_print(*args, **kwargs) -> None:
 
 # @+node:ekr.20050707065530: *3* g.es_trace
 def es_trace(*args, **kwargs) -> None:
+    from leo.core import leoGlobals as g
+
     if args:
         try:
             s = args[0]
@@ -6636,6 +6606,8 @@ def es_trace(*args, **kwargs) -> None:
 # @+node:ekr.20220820050145.1: *3* g.function_name
 def function_name() -> str:
     """Return the name of function or method that called this function."""
+    from leo.core import leoGlobals as g
+
     try:  # get the function name from the call stack.
         f1 = sys._getframe(1)  # The stack frame, one level up.
         code1 = f1.f_code  # The code object
@@ -6678,6 +6650,8 @@ def getLastTracebackFileAndLineNumber() -> tuple[str, int]:
 # @+node:ekr.20150621095017.1: *3* g.goto_last_exception
 def goto_last_exception(c: Cmdr) -> None:
     """Go to the line given by sys.last_traceback."""
+    from leo.core import leoGlobals as g
+
     typ, val, tb = sys.exc_info()
     if tb:
         file_name, line_number = g.getLastTracebackFileAndLineNumber()
@@ -6697,6 +6671,8 @@ def goto_last_exception(c: Cmdr) -> None:
 # @+node:ekr.20100126062623.6240: *3* g.internalError
 def internalError(*args: Args) -> None:
     """Report a serious internal error in Leo."""
+    from leo.core import leoGlobals as g
+
     callers = g.callers(20).split(',')
     caller = callers[-1]
     g.error('\nInternal Leo error in', caller)
@@ -6712,6 +6688,8 @@ is_unique_class_dict: dict[str, list[str]] = {}
 
 def isUniqueClass(obj: object, list_or_class: Any, *, n: int = 2) -> None:
     """Print a message (once) if obj is not an instance of list_or_class."""
+    from leo.core import leoGlobals as g
+
     try:
         if isinstance(obj, list_or_class):
             return
@@ -6736,6 +6714,8 @@ is_unique_class = isUniqueClass
 # @+node:ekr.20150127060254.5: *3* g.log_to_file
 def log_to_file(s: str, fn: str = '') -> None:
     """Write a message to ~/test/leo_log.txt."""
+    from leo.core import leoGlobals as g
+
     if not fn:
         fn = g.finalize('~/test/leo_log.txt')
     if not s.endswith('\n'):
@@ -6750,6 +6730,8 @@ def log_to_file(s: str, fn: str = '') -> None:
 # @+node:ekr.20260913045811.1: *3* g.missing
 def missing(s: str, tag: str = '') -> None:
     """Report a missing module name."""
+    from leo.core import leoGlobals as g
+
     if not g.unitTesting:
         g.es_print('')
         tail = f"package `{s}` not found\n`pip install {s}`\n"
@@ -6758,9 +6740,6 @@ def missing(s: str, tag: str = '') -> None:
 
 
 # @+node:ekr.20080710101653.1: *3* g.pr
-# see: http://www.diveintopython.org/xml_processing/unicode.html
-
-
 def pr(*args, **kwargs) -> None:
     """
     Print all non-keyword args. This is a wrapper for the print statement.
@@ -6768,6 +6747,8 @@ def pr(*args, **kwargs) -> None:
     The first, third, fifth, etc. arg translated by g.translateString.
     Supports color, comma, newline, spaces and tabName keyword arguments.
     """
+    from leo.core import leoGlobals as g
+
     # Compute the effective args.
     d = {'commas': False, 'newline': True, 'spaces': True}
     d = doKeywordArgs(kwargs, d)
@@ -6804,7 +6785,7 @@ def prettyPrintType(obj: object) -> str:
     t: object = type(obj)
     if t in (types.BuiltinFunctionType, types.FunctionType):
         return 'function'
-    if t == types.ModuleType:  # noqa
+    if t == types.ModuleType:
         return 'module'
     if t in [types.MethodType, types.BuiltinMethodType]:
         return 'method'
@@ -6825,6 +6806,8 @@ def print_exception(
     color: str = "red",
 ) -> tuple[str, int]:
     """Print exception info about the last exception."""
+    from leo.core import leoGlobals as g
+
     # val is the second argument to the raise statement.
     typ, val, tb = sys.exc_info()
     if full:
@@ -6841,6 +6824,8 @@ def print_exception(
 
 # @+node:ekr.20031218072017.3113: *3* g.printBindings
 def print_bindings(name: str, window: QWidget) -> None:
+    from leo.core import leoGlobals as g
+
     bindings = window.bind()
     g.pr("\nBindings for", name)
     for b in bindings:
@@ -6849,6 +6834,8 @@ def print_bindings(name: str, window: QWidget) -> None:
 
 # @+node:ekr.20070510074941: *3* g.printEntireTree
 def printEntireTree(c: Cmdr, tag: str = '') -> None:
+    from leo.core import leoGlobals as g
+
     g.pr('printEntireTree', '=' * 50)
     g.pr('printEntireTree', tag, 'root', c.rootPosition())
     for p in c.all_positions():
@@ -6857,6 +6844,8 @@ def printEntireTree(c: Cmdr, tag: str = '') -> None:
 
 # @+node:ekr.20031218072017.3114: *3* g.printGlobals
 def printGlobals(message: str = '') -> None:
+    from leo.core import leoGlobals as g
+
     # Get the list of globals.
     globs = list(globals())
     globs.sort()
@@ -6870,6 +6859,8 @@ def printGlobals(message: str = '') -> None:
 
 # @+node:ekr.20031218072017.3115: *3* g.printLeoModules
 def printLeoModules(message: str = '') -> None:
+    from leo.core import leoGlobals as g
+
     # Create the list.
     mods = []
     for name in sys.modules:
@@ -6893,6 +6884,8 @@ def printStack() -> None:
 # @+node:ekr.20031218072017.2317: *3* g.trace
 def trace(*args, **kwargs) -> None:
     """Print the name of the calling function followed by all the args."""
+    from leo.core import leoGlobals as g
+
     name = g._callerName(2)
     if name.endswith(".pyc"):
         name = name[:-1]
@@ -6918,6 +6911,8 @@ def es_print_unique_message(message: str, *, color: str = 'error') -> bool:
     """
     Print the given message once. Return True if the message was printed.
     """
+    from leo.core import leoGlobals as g
+
     if message not in g_unique_message_d:
         g_unique_message_d[message] = True
         g.es_print(message, color=color)
@@ -6932,6 +6927,8 @@ trace_unique_dict: dict[str, list[str]] = {}
 
 def traceUnique(value: object, *, n: int = 2, pad: int | None = None) -> None:
     """Print unique values associated with g.callers(n)."""
+    from leo.core import leoGlobals as g
+
     if pad is None:
         pad = 30
     key = g.callers(n)
@@ -6953,6 +6950,8 @@ trace_unique_class_dict: dict[str, list[str]] = {}
 
 def traceUniqueClass(obj: object, *, n: int = 2, pad: int = 30) -> None:
     """Print unique class names associated with g.callers(n)."""
+    from leo.core import leoGlobals as g
+
     key = g.callers(n)
     value_s = obj.__class__.__name__
     values: list[str] = trace_unique_class_dict.get(key, [])
@@ -7045,6 +7044,8 @@ def _context(n: int = 1) -> str:
 # @+node:ekr.20120928142052.10116: *3* g.actualColor
 def actualColor(color: str) -> str:
     """Return the actual color corresponding to the requested color."""
+    from leo.core import leoGlobals as g
+
     c = g.app.log and g.app.log.c
     # Careful: c.config may not yet exist.
     if not c or not c.config:
@@ -7071,69 +7072,14 @@ def actualColor(color: str) -> str:
     return color2 or color
 
 
-# @+node:ekr.20060921100435: *3* g.CheckVersion & helpers (deprecated)
-# Simplified version by EKR: stringCompare not used.
-
-
-def CheckVersion(
-    s1: str,
-    s2: str,
-    condition: str = ">=",
-    delimiter: str = '.',
-    trace: bool = False,
-) -> bool:
-    """
-    Return True if the indicated relationship holds.
-    Deprecated: not used in Leo's core.
-    """
-    vals1 = [g.CheckVersionToInt(s) for s in s1.split(delimiter)]
-    n1 = len(vals1)
-    vals2 = [g.CheckVersionToInt(s) for s in s2.split(delimiter)]
-    n2 = len(vals2)
-    n = max(n1, n2)
-    if n1 < n:
-        vals1.extend([0 for _i in range(n - n1)])
-    if n2 < n:
-        vals2.extend([0 for _i in range(n - n2)])
-    for cond, val in (
-        ('==', vals1 == vals2),
-        ('!=', vals1 != vals2),
-        ('<', vals1 < vals2),
-        ('<=', vals1 <= vals2),
-        ('>', vals1 > vals2),
-        ('>=', vals1 >= vals2),
-    ):
-        if condition == cond:
-            result = val
-            break
-    else:
-        raise OSError("condition must be one of '>=', '>', '==', '!=', '<', or '<='.")
-    return result
-
-
-# @+node:ekr.20070120123930: *4* g.CheckVersionToInt
-def CheckVersionToInt(s: str) -> int:
-    try:
-        return int(s)
-    except ValueError:
-        aList = []
-        for ch in s:
-            if ch.isdigit():
-                aList.append(ch)
-            else:
-                break
-        if aList:
-            s = ''.join(aList)
-            return int(s)
-        return 0
-
-
 # @+node:ekr.20111103205308.9657: *3* g.cls
 @command('cls')
 def cls(
     event: Any = None,  # not used.
 ) -> None:
     """Clear the screen."""
+    from leo.core import leoGlobals as g
+
     if g.isWindows:
         # Leo 6.7.5: Two calls seem to be required!
         subprocess.run('cls', shell=True, check=False)
@@ -7144,6 +7090,8 @@ def cls(
 
 # @+node:ekr.20131114124839.16665: *3* g.createScratchCommander
 def createScratchCommander(fileName: str = '') -> None:
+    from leo.core import leoGlobals as g
+
     c = g.app.newCommander(fileName)
     frame = c.frame
     frame.createFirstTreeNode()
@@ -7155,6 +7103,8 @@ def createScratchCommander(fileName: str = '') -> None:
 # @+node:ekr.20250403051420.1: *3* g.deprecated
 def deprecated() -> None:
     """Issue a single deprecation message for the caller of this method."""
+    from leo.core import leoGlobals as g
+
     message = f"Warning: {g._context(2)}.{g.caller()} is deprecated"
     if g.unitTesting:
         message = '\n' + message
@@ -7194,6 +7144,8 @@ def init_zodb(pathToZodbStorage: str, verbose: bool = True) -> Value:
     Return an ZODB.DB instance from the given path.
     return None on any error.
     """
+    from leo.core import leoGlobals as g
+
     global init_zodb_import_failed
     if db := init_zodb_db.get(pathToZodbStorage):
         return db
@@ -7229,11 +7181,13 @@ def input_(message: str = '', c: Cmdr | None = None) -> str:
     c.executeScriptHelper binds 'input' to be a wrapper that calls g.input_
     with c and handler bound properly.
     """
-    if app.gui.isNullGui:
-        return ''
-    # Prompt for input from the console, assuming there is one.
+    from leo.core import leoGlobals as g
     from leo.core.leoQt import QtCore
 
+    if g.app.gui.isNullGui:
+        return ''
+
+    # Prompt for input from the console, assuming there is one.
     QtCore.pyqtRemoveInputHook()
     return input(message)
 
@@ -7245,18 +7199,18 @@ def isMacOS() -> bool:
 
 # @+node:ekr.20181027133311.1: *3* g.issueSecurityWarning
 def issueSecurityWarning(setting: str) -> None:
+    from leo.core import leoGlobals as g
+
     g.es('Security warning! Ignoring...', color='red')
     g.es(setting, color='red')
     g.es('This setting can be set only in')
     g.es('leoSettings.leo or myLeoSettings.leo')
 
 
-# @+node:ekr.20031218072017.3144: *3* g.makeDict (Python Cookbook)
-# From the Python cookbook.
-
-
+# @+node:ekr.20031218072017.3144: *3* g.makeDict (Python Cookbook) (not used)
 def makeDict(**kwargs) -> dict:
     """Returns a Python dictionary from using the optional keyword arguments."""
+    # From the Python cookbook.
     return kwargs
 
 
@@ -7285,9 +7239,7 @@ if 0:  # Testing:
 
 # @+node:ekr.20160417174224.1: *3* g.plural
 def plural(obj: Any) -> str:
-    """
-    Return "s" or "" depending on n or len(n).
-    """
+    """Return "s" or "" depending on n or len(n)."""
     if isinstance(obj, int):
         return '' if obj == 1 else 's'
     if isinstance(obj, (list, tuple, str)):
@@ -7300,7 +7252,6 @@ def truncate(s: str, n: int) -> str:
     """Return s truncated to n characters."""
     if len(s) <= n:
         return s
-    # Fail: weird ws.
     s2 = s[: n - 3] + f"...({len(s)})"
     if s.endswith('\n'):
         return s2 + '\n'
@@ -7324,6 +7275,8 @@ def finalize(path: str) -> str:
     - Convert to an absolute path, relative to os.getwd().
     - On Windows, convert backslashes to forward slashes.
     """
+    from leo.core import leoGlobals as g
+
     if not path:
         return ''
     path = os.path.expanduser(path)
@@ -7352,6 +7305,8 @@ def finalize_join(*args: Args) -> str:
     - Convert to an absolute path, relative to os.getwd().
     - On Windows, convert backslashes to forward slashes.
     """
+    from leo.core import leoGlobals as g
+
     uargs = [z for z in args if z]
     if not uargs:
         return ''
@@ -7376,6 +7331,8 @@ os_path_finalize_join = finalize_join  # Compatibility.
 # @+node:ekr.20180314120442.1: *3* g.glob_glob
 def glob_glob(pattern: str) -> list:
     """Return the regularized glob.glob(pattern)"""
+    from leo.core import leoGlobals as g
+
     aList = glob.glob(pattern)
     # os.path.normpath does the *reverse* of what we want.
     if g.isWindows:
@@ -7386,6 +7343,8 @@ def glob_glob(pattern: str) -> list:
 # @+node:ekr.20031218072017.2146: *3* g.os_path_abspath
 def os_path_abspath(path: str) -> str:
     """Convert a path to an absolute path."""
+    from leo.core import leoGlobals as g
+
     if not path:
         return ''
     path = os.path.abspath(path)
@@ -7396,6 +7355,8 @@ def os_path_abspath(path: str) -> str:
 # @+node:ekr.20031218072017.2147: *3* g.os_path_basename
 def os_path_basename(path: str) -> str:
     """Return the second half of the pair returned by split(path)."""
+    from leo.core import leoGlobals as g
+
     if not path:
         return ''
     path = os.path.basename(path)
@@ -7406,6 +7367,8 @@ def os_path_basename(path: str) -> str:
 # @+node:ekr.20031218072017.2148: *3* g.os_path_dirname
 def os_path_dirname(path: str) -> str:
     """Return the first half of the pair returned by split(path)."""
+    from leo.core import leoGlobals as g
+
     if not path:
         return ''
     path = os.path.dirname(path)
@@ -7467,9 +7430,9 @@ def os_path_isfile(path: str) -> bool:
 
 # @+node:ekr.20031218072017.2154: *3* g.os_path_join
 def os_path_join(*args, **kwargs) -> str:
-    """
-    Wrap os.path.join, *without* finalizing the result.
-    """
+    """Wrap os.path.join, *without* finalizing the result."""
+    from leo.core import leoGlobals as g
+
     uargs = [z for z in args if z]
     if not uargs:
         return ''
@@ -7481,6 +7444,8 @@ def os_path_join(*args, **kwargs) -> str:
 # @+node:ekr.20031218072017.2156: *3* g.os_path_normcase
 def os_path_normcase(path: str) -> str:
     """Normalize the path's case."""
+    from leo.core import leoGlobals as g
+
     if not path:
         return ''
     path = os.path.normcase(path)
@@ -7491,6 +7456,8 @@ def os_path_normcase(path: str) -> str:
 # @+node:ekr.20031218072017.2157: *3* g.os_path_normpath
 def os_path_normpath(path: str) -> str:
     """Normalize the path."""
+    from leo.core import leoGlobals as g
+
     if not path:
         return ''
     path = os.path.normpath(path)
@@ -7505,6 +7472,8 @@ def os_path_normslashes(path: str) -> str:
 
     In effect, this convert Windows paths to POSIX paths.
     """
+    from leo.core import leoGlobals as g
+
     if not path:
         return ''
     return path.replace('\\', '/') if g.isWindows else path
@@ -7512,10 +7481,13 @@ def os_path_normslashes(path: str) -> str:
 
 # @+node:ekr.20080605064555.2: *3* g.os_path_realpath
 def os_path_realpath(path: str) -> str:
-    """Return the canonical path of the specified filename, eliminating any
+    """
+    Return the canonical path of the specified filename, eliminating any
     symbolic links encountered in the path (if they are supported by the
     operating system).
     """
+    from leo.core import leoGlobals as g
+
     if not path:
         return ''
     path = os.path.realpath(path)
@@ -7541,9 +7513,11 @@ def os_path_splitext(path: str) -> tuple[str, str]:
 
 # @+node:ekr.20090829140232.6036: *3* g.os_startfile
 def os_startfile(fname: str) -> None:
+    from leo.core import leoGlobals as g
+
     # @+others
     # @+node:bob.20170516112250.1: *4* g.stderr2log()
-    def stderr2log(g: LeoGlobals, ree: io.FileIO, fname: str) -> None:
+    def stderr2log(ree: io.FileIO, fname: str) -> None:
         """Display stderr output in the Leo-Editor log pane
 
         Arguments:
@@ -7554,6 +7528,7 @@ def os_startfile(fname: str) -> None:
         Returns:
             None
         """
+        from leo.core import leoGlobals as g
 
         while True:
             if emsg := ree.read().decode('utf-8'):
@@ -7566,7 +7541,6 @@ def os_startfile(fname: str) -> None:
         fname: str,
         ree: io.FileIO,
         subPopen: subprocess.Popen,
-        g: LeoGlobals,
         ito: Callable,
     ) -> None:
         """Poll for subprocess done
@@ -7581,15 +7555,16 @@ def os_startfile(fname: str) -> None:
         Returns:
             None
         """
+        from leo.core import leoGlobals as g
 
-        stderr2log(g, ree, fname)
+        stderr2log(ree, fname)
         rc = subPopen.poll()
         if rc is not None:
             ito.stop()
             ito.destroy_self()
             if rc != 0:
                 g.es_print(f"xdg-open {fname} failed with exit code {rc}")
-            stderr2log(g, ree, fname)
+            stderr2log(ree, fname)
             ree.close()
 
     # @-others
@@ -7625,7 +7600,7 @@ def os_startfile(fname: str) -> None:
             g.es_exception()
         try:
             itoPoll = g.IdleTime(
-                (lambda ito: itPoll(fname, ree, subPopen, g, ito)),
+                (lambda ito: itPoll(fname, ree, subPopen, ito)),
                 delay=1000,
             )
             assert itoPoll is not None  # PR #4826
@@ -7640,6 +7615,8 @@ def os_startfile(fname: str) -> None:
 # @+node:ekr.20031218072017.822: *3* g.createTopologyList
 def createTopologyList(c: Cmdr, root: Position | None = None, useHeadlines: bool = False) -> list:
     """Creates a list describing a node and all its descendants"""
+    from leo.core import leoGlobals as g
+
     if not root:
         root = c.rootPosition()
     v = root
@@ -7679,6 +7656,8 @@ def getDocString(s: str) -> str:
 def getDocStringForFunction(func: Callable) -> str:
     """Return the docstring for a function that creates a Leo command."""
 
+    from leo.core import leoGlobals as g
+
     def name(func: Callable) -> str:
         return str(func.__name__) if hasattr(func, '__name__') else '<no __name__>'
 
@@ -7716,6 +7695,8 @@ def python_tokenize(s: str) -> list:
 
     where kind is in ('comment,'id','nl','other','string','ws').
     """
+    from leo.core import leoGlobals as g
+
     result: list[tuple[str, str, int]] = []
     i, line_number = 0, 0
     while i < len(s):
@@ -7769,6 +7750,8 @@ def execute_shell_commands(
     See https://docs.python.org/3/library/subprocess.html
     for a discussion of the security considerations of using shell=True.
     """
+    from leo.core import leoGlobals as g
+
     if isinstance(commands, str):
         commands = [commands]
     for command in commands:
@@ -7784,10 +7767,11 @@ def execute_shell_commands(
 
 # @+node:ekr.20050503112513.7: *3* g.executeFile
 def executeFile(filename: str, options: str = '') -> None:
+    from leo.core import leoGlobals as g
+
     if not os.access(filename, os.R_OK):
         return
     fdir, fname = g.os_path_split(filename)
-    # New in Leo 4.10: always use subprocess.
 
     def subprocess_wrapper(cmdlst: str) -> tuple:
         proc = subprocess.Popen(
@@ -7806,7 +7790,7 @@ def executeFile(filename: str, options: str = '') -> None:
     g.pr(so, se)
 
 
-# @+node:ekr.20040321065415: *3* g.find*Node*
+# @+node:ekr.20040321065415: *3* g.find*
 # @+others
 # @+node:ekr.20210303123423.3: *4* g.findNodeAnywhere
 def findNodeAnywhere(c: Cmdr, headline: str, exact: bool = True) -> Position | None:
@@ -7824,6 +7808,8 @@ def findNodeAnywhere(c: Cmdr, headline: str, exact: bool = True) -> Position | N
 # @+node:ekr.20210303123525.1: *4* g.findNodeByPath
 def findNodeByPath(c: Cmdr, path: str) -> Position | None:
     """Return the first @<file> node in Cmdr c whose path is given."""
+    from leo.core import leoGlobals as g
+
     if not os.path.isabs(path):  # #2049. Only absolute paths could possibly work.
         g.trace(f"path not absolute: {repr(path)}")
         return None
@@ -7895,6 +7881,8 @@ def getScript(
     Return the expansion of all of node p's body text if
     p is not the current node or if there is no text selection.
     """
+    from leo.core import leoGlobals as g
+
     w = c.frame.body.wrapper
     if not p:
         p = c.p
@@ -7932,6 +7920,8 @@ def composeScript(
     useSentinels: bool = True,
 ) -> str:
     """Compose a script from p.b."""
+    from leo.core import leoGlobals as g
+
     if not s.strip():
         return ''
     at = c.atFileCommands
@@ -7962,6 +7952,8 @@ def extractExecutableString(c: Cmdr, p: Position, s: str) -> str:
 
     Ignore all lines under control of any other @language directive.
     """
+    from leo.core import leoGlobals as g
+
     # Rewritten to fix #1071.
     if g.unitTesting:
         return s  # Regrettable, but necessary.
@@ -7995,6 +7987,8 @@ def handleScriptException(
     script: str = '',
     script1: Any = None,  # No longer used.
 ) -> None:
+    from leo.core import leoGlobals as g
+
     g.warning("exception executing script")
     g.es_exception()
 
@@ -8030,7 +8024,11 @@ def handleScriptException(
 
 # @+node:ekr.20230803155851.1: ** g.Sentinels
 # @+node:ekr.20230803160315.1: *3* g.is_invisible_sentinel
-def is_invisible_sentinel(delims: tuple[str, str, str], contents: list[str], i: int) -> bool:
+def is_invisible_sentinel(
+    delims: tuple[str, str, str],
+    contents: list[str],
+    i: int,
+) -> bool:
     """
     delims are the comment delims in effect.
 
@@ -8040,6 +8038,8 @@ def is_invisible_sentinel(delims: tuple[str, str, str], contents: list[str], i: 
     Return True if contents[i] corresponds to a line visible in the outline
     but not the external file.
     """
+    from leo.core import leoGlobals as g
+
     delim1 = delims[0] or delims[1]
 
     # Get previous line, to test for previous @verbatim sentinel.
@@ -8102,6 +8102,8 @@ def run_coverage_tests(module: str = '', filename: str = '') -> None:
     """
     Run the coverage tests given by the module and filename strings.
     """
+    from leo.core import leoGlobals as g
+
     unittests_dir = g.finalize_join(g.app.loadDir, '..', 'unittests')
     assert os.path.exists(unittests_dir)
     os.chdir(unittests_dir)
@@ -8118,6 +8120,8 @@ def run_unit_tests(tests: str = '', verbose: bool = False) -> None:
 
     Run *all* unit tests if "tests" is not given.
     """
+    from leo.core import leoGlobals as g
+
     if 'site-packages' in __file__:
         # Add site-packages to sys.path.
         parent_dir = os.path.normpath(os.path.join(g.app.loadDir, '..', '..'))
@@ -8146,16 +8150,17 @@ def run_unit_tests(tests: str = '', verbose: bool = False) -> None:
 # @+at
 # Clickable links have four forms:
 #
-# 1. Error messages produced by mypy, python:
+# 1. Error messages produced by python, ruff check, and ty:
 #
-#    Some of these tools produce clickable links in the log pane when run
-#    *within* Leo. Some do not.
+#    Python produces clickable links in the log pane when run *within* Leo.
 #
-#    When running these tools *outside of* Leo, copying an error message from
-#    the *console* to Leo's log pane will create clickable links in the log
-#    pane. Control-clicking these links will select the proper node and line
-#    provided the outline contains an `@<file>` node for file mentioned in
-#    the error message.
+#    When running ruff check and ty *outside of* Leo, copying an error
+#    message from the *console* to Leo's log pane creates clickable links in
+#    the log pane. Control-clicking these links selects the proper node and
+#    line provided the outline contains an `@<file>` node for file mentioned
+#    in the error message.
+#
+#    LeoLog.put_html_links defines the valid clickable links.
 #
 # 2. UNLs based on gnx's (global node indices):
 #
@@ -8204,6 +8209,8 @@ def computeFileUrl(fn: str, c: Cmdr | None = None, p: Position | None = None) ->
     """
     Compute finalized url for filename fn.
     """
+    from leo.core import leoGlobals as g
+
     # First, replace special characters (especially %20, by their equivalent).
     url = urllib.parse.unquote(fn)
     # Finalize the path *before* parsing the url.
@@ -8254,6 +8261,8 @@ def findAnyUnl(unl_s: str, c: Cmdr) -> Position | None:
 
     The UNL may be either a legacy (path-based) or new (gnx-based) unl.
     """
+    from leo.core import leoGlobals as g
+
     unl = unl_s
 
     if unl.startswith('unl:gnx:'):
@@ -8359,6 +8368,8 @@ def findUnl(unlList1: list[str], c: Cmdr) -> Position | None:
     Find and move to the unl given by the unlList in the commander c.
     Return the found position, or None.
     """
+    from leo.core import leoGlobals as g
+
     # Define two *optional* unl patterns.
 
     # old_pat: ':' followed by a list of node indices.
@@ -8457,6 +8468,8 @@ def getUrlFromNode(p: Position) -> str:
     1. Use the headline if it contains a valid url.
     2. Otherwise, look *only* at the first line of the body.
     """
+    from leo.core import leoGlobals as g
+
     if not p:
         return ''
     assert p.v
@@ -8493,6 +8506,8 @@ def handleUnl(unl_s: str, c: Cmdr) -> Cmdr | None:
     Select the node given by any kind of unl.
     This must *never* open a browser.
     """
+    from leo.core import leoGlobals as g
+
     w = c.frame.body.wrapper
     if not unl_s:
         return None
@@ -8537,6 +8552,8 @@ def handleUnl(unl_s: str, c: Cmdr) -> Cmdr | None:
 # @+node:tbrown.20090219095555.63: *3* g.handleUrl & helpers
 def handleUrl(url: str, c: Cmdr, p: Position | None = None) -> None:
     """Open a url or a unl."""
+    from leo.core import leoGlobals as g
+
     if c and not p:
         p = c.p
     assert p  # PR #4772
@@ -8569,6 +8586,8 @@ def handleUrlHelper(url: str, c: Cmdr, p: Position) -> None:  # pragma: no cover
     http://localhost/MySiteUnderDevelopment/index.html
     file:///home/me/todolist.html
     """
+    from leo.core import leoGlobals as g
+
     if g.unitTesting:
         return
     tag = 'file://'
@@ -8604,6 +8623,8 @@ def handleUrlHelper(url: str, c: Cmdr, p: Position) -> None:  # pragma: no cover
 
 # @+node:ekr.20170226060816.1: *4* g.traceUrl (not used)
 def traceUrl(c: Cmdr, path: str, parsed: tuple, url: str) -> None:  # pragma: no cover
+    from leo.core import leoGlobals as g
+
     print()
     g.trace('url          ', url)
     g.trace('c.frame.title', c.frame.title)
@@ -8627,6 +8648,8 @@ def isValidUnl(unl_s: str) -> bool:
 # @+node:ekr.20120311151914.9918: *3* g.isValidUrl
 def isValidUrl(url: str) -> bool:
     """Return true if url *looks* like a valid url."""
+    from leo.core import leoGlobals as g
+
     table = (
         'file',
         'ftp',
@@ -8674,6 +8697,8 @@ def openUrl(p: Position) -> None:  # pragma: no cover
     Use the headline if it contains a valid url.
     Otherwise, look *only* at the first line of the body.
     """
+    from leo.core import leoGlobals as g
+
     if not p:
         return
     if url := g.getUrlFromNode(p):
@@ -8686,8 +8711,9 @@ def openUrl(p: Position) -> None:  # pragma: no cover
 
 
 # @+node:ekr.20110605121601.18135: *3* g.openUrlOnClick (open-url-under-cursor)
-def openUrlOnClick(event: QMouseEvent, url: str = '') -> None:
+def openUrlOnClick(event: Any, url: str = '') -> None:
     """Open the URL under the cursor.  Return it for unit testing."""
+    from leo.core import leoGlobals as g
     from leo.core.leoGui import LeoKeyEvent
     from leo.plugins.qt_text import QTextEditWrapper
 
@@ -8705,7 +8731,12 @@ def openUrlOnClick(event: QMouseEvent, url: str = '') -> None:
 
 # @+node:ekr.20170216091704.1: *4* g.openUrlHelper
 def openUrlHelper(event: LeoKeyEvent | None = None, url: str = '') -> None:
-    """Open the unl, url or gnx under the cursor.  Return it for unit testing."""
+    """
+    Open the unl, url or gnx under the cursor.
+    Return it for unit testing.
+    """
+    from leo.core import leoGlobals as g
+
     if not event:
         return
     c = event.c
@@ -8752,7 +8783,7 @@ def openUrlHelper(event: LeoKeyEvent | None = None, url: str = '') -> None:
                 if g.isValidUrl(url):
                     break
         # @-<< look for url >>
-        if not url:  # type:ignore # ty bug.
+        if not url:
             # @+<< look for unl >>
             # @+node:ekr.20220704211851.1: *5* << look for unl >>
             for match in g.unl_regex.finditer(line):
@@ -8867,6 +8898,8 @@ def openUNLFile(c: Cmdr, s: str) -> Cmdr | None:
     Open the commander for filename s, the file part of an unl.
     Return None if the file can not be found.
     """
+    from leo.core import leoGlobals as g
+
     # Aliases.
     abspath = os.path.abspath
     base = os.path.basename
@@ -8941,6 +8974,8 @@ def parsePathData(c: Cmdr) -> dict[str, str]:
     Return a dict giving path prefixes for the files given in @data
     unl-path-prefixes.
     """
+    from leo.core import leoGlobals as g
+
     lines = c.config.getData('unl-path-prefixes')
     d: dict[str, str] = {}
     for line in lines or []:
@@ -8956,9 +8991,6 @@ def parsePathData(c: Cmdr) -> dict[str, str]:
 
 
 # @-others
-
-if __name__ == '__main__':
-    unittest.main()  # pragma: no cover
 
 # @@language python
 # @@tabwidth -4

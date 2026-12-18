@@ -75,7 +75,7 @@ class QNCalendarWidget(QtWidgets.QCalendarWidget):
             self.calendars.append(calendar)
             layout.addWidget(calendar, i // columns, i % columns)
 
-    def currentPageChanged(self, year, month, cal):
+    def currentPageChanged(self, year, month, cal):  # ty:ignore[incompatible-attribute-override]
         """currentPageChanged - Handle change of view
 
         :Parameters:
@@ -97,7 +97,7 @@ class QNCalendarWidget(QtWidgets.QCalendarWidget):
                 year += 1
                 month = 1
 
-    activated = QtCore.pyqtSignal(QtCore.QDate)
+    activated = QtCore.pyqtSignal(QtCore.QDate)  # ty:ignore[missing-argument]
 
     def return_result(self, date):
         """return_result - Return result

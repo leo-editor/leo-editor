@@ -286,6 +286,7 @@ class Commands:
         self.navPrefix: str = ''  # Must always be a string.
         self.navTime: float | None = None
         self.recent_commands_list: list[str] = []  # List of command names.
+        self.vr: Any | None = None
 
     # @+node:ekr.20120217070122.10466: *5* c.initDebugIvars
     def initDebugIvars(self) -> None:
@@ -370,14 +371,14 @@ class Commands:
 
         # User commands...
         from leo.commands import abbrevCommands
-        from leo.commands import checkerCommands     # noqa # required!
+        from leo.commands import checkerCommands  #noqa
         from leo.commands import controlCommands
         from leo.commands import convertCommands
         from leo.commands import debugCommands  
         from leo.commands import editCommands  
         from leo.commands import editFileCommands
         from leo.commands import gotoCommands
-        from leo.commands import helpCommands        # noqa # required!
+        from leo.commands import helpCommands
         from leo.commands import keyCommands
         from leo.commands import killBufferCommands
         from leo.commands import rectangleCommands
@@ -2273,18 +2274,6 @@ class Commands:
         p.setDirty()  # Defensive programming.
         g.doHook("set-mark", c=c, p=p)
 
-    # @+node:ekr.20040803140033.3: *5* c.setRootPosition (A do-nothing)
-    def setRootPosition(self, unused_p: Position | None = None) -> None:
-        """Set c._rootPosition."""
-        # 2011/03/03: No longer used.
-
-    # @+node:ekr.20060906131836: *5* c.setRootVnode (A do-nothing)
-    def setRootVnode(self, v: VNode) -> None:
-        pass
-        # c = self
-        # # 2011/02/25: c.setRootPosition needs no arguments.
-        # c.setRootPosition()
-
     # @+node:ekr.20040311173238: *5* c.topPosition & c.setTopPosition
     def topPosition(self) -> Position | None:
         """Return the root position."""
@@ -3051,13 +3040,6 @@ class Commands:
                 n += len(s)
         return language
 
-    # @+node:ekr.20081006100835.1: *4* c.getNodePath (deprecated)
-    def getNodePath(self, p: Position) -> str:
-        """Return the path in effect at node p."""
-        g.deprecated()
-        c = self
-        return c.getPath(p)
-
     # @+node:ekr.20171123135625.32: *4* c.hasAmbiguousLanguage
     def hasAmbiguousLanguage(self, p: Position) -> int:
         """Return True if p.b contains different @language directives."""
@@ -3070,88 +3052,6 @@ class Commands:
                 word = s[i:j]
                 languages.add(word)
         return len(list(languages)) > 1
-
-    # @+node:ekr.20250404014922.1: *4* --- c: Legacy scanners (deprecated)
-    # @+node:ekr.20080827175609.39: *5* c.scanAllDirectives (deprecated)
-    def scanAllDirectives(self, p: Position) -> dict[str, Value]:
-        """
-        Scan p and ancestors for directives.
-
-        Returns a dict containing the results, including defaults.
-        """
-        g.deprecated()
-        c = self
-        p = p or c.p
-        # Defaults...
-        default_language = c.getLanguage(p) or c.target_language or 'python'
-        default_delims = g.set_delims_from_language(default_language)
-        wrap = c.config.getBool("body-pane-wraps")
-        table: tuple = (
-            ('encoding',    '',           g.scanAtEncodingDirectives),
-            ('lang-dict',   {},           g.scanAtCommentAndAtLanguageDirectives),
-            ('lineending',  '',           g.scanAtLineendingDirectives),
-            ('pagewidth',   c.page_width, g.scanAtPagewidthDirectives),
-            ('path',        '',           c.scanAtPathDirectives),
-            ('tabwidth',    c.tab_width,  g.scanAtTabwidthDirectives),
-            ('wrap',        wrap,         g.scanAtWrapDirectives),
-        )  # fmt: skip
-
-        # Set d by scanning all directives.
-        aList = g.get_directives_dict_list(p)
-        d: dict[str, Value] = {}
-        for key, default, func in table:
-            val = func(aList)
-            d[key] = default if val is None else val
-
-        # Post process: do *not* set commander ivars.
-        lang_dict = d.get('lang-dict')
-        assert lang_dict
-        d = {
-            "delims":       lang_dict.get('delims') or default_delims,
-            "comment":      lang_dict.get('comment'),  # Leo 6.4: New.
-            "encoding":     d.get('encoding'),
-            # Note: at.scanAllDirectives does not use the defaults for "language".
-            "language":     lang_dict.get('language') or default_language,
-            "lang-dict":    lang_dict,  # Leo 6.4: New.
-            "lineending":   d.get('lineending'),
-            "pagewidth":    d.get('pagewidth'),
-            "path":         d.get('path'),
-            "tabwidth":     d.get('tabwidth'),
-            "wrap":         d.get('wrap'),
-        }  # fmt: skip
-        return d
-
-    # @+node:ekr.20080828103146.15: *5* c.scanAtPathDirectives (deprecated)
-    def scanAtPathDirectives(self, aList: list) -> str:
-        """
-        Scan aList (created by g.get_directives_dict_list) for @path directives.
-
-        Return a reasonable default if no @path directive is found.
-        """
-        g.deprecated()
-        c = self
-        c.scanAtPathDirectivesCount += 1  # An important statistic.
-        if c.fileName():
-            absbase = g.os_path_dirname(c.fileName())
-        else:
-            absbase = os.getcwd()
-
-        # Look for @path directives.
-        paths = []
-        for d in aList:
-            # Look for @path directives.
-            if path := d.get('path'):
-                # Convert "path" or <path> to path.
-                if path := g.stripPathCruft(path):
-                    paths.append(path)
-
-        # Add absbase and reverse the list.
-        paths.append(absbase)
-        paths.reverse()
-
-        # Compute the full, effective, absolute path.
-        path = g.finalize_join(*paths)
-        return path
 
     # @+node:ekr.20171123201514.1: *3* c.Executing commands & scripts
     # @+node:ekr.20110605040658.17005: *4* c.check_event
@@ -4579,7 +4479,7 @@ class Commands:
         # c = self
         # c.requestedFocusWidget = None
 
-    # @+node:ekr.20080514131122.16: *5* c.traceFocus (not used)
+    # @+node:ekr.20080514131122.16: *5* c.traceFocus
     def traceFocus(self, w: Any) -> None:
         c = self
         if 'focus' in g.app.debug:
@@ -5426,7 +5326,7 @@ class Commands:
     # @+node:ekr.20230307155313.4: *5* c.find_b
     def find_b(
         self,
-        regex: re.Pattern,
+        regex: str,
         flags: re.RegexFlag = re.IGNORECASE,
         it: Iterable[Position] | None = None,
     ) -> list[Position]:
@@ -5447,7 +5347,7 @@ class Commands:
     # @+node:ekr.20230307155313.3: *5* c.find_h
     def find_h(
         self,
-        regex: re.Pattern,
+        regex: str,
         flags: re.RegexFlag = re.IGNORECASE,
         it: Iterable[Position] | None = None,
     ) -> list[Position]:

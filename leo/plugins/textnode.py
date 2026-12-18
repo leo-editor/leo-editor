@@ -77,7 +77,6 @@ def on_save(tag, keywords):
 # @+node:tbrown.20080128221824: ** getPath (textnode.py)
 def getPath(c, p):
     path = [i.h[6:] for i in p.self_and_parents() if i.h[:6] in ('@path ', '@text ')]
-    path.append(g.getBaseDirectory(c))
     path.reverse()
     return os.path.join(*path)
 

@@ -22,7 +22,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoGui import LeoKeyEvent
     from leo.core.leoNodes import Position
 
-    SpellDict = dict[str, list[str]]
+    SpellDict = Any
     KWargs = Any
 # @-<< spellCommands imports & annotations >>
 
@@ -80,16 +80,16 @@ class BaseSpellWrapper:
             g.es_exception()
 
     # @+node:ekr.20180207074613.1: *3* BaseSpellWrapper.default_dict
-    def default_dict(self, language: str) -> SpellDict:
+    def default_dict(self, language: str) -> Any:
         try:
-            return enchant.Dict(language)  # type:ignore
+            return enchant.Dict(language)
         except Exception:
             return {}
 
     # @+node:ekr.20180207073536.1: *3* BaseSpellWrapper.create_dict_from_file
     def create_dict_from_file(self, fn: str, language: str) -> SpellDict:
         try:
-            return enchant.DictWithPWL(language, fn)  # type:ignore
+            return enchant.DictWithPWL(language, fn)
         except Exception:
             return {}
 
@@ -411,7 +411,7 @@ class EnchantWrapper(BaseSpellWrapper):
         self.language = language
 
     # @+node:ekr.20180207102856.1: *3* enchant.open_dict_file
-    def open_dict_file(self, fn: str) -> dict | SpellDict:  # A pyenchant dict or a DefaultDict.
+    def open_dict_file(self, fn: str) -> SpellDict:  # A pyenchant dict or a DefaultDict.
         """Open or create the dict with the given fn."""
         language = self.language
         if not fn or not language:
@@ -441,7 +441,7 @@ class EnchantWrapper(BaseSpellWrapper):
         if not d:
             g.es_print('Error opening dictionary')
             g.es_print('pip install pyenchant, NOT enchant')
-        return d  # type:ignore
+        return d
 
     # @-others
 

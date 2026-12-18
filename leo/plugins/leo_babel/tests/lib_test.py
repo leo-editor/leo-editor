@@ -22,7 +22,7 @@ version = '1.0'
 
 
 # @+others
-# @+node:bob.20180115163141.1: ** findTests()
+# @+node:bob.20180115163141.1: ** findTests
 def findTests(cmdrT):
     """Find all the Leo-Babel test nodes in the specified file
 
@@ -195,7 +195,7 @@ def runTests(itPoll, cmdrT, fdR, testCmdr, genFindTests):
     """
 
     # @+others
-    # @+node:bob.20180317172851.1: *3* formatCaptured()
+    # @+node:bob.20180317172851.1: *3* formatCaptured
     def formatCaptured(capturedList):
         """Format the captured List for a node body
 

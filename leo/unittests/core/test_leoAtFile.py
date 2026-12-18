@@ -761,7 +761,7 @@ class TestFastAtRead(LeoUnitTest):
             g.printObj(g.splitLines(expected), tag='expected')
         self.assertEqual(results, expected)
 
-    # @+node:ekr.20211101085019.1: *3* TestFastAtRead.test_at_comment (and @first)
+    # @+node:ekr.20211101085019.1: *3* TestFastAtRead.test_at_comment
     def test_at_comment(self):
         c = self.c
         x = self.x

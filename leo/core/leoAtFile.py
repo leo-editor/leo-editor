@@ -373,7 +373,7 @@ class AtFile:
 
         # Not from a string. Carefully read the file.
         # Returns full path, including file name.
-        fn = g.fullPath(c, at.root)
+        fn = c.fullPath(at.root)
 
         # Remember the full path to this node.
         at.setPathUa(at.root, fn)
@@ -1103,7 +1103,7 @@ class AtFile:
             g.trace('can not happen: at.errors > 0', g.callers())
             e = at.encoding
             if g.unitTesting:
-                assert False, g.callers()  # noqa
+                assert False, g.callers()
         else:
             at.initReadLine(s)
             old_encoding = at.encoding

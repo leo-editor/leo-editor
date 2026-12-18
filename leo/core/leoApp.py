@@ -185,6 +185,7 @@ class LeoApp:
         self.homeDir = ''  # The user's home directory.
         self.homeLeoDir = ''  # The user's home/.leo directory.
         self.leoEditorDir = ''  # The leo-editor directory.
+        self.leoDir = ''  # The leo-editor/leo directory.
         self.loadDir = ''  # The leo/core directory.
         self.machineDir = ''  # The machine-specific directory.
         # The directory from which the theme file was loaded, if any.
@@ -197,7 +198,7 @@ class LeoApp:
         self.globalKillBuffer: list[str] = []  # The global kill buffer.
         self.globalRegisters: dict[str, str] = {}  # The global register list.
         self.initial_cwd: str = os.getcwd()  # For restart-leo.
-        self.leoID = ''  # The id part of gnx's.
+        self.leoID: str  # The id part of gnx's.
         self.lossage: list[LossageData] = []  # List of last 100 keystrokes.
         self.paste_c: Cmdr | None = None  # The commander that pasted the last outline.
         self.spellDict: Any = None  # A pyenchant dict or a DefaultDict.
@@ -1133,11 +1134,11 @@ class LeoApp:
         table = (self.setIDFromSys, self.setIDFromFile, self.setIDFromEnv)
         for func in table:
             func(verbose)
-            if self.leoID:  # type:ignore # ty bug.
+            if len(self.leoID) >= 2:
                 return self.leoID
         if useDialog:
             self.setIdFromDialog()
-            if self.leoID:  # type:ignore # ty bug.
+            if len(self.leoID) >= 2:
                 self.setIDFile()
         return self.leoID
 
@@ -1263,7 +1264,7 @@ class LeoApp:
                 g.error('can not create', tag, 'in', theDir)
 
     # @+node:ekr.20031218072017.1847: *4* app.setLog, lockLog, unlocklog
-    def setLog(self, log: LeoFrame) -> None:
+    def setLog(self, log: LeoFrame | None) -> None:
         """set the frame to which log messages will go"""
         if not self.logIsLocked:
             self.log = log
