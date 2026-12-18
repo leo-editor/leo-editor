@@ -759,11 +759,18 @@ If it's long, you might put it in a separate section.
         else: # Use this if you want to create the commander class after the frame is fully created.
             g.registerHandler('after-create-leo-frame',onCreate)
     return ok</t>
-<t tx="ekr.20050303051150">def onCreate(tag, keys):
+<t tx="ekr.20050303051150">controllers: set[str] = set()
 
-    c=keys.get('c')
-    if not c: return
 
+def onCreate(tag: str, keys: KWargs) -&gt; None:
+    """Handle the onCreate event in the mod_scripting plugin."""
+    c = keys.get('c')
+    if not c:
+        return
+    file_name = c.fileName()
+    if file_name and file_name in controllers:
+        return
+    controllers.add(file_name)
     thePluginController=pluginController(c)
 </t>
 <t tx="ekr.20050303051222">class pluginController:
@@ -3171,7 +3178,7 @@ jobs:
           python-version: "3.15"
           cache: pip
       - run: pip install "ty==1.4.0"
-          "PyQt6&gt;=6.6" PyQt6-QScintilla PyQt6-WebEngine
+          "lxml==6.2.1" matplotlib "PyQt6&gt;=6.6" PyQt6-QScintilla PyQt6-WebEngine
           # Install optional packages that Leo's devs should have installed,
           # so ty resolves their imports the same way it does on devs' machines.
           # black Jinja2 Pygments docutils pyenchant jedi nbformat nbconvert lxml PyYAML
