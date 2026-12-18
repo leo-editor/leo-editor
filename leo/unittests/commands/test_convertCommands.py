@@ -288,7 +288,7 @@ class TestPythonToTypeRust(LeoUnitTest):
         c.selectPosition(self.p)
         self.x.convert(self.p)
 
-    # @+node:ekr.20231121061008.5: *3* test_py2rust.test_f_strings()
+    # @+node:ekr.20231121061008.5: *3* test_py2rust.test_f_strings
     def test_f_strings(self):
         x = self.x
         tests = (
@@ -311,7 +311,7 @@ class TestPythonToTypeRust(LeoUnitTest):
             x.do_f_strings(lines)
             self.assertEqual(lines[-1], expected)
 
-    # @+node:ekr.20231121062934.1: *3* test_py2rust.test_if_statements()
+    # @+node:ekr.20231121062934.1: *3* test_py2rust.test_if_statements
     def test_if_statements(self):
         x = self.x
         tests = (
@@ -411,7 +411,7 @@ class TestPythonToTypeScript(LeoUnitTest):
         # Convert a copy of the Position class
         self.x.convert(self.p)
 
-    # @+node:ekr.20211021075411.1: *3* test_py2ts.test_do_f_strings()
+    # @+node:ekr.20211021075411.1: *3* test_py2ts.test_do_f_strings
     def test_do_f_strings(self):
         x = self.x
         tests = (

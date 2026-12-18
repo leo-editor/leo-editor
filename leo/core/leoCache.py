@@ -191,7 +191,7 @@ class SqlitePickleShare:
 
     # @+node:vitalije.20170716201700.4: *4* SqlitePickleShare.__contains__
     def __contains__(self, key: str) -> bool:
-        return self.has_key(key)  # NOQA
+        return self.has_key(key)
 
     # @+node:vitalije.20170716201700.5: *4* SqlitePickleShare.__delitem__
     def __delitem__(self, key: str) -> None:
@@ -299,7 +299,7 @@ class SqlitePickleShare:
 
     # @+node:vitalije.20170716201700.16: *3* get  (SqlitePickleShare)
     def get(self, key: str, default: Value | None = None) -> Value:
-        if not self.has_key(key):  # noqa
+        if not self.has_key(key):
             return default
         try:
             val = self[key]

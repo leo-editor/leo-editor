@@ -1333,7 +1333,7 @@ positions: dict[int, Any] = {}  # values: OPENED_IN_TAB, OPENED_IN_SPLITTER, OPE
 
 
 # @+others
-# @+node:TomP.20200508124457.1: ** find_exe()
+# @+node:TomP.20200508124457.1: ** find_exe
 def find_exe(exename):
     """Locate an executable and return its path.
 
@@ -1362,13 +1362,13 @@ def find_exe(exename):
         scripts_local_dir = os.path.join(local_python_appdata_dir, 'Scripts')
 
     return (
-        shutil.which(exename, os.X_OK, scriptsdir)            # type:ignore
-        or shutil.which(exename, os.X_OK, scripts_local_dir)  # type:ignore
-        or shutil.which(exename, os.X_OK)                     # type:ignore
+        shutil.which(exename, os.X_OK, scriptsdir)
+        or shutil.which(exename, os.X_OK, scripts_local_dir)
+        or shutil.which(exename, os.X_OK)
     )  # fmt: skip
 
 
-# @+node:tom.20211127234312.1: ** find_dir()
+# @+node:tom.20211127234312.1: ** find_dir
 def find_dir(name, path):
     """Given a starting directory, return the full path to the named directory.
 
@@ -1401,7 +1401,7 @@ def is_theme_dark(c):
     return fg.value() > bg.value()
 
 
-# @+node:tom.20241005134508.1: ** tinker with colors()
+# @+node:tom.20241005134508.1: ** tinker with colors
 def tinker_with_colors(c, kind: str = REST):
     """Use Editor's fore- and back-ground colors.
 
@@ -2300,7 +2300,7 @@ class ViewRenderedController3(QtWidgets.QWidget):
         """
         self.c = c
         # Create the widget.
-        super().__init__(parent)
+        super().__init__(parent)  # ty:ignore[invalid-argument-type] # Possible ty bug.
         # per http://enki-editor.org/2014/08/23/Pyqt_mem_mgmt.html
         # QtWidgets.QWidget.__init__(self)
         self.create_pane()
@@ -3194,7 +3194,7 @@ class ViewRenderedController3(QtWidgets.QWidget):
 
     # @+node:TomP.20191215195433.49: *3* vr3.update & helpers
     # Must have this signature: called by leoPlugins.callTagHandler.
-    def update(self, tag, keywords):
+    def update(self, tag, keywords):  # ty:ignore[incompatible-method-override]
         """Update the vr3 pane. Called at idle time.
 
         If the VR3 variable "freeze" is True, do not update.
@@ -4944,7 +4944,7 @@ class ViewRenderedController3(QtWidgets.QWidget):
         return colorizer.findFirstValidAtLanguageDirective(p.b)
 
     # @+node:TomP.20191215195433.82: *5* vr3.get_fn
-    def get_fn(self, s, tag=None):
+    def get_fn(self, s, tag=''):
         """Return an absolute file path, with ~, .., and symbolic links resolved."""
         c = self.c
         fn = s or c.p.h[len(tag) :]

@@ -177,7 +177,7 @@ def to_unicode(s: Any, encoding: str = 'utf-8') -> str:
     b: bytes = s
     try:
         s2 = b.decode(encoding, 'strict')
-    except (UnicodeDecodeError, UnicodeError):  # noqa
+    except (UnicodeDecodeError, UnicodeError):
         s2 = b.decode(encoding, 'replace')
         print(f"{tag}: unicode error. encoding: {encoding!r}, s2:\n{s2!r}")
         trace(callers())

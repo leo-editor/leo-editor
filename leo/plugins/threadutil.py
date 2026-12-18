@@ -149,7 +149,7 @@ class NowOrLater:
 class Repeater(QtCore.QThread):
     """execute f forever, signal on every run"""
 
-    fragment = QtCore.pyqtSignal(object)
+    fragment = QtCore.pyqtSignal()  # ty:ignore[missing-argument]
 
     # @+others
     # @+node:ekr.20121126095734.12428: *3* __init__
@@ -272,7 +272,7 @@ class ThreadQueue:
 class UnitWorker(QtCore.QThread):
     """Work on one work item at a time, start new one when it's done"""
 
-    resultReady = QtCore.pyqtSignal()
+    resultReady = QtCore.pyqtSignal()  # ty:ignore[missing-argument]
 
     # @+others
     # @+node:ekr.20121126095734.12437: *3* __init__

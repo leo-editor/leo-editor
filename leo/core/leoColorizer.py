@@ -32,8 +32,8 @@ try:  # #1973
     from leo.core.leoQt import Qsci, QtGui, QtWidgets
     from leo.core.leoQt import UnderlineStyle, Weight  # #2330
 except Exception:
-    Qsci = QtGui = QtWidgets = None  # type:ignore
-    UnderlineStyle = Weight = None  # type:ignore
+    Qsci = QtGui = QtWidgets = None
+    UnderlineStyle = Weight = None
 # @-<< leoColorizer imports >>
 # @+<< leoColorizer annotations >>
 # @+node:ekr.20220901164936.1: ** << leoColorizer annotations >>
@@ -488,11 +488,7 @@ class JEditColorizer(BaseColorizer):
 
         # Create the highlighter. The default is NullObject.
         if isinstance(widget, QtWidgets.QTextEdit):
-            self.highlighter = LeoHighlighter(
-                c,
-                colorizer=self,
-                document=widget.document(),  # type:ignore
-            )
+            self.highlighter = LeoHighlighter(c, colorizer=self, document=widget.document())
 
         # *Global* state data. This is not entirely correct, but it's not worth fixing.
         self.after_doc_language: str = ''
@@ -594,7 +590,7 @@ class JEditColorizer(BaseColorizer):
                         if rules := [z for z in aList2 if z not in aList]:
                             aList.extend(rules)
                             self.rulesDict[key] = aList
-            self.initModeFromModeDescriptor(savedModeDescriptor)  # type:ignore
+            self.initModeFromModeDescriptor(savedModeDescriptor)
 
     # @+node:ekr.20110605121601.18577: *4* jedit.addLeoRules
     def addLeoRules(self, theDict: dict[str, RuleSet]) -> None:
@@ -821,7 +817,7 @@ class JEditColorizer(BaseColorizer):
             setattr(self, key, val)
 
     # @+node:ekr.20110605121601.18585: *5* jedit.initModeFromModeDescriptor
-    def initModeFromModeDescriptor(self, mode_descriptor: JEditModeDescriptor) -> None:
+    def initModeFromModeDescriptor(self, mode_descriptor: JEditModeDescriptor | None) -> None:
         self.mode = mode_descriptor
         # Set the ivars.
         self.attributesDict = mode_descriptor.attributesDict
@@ -3173,7 +3169,7 @@ if QtGui:
         # @+others
         # @+node:ekr.20110605121601.18566: *3* leo_h.ctor (sets style)
         def __init__(
-            self, c: Cmdr, colorizer: BaseColorizer, document: QtGui.QTextDocument
+            self, c: Cmdr, colorizer: BaseColorizer, document: QtGui.QTextDocument | None
         ) -> None:
             """ctor for LeoHighlighter class."""
             self.c = c
@@ -3186,10 +3182,10 @@ if QtGui:
             self.reloadSettings()
 
         # @+node:ekr.20110605121601.18567: *3* leo_h.highlightBlock
-        def highlightBlock(self, s: str) -> None:
+        def highlightBlock(self, text: str | None) -> None:
             """Called by QSyntaxHighlighter"""
             self.n_calls += 1
-            s = g.toUnicode(s)
+            s = g.toUnicode(text)
             self.colorizer.recolor(s)  # Highlight just one line.
 
         # @+node:ekr.20190327052228.1: *3* leo_h.reloadSettings
@@ -3367,11 +3363,7 @@ class PygmentsColorizer(JEditColorizer):
 
         # Create the highlighter. The default is NullObject.
         if isinstance(widget, QtWidgets.QTextEdit):
-            self.highlighter = LeoHighlighter(
-                c,
-                colorizer=self,
-                document=widget.document(),  # type:ignore
-            )
+            self.highlighter = LeoHighlighter(c, colorizer=self, document=widget.document())
         # State unique to this class...
         self.color_enabled = self.enabled
         self.getDefaultFormat: Callable
@@ -3903,7 +3895,7 @@ if pygments:
                         elif new_state == '#push':
                             statestack.append(statestack[-1])
                         else:
-                            assert False, f"wrong state def: {new_state!r}"  # noqa
+                            assert False, f"wrong state def: {new_state!r}"
                         statetokens = tokendefs[statestack[-1]]
                     break
             else:
@@ -3923,7 +3915,7 @@ if pygments:
 
     # Monkeypatch!
 
-    if pygments:  # type:ignore
+    if pygments is not None:
         RegexLexer.get_tokens_unprocessed = get_tokens_unprocessed
     # @+node:ekr.20190320062624.3: *3* class PygmentsBlockUserData(QTextBlockUserData)
     # Copyright (c) Jupyter Development Team.

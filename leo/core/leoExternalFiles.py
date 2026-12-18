@@ -98,7 +98,7 @@ class ExternalFilesController:
         g.app.idleTimeManager.add_callback(self.on_idle)
 
     # @+node:ekr.20150405105938.1: *3* efc.entries
-    # @+node:ekr.20150405194745.1: *4* efc.check_overwrite (called from c.checkTimeStamp)
+    # @+node:ekr.20150405194745.1: *4* efc.check_overwrite
     def check_overwrite(self, c: Cmdr, path: str) -> bool:
         """
         Implements c.checkTimeStamp.
@@ -123,7 +123,7 @@ class ExternalFilesController:
             self.destroy_temp_file(ef)
         self.files = [z for z in self.files if z.path not in paths]
 
-    # @+node:ekr.20150407141838.1: *4* efc.find_path_for_node (called from vim.py)
+    # @+node:ekr.20150407141838.1: *4* efc.find_path_for_node
     def find_path_for_node(self, p: Position) -> str | None:
         """
         Find the path corresponding to node p.
@@ -160,7 +160,7 @@ class ExternalFilesController:
             # Check all external files.
             while self.unchecked_files:
                 ef = self.unchecked_files.pop()  # #1959: ensure progress.
-                self.idle_check_open_with_file(c, ef)
+                self.idle_check_open_with_file(ef)
         elif self.unchecked_commanders:
             # Check the next commander for which
             # @verbatim
@@ -251,10 +251,13 @@ class ExternalFilesController:
             g.es_print(f"reloaded {path}")
 
     # @+node:ekr.20150407124259.1: *5* efc.idle_check_open_with_file & helper
-    def idle_check_open_with_file(self, c: Cmdr, ef: ExternalFile) -> None:
+    def idle_check_open_with_file(self, ef: ExternalFile) -> None:
         """Update the open-with node given by ef."""
         assert isinstance(ef, ExternalFile), ef
+        c = ef.c  # PR #5126
         if not ef.path or not os.path.exists(ef.path):
+            return
+        if not c:  # PR #5126
             return
         time = self.get_mtime(ef.path)
         if not time or time == ef.time:

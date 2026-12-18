@@ -143,7 +143,7 @@ class TestFind(LeoUnitTest):
         settings.find_text = settings.change_text = 'child1'
         x.do_change_all(settings)
 
-    # @+node:ekr.20210220091434.1: *4* TestFind.test_change-all (@file node)
+    # @+node:ekr.20210220091434.1: *4* TestFind.test_change_all_with_at_file_node
     def test_change_all_with_at_file_node(self):
         c = self.c
         root = c.rootPosition().next()  # Must have children.
@@ -163,7 +163,7 @@ class TestFind(LeoUnitTest):
         x.do_change_all(settings)
         assert root.v.isDirty(), root.h
 
-    # @+node:ekr.20210220091434.2: *4* TestFind.test_change-all (headline)
+    # @+node:ekr.20210220091434.2: *4* TestFind.test_change_all_headline
     def test_change_all_headline(self):
         settings, x = self.settings, self.x
         settings.find_text = 'child'
@@ -331,7 +331,7 @@ class TestFind(LeoUnitTest):
         s = p.b[pos:newpos]
         self.assertEqual(s, settings.find_text)
 
-    # @+node:ekr.20220525100840.1: *4* TestFind.test_find-next (file-only)
+    # @+node:ekr.20220525100840.1: *4* TestFind.test_find_next_file_only
     def test_find_next_file_only(self):
         settings, x = self.settings, self.x
         settings.file_only = True  # init_ivars_from_settings will set the ivar.
@@ -342,7 +342,7 @@ class TestFind(LeoUnitTest):
         s = p.b[pos:newpos]
         self.assertEqual(s, settings.find_text)
 
-    # @+node:ekr.20210220072631.1: *4* TestFind.test_find-next (suboutline-only)
+    # @+node:ekr.20210220072631.1: *4* TestFind.test_find_next_suboutline_only
     def test_find_next_suboutline_only(self):
         settings, x = self.settings, self.x
         settings.find_text = 'def root()'
@@ -353,7 +353,7 @@ class TestFind(LeoUnitTest):
         s = p.b[pos:newpos]
         self.assertEqual(s, settings.find_text)
 
-    # @+node:ekr.20210924032146.1: *4* TestFind.test_change-then-find (headline)
+    # @+node:ekr.20210924032146.1: *4* TestFind.test_change_then_find_in_headline
     def test_change_then_find_in_headline(self):
         # Test #2220:
         # https://github.com/leo-editor/leo-editor/issues/2220

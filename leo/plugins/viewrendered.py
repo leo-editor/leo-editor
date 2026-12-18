@@ -299,7 +299,7 @@ def initVr(c: Cmdr, *, parent: QtWidgets.QWidget | None = None) -> None:
         got_docutils = False
 
     # init c.vr.
-    c.vr = vr = ViewRenderedController(c)  # ty:ignore[invalid-assignment]
+    c.vr = vr = ViewRenderedController(c)
     if parent:
         vr.setParent(parent)
     else:
@@ -589,9 +589,11 @@ class ViewRenderedController(QtWidgets.QWidget):
     # @+node:ekr.20110317080650.14380: *3*  vr.__init__ & helpers
     def __init__(self, c: Cmdr, parent: QWidget | None = None) -> None:
         """Ctor for ViewRenderedController class."""
+        from types import NoneType
+
         self.c = c
         # Create the widget.
-        super().__init__(parent)  # ty:ignore
+        super().__init__(parent)  # ty:ignore[invalid-argument-type] # ty bug?
         self.create_pane(parent)
         # Ivars set by reloadSettings.
         self.auto_create: bool = False
@@ -695,7 +697,7 @@ class ViewRenderedController(QtWidgets.QWidget):
         self.layout().setContentsMargins(0, 0, 0, 0)
 
     # @+node:tbrown.20110621120042.22676: *3* vr.closeEvent
-    def closeEvent(self, event: QCloseEvent) -> None:
+    def closeEvent(self, event: QCloseEvent | None) -> None:
         """Deactivate callbacks when an Outline closes."""
         self.active = False
         g.unregisterHandler('select2', self.update_vr)

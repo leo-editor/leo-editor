@@ -2248,7 +2248,7 @@ class TestEditCommands(LeoUnitTest):
             command_name="indent-to-comment-column",
         )
 
-    # @+node:ekr.20261110053233.1: *5* test_insert_hard_tab (new)
+    # @+node:ekr.20261110053233.1: *5* test_insert_hard_tab
     def test_insert_hard_tab(self):
         before_b = 'test--line'
         after_b = 'test-\t-line'
@@ -4272,7 +4272,7 @@ class TestEditCommands(LeoUnitTest):
             command_name="start-of-line",
         )
 
-    # @+node:ekr.20201130090918.112: *5* test_start-of-line (2)
+    # @+node:ekr.20201130090918.112: *5* test_start-of-line_2
     def test_start_of_line_2(self):
         before_b = self.prep(
     		"""
@@ -4332,7 +4332,7 @@ class TestEditCommands(LeoUnitTest):
             command_name="start-of-line-extend-selection",
         )
 
-    # @+node:ekr.20201130090918.114: *5* test_start-of-line-extend-selection (2)
+    # @+node:ekr.20201130090918.114: *5* test_start-of-line-extend-selection_2
     def test_start_of_line_extend_selection_2(self):
         before_b = self.prep(
     		"""

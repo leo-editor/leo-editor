@@ -771,1182 +771,569 @@ key_release_t = QtCore.QEvent.Type.KeyRelease
 key_press_event = QtGui.QKeyEvent(key_press_t, c_key, ctrl_mod, '')
 key_release_event = QtGui.QKeyEvent(key_release_t, c_key, ctrl_mod, '')
 # @+node:ekr.20260820040558.1: ** Temporary attic
-# @+node:ekr.20261118170200.1: *3* --- deleted c.drag methods
-# @+node:ekr.20261014103254.35: *4* TestUndo.test_drag_clone (not used)
-def test_drag_clone(self):
-    c = self.c
-    p = c.p
-    u = c.undoer
-
-    # Setup.
-    target = p.next()
-    assert target.h == '@settings'
-    before_children = c.hiddenRootNode.children[:]
-
-    # Clone and drag.
-    c.dragCloneToNthChildOf(p, target, 0)
-
-    for _i in range(3):
-        assert c.p.isCloned(), c.p
-        assert target.firstChild().v == p.v
-        u.undo()
-        assert not c.p.isCloned(), c.p
-        assert c.hiddenRootNode.children == before_children
-        assert not target.hasChildren()
-        u.redo()
-
-# @+node:ekr.20031218072017.2946: *4* c.dragCloneToNthChildOf (not used)
-def dragCloneToNthChildOf(self, p: Position, parent: Position, n: int) -> None:
-    """Drag a clone of p to the n'th child of parent."""
+# @+node:ekr.20261213145028.1: *3* --- deleted by PR #5126
+# @+node:ekr.20081006100835.1: *4* c.getNodePath (deprecated)
+def getNodePath(self, p: Position) -> str:
+    """Return the path in effect at node p."""
+    g.deprecated()
     c = self
-    u = c.undoer
-    c.endEditing()
+    return c.getPath(p)
 
-    def oops(message: str) -> None:
-        if not g.unitTesting:
-            c.alert(f"Illegal clone-drag: {message}")
-
-    # Like c.checkDrag.
-    if any(z.v == p.v for z in p.subtree()):
-        oops('Dragging a clone into its descendant tree')
-        return
-    # Like ccheckMoveWithParentWithWarning.
-    if any(z.v == p.v for z in parent.self_and_subtree()):
-        oops('Dragging a clone into its ancestor')
-        return
-
-    with u.change_outline('c.dragCloneToNthChildOf'):
-        clone = p.clone()
-        clone.setDirty()
-        clone.moveToNthChildOf(parent, n)
-        clone.setDirty()
-        c.p = clone
-
-# @+node:ekr.20031218072017.2353: *4* c.dragAfter (not used)
-def dragAfter(self, p: Position, after: Position) -> None:
-    c = self
-    p = c.p
-    u = c.undoer
-    if not c.checkDrag(p, after):
-        return
-    if not c.checkMoveWithParentWithWarning(p, after.parent(), True):
-        return
-    assert p.v
-    c.endEditing()
-    with u.move_node(p, 'Drag'):
-        p.setDirty()
-        p.moveAfter(after)
-        p.setDirty()
-        c.p = p
-
-# @+node:ekr.20031218072017.2948: *4* c.dragCloneAfter (not used)
-def dragCloneAfter(self, p: Position, after: Position) -> None:
-    c = self
-    u = c.undoer
-    c.endEditing()
-    with u.change_outline('c.dragCloneAfter'):
-        clone = p.clone()
-        if (
-            c.checkDrag(p, after) and
-            c.checkMoveWithParentWithWarning(clone, after.parent(), True)
-        ):  # fmt: skip
-            clone.setDirty()
-            clone.moveAfter(after)
-            clone.setDirty()
-            p = clone
-        else:
-            # Destroys clone and makes p the current node.
-            clone.doDelete(newNode=p)
-        c.p = p
-
-# @+node:ekr.20031218072017.2947: *4* c.dragToNthChildOf (not used)
-def dragToNthChildOf(self, p: Position, parent: Position, n: int) -> None:
-    c = self
-    p = c.p
-    u = c.undoer
-    if not c.checkDrag(p, parent):
-        return
-    if not c.checkMoveWithParentWithWarning(p, parent, True):
-        return
-    c.endEditing()
-    with u.move_node(p, 'Drag'):
-        p.setDirty()
-        p.moveToNthChildOf(parent, n)
-        p.setDirty()
-        c.p = p
-
-# @+node:ekr.20261120072244.1: *3* --- deleted find methods
-# @+node:ekr.20210110073117.49: *4* find.replace_back_slashes
-def replace_back_slashes(self, s: str) -> str:
+# @+node:ekr.20080827175609.39: *4* c.scanAllDirectives (deprecated)
+def scanAllDirectives(self, p: Position) -> dict[str, Value]:
     """
-    Replace backslash-n with a newline and backslash-t with a tab.
-    """
-    # Compare: https://docs.python.org/3/library/ast.html#ast.literal_eval
-    i, result = 0, []
-    while i < len(s):
-        progress = i
-        ch = s[i]
-        i += 1
-        if ch != '\\' or i >= len(s):
-            result.append(ch)
-            continue
-        ch = s[i]
-        i += 1
-        if ch == 'n':
-            result.append('\n')
-        elif ch == 't':
-            result.append('\t')
-        elif ch == 'f':
-            result.append('\f')
-        elif ch == '\\':
-            # #4601 Replace two backslashes with a single backslash.
-            result.append(ch)
-        else:
-            # #4601: A backslash followed by some other characters.
-            result.append('\\')
-            result.append(ch)
-        assert progress < i
-    return ''.join(result)
+    Scan p and ancestors for directives.
 
-# @+node:ekr.20210829203927.14: *4* TestFind.test_replace_back_slashes
-def test_replace_back_slashes(self):
-    x = self.x
-    table = (
-        # Replace \n, \t, and \f by newline, tab, and form-feed.
-        ('\\f',      '\f'),
-        ('\\n',      '\n'),
-        ('\\t',      '\t'),
-        ('a\\n',     'a\n'),
-        ('a\\tc',    'a\tc'),
-        ('a\\t\\fc', 'a\t\fc'),
-        ('a\\nc',    'a\nc'),
-        # #4609: Replace one *or* two backslashes in the find string
-        #        with a single backslash in the change string.
-        ('\\',      '\\'),
-        ('\\\\',    '\\'),
-        ('\\\n',    '\\\n'),
-        ('\\\\n',   '\\n'),
-        ('\\\t',    '\\\t'),
-        ('\\\\t',   '\\t'),
-        ('\\\f',    '\\\f'),
-        ('\\\\f',   '\\f'),
-        (r'b\\\\nd', r'b\\nd'),
-        (r'a\bc',    r'a\bc'),
-        (r'a\\bc',   r'a\bc'),
-        (r'a\\\\bc', r'a\\bc'),
-        (r'a \ b',   r'a \ b'),
-        (r'a \\ b',  r'a \ b'),
-        (r'a \\\ b', r'a \\ b'),
-        (r'a \\\\ b', r'a \\ b'),
+    Returns a dict containing the results, including defaults.
+    """
+    g.deprecated()
+    c = self
+    p = p or c.p
+    # Defaults...
+    default_language = c.getLanguage(p) or c.target_language or 'python'
+    default_delims = g.set_delims_from_language(default_language)
+    wrap = c.config.getBool("body-pane-wraps")
+    table: tuple = (
+        ('encoding',    '',           g.scanAtEncodingDirectives),
+        ('lang-dict',   {},           g.scanAtCommentAndAtLanguageDirectives),
+        ('lineending',  '',           g.scanAtLineendingDirectives),
+        ('pagewidth',   c.page_width, g.scanAtPagewidthDirectives),
+        ('path',        '',           c.scanAtPathDirectives),
+        ('tabwidth',    c.tab_width,  g.scanAtTabwidthDirectives),
+        ('wrap',        wrap,         g.scanAtWrapDirectives),
     )  # fmt: skip
-    for input_s, expected_output_s in table:
-        got = x.replace_back_slashes(input_s)
-        self.assertEqual(got, expected_output_s, msg=input_s)
 
-# @+node:ekr.20261117233629.1: *3* --- deleted from paste-retaining-clones
-# @+node:ekr.20050418084539.2: *4* def computeCopiedBunchList
-def computeCopiedBunchList(
-    c: Cmdr,
-    pasted: Position,
-    vnodeInfoDict: dict[VNode, g.Bunch],
-) -> list[g.Bunch]:
-    """Create a dict containing only copied vnodes."""
-    d = {}
-    for p in pasted.self_and_subtree(copy=False):
-        d[p.v] = p.v
-    aList = []
-    for v in vnodeInfoDict:
-        if d.get(v):
-            if bunch := vnodeInfoDict.get(v):
-                aList.append(bunch)
-    return aList
+    # Set d by scanning all directives.
+    aList = g.get_directives_dict_list(p)
+    d: dict[str, Value] = {}
+    for key, default, func in table:
+        val = func(aList)
+        d[key] = default if val is None else val
 
+    # Post process: do *not* set commander ivars.
+    lang_dict = d.get('lang-dict')
+    assert lang_dict
+    d = {
+        "delims":       lang_dict.get('delims') or default_delims,
+        "comment":      lang_dict.get('comment'),  # Leo 6.4: New.
+        "encoding":     d.get('encoding'),
+        # Note: at.scanAllDirectives does not use the defaults for "language".
+        "language":     lang_dict.get('language') or default_language,
+        "lang-dict":    lang_dict,  # Leo 6.4: New.
+        "lineending":   d.get('lineending'),
+        "pagewidth":    d.get('pagewidth'),
+        "path":         d.get('path'),
+        "tabwidth":     d.get('tabwidth'),
+        "wrap":         d.get('wrap'),
+    }  # fmt: skip
+    return d
 
-# @+node:ekr.20050418084539: *4* def computeVnodeInfoDict
-def computeVnodeInfoDict(c: Cmdr) -> dict[VNode, g.Bunch]:
+# @+node:ekr.20080828103146.15: *4* c.scanAtPathDirectives (deprecated)
+def scanAtPathDirectives(self, aList: list) -> str:
     """
-    We don't know yet which nodes will be affected by the paste, so we remember
-    everything. This is expensive, but foolproof.
+    Scan aList (created by g.get_directives_dict_list) for @path directives.
 
-    The alternative is to try to remember the 'before' values of nodes in the
-    FileCommands read logic. Several experiments failed, and the code is very ugly.
-    In short, it seems wise to do things the foolproof way.
+    Return a reasonable default if no @path directive is found.
     """
+    g.deprecated()
+    c = self
+    c.scanAtPathDirectivesCount += 1  # An important statistic.
+    if c.fileName():
+        absbase = g.os_path_dirname(c.fileName())
+    else:
+        absbase = os.getcwd()
+
+    # Look for @path directives.
+    paths = []
+    for d in aList:
+        # Look for @path directives.
+        if path := d.get('path'):
+            # Convert "path" or <path> to path.
+            if path := g.stripPathCruft(path):
+                paths.append(path)
+
+    # Add absbase and reverse the list.
+    paths.append(absbase)
+    paths.reverse()
+
+    # Compute the full, effective, absolute path.
+    path = g.finalize_join(*paths)
+    return path
+
+# @+node:ekr.20040803140033.3: *4* c.setRootPosition (A do-nothing)
+def setRootPosition(self, unused_p: Position | None = None) -> None:
+    """Set c._rootPosition."""
+    # 2011/03/03: No longer used.
+
+# @+node:ekr.20060906131836: *4* c.setRootVnode (A do-nothing)
+def setRootVnode(self, v: VNode) -> None:
+    pass
+    # c = self
+    # # 2011/02/25: c.setRootPosition needs no arguments.
+    # c.setRootPosition()
+
+# @+node:ekr.20060921100435: *4* g.CheckVersion & helpers (deprecated)
+def CheckVersion(
+    s1: str,
+    s2: str,
+    condition: str = ">=",
+    delimiter: str = '.',
+    trace: bool = False,
+) -> bool:
+    """
+    Return True if the indicated relationship holds.
+    Deprecated: not used in Leo's core.
+    """
+    # Simplified version by EKR: stringCompare not used.
+    from leo.core import leoGlobals as g
+
+    vals1 = [g.CheckVersionToInt(s) for s in s1.split(delimiter)]
+    n1 = len(vals1)
+    vals2 = [g.CheckVersionToInt(s) for s in s2.split(delimiter)]
+    n2 = len(vals2)
+    n = max(n1, n2)
+    if n1 < n:
+        vals1.extend([0 for _i in range(n - n1)])
+    if n2 < n:
+        vals2.extend([0 for _i in range(n - n2)])
+    for cond, val in (
+        ('==', vals1 == vals2),
+        ('!=', vals1 != vals2),
+        ('<', vals1 < vals2),
+        ('<=', vals1 <= vals2),
+        ('>', vals1 > vals2),
+        ('>=', vals1 >= vals2),
+    ):
+        if condition == cond:
+            result = val
+            break
+    else:
+        raise OSError("condition must be one of '>=', '>', '==', '!=', '<', or '<='.")
+    return result
+
+
+# @+node:ekr.20070120123930: *5* g.CheckVersionToInt
+def CheckVersionToInt(s: str) -> int:
+    try:
+        return int(s)
+    except ValueError:
+        aList = []
+        for ch in s:
+            if ch.isdigit():
+                aList.append(ch)
+            else:
+                break
+        if aList:
+            s = ''.join(aList)
+            return int(s)
+        return 0
+
+
+# @+node:ekr.20090214075058.8: *4* g.findAtTabWidthDirectives (not used)
+def findTabWidthDirectives(c: Cmdr, p: Position) -> int | None:
+    """Return the tab width in effect at position p."""
+    from leo.core import leoGlobals as g
+
+    if c is None:
+        return None  # c may be None for testing.
+    w = None
+    # 2009/10/02: no need for copy arg to iter
+    for p in p.self_and_parents(copy=False):
+        if w:
+            break
+        for s in p.h, p.b:
+            if w:
+                break
+            anIter = g_tabwidth_pat.finditer(s)
+            for m in anIter:
+                word = m.group(0)
+                i = m.start(0)
+                j = g.skip_ws(s, i + len(word))
+                _, w = g.skip_long(s, j)
+                if w == 0:
+                    w = None
+    return w
+
+
+# @+node:ekr.20150403150655.1: *4* g.fullPath (deprecated)
+def fullPath(c: Cmdr, p: Position) -> str:
+    """
+    Return the full path in effect at p.
+
+    If p is an @<file> node, return the path, including the filename.
+    Otherwise the return the path to the enclosing directory.
+
+    Neither the path nor the fileName will be created if it does not exist.
+    """
+    from leo.core import leoGlobals as g
+
+    g.deprecated()
+    return c.fullPath(p)
+
+
+# @+node:ekr.20090214075058.9: *4* g.get_directives_dict (deprecated)
+def get_directives_dict(p: Position) -> dict[str, str]:
+    """
+    Scan p for Leo directives found in globalDirectiveList.
+
+    Returns a dict containing the stripped remainder of the line
+    following the first occurrence of each recognized directive.
+    """
+    from leo.core import leoGlobals as g
+
+    g.deprecated()
     d = {}
-    for v in c.all_unique_nodes():
-        if v not in d:
-            d[v] = g.Bunch(v=v, head=v.h, body=v.b)
+    # The headline has higher precedence because it is more visible.
+    for kind, s in (('head', p.h), ('body', p.b)):
+        anIter = g.directives_pat.finditer(s)  # anIter will exist
+        for m in anIter:
+            word = m.group(1).strip()
+            i = m.start(1)
+            if word in d:
+                continue
+            j = i + len(word)
+            if j < len(s) and s[j] not in ' \t\n':
+                # Not a valid directive: just ignore it.
+                continue
+            # Warning if @path is in the body of an @file node.
+            if word == 'path' and kind == 'body' and p.isAtFileNode():
+                message = '\n@path is not allowed in the body text of @file nodes\n'
+                g.print_unique_message(message)
+                continue
+            k = g.skip_line(s, j)
+            val = s[j:k].strip()
+            d[word] = val
     return d
 
 
-# @+node:ekr.20261109032204.1: *3* --- deleted gui code
-# @+node:ekr.20110605121601.18503: *4* LeoQtGui.runScrolledMessageDialog (deleted)
-def runScrolledMessageDialog(
-    self,
-    short_title: str = '',
-    title: str = 'Message',
-    label: str = '',
-    msg: str = '',
-    c: Cmdr | None = None,
-    **keys: Any,
-) -> None:
-    if g.unitTesting:
-        return None
+# @+node:ekr.20080827175609.1: *4* g.get_directives_dict_list (deprecated)
+def get_directives_dict_list(p: Position) -> list[dict]:
+    """Scans p and all its ancestors for directives.
 
-    def send() -> Any:
-        return g.doHook(
-            'scrolledMessage',
-            short_title=short_title,
-            title=title,
-            label=label,
-            msg=msg,
-            c=c,
-            **keys,
-        )
+    Returns a list of dicts containing pointers to
+    the start of each directive
+    """
+    from leo.core import leoGlobals as g
 
-    if not c or not c.exists:
-        << no c error>>
-    else:
-        if retval := send():
-            return retval
-        << load viewrendered plugin >>
-        if retval := send():
-            return retval
-        << no dialog error >>
-    << emergency fallback >>
+    g.deprecated()
+    result = []
+    p1 = p.copy()
+    for p in p1.self_and_parents(copy=False):
+        # No copy necessary: g.get_directives_dict does not change p.
+        result.append(g.get_directives_dict(p))
+    return result
 
-# @+node:ekr.20110605121601.18504: *5* << no c error>>
-g.es_print_error(
-    '%s\n%s\n\t%s'
-    % (
-        "The qt plugin requires calls to g.app.gui.scrolledMessageDialog to include 'c'",
-        "as a keyword argument",
-        g.callers(),
-    )
-)
-# @+node:ekr.20110605121601.18505: *5* << load viewrendered plugin >>
-pc = g.app.pluginsController
-# Load viewrendered (and call vr.onCreate) *only* if not already loaded.
-if not pc.isLoaded('viewrendered.py') and not pc.isLoaded('viewrendered3.py'):
-    if pc.loadOnePlugin('viewrendered.py'):
-        g.blue('viewrendered plugin loaded.')
-# @+node:ekr.20110605121601.18506: *5* << no dialog error >>
-g.es_print_error(f'No handler for the "scrolledMessage" hook.\n\t{g.callers()}')
-# @+node:ekr.20110605121601.18507: *5* << emergency fallback >>
-dialog = QtWidgets.QMessageBox(None)
-# That is, not a fixed size dialog.
-dialog.setWindowFlags(WindowType.Dialog)
-dialog.setWindowTitle(title)
-if msg:
-    dialog.setText(msg)
-dialog.setIcon(Icon.Information)
-dialog.addButton('Ok', ButtonRole.YesRole)
-try:
-    if c:
-        c.in_qt_dialog = True
-    dialog.exec()
-finally:
-    if c:
-        c.in_qt_dialog = False
-# @+node:ekr.20261118083833.1: *3* --- deleted unit tests
-# @+node:ekr.20230714143451.1: *4* TestEditFileCommands.test_diff_two_branches (deleted)
-def test_diff_two_branches(self):
-    c = self.c
-    u = c.undoer
-    x = GitDiffController(c=c)
 
-    # Setup the outline.
-    root = c.rootPosition()
-    root.h = '@file leoGlobals.py'
-    root.deleteAllChildren()
-    while root.hasNext():
-        root.next().doDelete()
-    c.selectPosition(root)
+# @+node:ekr.20031218072017.1264: *4* g.getBaseDirectory (deprecated)
+def getBaseDirectory(c: Cmdr) -> str:
+    """
+    This function is deprecated.
 
-    # Run the test in the leo-editor directory (the parent of the .git directory).
-    new_dir = g.finalize_join(g.app.loadDir, '..', '..')
-    old_dir = os.getcwd()
-    os.chdir(new_dir)
-    try:
-        # Run the command, suppressing output from git.
-        expected_last_headline = 'git-diff-branches 6.8.10 6.8.10.dev1'
+    Previously it convert '!' or '.' to proper directory references using
+    @string relative-path-base-directory.
+    """
+    return ''
+
+
+# @+node:ekr.20170223093758.1: *4* g.getEncodingAt (deprecated)
+def getEncodingAt(p: Position, b: bytes) -> str:
+    """
+    Return the encoding in effect at p and/or for string s.
+
+    Read logic:  s is not None.
+    Write logic: s is None.
+    """
+    from leo.core import leoGlobals as g
+
+    g.deprecated()
+    # A BOM overrides everything.
+    if b:
+        e, junk_s = g.stripBOM(b)
+        if e:
+            return e
+    aList = g.get_directives_dict_list(p)
+    e = g.scanAtEncodingDirectives(aList)
+    if b and b.strip() and not e:
+        e = 'utf-8'
+    return e
+
+
+# @+node:ekr.20111010082822.15545: *4* g.getLanguageFromAncestorAtFileNode (deprecated)
+def getLanguageFromAncestorAtFileNode(p: Position) -> str:
+    """Return the language in effect at node p."""
+    from leo.core import leoGlobals as g
+
+    g.deprecated()
+    assert p.v
+    c = p.v.context
+    return c.getLanguage(p)
+
+
+# @+node:ekr.20150325075144.1: *4* g.getLanguageFromPosition (deprecated)
+def getLanguageAtPosition(c: Cmdr, p: Position) -> str:
+    """
+    Return the language in effect at position p.
+    This is always a lowercase language name, never None.
+    """
+    from leo.core import leoGlobals as g
+
+    g.deprecated()
+    return c.getLanguage(p)
+
+
+# @+node:ekr.20261213101857.1: *4* g.is_binary_string (deprecated)
+def is_binary_string(s: str) -> bool:
+    from leo.core import leoGlobals as g
+
+    g.deprecated()
+    return False
+
+
+# @+node:ekr.20041105091148: *4* g.pdb (deprecated)
+def pdb(message: str = '') -> None:
+    """Fall into pdb."""
+    from leo.core import leoGlobals as g
+
+    g.deprecated()
+    if g.app:
         try:
-            sys.stdout = open(os.devnull, 'w')
-            x.diff_two_branches(
-                branch1='main',
-                branch2='devel',
-                fn='leo/core/leoGlobals.py',  # Don't use backslashes.
-            )
-        finally:
-            sys.stdout = sys.__stdout__
-        # #3497: Silently skip the test if nothing has changed.
-        if c.lastTopLevel() == root:
-            return
-        self.assertEqual(c.lastTopLevel().h, expected_last_headline)
-        u.undo()
-        self.assertEqual(c.lastTopLevel(), root)
-        u.redo()
-        self.assertEqual(c.lastTopLevel().h, expected_last_headline)
-    finally:
-        os.chdir(old_dir)
+            from leo.core.leoQt import QtCore
 
-# @+node:ekr.20230724130924.1: *4* TestOutlineCommands.test_paste_as_template (deleted)
-def test_paste_as_template(self):
-    c = self.c
-    p = c.p
-    u = c.undoer
+            QtCore.pyqtRemoveInputHook()
+        except Exception:
+            pass
+    if message:
+        print(message)
+    breakpoint()
 
-    @others  # Define test_tree function.
 
-    # Every paste will invalidate positions, so search for headlines instead.
-    valid_target_headlines = (
-        'root',
-        'aa',
-        'aa:child1',
-        'bb',
-        'dd',
-        'dd:child1',
-        'dd:child1:child1',
-        'dd:child2',
-        'ee',
-    )
-    for target_headline in valid_target_headlines:
-        for test_kind, is_json in (
-            ('cut', True),
-            ('cut', False),
-            ('copy', True),
-            ('copy', False),
-        ):
-            # print(f"TEST {test_kind} {target_headline}")
-
-            # Create the tree and gnx_dict.
-            self.clean_tree()
-            cc = self.create_test_paste_outline()
-            # Calculate vnodes and gnx_dict for test_node, before any changes.
-            vnodes = list(set(list(c.all_nodes())))
-            gnx_dict = {z.h: z.gnx for z in vnodes}
-            self.assertEqual(0, c.checkOutline())
-
-            # Change the body text of all the to-be-copied nodes.
-            cc.b = 'cc body: changed'
-            cc_child1 = cc.firstChild()
-            cc_child2 = cc_child1.next()
-            assert cc.h == 'cc', repr(cc)
-            assert cc_child1.h == 'cc:child1', repr(cc_child1.h)
-            assert cc_child2.h == 'cc:child2', repr(cc_child2.h)
-            cc.b = 'cc body: changed'
-            cc_child1.b = 'cc:child1 body: changed'
-            cc_child2.b = 'cc:child2 body: changed'
-
-            # Cut or copy cc.
-            if test_kind == 'cut':
-                # Delete cc *without* undo.
-                c.selectPosition(cc)
-                self.copy_node(is_json)
-                back = cc.threadBack()
-                assert back
-                cc.doDelete()
-                c.selectPosition(back)
-            else:
-                # *Copy*  node cc
-                c.selectPosition(cc)
-                self.copy_node(is_json)
-
-                # Restore the empty bodies of cc and cc:child1.
-                # Copy does not change these positions.
-                cc.b = cc_child1.b = cc_child2.b = ''
-
-            self.assertEqual(0, c.checkOutline())
-
-            # Pretest: select all positions in the tree.
-            for p in c.all_positions():
-                c.selectPosition(p)
-
-            # Find the target position by headline.
-            target_p = g.findNodeAnywhere(c, target_headline)
-            self.assertTrue(target_p, msg=target_headline)
-
-            # Paste after the target.
-            c.selectPosition(target_p)
-            c.pasteAsTemplate()
-
-            # Check the paste.
-            self.assertEqual(0, c.checkOutline())
-            test_tree(pasted_flag=True, tag='paste-as-template')
-
-            # Check multiple undo/redo cycles.
-            for i in range(3):
-                u.undo()
-                self.assertEqual(0, c.checkOutline())
-                test_tree(pasted_flag=False, tag=f"undo {i}")
-                u.redo()
-                self.assertEqual(0, c.checkOutline())
-                test_tree(pasted_flag=True, tag=f"redo {i}")
-
-# @+node:ekr.20230724130959.5: *5* function: test_tree (test_paste_as_template)
-def test_tree(pasted_flag: bool, tag: str) -> None:
-    """Test the tree."""
-    tag_s = (
-        f"kind: {test_kind} is_json? {int(is_json)} pasted? {int(pasted_flag)} {target_p.h}"
-    )
-    try:
-        # Test clone status and gnx. Set seen.
-        seen = set()
-        for p in c.all_positions():
-            seen.add(p.v)
-            if p.h == 'cc:child1':
-                assert p.isCloned(), f"{tag_s}: not cloned: {p.h}"
-            else:
-                assert not p.isCloned(), f"{tag_s}: is cloned: {p.h}"
-
-        # Test bodies. A fairly weak test.
-        for p in c.all_positions():
-            if p.h in ('cc', 'cc:child1', 'cc:child2'):
-                pass  # One copy will have a body, another won't.
-            else:
-                assert not p.b, f"{tag_s} unexpected body: {p.h}"
-
-        # Test gnxs.
-        for p in c.all_positions():
-            if p.h in ('cc', 'cc:child2'):
-                pass  # The pasted copies will have new gnxs.
-            else:
-                message = f"{tag_s}: p.gnx: {p.gnx} !=  {gnx_dict.get(p.h)}"
-                assert p.gnx == gnx_dict.get(p.h), message
-
-        # Test that all and *only* the expected nodes exist.
-        if test_kind == 'copy' or tag.startswith(('redo', 'paste-')):
-            for z in seen:
-                if z.h not in ('cc', 'cc:child2'):
-                    assert z in vnodes, f"p.v not in vnodes: {z.gnx}, {z.h}"
-            for z in vnodes:
-                if z.h not in ('cc', 'cc:child2'):
-                    assert z in seen, f"vnode not seen: {z.gnx}, {z.h}"
-        else:
-            assert test_kind == 'cut' and tag.startswith('undo')
-            # All seen nodes should exist in vnodes.
-            for z in seen:
-                if z.h not in ('cc', 'cc:child2'):
-                    assert z in vnodes, f"{z.h} not in vnodes"
-            # All vnodes should be seen except cc and cc:child2.
-            for z in vnodes:
-                if z.h in ('cc', 'cc:child2'):
-                    assert z not in seen, f"{z.h} in seen after undo"
-                else:
-                    assert z in seen, f"{z.h} not seen after undo"
-    except Exception as e:
-        message = f"clone_test failed! tag: {tag}: {e}"
-        print(f"\n{message}\n")
-        # self.dump_clone_info(c)
-        self.dump_bodies(c)
-        g.printObj(gnx_dict, tag='gnx_dict')
-        # g.printObj(vnodes, tag='vnodes')
-        # g.printObj([f"{z.gnx:30} {' '*z.level()}{z.h:10} {z.b!r}" for z in c.all_positions()], tag='bodies')
-        self.fail(message)  # This throws another exception!
-
-# @+node:mike.20261207023200.1: *4* TestRealQtGui.test_fresh_startup_shows_master_frame
-def test_fresh_startup_shows_master_frame(self) -> None:
-    import subprocess
-    import sys
-    import tempfile
-    import textwrap
-
-    repo_root = g.os_path_abspath(g.os_path_join(g.app.loadDir, '..', '..'))
-    with tempfile.TemporaryDirectory() as tmpdir:
-        code = (
-            textwrap.dedent(
-                f"""
-                import os, sys
-                os.environ['HOME'] = {tmpdir!r}
-                os.environ['USERPROFILE'] = {tmpdir!r}
-                os.environ['QT_QPA_PLATFORM'] = 'offscreen'
-                os.environ.setdefault('PATH', '')
-                os.environ.setdefault('USER', 'test_user')
-                sys.path.insert(0, {repo_root!r})
-                from PyQt6 import QtWidgets
-                from leo.core import leoGlobals as g, runLeo
-                def check_and_quit(*args):
-                    mf = g.app.gui.frameFactory.masterFrame
-                    assert mf is not None
-                    assert mf.isVisible()
-                    return 0
-                QtWidgets.QApplication.exec = check_and_quit
-                sys.argv = ['leo', '--no-splash']
-                runLeo.run()
-            """
-            ).strip()
-            + '\n'
-        )
-        proc = subprocess.run(
-            [sys.executable, '-c', code],
-            capture_output=True,
-            cwd=repo_root,
-            text=True,
-            timeout=10,
-        )
-    output = proc.stdout + proc.stderr
-    self.assertEqual(proc.returncode, 0, msg=output)
-    self.assertNotIn('Traceback', output)
-
-# @+node:ekr.20261118172131.29: *4* TestUndo.test_drag_clone
-def test_drag_clone(self):
-    c = self.c
-    p = c.p
-    u = c.undoer
-
-    # Setup.
-    target = p.next()
-    assert target.h == '@settings'
-    before_children = c.hiddenRootNode.children[:]
-
-    # Clone and drag.
-    c.dragCloneToNthChildOf(p, target, 0)
-
-    for _i in range(3):
-        assert c.p.isCloned(), c.p
-        assert target.firstChild().v == p.v
-        u.undo()
-        assert not c.p.isCloned(), c.p
-        assert c.hiddenRootNode.children == before_children
-        assert not target.hasChildren()
-        u.redo()
-
-# @+node:ekr.20261123085335.1: *3* --- deleted from LeoDocs.leo
-# @+node:ekr.20261123085326.1: *4* Old @button find-bad-links
-"""
-Report broken links in all .html files leo-editor/docs.
-
-Adapted from https://brianli.com/2021/06/how-to-find-broken-links-with-python/
-
-pip install beautifulsoup4
-https://www.crummy.com/software/BeautifulSoup/
-"""
-@language python
-g.cls()
-import glob
-import os
-import requests
-from bs4 import BeautifulSoup
-from concurrent.futures import ThreadPoolExecutor
-
-root_domain = 'https://leo-editor.github.io/leo-editor/'
-
-# Define helpers
-@others
-
-if 1:  # Best test.
-    links = find_docs_links()
-elif 1:
-    links = find_outline_links()
-else:
-    url = f"{root_domain}/index.html"
-    links = find_web_links(url)
-# Report the found links.
-links = list(set(links))
-# Report all broken links.
-n = len(links)
-# g.printObj(links, tag=f"{len(links)} links")
-g.es_print(f"Testing {n} link{g.plural(n)}")
-broken_links = find_broken_links(links)
-n1, n2 = len(links), len(broken_links)
-g.es_print(f"Found {n1} link{g.plural(n1)}, {n2} broken")
-# @+node:ekr.20261123085326.2: *5* find_docs_links
-def find_docs_links():
-    """Find all links in all .html files in the leo-editor/leo/doc/html directory."""
-    docs_path = g.os_path_finalize_join(g.app.loadDir,'..','doc', 'html')
-    if not os.path.exists(docs_path):
-        g.es_print(f"Not found: {docs_path!r}")
-        return []
-    files = glob.glob(f"{docs_path}{os.sep}*.html")
-    if not files:
-        g.es_print(f"No .html files in {docs_path!r}")
-        return []
-    links = set()
-    for filename in files:
-        with open(filename,'rb') as f:
-            contents = g.toUnicode(f.read())
-        soup = BeautifulSoup(contents, features="html.parser")
-        for link in soup.find_all("a"):
-            ref = link.get("href")
-            if not ref.startswith(('mailto:',)):
-                links.add(ref)
-    return sorted(list(links))
-# @+node:ekr.20261123085326.3: *5* find_outline_links
-def find_outline_links():
-    """Find all links in this outline."""
-    links = set()
-    for p in c.all_unique_positions():
-        # Parse HTML in the body.
-        soup = BeautifulSoup(p.b, features="html.parser")
-        # Create a list containing all links with the root domain.
-        for link in soup.find_all("a"):
-            links.add(link.get("href"))
-    return sorted(list(links))
-# @+node:ekr.20261123085326.4: *5* find_web_links
-def find_web_links(url):
-    """Return a list of all links with the root domain."""
-    # Make request to URL.        
-    data = requests.get(url).text
-
-    # Parse HTML from request.
-    soup = BeautifulSoup(data, features="html.parser")
-
-    return sorted(list(set([
-        link.get("href") for link in soup.find_all("a")
-    ])))
-# @+node:ekr.20261123085326.5: *5* find_broken_links
-def find_broken_links(links):
-
-    broken_links = []
-    suppress = (
-        '<|URL|>',
-    )
-
-    def validate_url(url):
-        if url in suppress:
-            g.trace(f"Skip: {url}")
-            return
-        r = requests.head(url)
-        if r.status_code == 404:
-            broken_links.append(url)
-
-    # Loop through links checking for 404 responses, and append to list.
-    broken_links = []
-    with ThreadPoolExecutor(max_workers=8) as executor:
-        executor.map(validate_url, links)
-
-    for link in broken_links:
-        g.es_print(f"Bad link: {link}")
-    return broken_links
-# @+node:ekr.20261125034851.1: *4* Old html/index.html
-@language html
-@tabwidth -2
-<!DOCTYPE html>
-<head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-  <title>Leo's Home Page</title>
-  << head contents >>
-</head>
-<body>
-  << div top nav >>
-  <div class="document">
-    <div class="documentwrapper">
-      <div class="bodywrapper">
-        <div class="body">
-          << div main section >>
-        </div>
-      </div>
-    </div>
-    << sidebar >>
-    <div class="clearer"></div>
-  </div>
-  << div bottom nav >>
-  << div footer >>
-</body>
-</html>
-# @+node:ekr.20261125034851.2: *5* << head contents >>
-<link rel="stylesheet" href="_static/classic.css" type="text/css" />
-<link rel="stylesheet" href="_static/pygments.css" type="text/css" />
-<link rel="stylesheet" href="_static/custom.css" type="text/css" />
-
-<< DOCUMENTATION_OPTIONS >>
-
-<script type="text/javascript" src="_static/jquery.js"></script>
-<script type="text/javascript" src="_static/underscore.js"></script>
-<script type="text/javascript" src="_static/doctools.js"></script>
-<script type="text/javascript" src="_static/sidebar.js"></script>
-
-<< scale screen-shot to fit parent container >>
-<< search script >>
-<< search box >>
-
-<!-- Disabled -->
-<< flattr head >>
-<< feed2js stylesheet >>
-
-<link rel="top" title="Leo 6.9.0 documentation" href="index.html" />
-<link rel="next" title="Table of Contents" href="leo_toc.html" />
-<link rel="Users Guide" title="Leo&#8217;s Users Guide" href="leo_toc.html" />
-# @+node:ekr.20261125034851.3: *6* << DOCUMENTATION_OPTIONS >>
-
-<script type="text/javascript">
-var DOCUMENTATION_OPTIONS = {
-  URL_ROOT:    './',
-  VERSION:     '6.9.0',
-  COLLAPSE_INDEX: false,
-  FILE_SUFFIX: '.html',
-  HAS_SOURCE:  true,
-  SOURCELINK_SUFFIX: '.txt'
-};
-</script>
-# @+node:ekr.20261125034851.4: *6* << scale screen-shot to fit parent container >>
-<style type="text/css">
-img {
-    max-width:50%; max-height:50%;
-}
-</style>
-# @+node:ekr.20261125034851.5: *6* << search script >>
-<script type="text/javascript">
-function search(event) {
-  if (event === null || (event.keyCode || event.which) === 13) {
-    window.open('https://www.google.com/search?q=site:leo-editor.github.io/leo-editor+'+document.getElementById('q').value);
-  }
-}
-</script>
-# @+node:ekr.20261125034851.6: *6* << search box >>
-<link rel="search" title="Search" href="search.html" />
-<div id="searchbox" style="display: none" role="search">
-  <h3>Quick search</h3>
-    <form class="search" action="search.html" method="get">
-      <div><input type="text" name="q" /></div>
-      <div><input type="submit" value="Go" /></div>
-      <input type="hidden" name="check_keywords" value="yes" />
-      <input type="hidden" name="area" value="default" />
-    </form>
-</div>
-# @+node:ekr.20261125034851.7: *6* << flattr head >>
-<!--
-    <script type="text/javascript">
-    /* <![CDATA[ */
-        (function() {
-            var s = document.createElement('script'), t = document.getElementsByTagName('script')[0];
-            s.type = 'text/javascript';
-            s.async = true;
-            s.src = 'https://api.flattr.com/js/0.6/load.js?mode=auto';
-            t.parentNode.insertBefore(s, t);
-        })();
-    /* ]]> */
-    </script>
--->
-# @+node:ekr.20261125034851.8: *6* << feed2js stylesheet >>
-<!--
-    <style type="text/css" media="all">
-
-
-    .rss_box {
-        width:   0px;
-        padding: 0px;
-        border:  0px solid white;
-        margin:  0px;
-    }
-
-    .rss_title {
-        visibility:hidden;
-        line-height: 0px;
-    }
-
-    .rss_items {
-        font-size: 80%;
-    }
-
-    </style>
--->
-# @+node:ekr.20261125034851.9: *5* << div top nav >>
-<div class="related">
-  <h3>Navigation</h3>
-  <ul>
-    <li class="right" style="margin-right: 10px">
-      <a href="genindex.html" title="General Index"
-         accesskey="I">index</a></li>
-    <li class="right" >
-      <a href="glossary.html" title="Glossary"
-         accesskey="G">glossary</a> |</li>
-    <li class="right" >
-      <a href="leo_toc.html" title="Users Guide"
-         accesskey="N">contents</a> |</li>
-    <li><a href="leo_toc.html">Leo 6.9.0 documentation</a></li>
-    <!--  &raquo; -->
-  </ul>
-</div>
-# @+node:ekr.20261125034851.10: *5* << div main section >>
-<div class="section" id="Leo&#8217;s Home page">
-
-    <h1>Leo&#8217;s Home Page</h1>
-    << Leo Quotes >>
-    << Leo Links >>
-    << embed leovue demo >>
-    << screenshot >>
-    << embed leo-editor >>
-</div>
-# @+node:ekr.20261125034851.11: *6* << Leo Quotes >>
-<p><blockquote>
-"Leo is a revolutionary step in the right direction for programming."&#8213;Brian Takita
-</blockquote>
-
-<blockquote> "Leo is the best IDE that I have had the pleasure to use. It
-has totally changed not only the way that I program, but also the way that
-I store and organize all of the information that I need for the job that I
-do."&#8213;Ian Mulvany
-</blockquote>
-
-<blockquote>
-"When first I opened Leo, it was out of curiosity. But having used it, I'll
-never go back. They'll have to pry Leo out of my cold, dead fingers!"&#8213;Travers A. Hough
-</blockquote>
-
-<blockquote>
-Leo makes managing long, complex code bases many many times more easy and feasible than anything else I've tried. Leo also makes trying experimental code way easier than anything else (e.g., running a script to test out some programming issue).
-I use Leo every day, all the time,  for non-programming things. I don't see how I could replace it if it somehow vanished."&#8213;Thomas Passin
-</blockquote>
-
-<p>
-Leo is a scriptable outliner that accelerates the work flow of programmers, authors and web designers.
-<em>Outline nodes may appear in more than one place</em>, allowing multidimensional views of data, including computer programs, within a single outline.
-# @+node:ekr.20261125034851.12: *6* << Leo Links >>
-<p>
-  <a href="https://kaleguy.github.io/leovue/#/t/2/">
-    <strong>Joe Orr's must see demo</strong></a>.
-  <br>
-  <a href="preface.html">
-    <strong>Technical introduction to Leo</strong></a>.
-  <br>
-  <a href="testimonials.html">
-    <strong>What people are saying about Leo</strong></a>.
-  <br>
-  <a href="tutorial.html">
-    <strong>Learn about Leo in 20 minutes</strong></a>.
-</p>
-<p>
-  <a href="https://github.com/boltex/leojs">
-    <strong>Zero Install Leo (LeoJS): Leo for vs-code</strong></a>.
-  <br>
-  <a href="https://boltex.github.io/leo-web/">
-    <strong>Zero Install Leo (LeoWeb): Leo for the browser</strong></a>.
-</p>
-<p>
-<strong>Ask us anything</strong> at the
-<a href="https://groups.google.com/group/leo-editor"><strong>leo-editor Google Group</strong></a>.
-<br>
-<a href="mailto:edreamleo@gmail.com?Subject=About%20Leo" target="_top">
-  <strong>Send us a postcard</strong></a>, telling how you use Leo. Thanks!
-</p>
-
-# @+node:ekr.20261125034851.13: *6* << embed leovue demo >>
-<!-- <p> -->
-<!-- The following is -->
-<!-- <a class="reference external" href="https://kaleguy.github.io/leovue/#/t/2/"> -->
-<!-- Joe Orr's <strong>must see</strong> demo</a>: -->
-<!-- </p> -->
-<!-- <iframe -->
-  <!-- src="https://chrisgeorge.ca/leovue/#/t/1" -->
-  <!-- style="height:768px;width:1024px" > -->
-<!-- </iframe> -->
-# @+node:ekr.20261125034851.14: *6* << screenshot >>
-<p>Here is reduced screenshot of Leo's main window. You can view the full-sized image using something like "view image" in your browser.</p>
-
-<img class="screenshot"
-    src="screen-shots/DarkScreenShot.png"
-    alt="ScreenShot"/>
-# @+node:ekr.20261125034851.15: *6* << embed leo-editor >>
-<!-- This works --
-<iframe id="forum_embed"
-    src="javascript:void(0)"
-    scrolling="yes"
-    frameborder="1"
-    width="900"
-    height="700">
-</iframe>
-<script type="text/javascript">
-  document.getElementById('forum_embed').src =
-     'https://groups.google.com/forum/embed/?place=forum/leo-editor'
-     + '&showsearch=true&showpopout=true&showtabs=true'
-     + '&parenturl=' + encodeURIComponent(window.location.href);
-</script>
--->
-# @+node:ekr.20261125034851.16: *5* << sidebar >> (home page)
-<div class="sphinxsidebar">
-    <div class="sphinxsidebarwrapper">
-        << sidebar contents >>
-    </div>
-</div>
-# @+node:ekr.20261125034851.17: *6* << sidebar contents >> (home page)
-@language html
-@tabwidth -2
-
-<p class="logo"><a href="leo_toc.html">
-  <!--
-  Tribal Lion: licensed from:
-  www.dreamstime.com/royalty-free-stock-photos-tribal-lion-image3490018
-  -->
-  <img class="Leo's lion logo" src="_static/LeoLogo.svg" alt="Logo"/></a>
-</p>
-
-<p>
-  <a class="reference external" href="leo_toc.html">Table of contents</a>: Click the lion!
-</p>
-
-<< sidebar links >>
-
-<p>
-  <div id="searchbox" style="">
-      <input id='q' type="text" name="q" onkeypress="search(event)">
-    <div><button onclick="search(null)">Google Search</button></div>
-    <div class="searchtip" style="font-size: 90%">
-      <!-- Use quotes for "@file" and similar symbols. -->
-    </div>
-  </div>
-</p>
-
-<p>
-  <!-- <a HREF="ekr.html">Edward K. Ream</a><br> -->
-  Written by
-  <a href= "mailto: edreamleo@gmail.com"> Edward K. Ream </a>
-  and
-  <a HREF="acknowledgements.html">many others</a>.
-</p>
-# @+node:ekr.20261125034851.18: *7* << sidebar links >>
-<a class="reference external"
-  href="https://leo-editor.github.io/leo-editor/getting-started.html">
-  Getting started</a><br>
-
-<a class="reference external" href="https://groups.google.com/group/leo-editor">
-  Leo's forum</a><br>
-
-<a class="reference external" href="https://github.com/leo-editor/leo-editor">
-  Leo's GitHub repository</a><br>
-
-<a class="reference external" href="tutorial.html">
-  Leo's main tutorial</a><br>
-
-<a class="reference external"
-  href="https://kaleguy.github.io/leovue/#/t/2/">
-  Joe Orr's <em>must see</em> demo</a><br>
-
-<a class="reference external" href="testimonials.html">
-  Quotes from Leonistas</a><br>
-
-<a class="reference external" href="https://github.com/leo-editor/leo-editor/issues">
-  Report a bug</a><br>
-  
-<a class="reference external" href="https://github.com/boltex/leointeg?tab=readme-ov-file#-leo-for-visual-studio-code">
-  LeoInteg</a><br>
-  
-<a class="reference external" href="https://github.com/boltex/leojs?tab=readme-ov-file#web-based-development">
-  LeoJS</a><br>
-  
-<a class="reference external" href="https://boltex.github.io/leo-web/">
-  LeoWeb</a><br>
-  
-<a class="reference external" href="leoLinks.html">
-  More links...</a><br>
-# @+node:ekr.20261125034851.19: *5* << div bottom nav >>
-<div class="related">
-  <h3>Navigation</h3>
-  <ul>
-    <li class="right" style="margin-right: 10px">
-      <a href="genindex.html" title="General Index"
-         >index</a></li>
-    <li class="right" >
-      <a href="glossary.html" title="Glossary"
-         accesskey="G">glossary</a> |</li>
-    <li class="right" >
-      <a href="leo_toc.html" title="Users Guide"
-         >contents</a> |</li>
-
-    <li><a href="leo_toc.html">Leo 6.9.0 documentation</a></li> 
-  </ul>
-</div>
-# @+node:ekr.20261125034851.20: *5* << div footer >>
-<div class="footer">
-  &copy; Copyright 1997-2026, Edward K. Ream.
-  Last updated on November 23, 2026
-  Created using <a href="https://www.sphinx-doc.org/en/master/">Sphinx 9.1.0</a>.
-</div>
-# @+node:ekr.20261129092137.1: *3* --- deleted from qt_text.py
-# @+node:ekr.20261130020002.1: *4* buggy code from LeoQTextBrowser.paintEvent 
-# This binding to w was never made, and a good thing too.
-if w == getattr(c.frame.body, 'widget', None) and c.config.getBool('show-rmargin-guide'):
-    << paint margin guides >>
-# @+node:tom.20220423204906.1: *5* << paint margin guides  >>
-# based on https://stackoverflow.com/questions/30371613
-# draw-vertical-lines-on-qtextedit-in-pyqt
-# Honor @pagewidth directive if any
-rcol = c.getPageWidth(c.p) or c.config.getInt('rguide-col', 80)
-vp = w.viewport()
-palette = vp.palette()
-font = w.document().defaultFont()
-fm = QFontMetrics(font)
-rmargin = fm.horizontalAdvance('9' * rcol) + 2
-if vp.width() >= rmargin:
-    painter = QtGui.QPainter(vp)
-    pen = QtGui.QPen(Qt.PenStyle.SolidLine)
-
-    # guideline color
-    fg = palette.text().color()
-    bg = palette.window().color()
-    hsv_fg = fg.getHsv()[2]
-    hsv_bg = bg.getHsv()[2]
-    if hsv_fg < hsv_bg:
-        fg = fg.lighter()
-    else:
-        fg = fg.darker()
-    pen.setColor(fg)
-
-    pen.setWidth(1)
-    painter.setPen(pen)
-    painter.drawLine(rmargin, 0, rmargin, vp.height())
-# @+node:ekr.20110605121601.18019: *4* LeoQTextBrowser.leo_dumpButton
-def leo_dumpButton(self, event: LeoKeyEvent | None, tag: str) -> str:
-    if not event:
-        return ''
-    button = event.button()
-    table = (
-        (Qt.MouseButton.NoButton,     'no button'),
-        (Qt.MouseButton.LeftButton,   'left-button'),
-        (Qt.MouseButton.RightButton,  'right-button'),
-        (Qt.MouseButton.MiddleButton, 'middle-button'),
-    )  # fmt: skip
-    for val, s in table:
-        if button == val:
-            kind = s
-            break
-    else:
-        kind = f"unknown: {repr(button)}"
-    return kind
-
-# @+node:tbrown.20130411145310.18855: *4* LeoQTextBrowser.wheelEvent
-def wheelEvent(self, event: QWheelEvent) -> None:
-    """Handle a wheel event."""
-    if Qt.KeyboardModifier.ControlModifier & event.modifiers():
-        d = {'c': self.leo_c}
-        try:  # Qt5 or later.
-            point = event.angleDelta()
-            delta = point.y() or point.x()
-        except AttributeError:
-            delta = event.delta()  # Qt4.
-        if delta < 0:
-            zoom_out(d)
-        else:
-            zoom_in(d)
-        event.accept()
-        return
-    QtWidgets.QTextBrowser.wheelEvent(self, event)
-
-# @+node:ekr.20261129153027.1: *4* QScintillaWrapper.flashCharacter
-def flashCharacter(
-    self,
-    i: int,
-    bg: str = 'white',
-    fg: str = 'red',
-    flashes: int = 2,
-    delay: int = 50,
-) -> None:
-    """Flash the character at position i."""
-    if 0:  # This causes a lot of problems: Better to use Scintilla matching.
-        # This causes problems during unit tests:
-        # The selection point isn't restored in time.
-        if g.unitTesting:
-            return
-
-        @others
-        # Numbered color names don't work in Ubuntu 8.10, so...
-        if bg and bg[-1].isdigit() and bg[0] != '#':
-            bg = bg[:-1]
-        if fg and fg[-1].isdigit() and fg[0] != '#':
-            fg = fg[:-1]
-        # w = self.widget # A QsciScintilla widget.
-        self.flashCount = flashes
-        self.flashIndex1 = self.getInsertPoint()
-        self.flashIndex = i
-        self.flashBg = None if bg.lower() == 'same' else bg
-        self.flashFg = None if fg.lower() == 'same' else fg
-        addFlashCallback()
-
-# @+node:ekr.20261129153027.2: *5* after
-def after(func: Callable, delay: int = delay) -> None:
-    """Run func after the given delay."""
-    QtCore.QTimer.singleShot(delay, func)
-
-# @+node:ekr.20261129153027.3: *5* addFlashCallback
-def addFlashCallback(self: Self = self) -> None:
-    i = self.flashIndex
-    w = self.widget
-    self.setSelectionRange(i, i + 1)
-    if self.flashBg:
-        w.setSelectionBackgroundColor(QtGui.QColor(self.flashBg))
-    if self.flashFg:
-        w.setSelectionForegroundColor(QtGui.QColor(self.flashFg))
-    self.flashCount -= 1
-    after(removeFlashCallback)
-
-# @+node:ekr.20261129153027.4: *5* removeFlashCallback
-def removeFlashCallback(self: Self = self) -> None:
-    """Remove the extra selections."""
-    self.setInsertPoint(self.flashIndex)
-    w = self.widget
-    if self.flashCount > 0:
-        after(addFlashCallback)
-    else:
-        w.resetSelectionBackgroundColor()
-        self.setInsertPoint(self.flashIndex1)
-        w.setFocus()
-
-# @+node:ekr.20261208012631.1: *3* --- deleted from LM.openWorkBook
-# @+node:ekr.20261208011347.1: *4* COPY: SessionManager.load_snapshot 
-def load_snapshot(self) -> list[str] | None:
+# @+node:ekr.20080827175609.52: *4* g.scanAtCommentAndLanguageDirectives (deprecated)
+def scanAtCommentAndAtLanguageDirectives(aList: list) -> dict[str, Any] | None:
     """
-    Load a snapshot of a session from the leo.session file.
+    Scan aList for @comment and @language directives.
 
-    Return a list of unls.
+    @comment should follow @language if both appear in the same node.
     """
-    try:
-        # PR #5119: Never include leo/doc/default_workbook.leo
-        session = g.app.db['session']
-        session = [z for z in session if 'leo/doc/default_workbook.leo' not in z]
-        if 'startup' in g.app.debug:
-            g.printObj(session, tag='load_snapshot: session data')
-        return session
-    except KeyError:
-        print('SessionManager.load_snapshot: no previous session')
-    except Exception:
-        g.trace('Unexpected exception in SessionManager.load_snapshot')
-        g.es_exception()
+    from leo.core import leoGlobals as g
+
+    g.deprecated()
+    lang = None
+    for d in aList:
+        comment = d.get('comment')
+        language = d.get('language')
+        # Important: assume @comment follows @language.
+        if language:
+            lang, delim1, delim2, delim3 = g.set_language(language, 0)
+        if comment:
+            delim1, delim2, delim3 = g.set_delims_from_string(comment)
+        if comment or language:
+            delims = delim1, delim2, delim3
+            d = {'language': lang, 'comment': comment, 'delims': delims}
+            return d
     return None
 
-# @+node:ekr.20261208011750.1: *4* COPY: LM.openWorkBook
-def openWorkBook(self) -> Cmdr | None:
-    """
-    Open or create a new workbook.
 
-    @string default-leo-file gives the path, defaulting to ~/.leo/workbook.leo.
+# @+node:ekr.20080827175609.32: *4* g.scanAtEncodingDirectives (deprecated)
+def scanAtEncodingDirectives(aList: list) -> str:
+    """Scan aList for @encoding directives."""
+    from leo.core import leoGlobals as g
 
-    Return the new commander.
-    """
-    # Never create a workbook during unit tests or in batch mode.
-    finalize = g.os_path_finalize_join
-    if g.unitTesting or g.app.batchMode:
-        return None
-    fn = finalize(
-        g.app.config.getString(setting='default_leo_file')
-        or '~/.leo/workbook.leo'
-    )  # fmt: skip
+    g.deprecated()
+    for d in aList:
+        encoding = d.get('encoding')
+        if encoding and g.isValidEncoding(encoding):
+            return encoding
+        if encoding and not g.unitTesting:
+            g.error("invalid @encoding:", encoding)
+    return ''
 
-    if fn and os.path.exists(fn):
-        c = self.openWithFileName(fn, gui=g.app.gui, old_c=None)
+
+# @+node:ekr.20080827175609.53: *4* g.scanAtHeaderDirectives (deprecated)
+def scanAtHeaderDirectives(aList: list) -> None:
+    """scan aList for @header and @noheader directives."""
+    from leo.core import leoGlobals as g
+
+    g.deprecated()
+    for d in aList:
+        if d.get('header') and d.get('noheader'):
+            g.error("conflicting @header and @noheader directives")
+
+
+# @+node:ekr.20080827175609.33: *4* g.scanAtLineendingDirectives (deprecated)
+def scanAtLineendingDirectives(aList: list) -> str:
+    """Scan aList for @lineending directives."""
+    from leo.core import leoGlobals as g
+
+    g.deprecated()
+    for d in aList:
+        e = d.get('lineending')
+        if e in ("cr", "crlf", "lf", "nl", "platform"):
+            lineending = g.getOutputNewline(name=e)
+            return lineending
+        # else:
+        # g.error("invalid @lineending directive:",e)
+    return ''
+
+
+# @+node:ekr.20080827175609.34: *4* g.scanAtPagewidthDirectives (deprecated)
+def scanAtPagewidthDirectives(aList: list, issue_error_flag: bool = False) -> int | None:
+    """Scan aList for @pagewidth directives. Return the page width or None"""
+    from leo.core import leoGlobals as g
+
+    g.deprecated()
+    for d in aList:
+        s = d.get('pagewidth')
+        if s is not None:
+            i, val = g.skip_long(s, 0)
+            if val is not None and val > 0:
+                return val
+            if issue_error_flag and not g.unitTesting:
+                g.error("ignoring @pagewidth", s)
+    return None
+
+
+# @+node:ekr.20101022172109.6108: *4* g.scanAtPathDirectives & scanAllAtPathDirectives (deprecated)
+def scanAtPathDirectives(c: Cmdr, aList: list) -> str:
+    from leo.core import leoGlobals as g
+
+    g.deprecated()
+    path = c.scanAtPathDirectives(aList)
+    return path
+
+
+def scanAllAtPathDirectives(c: Cmdr, p: Position) -> str:
+    from leo.core import leoGlobals as g
+
+    g.deprecated()
+    aList = g.get_directives_dict_list(p)
+    path = c.scanAtPathDirectives(aList)
+    return path
+
+
+# @+node:ekr.20080827175609.37: *4* g.scanAtTabwidthDirectives & scanAllAtTabWidthDirectives (deprecated)
+def scanAtTabwidthDirectives(aList: list, issue_error_flag: bool = False) -> int | None:
+    """Scan aList for @tabwidth directives."""
+    from leo.core import leoGlobals as g
+
+    g.deprecated()
+    for d in aList:
+        s = d.get('tabwidth')
+        if s is not None:
+            _, val = g.skip_long(s, 0)
+            if val not in (None, 0):
+                return val
+            if issue_error_flag and not g.unitTesting:
+                g.error("ignoring @tabwidth", s)
+    return None
+
+
+def scanAllAtTabWidthDirectives(c: Cmdr, p: Position) -> int | None:
+    """Scan p and all ancestors looking for @tabwidth directives."""
+    from leo.core import leoGlobals as g
+
+    g.deprecated()
+    if c and p:
+        aList = g.get_directives_dict_list(p)
+        val = g.scanAtTabwidthDirectives(aList)
+        ret = c.tab_width if val is None else val
     else:
-        # Open the default workbook, renamed to 'Workbook'.
-        path = finalize(g.app.loadDir, '../doc/default_workbook.leo')
-        if not os.path.exists(path):
-            raise ValueError(f"Can not open the default workbook: {path}")
-        c = self.openWithFileName(path, gui=g.app.gui, old_c=None)
-        # Change the name of the file. It *must not* be default_workbook.leo.
-        c.mFileName = fn
-        if 'startup' in g.app.debug:
-            g.trace(f"Creating a workbook at {fn}")
-        c.rootPosition().h = 'Workbook'
-        g.app.numberOfUntitledWindows += 1
+        ret = None
+    return ret
 
-    # Create the outline with workbook's name.
-    c.frame.title = title = c.computeWindowTitle()
-    c.frame.setTitle(title)
-    if getattr(c.frame, 'top', None):
-        c.frame.top.leo_master.setTabName(c, fn)
-    # Finish: Do *not* save the file!
-    g.chdir(fn)
-    g.app.already_open_files = []
-    c.clearChanged()
-    # Do not redraw. Do not set c.p.
-    return c
+
+# @+node:ekr.20080831084419.4: *4* g.scanAtWrapDirectives & scanAllAtWrapDirectives (deprecated)
+def scanAtWrapDirectives(aList: list, issue_error_flag: bool = False) -> bool | None:
+    """Scan aList for @wrap and @nowrap directives."""
+    from leo.core import leoGlobals as g
+
+    g.deprecated()
+    for d in aList:
+        if d.get('wrap') is not None:
+            return True
+        if d.get('nowrap') is not None:
+            return False
+    return None
+
+
+def scanAllAtWrapDirectives(c: Cmdr, p: Position) -> bool | None:
+    """Scan p and all ancestors looking for @wrap/@nowrap directives."""
+    from leo.core import leoGlobals as g
+
+    g.deprecated()
+    if c and p:
+        default = bool(c and c.config.getBool("body-pane-wraps"))
+        aList = g.get_directives_dict_list(p)
+        val = g.scanAtWrapDirectives(aList)
+        ret = default if val is None else val
+    else:
+        ret = None
+    return ret
+
+
+# @+node:ekr.20040712084911.1: *4* g.scanForAtLanguage (deprecated)
+def scanForAtLanguage(c: Cmdr, p: Position) -> str:
+    """
+    Scan position p and p's ancestors for @language and @ignore directives.
+
+    Returns the language found, or c.target_language.
+    """
+    from leo.core import leoGlobals as g
+
+    g.deprecated()
+    if c and p:
+        for p in p.self_and_parents(copy=False):
+            d = g.get_directives_dict(p)
+            if 'language' in d:
+                z = d["language"]
+                language, delim1, delim2, delim3 = g.set_language(z, 0)
+                return language
+    return c.target_language
+
+
+# @+node:ekr.20031218072017.1463: *4* ic.setEncoding (deprecated)
+def setEncoding(self, p: Position, default: str = '') -> None:
+    g.deprecated()
+    c = self.c
+    self.encoding = c.getEncoding(p)
+
+# @+node:ekr.20261213103038.1: *4* LeoBody.recolor & recolor_now (deprecated)
+def recolor(self, p: Position) -> None:
+    g.deprecated()
+    self.c.recolor()
+    
+recolor_now = recolor
+# @+node:ekr.20120922041923.10613: *4* LeoQtMenu.deactivateMenuBar
+# def deactivateMenuBar (self):
+# """Activate the menu with the given name"""
+# menubar = self.c.frame.top.leo_menubar
+# menubar.setActiveAction(None)
+# menubar.repaint()
+# @+node:ekr.20140907201613.18986: *4* LeoQtTree.repaint (not used)
+def repaint(self) -> None:
+    """Repaint the widget."""
+    w = self.treeWidget
+    w.repaint()
+    w.resizeColumnToContents(0)
+
+# @+node:ekr.20210905203541.4: *4* TestGlobals.test_g_checkVersion
+def test_g_checkVersion(self):
+    # for condition in ('<','<=','>','>='):
+    for v1, condition, v2 in (
+        ('8.4.12', '>', '8.4.3'),
+        ('1', '==', '1.0'),
+        ('2', '>', '1'),
+        ('1.2', '>', '1'),
+        ('2', '>', '1.2.3'),
+        ('1.2.3', '<', '2'),
+        ('1', '<', '1.1'),
+    ):
+        assert g.CheckVersion(v1, v2, condition=condition, trace=False)
+
+# @+node:ekr.20210905203541.5: *4* TestGlobals.test_g_CheckVersionToInt
+def test_g_CheckVersionToInt(self):
+    self.assertEqual(g.CheckVersionToInt('12'), 12)
+    self.assertEqual(g.CheckVersionToInt('2a5'), 2)
+    self.assertEqual(g.CheckVersionToInt('b2'), 0)
 
 # @-all
 # @@nosearch

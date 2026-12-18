@@ -1799,10 +1799,6 @@ class TestReassignTokens(BaseTest):
     """Test cases for the ReassignTokens class."""
 
     # @+others
-    # @+node:ekr.20191231130320.1: *4* test_reassign_tokens (to do)
-    def test_reassign_tokens(self):
-        pass
-
     # @+node:ekr.20191231130334.1: *4* test_nearest_common_ancestor
     def test_nearest_common_ancestor(self):
         contents = """name='uninverted %s' % d.name()"""

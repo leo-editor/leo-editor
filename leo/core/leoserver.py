@@ -74,11 +74,11 @@ if leo_path not in sys.path:
 del core_dir, leo_path
 
 # Leo: suppress ruff warnings about imports not at top of file.
-from leo.core import leoImport  # noqa
-from leo.core.leoCommands import Commands as Cmdr  # noqa
-from leo.core.leoNodes import Position, VNode  # noqa
-from leo.core.leoGui import StringFindTabManager  # noqa
-from leo.core.leoExternalFiles import ExternalFilesController  # noqa
+from leo.core import leoImport
+from leo.core.leoCommands import Commands as Cmdr
+from leo.core.leoNodes import Position, VNode
+from leo.core.leoGui import StringFindTabManager
+from leo.core.leoExternalFiles import ExternalFilesController
 
 # @-<< leoserver imports >>
 # @+<< leoserver annotations >>
@@ -227,7 +227,8 @@ class ServerExternalFilesController(ExternalFilesController):
 
         path = ""
         if self.lastPNode:
-            path = g.fullPath(self.lastCommander, self.lastPNode)
+            c = self.lastCommander
+            path = c.fullPath(self.lastPNode)
             # 4- if yes: REFRESH self.lastPNode, and unblock 'ask'
             # 5- if yesAll: REFRESH self.lastPNode, set yesAll, and unblock 'ask'
             if bool(p_result and 'yes' in p_result.lower()):
@@ -361,8 +362,9 @@ class ServerExternalFilesController(ExternalFilesController):
 
     # @+node:felix.20210626222905.7: *3* sefc.utilities
     # @+node:felix.20210626222905.8: *4* sefc.ask
-    # The base class returns str.
-    def ask(self, c: Cmdr, path: str, p: Position | None = None) -> bool:
+    # Another definition of ask returns str.
+
+    def ask(self, c: Cmdr, path: str, p: Position | None = None) -> bool:  # ty:ignore[incompatible-method-override]
         """
         Ask user whether to overwrite an @<file> tree.
         Return True if the user agrees by default, or skips and asks
@@ -5559,7 +5561,7 @@ def main() -> None:  # pragma: no cover (tested in client)
         Close the server by stopping the loop
         """
         global gLoop
-        if gLoop and gLoop.is_running():
+        if gLoop is not None and gLoop.is_running():  # PR #5126
             print('Closing Leo Server', flush=True)
             gLoop.stop()
             gLoop = None

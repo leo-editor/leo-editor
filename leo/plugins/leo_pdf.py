@@ -136,6 +136,7 @@ from leo.core import leoGlobals as g
 # Third-party imports
 try:
     import docutils
+    from docutils.writers import Writer as docutils_Writer
 except ImportError:
     docutils = None
     g.missing('docutils', tag='leo_pdf.py')
@@ -491,9 +492,9 @@ class Bunch:
 
 bunch = Bunch
 # @+node:ekr.20090704103932.5181: ** class Writer (docutils.writers.Writer)
-if docutils:
+if docutils is not None:
 
-    class Writer(docutils.writers.Writer):
+    class Writer(docutils_Writer):
         # @+<< class Writer declarations >>
         # @+node:ekr.20090704103932.5182: *3* << class Writer declarations >>
         # Formats this writer supports.
@@ -595,7 +596,7 @@ if docutils:
 
 
 # @+node:ekr.20090704103932.5188: ** class dummyPDFTranslator (docutils.nodes.NodeVisitor)
-if docutils:
+if docutils is not None:
 
     class dummyPDFTranslator(docutils.nodes.NodeVisitor):
         # @+others
@@ -672,7 +673,7 @@ if docutils:
 
 
 # @+node:ekr.20090704103932.5195: ** class PDFTranslator (docutils.nodes.NodeVisitor)
-if docutils:  # NOQA
+if docutils is not None:
 
     class PDFTranslator(docutils.nodes.NodeVisitor):
         # @+others
@@ -968,8 +969,7 @@ if docutils:  # NOQA
                 self.story.append(s)
             except Exception:
                 g.es_print('\nreportlab error...\n', color='orange')
-                g.print_exception(full=False)
-                g.es_exception(full=False)
+                g.es_exception()
                 print(repr(text))
 
         # @+node:ekr.20090704103932.5217: *4* dumpContext
@@ -1039,7 +1039,7 @@ if docutils:  # NOQA
             for nkey in nkeys:
                 if nkey in keys:
                     val = d.get(nkey)
-                    g.pr(nkey, ':', g.toString(val, indent='\t'))
+                    g.pr(nkey, ':', g.toString(val, indent=4))
 
             g.pr('\ndone', '-' * 25)
 

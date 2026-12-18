@@ -1,6 +1,5 @@
 # @+leo-ver=5-thin
 # @+node:ekr.20181004143535.1: * @file ../plugins/xdb_pane.py
-# ty: don't check this file.
 """
 Creates a Debug tab in the log pane, containing buttons for common xdb
 commands, and an input area in which the user can type other commands.
@@ -57,7 +56,7 @@ if g.app.gui.guiName() == "qt":
 
         # @+others
         # @+node:ekr.20181005043209.1: *3* create & helpers
-        def create(self):
+        def create(self, *args, **kwargs) -> None:
             """Create the Debug tab in the Log pane."""
             c = self.c
             layout = QtWidgets.QVBoxLayout(self)
