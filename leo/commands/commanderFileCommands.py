@@ -64,10 +64,7 @@ def set_name_and_title(c: Cmdr, fileName: str) -> str:
 
 
 # @+node:ekr.20200422075655.1: ** c_file.forceRestartLeo
-
-
 @g.commander_command('restart-leo-force')
-@g.commander_command('style-reload')
 def forceRestartLeo(self: Self, event: LeoKeyEvent | None = None) -> None:
     """Restart Leo, reloading all presently open outlines."""
     verbose = False
@@ -134,6 +131,7 @@ def forceRestartLeo(self: Self, event: LeoKeyEvent | None = None) -> None:
 @g.commander_command('revert')
 @g.commander_command('reload-settings')
 @g.commander_command('reload-style-sheets')
+@g.commander_command('style-reload')
 def restartLeo(self: Self, event: LeoKeyEvent | None = None) -> None:
     """Restart Leo, reloading all presently open outlines."""
     verbose = False
