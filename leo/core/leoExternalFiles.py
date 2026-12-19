@@ -590,7 +590,7 @@ class ExternalFilesController:
         # #1888: return one of ('yes', 'no', 'yes-all', 'no-all')
         return result.lower() if result else 'no'
 
-    # @+node:ekr.20261219053220.1: *4* efc.ask_reload_outline (new)
+    # @+node:ekr.20261219053220.1: *4* efc.ask_reload_outline
     def ask_reload_outline(self, c: Cmdr, path: str) -> bool:
         """
         Ask whether to reload an outline that has changed externally.
