@@ -1074,7 +1074,7 @@ def writeFileFromNode(self: Self, event: LeoKeyEvent | None = None) -> None:
         )
     if fileName:
         try:
-            with open(fileName, 'w') as f:
+            with open(fileName, 'w', encoding='utf-8') as f:
                 g.chdir(fileName)
                 if s.startswith('@nocolor\n'):
                     s = s[len('@nocolor\n') :]
@@ -1117,7 +1117,7 @@ def writeFileFromSubtree(self: Self, event: LeoKeyEvent | None = None) -> None:
         )
     if fileName:
         try:
-            with open(fileName, 'w') as f:
+            with open(fileName, 'w', encoding='utf-8') as f:
                 g.chdir(fileName)
                 if s.startswith('@nocolor\n'):
                     s = s[len('@nocolor\n') :]
