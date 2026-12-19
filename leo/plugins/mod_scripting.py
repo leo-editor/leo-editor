@@ -561,6 +561,8 @@ class ScriptingController:
         if not truncatedText.strip():
             g.error('%s ignored: no cleaned text' % (text.strip() or ''))
             return None
+        if 1:  ###
+            g.trace(f"name: {truncatedText:>15} command: {command.__name__ if command else 'None'}")
         # Command may be None.
         b = self.iconBar.add(text=truncatedText, command=command, kind=kind)
         if not b:
