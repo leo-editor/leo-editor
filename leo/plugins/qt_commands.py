@@ -223,22 +223,6 @@ def print_style_sheet(event: LeoKeyEvent | None = None) -> None:
         c.styleSheetManager.print_style_sheet()
 
 
-# @+node:ekr.20140918124632.17891: ** qt: style-reload
-@g.command('style-reload')
-@g.command('reload-style-sheets')
-def style_reload(event: LeoKeyEvent | None = None) -> None:
-    """reload-styles command.
-
-    Find the appropriate style sheet and re-apply it.
-
-    This replaces execution of the `stylesheet & source` node in settings files.
-    """
-    c = event.get('c') if event else None
-    if c and c.styleSheetManager:
-        # Call ssm.reload_settings after reloading all settings.
-        c.reloadSettings()
-
-
 # @+node:ekr.20140918124632.17892: ** qt: style-set-selected
 @g.command('style-set-selected')
 def style_set_selected(event: LeoKeyEvent | None = None) -> None:
