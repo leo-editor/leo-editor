@@ -5373,44 +5373,6 @@ class Commands:
         if obj not in c.configurables:
             c.configurables.append(obj)
 
-    # @+node:ekr.20170221040621.1: *4* c.reloadConfigurableSettings
-    def reloadConfigurableSettings(self) -> None:
-        """
-        Call all reloadSettings method in c.subcommanders, c.configurables and
-        other known classes.
-        """
-        c = self
-        table = [
-            g.app.gui,
-            g.app.pluginsController,
-            g.app.externalFilesController,
-            c.k.autoCompleter,
-            c.frame,
-            c.frame.body,
-            c.frame.log,
-            c.frame.tree,
-            c.frame.body.colorizer,
-            getattr(c.frame.body.colorizer, 'highlighter', None),
-        ]
-        for obj in table:
-            if obj:
-                c.registerReloadSettings(obj)
-        # Useful now that instances add themselves to c.configurables.
-        c.configurables = list(set(c.configurables))
-        c.configurables.sort(key=lambda obj: obj.__class__.__name__.lower())
-        for obj in c.configurables:
-            # An official alias.
-            if func := (
-                getattr(obj, 'reloadSettings', None) or
-                getattr(obj, 'reload_settings', None)
-            ):  # fmt: skip
-                try:
-                    func()
-                    g.doHook("after-reload-settings", c=c)
-                except Exception:
-                    g.es_exception()
-                    c.configurables.remove(obj)
-
     # @-others
 
 
