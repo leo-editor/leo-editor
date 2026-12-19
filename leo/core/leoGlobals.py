@@ -5002,7 +5002,7 @@ def execGitCommand(command: str, directory: str) -> list[str]:
         os.chdir(directory)
     try:
         proc = subprocess.Popen(
-            shlex.split(command), stdout=subprocess.PIPE, stderr=None, shell=True
+            shlex.split(command), stdout=subprocess.PIPE, stderr=None, shell=False
         )
         out, err = proc.communicate()
         lines = [g.toUnicode(z) for z in g.splitLines(g.toUnicode(out) or '')]
