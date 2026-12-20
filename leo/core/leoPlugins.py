@@ -363,6 +363,8 @@ class LeoPluginsController:
         # Calls to registerHandler from inside the handler belong to moduleName.
         self.loadingModuleNameStack.append(moduleName)
         try:
+            # if tag != 'idle':
+            #     g.trace(f"{moduleName=} {tag=} handler: {handler.__name__}")
             result = handler(tag, keywords)
         except Exception:
             g.es(f"hook failed: {tag}, {handler}, {moduleName}")
