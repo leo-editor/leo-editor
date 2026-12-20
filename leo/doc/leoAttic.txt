@@ -1335,6 +1335,68 @@ def test_g_CheckVersionToInt(self):
     self.assertEqual(g.CheckVersionToInt('2a5'), 2)
     self.assertEqual(g.CheckVersionToInt('b2'), 0)
 
+# @+node:ekr.20261217051231.1: *3* --- deleted by PR #5135
+# True: create Debug Script button.
+self.createDebugButton = getBool('scripting-create-debug-button')
+
+if self.createDebugButton:
+    self.createDebugIconButton()
+# @+node:ekr.20060522105937.1: *4* sc.runDebugScriptCommand
+def runDebugScriptCommand(self, event: Event | None = None) -> None:
+    """Called when user presses the 'debug-script' button or executes the debug-script command."""
+    c = self.c
+    p = c.p
+    if script := g.getScript(c, p, useSelectedText=True, useSentinels=False):
+        << set debugging if debugger is active >>
+        if debugging:
+            << create leoScriptModule >>
+            g.app.scriptDict['c'] = c
+            g.app.scriptDict = {'script_gnx': p.gnx}
+            if 'leoScriptModule' in sys.modules.keys():
+                del sys.modules['leoScriptModule']  # Essential.
+            from leo.core import leoScriptModule  # ty:ignore  # The module is created above.
+        else:
+            g.error('No debugger active')
+    c.bodyWantsFocus()
+
+# @+node:ekr.20060523084441: *5* << set debugging if debugger is active >>
+if self.debuggerKind == 'winpdb':
+    try:
+        import rpdb2
+
+        debugging = rpdb2.g_debugger is not None
+    except ImportError:
+        debugging = False
+elif self.debuggerKind == 'idle':
+    # import idlelib.Debugger.py as Debugger
+    # debugging = Debugger.interacting
+    debugging = True
+else:
+    debugging = False
+# @+node:ekr.20060524073716: *5* << create leoScriptModule >> (mod_scripting.py)
+target = g.os_path_join(g.app.loadDir, 'leoScriptModule.py')
+with open(target, 'w') as f:
+    f.write('# A module holding the script to be debugged.\n')
+    if self.debuggerKind == 'idle':
+        # This works, but uses the lame pdb debugger.
+        f.write('import pdb\n')
+        f.write('pdb.set_trace() # Hard breakpoint.\n')
+    elif self.debuggerKind == 'winpdb':
+        f.write('import rpdb2\n')
+        f.write(
+            'if rpdb2.g_debugger is not None: # don\'t hang if the debugger isn\'t running.\n'
+        )
+        f.write(
+            '  rpdb2.start_embedded_debugger(pwd="",fAllowUnencrypted=True) # Hard breakpoint.\n'
+        )
+    # f.write('# Remove all previous variables.\n')
+    f.write('# Predefine c, g and p.\n')
+    f.write('from leo.core import leoGlobals as g\n')
+    f.write('c = g.app.scriptDict.get("c")\n')
+    f.write('script_gnx = g.app.scriptDict.get("script_gnx")\n')
+    f.write('p = c.p\n')
+    f.write('# Actual script starts here.\n')
+    f.write(script + '\n')
 # @-all
 # @@nosearch
 # @-leo
