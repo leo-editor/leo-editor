@@ -229,6 +229,8 @@ class DynamicWindow(QtWidgets.QMainWindow):
     # @+node:ekr.20110605121601.18167: *4* dw.createSpellTab
     def createSpellTab(self, parent: QWidget) -> None:
         # dw = self
+        if not g.unitTesting:  ###
+            g.trace(g.callers())  ###
         vLayout = self.createVLayout(parent, 'spellVLayout', margin=2)
         spellFrame = self.createFrame(parent, 'spellFrame')
         vLayout2 = self.createVLayout(spellFrame, 'spellVLayout')
@@ -2300,7 +2302,7 @@ class LeoQtLog(leoFrame.LeoLog):
         logWidget.anchorClicked.connect(self.linkClicked)
 
         # Show the spell tab.
-        c.spellCommands.openSpellTab()
+        c.spellCommands.open_spell_tab()
 
         # 794: Clicking Find Tab should do exactly what pushing Ctrl-F does
 
@@ -3441,10 +3443,10 @@ class LeoQtSpellTab:
         top = c.frame.top
         self.handler = handler
         g.trace(f"{handler=}")
-        ### breakpoint()  ###
+        return  ###
+
         # hack:
         handler.workCtrl = StringTextWrapper(c, 'spell-workctrl')
-        self.tabName = 'Spell'
         if hasattr(top, 'leo_spell_label'):
             self.wordLabel = top.leo_spell_label
             self.listBox = top.leo_spell_listBox

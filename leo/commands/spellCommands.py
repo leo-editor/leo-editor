@@ -5,17 +5,19 @@
 # @+<< spellCommands imports & annotations >>
 # @+node:ekr.20150514050530.1: ** << spellCommands imports & annotations >>
 from __future__ import annotations
-from collections.abc import Callable
 import re
-from typing import Any, cast, TYPE_CHECKING
+from typing import Any, TYPE_CHECKING
 
-# Third-party annotations
+# Third-party annotations. Should never fail!
 try:
     import enchant
-except Exception:  # May throw WinError(!)
+except Exception:
     enchant = None
 
 from leo.core import leoGlobals as g
+
+if not enchant:
+    g.print_unique_message('spellCommands.py: can not import enchant')
 
 if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoCommands import Commands as Cmdr
@@ -27,651 +29,33 @@ if TYPE_CHECKING:  # pragma: no cover
 # @-<< spellCommands imports & annotations >>
 
 
-def cmd(name: str) -> Callable:
-    """Command decorator for the SpellCommandsClass class."""
-    return g.new_cmd_decorator(name, ['c', 'spellCommands'])
-
-
 # @+others
-# @+node:ekr.20180207071908.1: ** class BaseSpellWrapper
-class BaseSpellWrapper:
-    """Code common to EnchantWrapper and DefaultWrapper"""
-
-    # Subclasses set self.c and self.d
-    c: Cmdr
-    d: dict
-
-    # @+others
-    # @+node:ekr.20150514063305.513: *3* BaseSpellWrapper.clean_dict
-    def clean_dict(self, fn: str) -> None:
-        if g.os_path_exists(fn):
-            with open(fn, mode='rb') as f:
-                s = f.read()
-            # Blanks lines cause troubles.
-            s2 = s.replace(b'\r', b'').replace(b'\n\n', b'\n')
-            if s2.startswith(b'\n'):
-                s2 = s2[1:]
-            if s != s2:
-                g.es_print('cleaning', fn)
-                with open(fn, mode='wb') as f:
-                    f.write(s2)
-
-    # @+node:ekr.20180207071114.5: *3* BaseSpellWrapper.create
-    def create(self, fn: str) -> None:
-        """Create the given file with empty contents."""
-        # Make the directories as needed.
-        if not fn:
-            return
-        if theDir := g.os_path_dirname(fn):
-            ok = g.makeAllNonExistentDirectories(theDir)
-            # #1453: Don't assume the directory exists.
-            if not ok:
-                g.error(f"did not create directory: {theDir}")
-                return
-        # Create the file.
-        try:
-            f = open(fn, mode='wb')
-            f.close()
-            g.note(f"created: {fn}")
-        except OSError:
-            g.error(f"can not create: {fn}")
-        except Exception:
-            g.error(f"unexpected error creating: {fn}")
-            g.es_exception()
-
-    # @+node:ekr.20180207074613.1: *3* BaseSpellWrapper.default_dict
-    def default_dict(self, language: str) -> Any:
-        try:
-            return enchant.Dict(language)
-        except Exception:
-            return {}
-
-    # @+node:ekr.20180207073536.1: *3* BaseSpellWrapper.create_dict_from_file
-    def create_dict_from_file(self, fn: str, language: str) -> SpellDict:
-        try:
-            return enchant.DictWithPWL(language, fn)
-        except Exception:
-            return {}
-
-    # @+node:ekr.20260725045445.1: *3* BaseSpellWrapper.find_user_dict
-    def find_user_dict(self) -> str:
-        """Must be overridden in subclasses"""
-        return ''
-
-    # @+node:ekr.20150514063305.515: *3* BaseSpellWrapper.ignore
-    def ignore(self, word: str) -> None:
-        self.d.add_to_session(word)
-
-    # @+node:ekr.20150514063305.517: *3* BaseSpellWrapper.process_word
-    def process_word(self, word: str) -> list[str]:
-        """
-        Check the word. Return None if the word is properly spelled.
-        Otherwise, return a list of alternatives.
-        """
-        d = self.d
-        if not d:
-            return []
-        if d.check(word):
-            return []
-        # Speed doesn't matter here. The more we find, the more convenient.
-        # Remove all digits.
-        word = ''.join([i for i in word if not i.isdigit()])
-        if d.check(word) or d.check(word.lower()):
-            return []
-        if word.find('_') > -1:
-            # Snake case.
-            words = word.split('_')
-            for word2 in words:
-                if not d.check(word2) and not d.check(word2.lower()):
-                    return d.suggest(word)
-            return []
-        if words := g.unCamel(word):
-            for word2 in words:
-                if not d.check(word2) and not d.check(word2.lower()):
-                    return d.suggest(word)
-            return []
-        return d.suggest(word)
-
-    # @+node:ekr.20180209142310.1: *3* BaseSpellWrapper.show_info
-    def show_info(self) -> None:
-        g.es_print('pyenchant spell checker')
-        g.es_print(f"user dictionary:   {self.find_user_dict()}")
-        try:
-            aList = enchant.list_dicts()
-            aList2 = [a for a, b in aList]
-            g.es_print(f"main dictionaries: {', '.join(aList2)}")
-        except Exception:
-            g.es_exception()
-
-    # @-others
-
-
-# @+node:ekr.20180207075606.1: ** class DefaultDict
-class DefaultDict:
-    """A class with the same interface as the enchant dict class."""
-
-    def __init__(self, words: list[str] | None = None) -> None:
-        self.added_words: set[str] = set()
-        self.ignored_words: set[str] = set()
-        self.words: set[str] = set() if words is None else set(words)
-
-    # @+others
-    # @+node:ekr.20180207075740.1: *3* DefaultDict.add
-    def add(self, word: str) -> None:
-        """Add a word to the dictionary."""
-        self.words.add(word)
-        self.added_words.add(word)
-
-    # @+node:ekr.20180207075751.1: *3* DefaultDict.add_to_session
-    def add_to_session(self, word: str) -> None:
-        self.ignored_words.add(word)
-
-    # @+node:ekr.20180207101513.1: *3* DefaultDict.add_words_from_dict
-    def add_words_from_dict(self, kind: str, fn: str, words: list[str]) -> None:
-        """For use by DefaultWrapper."""
-        for word in words or []:
-            self.words.add(word)
-            self.words.add(word.lower())
-
-    # @+node:ekr.20180207080007.1: *3* DefaultDict.check
-    def check(self, word: str) -> bool:
-        """Return True if the word is in the dict."""
-        for s in (word, word.lower(), word.capitalize()):
-            if s in self.words or s in self.ignored_words:
-                return True
-        return False
-
-    # @+node:ekr.20180207085717.1: *3* DefaultDict.edits1 & edits2
-    # fmt: off
-
-    def edits1(self, word: str) -> list[str]:
-        "All edits that are one edit away from `word`."
-        letters    = 'abcdefghijklmnopqrstuvwxyz'
-        splits     = [(word[:i], word[i:])    for i in range(len(word) + 1)]
-        deletes    = [L + R[1:]               for L, R in splits if R]
-        transposes = [L + R[1] + R[0] + R[2:] for L, R in splits if len(R) > 1]
-        replaces   = [L + c + R[1:]           for L, R in splits if R for c in letters]
-        inserts    = [L + c + R               for L, R in splits for c in letters]
-        return list(set(deletes + transposes + replaces + inserts))
-
-    # fmt: on
-
-    def edits2(self, word: str) -> list[str]:
-        "All edits that are two edits away from `word`."
-        return [e2 for e1 in self.edits1(word) for e2 in self.edits1(e1)]
-
-    # @+node:ekr.20180207081634.1: *3* DefaultDict.suggest & helpers
-    def suggest(self, word: str) -> list[str]:
-        def known(words: list[str]) -> list[str]:
-            """Return the words that are in the dictionary."""
-            return [z for z in list(set(words)) if z in self.words]
-
-        assert not known([word]), repr(word)
-        suggestions = (
-            known(self.edits1(word)) or known(self.edits2(word))
-            # [word] # Fall back to the unknown word itself.
-        )
-        return suggestions
-
-    # @-others
-
-
-# @+node:ekr.20180207071114.1: ** class DefaultWrapper (BaseSpellWrapper)
-class DefaultWrapper(BaseSpellWrapper):
-    """
-    A default spell checker for when pyenchant is not available.
-
-    Based on http://norvig.com/spell-correct.html
-
-    Main dictionary: ~/.leo/main_spelling_dict.txt
-    User dictionary:
-    - @string enchant_local_dictionary or
-    - leo/plugins/spellpyx.txt or
-    - ~/.leo/spellpyx.txt
-    """
-
-    # @+others
-    # @+node:ekr.20180207071114.2: *3* DefaultWrapper. __init__
-    def __init__(self, c: Cmdr) -> None:
-        """Ctor for DefaultWrapper class."""
-        self.c = c
-        if not g.app.spellDict:
-            g.app.spellDict = DefaultDict()  # 2024/05/15: bug fix.
-        self.d: dict = cast(dict, g.app.spellDict)
-        self.user_fn = self.find_user_dict()
-        if not g.os_path_exists(self.user_fn):
-            self.create(self.user_fn)
-        self.main_fn = self.find_main_dict()
-        table = (
-            ('user', self.user_fn),
-            ('main', self.main_fn),
-        )
-        for kind, fn in table:
-            if fn:
-                words = self.read_words(kind, fn)
-                self.d.add_words_from_dict(kind, fn, words)
-
-    # @+node:ekr.20180207110701.1: *3* DefaultWrapper.add
-    def add(self, word: str) -> None:
-        """Add a word to the user dictionary."""
-        self.d.add(word)
-        self.d.add(word.lower())
-        self.save_user_dict()
-
-    # @+node:ekr.20180207100238.1: *3* DefaultWrapper.find_main_dict
-    def find_main_dict(self) -> str | None:
-        """Return the full path to the global dictionary."""
-        c = self.c
-        fn = c.config.getString('main-spelling-dictionary')
-        if fn and g.os_path_exists(fn):
-            return fn
-        # Default to ~/.leo/main_spelling_dict.txt
-        fn = g.finalize_join(g.app.homeDir, '.leo', 'main_spelling_dict.txt')
-        return fn if g.os_path_exists(fn) else None
-
-    # @+node:ekr.20230926171905.1: *3* DefaultWrapper.find_user_dict
-    def find_user_dict(self) -> str:
-        """Return the full path to the global dictionary."""
-        c = self.c
-        fn = c.config.getString('enchant-local-dictionary') or ''
-        if fn and g.os_path_exists(fn):
-            return fn
-        # Default to ~/.leo/main_spelling_dict.txt
-        fn = g.finalize_join(g.app.homeDir, '.leo', 'spellpyx.txt')
-        return fn if g.os_path_exists(fn) else ''
-
-    # @+node:ekr.20180207073815.1: *3* DefaultWrapper.read_words
-    def read_words(self, kind: str, fn: str) -> set[str]:
-        """Return all the words from the dictionary file."""
-        words = set()
-        try:
-            with open(fn, 'rb') as f:
-                s = g.toUnicode(f.read())
-                # #1688: Do this in place.
-                for line in g.splitLines(s):
-                    line = line.strip()
-                    if line and not line.startswith('#'):
-                        words.add(line)
-        except Exception:
-            g.es_print(f"can not open {kind} dictionary: {fn}")
-        return words
-
-    # @+node:ekr.20180207110718.1: *3* DefaultWrapper.save_dict
-    def save_dict(self, kind: str, fn: str, trace: bool = False) -> None:
-        """
-        Save the dictionary whose name is given, alphabetizing the file.
-        Write added words to the file if kind is 'user'.
-        """
-        if not fn:
-            return
-        words = self.read_words(kind, fn)
-        if not words:
-            return
-        words = set(words)
-        if kind == 'user':
-            for word in self.d.added_words:
-                words.add(word)
-        aList = sorted(words, key=lambda s: s.lower())
-        f = open(fn, mode='wb')
-        s = '\n'.join(aList) + '\n'
-        f.write(g.toEncodedString(s))
-        f.close()
-
-    # @+node:ekr.20180211104628.1: *3* DefaultWrapper.save_main/user_dict
-    def save_main_dict(self, trace: bool = False) -> None:
-        if self.main_fn:
-            self.save_dict('main', self.main_fn, trace=trace)
-
-    def save_user_dict(self, trace: bool = False) -> None:
-        if self.user_fn:
-            self.save_dict('user', self.user_fn, trace=trace)
-
-    # @+node:ekr.20180209141933.1: *3* DefaultWrapper.show_info
-    def show_info(self) -> None:
-        table: tuple
-        if self.main_fn:
-            g.es_print('Default spell checker')
-            table = (
-                ('main', self.main_fn),
-                ('user', self.user_fn),
-            )
-        else:
-            g.es_print('\nSpell checking has been disabled.')
-            g.es_print('To enable, put a main dictionary at:')
-            g.es_print('~/.leo/main_spelling_dict.txt')
-            table = (
-                ('user', self.user_fn),
-            )  # fmt: skip
-        for kind, fn in table:
-            g.es_print(f"{kind} dictionary: {(g.os_path_normpath(fn) if fn else 'None')}")
-
-    # @-others
-
-
-# @+node:ekr.20150514063305.510: ** class EnchantWrapper (BaseSpellWrapper)
-class EnchantWrapper(BaseSpellWrapper):
-    """A wrapper class for PyEnchant spell checker"""
-
-    # Contains all methods referencing self.c and self.d
-
-    # @+others
-    # @+node:ekr.20150514063305.511: *3* enchant. __init__
-    def __init__(self, c: Cmdr) -> None:
-        """Ctor for EnchantWrapper class."""
-        self.c = c
-        self.init_language()
-        fn = self.find_user_dict()
-        self.d: SpellDict = self.open_dict_file(fn)
-        g.app.spellDict = self.d
-
-    # @+node:ekr.20180207071114.3: *3* enchant.add
-    def add(self, word: str) -> None:
-        """Add a word to the user dictionary."""
-        self.d.add(word)
-
-    # @+node:ekr.20180207072351.1: *3* enchant.find_user_dict
-    def find_user_dict(self) -> str:
-        """Return the full path to the local dictionary."""
-        c = self.c
-        join = g.finalize_join
-        table = (
-            # Settings first.
-            c.config.getString('enchant-local-dictionary'),
-            # #108: then the .leo directory.
-            join(g.app.homeDir, '.leo', 'spellpyx.txt'),
-            # The plugins directory as a last resort.
-            join(g.app.loadDir, "..", "plugins", 'spellpyx.txt'),
-        )
-        for path in table:
-            if g.os_path_exists(path):
-                return path
-        g.es_print('Creating ~/.leo/spellpyx.txt')
-        # #1453: Return the default path.
-        return join(g.app.homeDir, '.leo', 'spellpyx.txt')
-
-    # @+node:ekr.20180207072846.1: *3* enchant.init_language
-    def init_language(self) -> None:
-        """Init self.language."""
-        c = self.c
-        if language := g.checkUnicode(c.config.getString('enchant-language')):
-            try:
-                enchant.dict_exists(language)
-            except AttributeError:
-                # Likely an install error.
-                # open_dict_file gives the error.
-                pass
-            except Exception:
-                if language == 'en_US':
-                    g.es_exception()  # Valid language.
-                else:
-                    g.warning('Invalid language code for Enchant', repr(language))
-                    g.es_print('Using "en_US" instead')
-                    g.es_print('Use @string enchant_language to specify your language')
-                language = 'en_US'
-        self.language = language
-
-    # @+node:ekr.20180207102856.1: *3* enchant.open_dict_file
-    def open_dict_file(self, fn: str) -> SpellDict:  # A pyenchant dict or a DefaultDict.
-        """Open or create the dict with the given fn."""
-        language = self.language
-        if not fn or not language:
-            return {}
-        if g.app.spellDict:
-            return g.app.spellDict
-        if not g.os_path_exists(fn):
-            # Fix bug 1175013: leo/plugins/spellpyx.txt is
-            # both source controlled and customized.
-            self.create(fn)
-        if g.os_path_exists(fn):
-            # Merge the local and global dictionaries.
-            try:
-                self.clean_dict(fn)
-                d = enchant.DictWithPWL(language, fn)
-            except Exception:
-                try:
-                    d = enchant.Dict(language)
-                except Exception:
-                    d = {}
-        else:
-            # A fallback. Unlikely to happen.
-            try:
-                d = enchant.Dict(language)
-            except Exception:
-                d = {}
-        if not d:
-            g.es_print('Error opening dictionary')
-            g.es_print('pip install pyenchant, NOT enchant')
-        return d
-
-    # @-others
-
-
-# @+node:ekr.20150514063305.481: ** class SpellCommandsClass
-class SpellCommandsClass:
-    """Commands to support the Spell Tab."""
-
-    # @+others
-    # @+node:ekr.20150514063305.482: *3* ctor & reloadSettings(SpellCommandsClass)
-    def __init__(self, c: Cmdr) -> None:
-        """
-        Ctor for SpellCommandsClass class.
-        Inits happen when the first frame opens.
-        """
-        self.c = c
-        self.handler: SpellTabHandler | None = None
-        self.suggestion_idx = 0
-        self.reloadSettings()
-
-    def reloadSettings(self) -> None:
-        """SpellCommandsClass.reloadSettings."""
-        c = self.c
-        self.page_width = c.config.getInt("page-width")  # for wrapping
-
-    # @+node:ekr.20150514063305.484: *3* openSpellTab
-    @cmd('spell-tab-open')
-    def openSpellTab(self, event: LeoKeyEvent | None = None) -> None:
-        """Open the Spell Checker tab in the log pane."""
-        if g.unitTesting:
-            return
-        c = self.c
-        log = c.frame.log
-        tabName = 'Spell'
-        if log.frameDict.get(tabName):
-            log.selectTab(tabName)
-        else:
-            log.selectTab(tabName)
-            self.handler = SpellTabHandler(c, tabName)
-        # Bug fix: 2013/05/22.
-        if self.handler and not self.handler.loaded:
-            log.deleteTab(tabName)
-        # spell as you type stuff
-        self.suggestions: list[str] = []
-        self.suggestions_idx: int | None = None
-        self.word: str | None = None
-        self.spell_as_you_type = False
-        self.wrap_as_you_type = False
-
-    # @+node:ekr.20150514063305.492: *3* as_you_type_* commands
-    # @+node:ekr.20150514063305.493: *4* as_you_type_toggle
-    @cmd('spell-as-you-type-toggle')
-    def as_you_type_toggle(self, event: LeoKeyEvent | None = None) -> None:
-        """as_you_type_toggle - toggle spell as you type."""
-        if self.spell_as_you_type:
-            self.spell_as_you_type = False
-            if not self.wrap_as_you_type:
-                g.unregisterHandler('bodykey2', self.as_you_type_onkey)
-            g.es("Spell as you type disabled")
-            return
-        self.spell_as_you_type = True
-        if not self.wrap_as_you_type:
-            g.registerHandler('bodykey2', self.as_you_type_onkey)
-        g.es("Spell as you type enabled")
-
-    # @+node:ekr.20150514063305.494: *4* as_you_type_wrap
-    @cmd('spell-as-you-type-wrap')
-    def as_you_type_wrap(self, event: LeoKeyEvent | None = None) -> None:
-        """as_you_type_wrap - toggle wrap as you type."""
-        if self.wrap_as_you_type:
-            self.wrap_as_you_type = False
-            if not self.spell_as_you_type:
-                g.unregisterHandler('bodykey2', self.as_you_type_onkey)
-            g.es("Wrap as you type disabled")
-            return
-        self.wrap_as_you_type = True
-        if not self.spell_as_you_type:
-            g.registerHandler('bodykey2', self.as_you_type_onkey)
-        g.es("Wrap as you type enabled")
-
-    # @+node:ekr.20150514063305.495: *4* as_you_type_next
-    @cmd('spell-as-you-type-next')
-    def as_you_type_next(self, event: LeoKeyEvent | None = None) -> None:
-        """as_you_type_next - cycle word behind cursor to next suggestion."""
-        if not self.suggestions:
-            g.es('[no suggestions]')
-            return
-        word = self.suggestions[self.suggestion_idx]
-        self.suggestion_idx = (self.suggestion_idx + 1) % len(self.suggestions)
-        self.as_you_type_replace(word)
-
-    # @+node:ekr.20150514063305.496: *4* as_you_type_undo
-    @cmd('spell-as-you-type-undo')
-    def as_you_type_undo(self, event: LeoKeyEvent | None = None) -> None:
-        """as_you_type_undo - replace word behind cursor with word
-        user typed before it started cycling suggestions.
-        """
-        if not self.word:
-            g.es('[no previous word]')
-            return
-        self.as_you_type_replace(self.word)
-
-    # @+node:ekr.20150514063305.497: *4* as_you_type_onkey
-    def as_you_type_onkey(self, tag: str, kwargs: KWargs) -> None:
-        """as_you_type_onkey - handle a keystroke in the body when
-        spell as you type is active
-
-        :Parameters:
-        - `tag`: hook tag
-        - `kwargs`: hook arguments
-        """
-        if kwargs['c'] != self.c:
-            return
-        if kwargs['ch'] not in '\'",.:) \n\t':
-            return
-        c = self.c
-        handler = c.spellCommands.handler
-        if not handler:
-            return  # PR #4812
-        spell_ok = True
-        if self.spell_as_you_type:  # might just be for wrapping
-            w = c.frame.body.wrapper
-            txt = w.getAllText()
-            i = w.getInsertPoint()
-            word = txt[:i].rsplit(None, 1)[-1]
-            if word := ''.join(i if i.isalpha() else ' ' for i in word).split():
-                word = word[-1]
-                if suggests := handler.spellController.process_word(word):
-                    spell_ok = False
-                    g.es(
-                        ' '.join(suggests[:5]) + ('...' if len(suggests) > 5 else ''),
-                        color='red',
-                    )
-                elif suggests is not None:
-                    spell_ok = False
-                    g.es('[no suggestions]')
-                self.suggestions = suggests
-                self.suggestion_idx = 0
-                self.word = word
-        if spell_ok and self.wrap_as_you_type and kwargs['ch'] == ' ':
-            w = c.frame.body.wrapper
-            txt = w.getAllText()
-            i = w.getInsertPoint()
-            # calculate the current column
-            parts = txt.split('\n')
-            popped = 0  # chars on previous lines
-            while len(parts[0]) + popped < i:
-                popped += len(parts.pop(0)) + 1  # +1 for the \n that's gone
-            col = i - popped
-            if col > self.page_width:
-                txt = txt[:i] + '\n' + txt[i:]  # replace space with \n
-                w.setAllText(txt)
-                c.p.b = txt
-                w.setInsertPoint(i + 1)  # must come after c.p.b assignment
-
-    # @+node:ekr.20150514063305.498: *4* as_you_type_replace
-    def as_you_type_replace(self, word: str) -> None:
-        """as_you_type_replace - replace the word behind the cursor
-        with `word`
-
-        :Parameters:
-        - `word`: word to use as replacement
-        """
-        c = self.c
-        w = c.frame.body.wrapper
-        txt = w.getAllText()
-        j = i = w.getInsertPoint()
-        i -= 1
-        while i and not txt[i].isalpha():
-            i -= 1
-        xtra = j - i
-        j = i + 1
-        while i and txt[i].isalpha():
-            i -= 1
-        if i or (txt and not txt[0].isalpha()):
-            i += 1
-        txt = txt[:i] + word + txt[j:]
-        w.setAllText(txt)
-        c.p.b = txt
-        w.setInsertPoint(i + len(word) + xtra - 1)
-        c.bodyWantsFocusNow()
-
-    # @-others
-
-
 # @+node:ekr.20150514063305.499: ** class SpellTabHandler
 class SpellTabHandler:
     """A class to create and manage Leo's Spell Check dialog."""
 
     # @+others
     # @+node:ekr.20150514063305.501: *3* SpellTabHandler.__init__
-    def __init__(self, c: Cmdr, tabName: str) -> None:
+    def __init__(self, c: Cmdr) -> None:
         """Ctor for SpellTabHandler class."""
         # New in Leo 6.7.5: This class works in a null gui.
         self.c = c
         self.body = c.frame.body
         self.currentWord: str = ''
-        self.loaded = False
         self.outerScrolledFrame = None
         self.seen: set[str] = set()  # Adding a word to seen will ignore it until restart.
-        self.spellController: EnchantWrapper | DefaultWrapper
-        if enchant:
-            self.spellController = EnchantWrapper(c)
-            self.tab = g.app.gui.createSpellTab(c, self, tabName)
-            self.loaded = True
-            return
-        # Create the spellController for the show-spell-info command.
-        self.spellController = DefaultWrapper(c)
-        self.loaded = bool(self.spellController.main_fn)
-        if self.loaded:
-            # Create the spell tab only if the main dict exists.
-            self.tab = g.app.gui.createSpellTab(c, self, tabName)
-        else:
-            # g.es_print('No main dictionary')
-            self.tab = None
+        self.tab = g.app.gui.createSpellTab(c, self)
 
-    # @+node:ekr.20150514063305.502: *3* Commands
-    # @+node:ekr.20150514063305.503: *4* SpellTabHandler.add
+    # @+node:ekr.20150514063305.503: *3* SpellTabHandler.add
     def add(self, event: LeoKeyEvent | None = None) -> None:
         """Add the selected suggestion to the dictionary."""
-        if self.loaded:
-            if w := self.currentWord:
-                self.spellController.add(w)
-                self.tab.onFindButton()
+        if w := self.currentWord:
+            self.spellController.add(w)
+            self.tab.onFindButton()
 
-    # @+node:ekr.20150514063305.504: *4* SpellTabHandler.change
+    # @+node:ekr.20150514063305.504: *3* SpellTabHandler.change
     def change(self, event: LeoKeyEvent | None = None) -> bool:
         """Make the selected change to the text"""
-        if not self.loaded:
-            return False
         c = self.c
         p = c.p
         u = c.undoer
@@ -699,7 +83,7 @@ class SpellTabHandler:
             c.bodyWantsFocus()
             return False
 
-    # @+node:ekr.20150514063305.505: *4* SpellTabHandler.find & helper
+    # @+node:ekr.20150514063305.505: *3* SpellTabHandler.find & helper
     # Create a pattern that matches words, including contractions.
 
     # The following pattern below is only approximate!
@@ -715,11 +99,11 @@ class SpellTabHandler:
 
         Return the word for unit tests.
         """
-        if not self.loaded:
-            return None
         c = self.c
         p = c.p
-        sc = self.spellController
+        ### sc = self.spellController
+        sc = c.spellCommands
+
         w = c.frame.body.wrapper
         c.selectPosition(p)
         s = w.getAllText().rstrip()
@@ -852,7 +236,7 @@ class SpellTabHandler:
                 c.bodyWantsFocus()
                 return None
 
-    # @+node:ekr.20160415033936.1: *5* SpellTabHandler.showMisspelled
+    # @+node:ekr.20160415033936.1: *4* SpellTabHandler.showMisspelled
     def showMisspelled(self, p: Position) -> None:
         """Show the position p, contracting the tree as needed."""
         c = self.c
@@ -871,11 +255,11 @@ class SpellTabHandler:
         else:
             c.selectPosition(p)
 
-    # @+node:ekr.20150514063305.508: *4* SpellTabHandler.hide
+    # @+node:ekr.20150514063305.508: *3* SpellTabHandler.hide
     def hide(self, event: LeoKeyEvent | None = None) -> None:
         self.c.frame.log.selectTab('Log')
 
-    # @+node:ekr.20150514063305.509: *4* SpellTabHandler.ignore
+    # @+node:ekr.20150514063305.509: *3* SpellTabHandler.ignore
     def ignore(self, event: LeoKeyEvent | None = None) -> None:
         """Ignore the incorrect word for the duration of this spell check session."""
         if self.loaded:
@@ -886,38 +270,443 @@ class SpellTabHandler:
     # @-others
 
 
-# @+node:ekr.20180209141207.1: ** @g.command('show-spell-info')
+# @+node:ekr.20150514063305.481: ** class SpellCommandsClass
+class SpellCommandsClass:
+    """Commands to support the Spell Tab."""
+
+    # @+others
+    # @+node:ekr.20150514063305.482: *3*  spell.__init__
+    def __init__(self, c: Cmdr) -> None:
+        """Ctor for SpellCommandsClass class."""
+        if g.app.initing and not g.unitTesting:
+            return
+
+        # g.trace(g.callers(1), c.shortFileName())  ###
+
+        self.c = c
+        self.page_width = c.config.getInt("page-width")  # for wrapping
+        self.spell_as_you_type = False
+        self.suggestion_idx = 0
+        self.suggestions: list[str] = []
+        self.suggestions_idx: int | None = None
+        self.word: str | None = None
+        self.wrap_as_you_type = False
+
+        ### From EnchantWrapper
+
+        self.init_language()
+        fn = self.find_user_dict()
+        self.d = self.open_dict_file(fn)
+        g.app.spellDict = self.d
+
+        ### Late init.
+
+        self.handler = SpellTabHandler(c)
+
+    # @+node:ekr.20150514063305.513: *3* BaseSpellWrapper.clean_dict
+    def clean_dict(self, fn: str) -> None:
+        if g.os_path_exists(fn):
+            with open(fn, mode='rb') as f:
+                s = f.read()
+            # Blanks lines cause troubles.
+            s2 = s.replace(b'\r', b'').replace(b'\n\n', b'\n')
+            if s2.startswith(b'\n'):
+                s2 = s2[1:]
+            if s != s2:
+                g.es_print('cleaning', fn)
+                with open(fn, mode='wb') as f:
+                    f.write(s2)
+
+    # @+node:ekr.20180207071114.5: *3* BaseSpellWrapper.create
+    def create(self, fn: str) -> None:
+        """Create the given file with empty contents."""
+        # Make the directories as needed.
+        if not fn:
+            return
+        if theDir := g.os_path_dirname(fn):
+            ok = g.makeAllNonExistentDirectories(theDir)
+            # #1453: Don't assume the directory exists.
+            if not ok:
+                g.error(f"did not create directory: {theDir}")
+                return
+        # Create the file.
+        try:
+            f = open(fn, mode='wb')
+            f.close()
+            g.note(f"created: {fn}")
+        except OSError:
+            g.error(f"can not create: {fn}")
+        except Exception:
+            g.error(f"unexpected error creating: {fn}")
+            g.es_exception()
+
+    # @+node:ekr.20180207073536.1: *3* BaseSpellWrapper.create_dict_from_file
+    def create_dict_from_file(self, fn: str, language: str) -> SpellDict:
+        try:
+            return enchant.DictWithPWL(language, fn)
+        except Exception:
+            return {}
+
+    # @+node:ekr.20180207074613.1: *3* BaseSpellWrapper.default_dict
+    def default_dict(self, language: str) -> Any:
+        try:
+            return enchant.Dict(language)
+        except Exception:
+            return {}
+
+    # @+node:ekr.20150514063305.515: *3* BaseSpellWrapper.ignore
+    def ignore(self, word: str) -> None:
+        self.d.add_to_session(word)
+
+    # @+node:ekr.20150514063305.517: *3* BaseSpellWrapper.process_word
+    def process_word(self, word: str) -> list[str]:
+        """
+        Check the word. Return None if the word is properly spelled.
+        Otherwise, return a list of alternatives.
+        """
+        d = self.d
+        if not d:
+            return []
+        if d.check(word):
+            return []
+        # Speed doesn't matter here. The more we find, the more convenient.
+        # Remove all digits.
+        word = ''.join([i for i in word if not i.isdigit()])
+        if d.check(word) or d.check(word.lower()):
+            return []
+        if word.find('_') > -1:
+            # Snake case.
+            words = word.split('_')
+            for word2 in words:
+                if not d.check(word2) and not d.check(word2.lower()):
+                    return d.suggest(word)
+            return []
+        if words := g.unCamel(word):
+            for word2 in words:
+                if not d.check(word2) and not d.check(word2.lower()):
+                    return d.suggest(word)
+            return []
+        return d.suggest(word)
+
+    # @+node:ekr.20180209142310.1: *3* BaseSpellWrapper.show_info
+    def show_info(self) -> None:
+        g.es_print('pyenchant spell checker')
+        g.es_print(f"user dictionary:   {self.find_user_dict()}")
+        try:
+            aList = enchant.list_dicts()
+            aList2 = [a for a, b in aList]
+            g.es_print(f"main dictionaries: {', '.join(aList2)}")
+        except Exception:
+            g.es_exception()
+
+    # @+node:ekr.20261220041614.3: *3* enchant.add
+    def add(self, word: str) -> None:
+        """Add a word to the user dictionary."""
+        self.d.add(word)
+
+    # @+node:ekr.20261220041614.4: *3* enchant.find_user_dict
+    def find_user_dict(self) -> str:
+        """Return the full path to the local dictionary."""
+        c = self.c
+        join = g.finalize_join
+        table = (
+            # Settings first.
+            c.config.getString('enchant-local-dictionary'),
+            # #108: then the .leo directory.
+            join(g.app.homeDir, '.leo', 'spellpyx.txt'),
+            # The plugins directory as a last resort.
+            join(g.app.loadDir, "..", "plugins", 'spellpyx.txt'),
+        )
+        for path in table:
+            if g.os_path_exists(path):
+                return path
+        g.es_print('Creating ~/.leo/spellpyx.txt')
+        # #1453: Return the default path.
+        return join(g.app.homeDir, '.leo', 'spellpyx.txt')
+
+    # @+node:ekr.20261220041614.5: *3* enchant.init_language
+    def init_language(self) -> None:
+        """Init self.language."""
+        c = self.c
+        language_s = c.config.getString('enchant-language') or ''
+        language = g.toUnicode(language_s) or 'en_US'
+        try:
+            enchant.dict_exists(language)
+        except AttributeError:
+            # Likely an install error.
+            # open_dict_file gives the error.
+            pass
+        except Exception:
+            if language == 'en_US':
+                g.es_exception()  # Valid language.
+            else:
+                g.warning('Invalid language code for Enchant', repr(language))
+                g.es_print('Using "en_US" instead')
+                g.es_print('Use @string enchant_language to specify your language')
+            language = 'en_US'
+        self.language = language
+
+    # @+node:ekr.20261220041614.6: *3* enchant.open_dict_file
+    def open_dict_file(self, fn: str) -> SpellDict:  # A pyenchant dict or a DefaultDict.
+        """Open or create the dict with the given fn."""
+        language = self.language
+        if not fn or not language:
+            return {}
+        if g.app.spellDict:
+            return g.app.spellDict
+        if not g.os_path_exists(fn):
+            # Fix bug 1175013: leo/plugins/spellpyx.txt is
+            # both source controlled and customized.
+            self.create(fn)
+        if g.os_path_exists(fn):
+            # Merge the local and global dictionaries.
+            try:
+                self.clean_dict(fn)
+                d = enchant.DictWithPWL(language, fn)
+            except Exception:
+                try:
+                    d = enchant.Dict(language)
+                except Exception:
+                    d = {}
+        else:
+            # A fallback. Unlikely to happen.
+            try:
+                d = enchant.Dict(language)
+            except Exception:
+                d = {}
+        if not d:
+            g.es_print('Error opening dictionary')
+            g.es_print('pip install pyenchant, NOT enchant')
+        return d
+
+    # @+node:ekr.20261220040947.1: *3* spell.as_you_type_next
+    def as_you_type_next(self) -> None:
+
+        if not self.suggestions:
+            g.es('[no suggestions]')
+            return
+        word = self.suggestions[self.suggestion_idx]
+        self.suggestion_idx = (self.suggestion_idx + 1) % len(self.suggestions)
+        self.as_you_type_replace(word)
+
+    # @+node:ekr.20261220034836.10: *3* spell.as_you_type_onkey (helper)
+    def as_you_type_onkey(self, tag: str, kwargs: KWargs) -> None:
+        """as_you_type_onkey - handle a keystroke in the body when
+        spell as you type is active
+
+        :Parameters:
+        - `tag`: hook tag
+        - `kwargs`: hook arguments
+        """
+        if kwargs['c'] != self.c:
+            return
+        if kwargs['ch'] not in '\'",.:) \n\t':
+            return
+        c = self.c
+        handler = c.spellCommands.handler
+        assert handler, g.callers()
+        ###
+        # if not handler:
+        #     return  # PR #4812
+        spell_ok = True
+        if self.spell_as_you_type:  # might just be for wrapping
+            w = c.frame.body.wrapper
+            txt = w.getAllText()
+            i = w.getInsertPoint()
+            word = txt[:i].rsplit(None, 1)[-1]
+            if word := ''.join(i if i.isalpha() else ' ' for i in word).split():
+                word = word[-1]
+                if suggests := handler.spellController.process_word(word):
+                    spell_ok = False
+                    g.es(
+                        ' '.join(suggests[:5]) + ('...' if len(suggests) > 5 else ''),
+                        color='red',
+                    )
+                elif suggests is not None:
+                    spell_ok = False
+                    g.es('[no suggestions]')
+                self.suggestions = suggests
+                self.suggestion_idx = 0
+                self.word = word
+        if spell_ok and self.wrap_as_you_type and kwargs['ch'] == ' ':
+            w = c.frame.body.wrapper
+            txt = w.getAllText()
+            i = w.getInsertPoint()
+            # calculate the current column
+            parts = txt.split('\n')
+            popped = 0  # chars on previous lines
+            while len(parts[0]) + popped < i:
+                popped += len(parts.pop(0)) + 1  # +1 for the \n that's gone
+            col = i - popped
+            if col > self.page_width:
+                txt = txt[:i] + '\n' + txt[i:]  # replace space with \n
+                w.setAllText(txt)
+                c.p.b = txt
+                w.setInsertPoint(i + 1)  # must come after c.p.b assignment
+
+    # @+node:ekr.20261220034836.11: *3* spell.as_you_type_replace (helper)
+    def as_you_type_replace(self, word: str) -> None:
+        """as_you_type_replace - replace the word behind the cursor
+        with `word`
+
+        :Parameters:
+        - `word`: word to use as replacement
+        """
+        c = self.c
+        w = c.frame.body.wrapper
+        txt = w.getAllText()
+        j = i = w.getInsertPoint()
+        i -= 1
+        while i and not txt[i].isalpha():
+            i -= 1
+        xtra = j - i
+        j = i + 1
+        while i and txt[i].isalpha():
+            i -= 1
+        if i or (txt and not txt[0].isalpha()):
+            i += 1
+        txt = txt[:i] + word + txt[j:]
+        w.setAllText(txt)
+        c.p.b = txt
+        w.setInsertPoint(i + len(word) + xtra - 1)
+        c.bodyWantsFocusNow()
+
+    # @+node:ekr.20261220042907.1: *3* spell.as_you_type_toggle
+    def as_you_type_toggle(self) -> None:
+        if self.spell_as_you_type:
+            self.spell_as_you_type = False
+            if not self.wrap_as_you_type:
+                g.unregisterHandler('bodykey2', self.as_you_type_onkey)
+            g.es("Spell as you type disabled")
+        else:
+            self.spell_as_you_type = True
+            if not self.wrap_as_you_type:
+                g.registerHandler('bodykey2', self.as_you_type_onkey)
+            g.es("Spell as you type enabled")
+
+    # @+node:ekr.20261220043106.1: *3* spell.as_you_type_undo
+    def as_you_type_undo(self) -> None:
+        if self.word:
+            self.as_you_type_replace(self.word)
+        else:
+            g.es('No previous word')
+
+    # @+node:ekr.20261220043306.1: *3* spell.as_you_type_wrap
+    def as_you_type_wrap(self) -> None:
+        if self.wrap_as_you_type:
+            self.wrap_as_you_type = False
+            if not self.spell_as_you_type:
+                g.unregisterHandler('bodykey2', self.as_you_type_onkey)
+            g.es("Wrap as you type disabled")
+        else:
+            self.wrap_as_you_type = True
+            if not self.spell_as_you_type:
+                g.registerHandler('bodykey2', self.as_you_type_onkey)
+            g.es("Wrap as you type enabled")
+
+    # @+node:ekr.20261220041746.1: *3* spell.open_spell_tab
+    def open_spell_tab(self) -> None:
+        """Open the Spell Checker tab in the log pane."""
+        if g.unitTesting:
+            return
+        c = self.c
+        log = c.frame.log
+        log.selectTab('Spell')
+
+        ### if self.handler and not self.handler.loaded:
+        # if not self.handler.loaded:
+        #     log.deleteTab('Spell')
+
+        # spell as you type stuff
+        self.suggestions = []
+        self.suggestions_idx = None
+        self.word = None
+        self.spell_as_you_type = False
+        self.wrap_as_you_type = False
+
+    # @+node:ekr.20261220045922.1: *3* spell.save_main_dict (to do)
+    def save_main_dict(self) -> None:
+        g.trace('Not ready yet!')
+
+    # @-others
+
+
+# @+node:ekr.20180211104019.1: ** 'clean-main-spell-dict'
+@g.command('clean-main-spell-dict')
+@g.command('clean-user-spell-dict')
+def clean_main_spell_dict(event: LeoKeyEvent | None = None) -> None:
+    """Clean the pyenchant spelling dictionary."""
+    c = event.get('c') if event else None
+    if c:
+        c.spellCommands.save_main_dict()
+
+    # if c := event.get('c') if event else None:
+    #     DefaultWrapper(c).save_main_dict(trace=True)
+    ### g.trace(self)
+    ### self.save_main_dict(trace=True)
+
+
+# @+node:ekr.20261220034836.4: ** 'show-spell-info'
 @g.command('show-spell-info')
 def show_spell_info(event: LeoKeyEvent | None = None) -> None:
     """Show the location of the main and user spelling dictionaries"""
-    if c := event.get('c') if event else None:
-        c.spellCommands.handler.spellController.show_info()
+    c = event.get('c') if event else None
+    if c:
+        c.spellCommands.show_info()
 
 
-# @+node:ekr.20180211104019.1: ** @g.command('clean-main-spell-dict')
-@g.command('clean-main-spell-dict')
-def clean_main_spell_dict(event: LeoKeyEvent | None = None) -> None:
+# @+node:ekr.20261220034836.5: ** 'spell-as-you-type-next'
+@g.command('spell-as-you-type-next')
+def as_you_type_next(event: LeoKeyEvent | None = None) -> None:
+    """as_you_type_next - cycle word behind cursor to next suggestion."""
+    c = event.get('c') if event else None
+    if c:
+        c.spellCommands.as_you_type_next()
+
+    # if not self.suggestions:
+    #     g.es('[no suggestions]')
+    #     return
+    # word = self.suggestions[self.suggestion_idx]
+    # self.suggestion_idx = (self.suggestion_idx + 1) % len(self.suggestions)
+    # self.as_you_type_replace(word)
+
+
+# @+node:ekr.20261220034836.6: ** 'spell-as-you-type-toggle'
+@g.command('spell-as-you-type-toggle')
+def as_you_type_toggle(event: LeoKeyEvent | None = None) -> None:
+    """as_you_type_toggle - toggle spell as you type."""
+    c = event.get('c') if event else None
+    if c:
+        c.spellCommands.as_you_type_toggle()
+
+
+# @+node:ekr.20261220034836.7: ** 'spell-as-you-type-undo'
+@g.command('spell-as-you-type-undo')
+def as_you_type_undo(event: LeoKeyEvent | None = None) -> None:
+    """as_you_type_undo - replace word behind cursor with word
+    user typed before it started cycling suggestions.
     """
-    Clean the main spelling dictionary used *only* by the default spell
-    checker.
-
-    This command works regardless of the spell checker being used.
-    """
-    if c := event.get('c') if event else None:
-        DefaultWrapper(c).save_main_dict(trace=True)
+    c = event.get('c') if event else None
+    if c:
+        c.spellCommands.as_you_type_undo()
 
 
-# @+node:ekr.20180211105748.1: ** @g.command('clean-user-spell-dict')
-@g.command('clean-user-spell-dict')
-def clean_user_spell_dict(event: LeoKeyEvent | None = None) -> None:
-    """
-    Clean the user spelling dictionary used *only* by the default spell
-    checker. Mostly for debugging, because this happens automatically.
+# @+node:ekr.20261220034836.8: ** 'spell-as-you-type-wrap'
+@g.command('spell-as-you-type-wrap')
+def as_you_type_wrap(event: LeoKeyEvent | None = None) -> None:
+    """as_you_type_wrap - toggle wrap as you type."""
+    c = event.get('c') if event else None
+    if c:
+        c.spellCommands.as_you_type_wrap()
 
-    This command works regardless of the spell checker being used.
-    """
-    if c := event.get('c') if event else None:
-        DefaultWrapper(c).save_user_dict(trace=True)
+
+# @+node:ekr.20261220034836.9: ** 'spell-tab-open'
+@g.command('spell-tab-open')
+def openSpellTab(event: LeoKeyEvent | None = None) -> None:
+    """Open the Spell Checker tab in the log pane."""
+    c = event.get('c') if event else None
+    if c:
+        c.spellCommands.open_spell_tab()
 
 
 # @-others

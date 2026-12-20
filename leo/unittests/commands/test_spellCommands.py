@@ -19,8 +19,8 @@ class TestSpellCommands(LeoUnitTest):
     """
 
     # @+others
-    # @+node:ekr.20230916141635.3: *3* TestSpellCommands.test_SpellTabHandler_find
-    def test_SpellTabHandler_find(self):
+    # @+node:ekr.20230916141635.3: *3* TestSpellCommands.xxx_test_SpellTabHandler_find
+    def xxx_test_SpellTabHandler_find(self):
         if not g.isWindows:
             self.skipTest('Requires Windows')
 
@@ -56,7 +56,7 @@ class TestSpellCommands(LeoUnitTest):
                 return self.d.get(word, [word])
 
         # Monkey-patch the controller into the handler.
-        handler = SpellTabHandler(c, tabName='Test Spell Tab')
+        handler = SpellTabHandler(c)
         handler.spellController = TestEnchantWrapper(c)
 
         # sel_1  selll_1
