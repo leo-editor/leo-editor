@@ -265,7 +265,6 @@ def onCreate(tag: str, keys: KWargs) -> None:
     if file_name and file_name in controllers:
         return
     controllers.add(file_name)
-    g.trace(f"{tag=} {file_name=}")  ###
     sc = g.app.gui.ScriptingControllerClass(c)
     c.theScriptingController = sc
     sc.createAllButtons()
@@ -433,18 +432,16 @@ class ScriptingController:
         """Scan for @button, @rclick, @command, @plugin and @script nodes."""
         c = self.c
 
-        g.trace(f"  file: {c.fileName()!r}")  ###
-
         if g.app.reverting:
             self.deleteAllButtons()
 
-        # First, create standard buttons.
+        # Create standard buttons.
         if self.createRunScriptButton:
             self.createRunScriptIconButton()
         if self.createScriptButtonButton:
             self.createScriptButtonIconButton()
 
-        # Next, create common buttons and commands.
+        # Create common buttons and commands.
         self.createCommonButtons()
         self.createCommonCommands()
 
@@ -463,8 +460,6 @@ class ScriptingController:
             if p.isAtIgnoreNode():
                 p.moveToNodeAfterTree()
             elif gnx in self.seen:
-                # #657
-                # if g.match_word(p.h, 0, '@rclick'):
                 if p.h.startswith('@rlick'):
                     self.handleAtRclickNode(p)
                 p.moveToThreadNext()
@@ -561,9 +556,6 @@ class ScriptingController:
         if not truncatedText.strip():
             g.error('%s ignored: no cleaned text' % (text.strip() or ''))
             return None
-        if 1:  ###
-            command_s = command.__name__ if command else 'None'
-            g.trace(f"button: {truncatedText:>15} command: {command_s}")
         # Command may be None.
         b = self.iconBar.add(text=truncatedText, command=command, kind=kind)
         if not b:
@@ -574,7 +566,12 @@ class ScriptingController:
             self.createBalloon(b, statusLine)
         if command:
             self.registerAllCommands(
-                args=args, func=command, h=text, pane='button', source_c=c, tag='icon button'
+                args=args,
+                func=command,
+                h=text,
+                pane='button',
+                source_c=c,
+                tag='icon button',
             )
 
         def deleteButtonCallback(
@@ -640,6 +637,7 @@ class ScriptingController:
         """
         if not gnx:
             g.trace('can not happen: no gnx')
+            return None, None
         # First, look in commander c.
         for p2 in c.all_positions():
             if p2.gnx == gnx:
@@ -1005,7 +1003,6 @@ class ScriptingController:
                 s = h[j:k].strip()
             args = s.split(',')
             args = [z.strip() for z in args]
-        # if args: g.trace(args)
         return args
 
     # @+node:ekr.20060328125248.15: *4* sc.getButtonText
@@ -1092,13 +1089,9 @@ class ScriptingController:
         """Register @button <name> and @rclick <name> and <name>"""
         c = self.c
         k = c.k
-        trace = False and not g.unitTesting
         shortcut = self.getShortcut(h) or ''
         commandName = self.cleanButtonText(h)
         fileName = source_c.fileName() if source_c else ''
-
-        if trace and not g.isascii(commandName):
-            g.trace(commandName)
 
         # Register the original function.
         k.registerCommand(
@@ -1128,8 +1121,7 @@ class ScriptingController:
                 # Make sure we never redefine an existing commandName.
                 if commandName2 in c.commandsDict:
                     # A warning here would be annoying.
-                    if trace:
-                        g.trace('Already in commandsDict: %r' % commandName2)
+                    pass
                 else:
                     k.registerCommand(
                         allowBinding=True,
