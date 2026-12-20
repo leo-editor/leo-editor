@@ -384,17 +384,21 @@ class NullGui(LeoGui):
         self.focusWidget = widget
 
     # @+node:ekr.20230916153234.1: *3* NullGui.createSpellTab
-    def createSpellTab(self, c: Cmdr, spellHandler: Any) -> Any:
+    ###
+    # def createSpellTab(self, c: Cmdr, spellHandler: Any) -> Any:
 
-        class NullSpellTab:
-            def __init__(self, c: Cmdr, spellHandler: Any) -> None:
-                self.c = c
-                self.spellHandler = spellHandler
+    #     class NullSpellTab:
+    #         def __init__(self, c: Cmdr, spellHandler: Any, label: Any) -> None:
+    #             self.c = c
+    #             self.spellHandler = spellHandler
 
-            def fillbox(self, alts: list[str], word: str) -> None:
-                pass
+    #         def fillbox(self, alts: list[str], word: str) -> None:
+    #             pass
 
-        return NullSpellTab(c, spellHandler)
+    #     return NullSpellTab(c, spellHandler)
+
+    def createSpellTab(self, *args, **kwargs) -> Any:
+        return None
 
     # @+node:ekr.20070301171901: *3* NullGui.do nothings
     def alert(self, c: Cmdr, message: str) -> None:
@@ -779,7 +783,11 @@ class UnitTestGui(NullGui):
         g.app.gui = self.oldGui
 
     # @+node:ekr.20071128094234.1: *3* UnitTestGui.createSpellTab
-    def createSpellTab(self, c: Cmdr, spellHandler: Any) -> None:
+    ###
+    # def createSpellTab(self, c: Cmdr, spellHandler: Any, label: Any) -> None:
+    #     pass
+
+    def createSpellTab(self, *args, **kwargs) -> Any:
         pass
 
     # @+node:ekr.20111001155050.15484: *3* UnitTestGui.runAtIdle

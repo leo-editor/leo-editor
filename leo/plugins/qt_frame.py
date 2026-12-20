@@ -229,8 +229,7 @@ class DynamicWindow(QtWidgets.QMainWindow):
     # @+node:ekr.20110605121601.18167: *4* dw.createSpellTab
     def createSpellTab(self, parent: QWidget) -> None:
         # dw = self
-        if not g.unitTesting:  ###
-            g.trace(g.callers())  ###
+        c = self.leo_c
         vLayout = self.createVLayout(parent, 'spellVLayout', margin=2)
         spellFrame = self.createFrame(parent, 'spellFrame')
         vLayout2 = self.createVLayout(spellFrame, 'spellVLayout')
@@ -269,11 +268,8 @@ class DynamicWindow(QtWidgets.QMainWindow):
         vLayout.addWidget(spellFrame)
         listBox.itemDoubleClicked.connect(self.do_leo_spell_btn_FindChange)
         # Official ivars.
-        self.spellFrame = spellFrame
-        self.spellGrid = grid
         self.leo_spell_widget = parent  # 2013/09/20: To allow bindings to be set.
-        self.leo_spell_listBox = listBox  # Must exist
-        self.leo_spell_label = lab  # Must exist (!!)
+        c.spellCommands.finishCreate(lab, listBox)
 
     # @+node:ekr.20110605121601.18166: *4* dw.createFindTab & helpers
     def createFindTab(self, parent: QWidget, tab_widget: QWidget) -> None:
@@ -3437,22 +3433,20 @@ class LeoQTreeWidget(QtWidgets.QTreeWidget):
 class LeoQtSpellTab:
     # @+others
     # @+node:ekr.20110605121601.18386: *3* LeoQtSpellTab.__init__
-    def __init__(self, c: Cmdr, handler: Callable) -> None:
+    def __init__(
+        self,
+        c: Cmdr,
+        handler: Callable,
+        label: QtWidgets.QLabel,
+        listBox: QtWidgets.QListWidget,
+    ) -> None:
         """Ctor for LeoQtSpellTab class."""
         self.c = c
-        top = c.frame.top
         self.handler = handler
-        g.trace(f"{handler=}")
-        return  ###
-
-        # hack:
         handler.workCtrl = StringTextWrapper(c, 'spell-workctrl')
-        if hasattr(top, 'leo_spell_label'):
-            self.wordLabel = top.leo_spell_label
-            self.listBox = top.leo_spell_listBox
-            self.fillbox([])
-        else:
-            self.handler.loaded = False
+        self.wordLabel = label
+        self.listBox = listBox
+        self.fillbox([])
 
     # @+node:ekr.20110605121601.18389: *3* LeoQtSpellTab:Event handlers
     # @+node:ekr.20110605121601.18390: *4* LeoQtSpellTab.onAddButton

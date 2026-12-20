@@ -23,6 +23,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoCommands import Commands as Cmdr
     from leo.core.leoGui import LeoKeyEvent
     from leo.core.leoNodes import Position
+    from leo.core.leoQt import QtWidgets
 
     SpellDict = Any
     KWargs = Any
@@ -36,15 +37,19 @@ class SpellTabHandler:
 
     # @+others
     # @+node:ekr.20150514063305.501: *3* SpellTabHandler.__init__
-    def __init__(self, c: Cmdr) -> None:
+    def __init__(
+        self,
+        c: Cmdr,
+        label: QtWidgets.QWidget | None = None,
+        listBox: QtWidgets.QListWidget | None = None,
+    ) -> None:
         """Ctor for SpellTabHandler class."""
-        # New in Leo 6.7.5: This class works in a null gui.
         self.c = c
         self.body = c.frame.body
         self.currentWord: str = ''
         self.outerScrolledFrame = None
         self.seen: set[str] = set()  # Adding a word to seen will ignore it until restart.
-        self.tab = g.app.gui.createSpellTab(c, self)
+        self.tab = g.app.gui.createSpellTab(c, self, label, listBox)
 
     # @+node:ekr.20150514063305.503: *3* SpellTabHandler.add
     def add(self, event: LeoKeyEvent | None = None) -> None:
@@ -101,9 +106,7 @@ class SpellTabHandler:
         """
         c = self.c
         p = c.p
-        ### sc = self.spellController
         sc = c.spellCommands
-
         w = c.frame.body.wrapper
         c.selectPosition(p)
         s = w.getAllText().rstrip()
@@ -281,9 +284,8 @@ class SpellCommandsClass:
         if g.app.initing and not g.unitTesting:
             return
 
-        # g.trace(g.callers(1), c.shortFileName())  ###
-
         self.c = c
+        self.handler = None
         self.page_width = c.config.getInt("page-width")  # for wrapping
         self.spell_as_you_type = False
         self.suggestion_idx = 0
@@ -299,9 +301,29 @@ class SpellCommandsClass:
         self.d = self.open_dict_file(fn)
         g.app.spellDict = self.d
 
-        ### Late init.
+        ### From DefaultWraper.__init__
 
-        self.handler = SpellTabHandler(c)
+        self.user_fn = self.find_user_dict()
+        if not g.os_path_exists(self.user_fn):
+            self.create(self.user_fn)
+        self.main_fn = self.find_main_dict()
+
+        ###
+        # table = (
+        #     ('user', self.user_fn),
+        #     ('main', self.main_fn),
+        # )
+        # for kind, fn in table:
+        #     if fn:
+        #         words = self.read_words(kind, fn)
+        #         self.d.add_words_from_dict(kind, fn, words)
+
+    # @+node:ekr.20261220060844.1: *3*  spell.finishCreate (new)
+    def finishCreate(self, label: QtWidgets.QWidget, listBox: QtWidgets.QListWidget) -> None:
+        c = self.c
+        if g.app.initing:
+            return
+        self.handler = SpellTabHandler(c, label, listBox)
 
     # @+node:ekr.20150514063305.513: *3* BaseSpellWrapper.clean_dict
     def clean_dict(self, fn: str) -> None:
@@ -398,6 +420,63 @@ class SpellCommandsClass:
             g.es_print(f"main dictionaries: {', '.join(aList2)}")
         except Exception:
             g.es_exception()
+
+    # @+node:ekr.20261220052115.4: *3* DefaultWrapper.find_main_dict
+    def find_main_dict(self) -> str | None:
+        """Return the full path to the global dictionary."""
+        c = self.c
+        fn = c.config.getString('main-spelling-dictionary')
+        if fn and g.os_path_exists(fn):
+            return fn
+        # Default to ~/.leo/main_spelling_dict.txt
+        fn = g.finalize_join(g.app.homeDir, '.leo', 'main_spelling_dict.txt')
+        return fn if g.os_path_exists(fn) else None
+
+    # @+node:ekr.20261220052115.6: *3* DefaultWrapper.read_words
+    def read_words(self, kind: str, fn: str) -> set[str]:
+        """Return all the words from the dictionary file."""
+        words = set()
+        try:
+            with open(fn, 'rb') as f:
+                s = g.toUnicode(f.read())
+                # #1688: Do this in place.
+                for line in g.splitLines(s):
+                    line = line.strip()
+                    if line and not line.startswith('#'):
+                        words.add(line)
+        except Exception:
+            g.es_print(f"can not open {kind} dictionary: {fn}")
+        return words
+
+    # @+node:ekr.20261220052115.7: *3* DefaultWrapper.save_dict
+    def save_dict(self, kind: str, fn: str, trace: bool = False) -> None:
+        """
+        Save the dictionary whose name is given, alphabetizing the file.
+        Write added words to the file if kind is 'user'.
+        """
+        if not fn:
+            return
+        words = self.read_words(kind, fn)
+        if not words:
+            return
+        words = set(words)
+        if kind == 'user':
+            for word in self.d.added_words:
+                words.add(word)
+        aList = sorted(words, key=lambda s: s.lower())
+        f = open(fn, mode='wb')
+        s = '\n'.join(aList) + '\n'
+        f.write(g.toEncodedString(s))
+        f.close()
+
+    # @+node:ekr.20261220052115.8: *3* DefaultWrapper.save_main/user_dict
+    def save_main_dict(self, trace: bool = False) -> None:
+        if self.main_fn:
+            self.save_dict('main', self.main_fn, trace=trace)
+
+    def save_user_dict(self, trace: bool = False) -> None:
+        if self.user_fn:
+            self.save_dict('user', self.user_fn, trace=trace)
 
     # @+node:ekr.20261220041614.3: *3* enchant.add
     def add(self, word: str) -> None:
@@ -504,10 +583,7 @@ class SpellCommandsClass:
             return
         c = self.c
         handler = c.spellCommands.handler
-        assert handler, g.callers()
-        ###
-        # if not handler:
-        #     return  # PR #4812
+        assert handler, g.callers()  ###
         spell_ok = True
         if self.spell_as_you_type:  # might just be for wrapping
             w = c.frame.body.wrapper
@@ -613,20 +689,11 @@ class SpellCommandsClass:
         log = c.frame.log
         log.selectTab('Spell')
 
-        ### if self.handler and not self.handler.loaded:
-        # if not self.handler.loaded:
-        #     log.deleteTab('Spell')
-
-        # spell as you type stuff
         self.suggestions = []
         self.suggestions_idx = None
         self.word = None
         self.spell_as_you_type = False
         self.wrap_as_you_type = False
-
-    # @+node:ekr.20261220045922.1: *3* spell.save_main_dict (to do)
-    def save_main_dict(self) -> None:
-        g.trace('Not ready yet!')
 
     # @-others
 
@@ -639,11 +706,6 @@ def clean_main_spell_dict(event: LeoKeyEvent | None = None) -> None:
     c = event.get('c') if event else None
     if c:
         c.spellCommands.save_main_dict()
-
-    # if c := event.get('c') if event else None:
-    #     DefaultWrapper(c).save_main_dict(trace=True)
-    ### g.trace(self)
-    ### self.save_main_dict(trace=True)
 
 
 # @+node:ekr.20261220034836.4: ** 'show-spell-info'

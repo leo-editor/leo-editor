@@ -647,10 +647,16 @@ class LeoQtGui(leoGui.LeoGui):
         """Create a new Leo frame."""
         return qt_frame.LeoQtFrame(c, title, gui=self)
 
-    def createSpellTab(self, c: Cmdr, spellHandler: Callable) -> qt_frame.LeoQtSpellTab | None:
+    def createSpellTab(
+        self,
+        c: Cmdr,
+        spellHandler: Callable,
+        label: QtWidgets.QLabel,
+        listBox: QtWidgets.QListWidget,
+    ) -> qt_frame.LeoQtSpellTab | None:
         if g.unitTesting:
             return None
-        return qt_frame.LeoQtSpellTab(c, spellHandler)
+        return qt_frame.LeoQtSpellTab(c, spellHandler, label, listBox)
 
     # @+node:ekr.20110605121601.18493: *4* LeoQtGui.runAboutLeoDialog
     def runAboutLeoDialog(
