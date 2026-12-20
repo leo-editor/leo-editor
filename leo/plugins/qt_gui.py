@@ -650,12 +650,10 @@ class LeoQtGui(leoGui.LeoGui):
     def createSpellTab(
         self,
         c: Cmdr,
-        spellHandler: Callable,
+        spellHandler: Any,  ###
         label: QtWidgets.QLabel,
         listBox: QtWidgets.QListWidget,
     ) -> qt_frame.LeoQtSpellTab | None:
-        if g.unitTesting:
-            return None
         return qt_frame.LeoQtSpellTab(c, spellHandler, label, listBox)
 
     # @+node:ekr.20110605121601.18493: *4* LeoQtGui.runAboutLeoDialog

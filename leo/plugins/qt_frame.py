@@ -3524,15 +3524,6 @@ class LeoQtSpellTab:
         value = self.suggestions[idx]
         return value
 
-    # @+node:ekr.20141113094129.13: *4* LeoQtSpellTab.setFocus
-    def setFocus(self) -> None:
-        """Actually put focus in the tab."""
-        # Not a great idea: there is no indication of focus.
-        c = self.c
-        if c.frame and c.frame.top and hasattr(c.frame.top, 'spellFrame'):
-            w = self.c.frame.top.spellFrame
-            c.widgetWantsFocus(w)
-
     # @+node:ekr.20110605121601.18401: *4* LeoQtSpellTab.update
     def update(self, show: bool = True, fill: bool = False) -> None:
         """Update the Spell Check dialog."""
