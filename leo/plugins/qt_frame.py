@@ -3435,14 +3435,16 @@ class LeoQTreeWidget(QtWidgets.QTreeWidget):
 class LeoQtSpellTab:
     # @+others
     # @+node:ekr.20110605121601.18386: *3* LeoQtSpellTab.__init__
-    def __init__(self, c: Cmdr, handler: Callable, tabName: str) -> None:
+    def __init__(self, c: Cmdr, handler: Callable) -> None:
         """Ctor for LeoQtSpellTab class."""
         self.c = c
         top = c.frame.top
         self.handler = handler
+        g.trace(f"{handler=}")
+        ### breakpoint()  ###
         # hack:
         handler.workCtrl = StringTextWrapper(c, 'spell-workctrl')
-        self.tabName = tabName
+        self.tabName = 'Spell'
         if hasattr(top, 'leo_spell_label'):
             self.wordLabel = top.leo_spell_label
             self.listBox = top.leo_spell_listBox
