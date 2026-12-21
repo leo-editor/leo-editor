@@ -7388,7 +7388,7 @@ def os_path_expanduser(path: str) -> str:
 
 
 # @+node:ekr.20031218072017.2149: *3* g.os_path_exists
-def os_path_exists(path: str) -> bool:
+def os_path_exists(path: str | None) -> bool:
     """Return True if path exists."""
     return os.path.exists(path) if path else False
 

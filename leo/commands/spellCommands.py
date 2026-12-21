@@ -5,7 +5,7 @@
 # @+<< spellCommands imports & annotations >>
 # @+node:ekr.20150514050530.1: ** << spellCommands imports & annotations >>
 from __future__ import annotations
-
+import os
 import re
 from typing import Any, cast, TYPE_CHECKING
 
@@ -396,7 +396,6 @@ class SpellCommandsClass:
             return
         if enchant is None:
             return
-
         self.c = c
         self.handler = cast(SpellTabHandler, None)  # Instantiated by dw.createSpellTab
         self.page_width = c.config.getInt("page-width")  # for wrapping
@@ -407,20 +406,11 @@ class SpellCommandsClass:
         self.word: str | None = None
         self.wrap_as_you_type = False
 
-        ### Experimental.
+        # Init the dict, using a PWL (personal word list) if possible.
         self.init_language()
-        self.d = enchant.Dict(self.language)
-
-        # fn = self.find_user_dict()
-        # self.d = self.open_dict_file(fn)
-        # g.app.spellDict = self.d
-
-        ### From DefaultWraper.__init__
-
-        # self.user_fn = self.find_user_dict()
-        # if not g.os_path_exists(self.user_fn):
-        #     self.create(self.user_fn)
-        # self.main_fn = self.find_main_dict()
+        fn = self.find_user_dict()
+        self.user_fn = fn if fn and os.path.exists(fn) else None
+        self.d = self.open_dict_file(self.user_fn)
 
     # @+node:ekr.20261220041614.3: *3* spell.add
     def add(self, word: str) -> None:
@@ -548,9 +538,10 @@ class SpellCommandsClass:
                 g.registerHandler('bodykey2', self.as_you_type_onkey)
             g.es("Wrap as you type enabled")
 
-    # @+node:ekr.20150514063305.513: *3* spell.clean_dict
-    def clean_dict(self, fn: str) -> None:
-        if not g.os_path_exists(fn):
+    # @+node:ekr.20150514063305.513: *3* spell.clean_user_dict
+    def clean_user_dict(self) -> None:
+        fn = self.user_fn
+        if not fn or not g.os_path_exists(fn):
             return
         with open(fn, mode='rb') as f:
             s = f.read()
@@ -564,73 +555,20 @@ class SpellCommandsClass:
         with open(fn, mode='wb') as f:
             f.write(s2)
 
-    # @+node:ekr.20180207071114.5: *3* spell.create
-    def create(self, fn: str) -> None:
-        """Create the given file with empty contents."""
-        # Make the directories as needed.
-        if not fn:
-            return
-        if theDir := g.os_path_dirname(fn):
-            ok = g.makeAllNonExistentDirectories(theDir)
-            # #1453: Don't assume the directory exists.
-            if not ok:
-                g.error(f"did not create directory: {theDir}")
-                return
-        # Create the file.
-        try:
-            f = open(fn, mode='wb')
-            f.close()
-            g.note(f"created: {fn}")
-        except OSError:
-            g.error(f"can not create: {fn}")
-        except Exception:
-            g.error(f"unexpected error creating: {fn}")
-            g.es_exception()
-
-    # @+node:ekr.20180207073536.1: *3* spell.create_dict_from_file
-    def create_dict_from_file(self, fn: str, language: str) -> enchant.DictWithPWL | None:
-        try:
-            return enchant.DictWithPWL(language, fn)
-        except Exception:
-            return None
-
-    # @+node:ekr.20180207074613.1: *3* spell.default_dict
-    def default_dict(self, language: str) -> Any:
-        try:
-            return enchant.Dict(language)
-        except Exception:
-            return {}
-
-    # @+node:ekr.20261220052115.4: *3* spell.find_main_dict
-    def find_main_dict(self) -> str | None:
-        """Return the full path to the global dictionary."""
-        c = self.c
-        fn = c.config.getString('main-spelling-dictionary')
-        if fn and g.os_path_exists(fn):
-            return fn
-        # Default to ~/.leo/main_spelling_dict.txt
-        fn = g.finalize_join(g.app.homeDir, '.leo', 'main_spelling_dict.txt')
-        return fn if g.os_path_exists(fn) else None
-
     # @+node:ekr.20261220041614.4: *3* spell.find_user_dict
-    def find_user_dict(self) -> str:
+    def find_user_dict(self) -> str | None:
         """Return the full path to the local dictionary."""
         c = self.c
-        join = g.finalize_join
         table = (
             # Settings first.
             c.config.getString('enchant-local-dictionary'),
             # #108: then the .leo directory.
-            join(g.app.homeDir, '.leo', 'spellpyx.txt'),
-            # The plugins directory as a last resort.
-            join(g.app.loadDir, "..", "plugins", 'spellpyx.txt'),
+            g.finalize_join(g.app.homeDir, '.leo', 'spellpyx.txt'),
         )
         for path in table:
             if g.os_path_exists(path):
                 return path
-        g.es_print('Creating ~/.leo/spellpyx.txt')
-        # #1453: Return the default path.
-        return join(g.app.homeDir, '.leo', 'spellpyx.txt')
+        return None
 
     # @+node:ekr.20150514063305.515: *3* spell.ignore
     def ignore(self, word: str) -> None:
@@ -659,38 +597,17 @@ class SpellCommandsClass:
         self.language = language
 
     # @+node:ekr.20261220041614.6: *3* spell.open_dict_file
-    def open_dict_file(self, fn: str) -> enchant.DictWithPWL | enchant.Dict | None:
-        """Open or create the dict with the given fn."""
-
-        def oops() -> None:
-            g.es_print('Error opening dictionary')
-            g.es_print('pip install pyenchant, NOT enchant')
-
+    def open_dict_file(self, fn: str | None) -> enchant.DictWithPWL | enchant.Dict | None:
+        """Init the dict, using a PWL (personal word list) if possible."""
         language = self.language
-        if not fn or not language:
-            return None
-        if g.app.spellDict:
-            return g.app.spellDict
-        if not g.os_path_exists(fn):
-            # Fix bug 1175013: leo/plugins/spellpyx.txt is
-            # both source controlled and customized.
-            self.create(fn)
-        if g.os_path_exists(fn):
-            # Merge the local and global dictionaries.
-            try:
-                self.clean_dict(fn)
-                return enchant.DictWithPWL(language, fn)
-            except Exception:
-                try:
-                    return enchant.Dict(language)
-                except Exception:
-                    oops()
-                    return None
-        # A fallback. Unlikely to happen.
         try:
-            return enchant.Dict(language)
+            if fn and g.os_path_exists(fn):
+                self.clean_user_dict()
+                return enchant.DictWithPWL(language, fn)
+            else:
+                return enchant.Dict(language)
         except Exception:
-            oops()
+            g.es_exception()
             return None
 
     # @+node:ekr.20261220041746.1: *3* spell.open_spell_tab
@@ -754,40 +671,10 @@ class SpellCommandsClass:
             g.es_print(f"can not open {kind} dictionary: {fn}")
         return words
 
-    # @+node:ekr.20261220052115.7: *3* spell.save_dict
-    def save_dict(self, kind: str, fn: str, trace: bool = False) -> None:
-        """
-        Save the dictionary whose name is given, alphabetizing the file.
-        Write added words to the file if kind is 'user'.
-        """
-        if not fn:
-            return
-        words = self.read_words(kind, fn)
-        if not words:
-            return
-        words = set(words)
-        if kind == 'user':
-            for word in self.d.added_words:
-                words.add(word)
-        aList = sorted(words, key=lambda s: s.lower())
-        f = open(fn, mode='wb')
-        s = '\n'.join(aList) + '\n'
-        f.write(g.toEncodedString(s))
-        f.close()
-
-    # @+node:ekr.20261220052115.8: *3* spell.save_main/user_dict
-    def save_main_dict(self, trace: bool = False) -> None:
-        if self.main_fn:
-            self.save_dict('main', self.main_fn, trace=trace)
-
-    def save_user_dict(self, trace: bool = False) -> None:
-        if self.user_fn:
-            self.save_dict('user', self.user_fn, trace=trace)
-
     # @+node:ekr.20180209142310.1: *3* spell.show_info
     def show_info(self) -> None:
         g.es_print('pyenchant spell checker')
-        g.es_print(f"user dictionary:   {self.find_user_dict()}")
+        g.es_print(f"user dictionary:   {self.find_user_dict()!r}")
         try:
             aList = enchant.list_dicts()
             aList2 = [a for a, b in aList]
@@ -798,18 +685,20 @@ class SpellCommandsClass:
     # @-others
 
 
-# @+node:ekr.20180211104019.1: ** 'clean-main-spell-dict'
-@g.command('clean-main-spell-dict')
+# @+node:ekr.20180211104019.1: ** 'clean-user-spell-dict'
+# @verbatim
+# @g.command('clean-main-spell-dict')
 @g.command('clean-user-spell-dict')
 def clean_main_spell_dict(event: LeoKeyEvent | None = None) -> None:
     """Clean the pyenchant spelling dictionary."""
     c = event.get('c') if event else None
     if c:
-        c.spellCommands.save_main_dict()
+        c.spellCommands.clean_user_dict()
 
 
 # @+node:ekr.20261220034836.4: ** 'show-spell-info'
 @g.command('show-spell-info')
+@g.command('spell-show-info')
 def show_spell_info(event: LeoKeyEvent | None = None) -> None:
     """Show the location of the main and user spelling dictionaries"""
     c = event.get('c') if event else None
