@@ -13,12 +13,9 @@ from typing import Any, cast, TYPE_CHECKING
 try:
     import enchant
 except Exception:
-    enchant = None
+    print('spellCommands.py: can not import enchant')
 
 from leo.core import leoGlobals as g
-
-if not enchant:
-    g.print_unique_message('spellCommands.py: can not import enchant')
 
 if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoCommands import Commands as Cmdr
