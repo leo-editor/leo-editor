@@ -397,6 +397,7 @@ class SpellCommandsClass:
         if enchant is None:
             return
         self.c = c
+        assert c.config
         self.handler = cast(SpellTabHandler, None)  # Instantiated by dw.createSpellTab
         self.page_width = c.config.getInt("page-width")  # for wrapping
         self.spell_as_you_type = False
@@ -415,7 +416,8 @@ class SpellCommandsClass:
     # @+node:ekr.20261220041614.3: *3* spell.add
     def add(self, word: str) -> None:
         """Add a word to the user dictionary."""
-        self.d.add(word)
+        if self.d:
+            self.d.add(word)
 
     # @+node:ekr.20261220040947.1: *3* spell.as_you_type_next
     def as_you_type_next(self) -> None:
@@ -441,7 +443,6 @@ class SpellCommandsClass:
         if kwargs['ch'] not in '\'",.:) \n\t':
             return
         c = self.c
-        handler = c.spellCommands.handler
         spell_ok = True
         if self.spell_as_you_type:  # might just be for wrapping
             w = c.frame.body.wrapper
@@ -450,7 +451,7 @@ class SpellCommandsClass:
             word = txt[:i].rsplit(None, 1)[-1]
             if word := ''.join(i if i.isalpha() else ' ' for i in word).split():
                 word = word[-1]
-                if suggests := handler.spellController.process_word(word):
+                if suggests := self.process_word(word):
                     spell_ok = False
                     g.es(
                         ' '.join(suggests[:5]) + ('...' if len(suggests) > 5 else ''),
@@ -559,6 +560,7 @@ class SpellCommandsClass:
     def find_user_dict(self) -> str | None:
         """Return the full path to the local dictionary."""
         c = self.c
+        assert c.config
         table = (
             # Settings first.
             c.config.getString('enchant-local-dictionary'),
@@ -572,12 +574,17 @@ class SpellCommandsClass:
 
     # @+node:ekr.20150514063305.515: *3* spell.ignore
     def ignore(self, word: str) -> None:
-        self.d.add_to_session(word)
+        if self.d:
+            self.d.add_to_session(word)
 
     # @+node:ekr.20261220041614.5: *3* spell.init_language
     def init_language(self) -> None:
         """Init self.language."""
         c = self.c
+        assert c.config
+        if not enchant:
+            self.language = 'en_US'
+            return
         language_s = c.config.getString('enchant-language') or ''
         language = g.toUnicode(language_s) or 'en_US'
         try:
@@ -599,6 +606,8 @@ class SpellCommandsClass:
     # @+node:ekr.20261220041614.6: *3* spell.open_dict_file
     def open_dict_file(self, fn: str | None) -> enchant.DictWithPWL | enchant.Dict | None:
         """Init the dict, using a PWL (personal word list) if possible."""
+        if not enchant:
+            return
         language = self.language
         try:
             if fn and g.os_path_exists(fn):
@@ -657,6 +666,8 @@ class SpellCommandsClass:
 
     # @+node:ekr.20180209142310.1: *3* spell.show_info
     def show_info(self) -> None:
+        if not enchant:
+            return
         g.es_print('pyenchant spell checker')
         g.es_print(f"user dictionary:   {self.find_user_dict()!r}")
         try:
