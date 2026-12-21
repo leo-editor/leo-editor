@@ -14,6 +14,7 @@ try:
     import enchant
 except Exception:
     print('spellCommands.py: can not import enchant')
+    enchant = None
 
 from leo.core import leoGlobals as g
 
@@ -395,6 +396,8 @@ class SpellCommandsClass:
     def __init__(self, c: Cmdr) -> None:
         """Ctor for SpellCommandsClass class."""
         if g.app.initing and not g.unitTesting:
+            return
+        if enchant is None:
             return
 
         self.c = c
