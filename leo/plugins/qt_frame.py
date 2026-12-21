@@ -19,7 +19,7 @@ from PyQt6 import Qsci, QtCore, QtGui, QtWidgets
 from PyQt6.QtCore import Qt
 
 from leo.commands import gotoCommands
-from leo.core.leoAPI import StringTextWrapper
+from leo.commands.spellCommands import SpellTabHandler
 from leo.core.leoColorizer import BaseColorizer
 from leo.core import leoColor, leoColorizer, leoFrame, leoGui, leoMenu
 from leo.core import leoGlobals as g
@@ -269,7 +269,7 @@ class DynamicWindow(QtWidgets.QMainWindow):
         listBox.itemDoubleClicked.connect(self.do_leo_spell_btn_FindChange)
         # Official ivars.
         self.leo_spell_widget = parent  # 2013/09/20: To allow bindings to be set.
-        c.spellCommands.finishCreate(lab, listBox)
+        c.spellCommands.handler = SpellTabHandler(c, lab, listBox)
 
     # @+node:ekr.20110605121601.18166: *4* dw.createFindTab & helpers
     def createFindTab(self, parent: QWidget, tab_widget: QWidget) -> None:
@@ -631,7 +631,7 @@ class DynamicWindow(QtWidgets.QMainWindow):
         return vLayout
 
     # @+node:ekr.20110605121601.18158: *4* dw.createLabel
-    def createLabel(self, parent: QWidget, name: str, label: str) -> QWidget:
+    def createLabel(self, parent: QWidget, name: str, label: str) -> QtWidgets.QLabel:
         w = QtWidgets.QLabel(parent)
         self.setName(w, name)
         w.setText(self.tr(label))
@@ -2111,7 +2111,6 @@ class LeoQtFrame(leoFrame.LeoFrame):
         for frame in g.app.windowList:
             self.minimize(frame)
 
-    ### def minimize(self, frame: LeoQtFrame) -> None:
     def minimize(self, frame: LeoFrame) -> None:
         # This unit test will fail when run externally.
         if frame and frame.top:
@@ -3425,125 +3424,6 @@ class LeoQTreeWidget(QtWidgets.QTreeWidget):
     def fileName(self) -> str:
         """Return the commander's filename."""
         return self.c.fileName() or '<unsaved file>'
-
-    # @-others
-
-
-# @+node:ekr.20110605121601.18385: ** class LeoQtSpellTab
-class LeoQtSpellTab:
-    # @+others
-    # @+node:ekr.20110605121601.18386: *3* LeoQtSpellTab.__init__
-    def __init__(
-        self,
-        c: Cmdr,
-        handler: Callable,
-        label: QtWidgets.QLabel,
-        listBox: QtWidgets.QListWidget,
-    ) -> None:
-        """Ctor for LeoQtSpellTab class."""
-        self.c = c
-        self.handler = handler
-        handler.workCtrl = StringTextWrapper(c, 'spell-workctrl')
-        self.wordLabel = label
-        self.listBox = listBox
-        self.fillbox([])
-
-    # @+node:ekr.20110605121601.18389: *3* LeoQtSpellTab:Event handlers
-    # @+node:ekr.20110605121601.18390: *4* LeoQtSpellTab.onAddButton
-    def onAddButton(self) -> None:
-        """Handle a click in the Add button in the Check Spelling dialog."""
-        self.handler.add()
-
-    # @+node:ekr.20110605121601.18391: *4* LeoQtSpellTab.onChangeButton & onChangeThenFindButton
-    def onChangeButton(self, event: QEvent | None = None) -> None:
-        """Handle a click in the Change button in the Spell tab."""
-        if self.updateButtons():
-            self.handler.change()
-        self.updateButtons()
-
-    def onChangeThenFindButton(self, event: QEvent | None = None) -> None:
-        """Handle a click in the "Change, Find" button in the Spell tab."""
-        if self.updateButtons():
-            self.handler.change()
-            if self.handler.change():
-                self.handler.find()
-            self.updateButtons()
-
-    # @+node:ekr.20110605121601.18392: *4* LeoQtSpellTab.onFindButton
-    def onFindButton(self) -> None:
-        """Handle a click in the Find button in the Spell tab."""
-        c = self.c
-        self.handler.find()
-        self.updateButtons()
-        c.invalidateFocus()
-        c.bodyWantsFocus()
-
-    # @+node:ekr.20110605121601.18393: *4* LeoQtSpellTab.onHideButton
-    def onHideButton(self) -> None:
-        """Handle a click in the Hide button in the Spell tab."""
-        self.handler.hide()
-
-    # @+node:ekr.20110605121601.18394: *4* LeoQtSpellTab.onIgnoreButton
-    def onIgnoreButton(self, event: QEvent | None = None) -> None:
-        """Handle a click in the Ignore button in the Check Spelling dialog."""
-        self.handler.ignore()
-
-    # @+node:ekr.20110605121601.18395: *4* LeoQtSpellTab.onMap
-    def onMap(self, event: QEvent | None = None) -> None:
-        """Respond to a Tk <Map> event."""
-        self.update(show=False, fill=False)
-
-    # @+node:ekr.20110605121601.18396: *4* LeoQtSpellTab.onSelectListBox
-    def onSelectListBox(self, event: QEvent | None = None) -> None:
-        """Respond to a click in the selection listBox."""
-        c = self.c
-        self.updateButtons()
-        c.bodyWantsFocus()
-
-    # @+node:ekr.20110605121601.18397: *3* LeoQtSpellTab:Helpers
-    # @+node:ekr.20110605121601.18398: *4* LeoQtSpellTab.bringToFront
-    def bringToFront(self) -> None:
-        self.c.frame.log.selectTab('Spell')
-
-    # @+node:ekr.20110605121601.18399: *4* LeoQtSpellTab.fillbox
-    def fillbox(self, alts: list[str], word: str | None = None) -> None:
-        """Update the suggestions listBox in the Check Spelling dialog."""
-        self.suggestions = alts
-        if not word:
-            word = ""
-        self.wordLabel.setText("Suggestions for: " + word)
-        self.listBox.clear()
-        if self.suggestions:
-            self.listBox.addItems(self.suggestions)
-            self.listBox.setCurrentRow(0)
-
-    # @+node:ekr.20110605121601.18400: *4* LeoQtSpellTab.getSuggestion
-    def getSuggestion(self) -> str:
-        """Return the selected suggestion from the listBox."""
-        idx = self.listBox.currentRow()
-        value = self.suggestions[idx]
-        return value
-
-    # @+node:ekr.20110605121601.18401: *4* LeoQtSpellTab.update
-    def update(self, show: bool = True, fill: bool = False) -> None:
-        """Update the Spell Check dialog."""
-        c = self.c
-        if fill:
-            self.fillbox([])
-        self.updateButtons()
-        if show:
-            self.bringToFront()
-            c.bodyWantsFocus()
-
-    # @+node:ekr.20110605121601.18402: *4* LeoQtSpellTab.updateButtons
-    def updateButtons(self) -> bool:
-        """Enable or disable buttons in the Check Spelling dialog."""
-        c = self.c
-        top, w = c.frame.top, c.frame.body.wrapper
-        state = bool(self.suggestions and w.hasSelection())
-        top.leo_spell_btn_Change.setDisabled(not state)
-        top.leo_spell_btn_FindChange.setDisabled(not state)
-        return state
 
     # @-others
 
