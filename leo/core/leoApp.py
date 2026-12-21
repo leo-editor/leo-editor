@@ -3517,32 +3517,6 @@ class LoadManager:
                 g.error("can not open:", fn)
             return None
 
-    # @+node:ekr.20160430063406.1: *3* LM.revertCommander
-    def revertCommander(self, c: Cmdr) -> None:
-        """Revert c to the previously saved contents."""
-        lm = self
-        fc = c.fileCommands
-        fn = c.mFileName
-        if not fn or not os.path.exists(fn) or not lm.isLeoFile(fn):
-            return
-        # Re-read the file.
-        c.fileCommands.initIvars()
-        try:
-            g.app.reverting = True
-            v = fc.getAnyLeoFileByName(fn, readAtFileNodesFlag=True)
-            if not v:
-                g.error(f"Revert failed: {fn!r}")
-                return
-            # #3596: Redo all buttons.
-            if sc := getattr(c, 'theScriptingController', None):
-                sc.createAllButtons()
-            if not g.unitTesting:
-                g.es_print(f"Reverted {c.fileName()}")
-            # #5126: Show the proper node.
-            c.redraw()
-        finally:
-            g.app.reverting = False
-
     # @-others
 
 

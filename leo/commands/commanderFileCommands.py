@@ -63,28 +63,6 @@ def set_name_and_title(c: Cmdr, fileName: str) -> str:
     return c.mFileName
 
 
-# @+node:ekr.20170221033738.1: ** c_file.reloadSettings
-@g.commander_command('reload-settings')
-def reloadSettings(self: Self, event: LeoKeyEvent | None = None) -> None:
-    """Reload settings in all commanders, saving all existing opened files first"""
-    lm = g.app.loadManager
-    # Save any changes so they can be seen, for existing files that are not new/untitled.
-    for c2 in g.app.commanders():
-        if c2.isChanged() and c2.mFileName:
-            c2.save()
-    # Read leoSettings.leo and myLeoSettings.leo, using a null gui.
-    lm.readGlobalSettingsFiles()
-    for c in g.app.commanders():
-        # Read the local file, using a null gui.
-        previousSettings = lm.getPreviousSettings(fn=c.mFileName)
-        # Init the config classes.
-        c.initSettings(previousSettings)
-        # Init the commander config ivars.
-        c.initConfigSettings()
-        # Reload settings in all configurable classes
-        c.reloadConfigurableSettings()
-
-
 # @+node:ekr.20200422075655.1: ** c_file.forceRestartLeo
 @g.commander_command('restart-leo-force')
 def forceRestartLeo(self: Self, event: LeoKeyEvent | None = None) -> None:
@@ -150,6 +128,10 @@ def forceRestartLeo(self: Self, event: LeoKeyEvent | None = None) -> None:
 
 # @+node:ekr.20261003164719.1: ** c_file.restartLeo
 @g.commander_command('restart-leo')
+@g.commander_command('revert')
+@g.commander_command('reload-settings')
+@g.commander_command('reload-style-sheets')
+@g.commander_command('style-reload')
 def restartLeo(self: Self, event: LeoKeyEvent | None = None) -> None:
     """Restart Leo, reloading all presently open outlines."""
     verbose = False
@@ -688,27 +670,6 @@ def saveTo(
 
     finally:
         do_error_dialogs(c)
-
-
-# @+node:ekr.20031218072017.2837: *3* c_file.revert
-@g.commander_command('revert')
-def revert(self: Self, event: LeoKeyEvent | None = None) -> None:
-    """Revert the contents of a Leo outline to last saved contents."""
-    c = self
-    u = c.undoer
-    # Make sure the user wants to Revert.
-    fn = c.mFileName
-    if not fn:
-        g.es('Can not revert unnamed file.')
-        return
-    if not g.os_path_exists(fn):
-        g.es(f"Can not revert non-existent file: {fn}")
-        return
-    reply = g.app.gui.runAskYesNoDialog(c, 'Revert', f"Revert to previous version of {fn}?")
-    c.bringToFront()
-    if reply == "yes":
-        g.app.loadManager.revertCommander(c)
-        u.clearUndoState()
 
 
 # @+node:ekr.20210316075815.1: *3* c_file.save-as-leojs

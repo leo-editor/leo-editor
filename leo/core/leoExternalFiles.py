@@ -243,11 +243,9 @@ class ExternalFilesController:
         self.set_time(path)
         self.checksum_d[path] = self.checksum(path)
 
-        # #1888:
-        val = self.ask(c, path)
-        if val in ('yes', 'yes-all'):
+        if self.ask_reload_outline(c, path):
             # Do a complete restart of Leo.
-            g.app.loadManager.revertCommander(c)
+            c.forceRestartLeo()
             g.es_print(f"reloaded {path}")
 
     # @+node:ekr.20150407124259.1: *5* efc.idle_check_open_with_file & helper
@@ -591,6 +589,27 @@ class ExternalFilesController:
 
         # #1888: return one of ('yes', 'no', 'yes-all', 'no-all')
         return result.lower() if result else 'no'
+
+    # @+node:ekr.20261219053220.1: *4* efc.ask_reload_outline
+    def ask_reload_outline(self, c: Cmdr, path: str) -> bool:
+        """
+        Ask whether to reload an outline that has changed externally.
+
+        Unlike ask, this method *always* raises a dialog.
+        """
+        if g.unitTesting or g.app.restarting or c not in g.app.commanders():
+            return False
+
+        # This dialog prevents idle time.
+        result = g.app.gui.runAskYesNoDialog(
+            c,
+            title='Reload this outline?',
+            message=f"{path}\nhas changed outside Leo.\n\nReload this outline?",
+        )
+
+        # Re-init the checksum to suppress concurrent dialogs.
+        self.checksum_d[path] = self.checksum(path)
+        return 'yes' in result.lower()
 
     # @+node:ekr.20150404052819.1: *4* efc.checksum
     def checksum(self, path: str) -> str:
