@@ -625,7 +625,7 @@ class SpellCommandsClass:
         self.spell_as_you_type = False
         self.wrap_as_you_type = False
 
-    # @+node:ekr.20150514063305.517: *3* spell.process_word
+    # @+node:ekr.20150514063305.517: *3* spell.process_word (helper)
     def process_word(self, word: str) -> list[str]:
         """
         Check the word. Return None if the word is properly spelled.
