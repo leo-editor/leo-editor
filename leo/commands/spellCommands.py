@@ -24,17 +24,14 @@ if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoNodes import Position
     from leo.core.leoQt import QtWidgets
     from leo.plugins.qt_frame import QEvent
-
-    SpellDict = Any
-    KWargs = Any
 # @-<< spellCommands imports & annotations >>
 
 
 # @+others
-# @+node:ekr.20110605121601.18385: ** class LeoQtSpellTab
-class LeoQtSpellTab:
+# @+node:ekr.20110605121601.18385: ** class SpellTab
+class SpellTab:
     # @+others
-    # @+node:ekr.20110605121601.18386: *3* LeoQtSpellTab.__init__
+    # @+node:ekr.20110605121601.18386: *3* SpellTab.__init__
     def __init__(
         self,
         c: Cmdr,
@@ -42,20 +39,20 @@ class LeoQtSpellTab:
         label: QtWidgets.QLabel,
         listBox: QtWidgets.QListWidget,
     ) -> None:
-        """Ctor for LeoQtSpellTab class."""
+        """Ctor for SpellTab class."""
         self.c = c
         self.handler = handler
         self.wordLabel = label
         self.listBox = listBox
         self.fillbox([])
 
-    # @+node:ekr.20110605121601.18389: *3* LeoQtSpellTab:Event handlers
-    # @+node:ekr.20110605121601.18390: *4* LeoQtSpellTab.onAddButton
+    # @+node:ekr.20110605121601.18389: *3* SpellTab:Event handlers
+    # @+node:ekr.20110605121601.18390: *4* SpellTab.onAddButton
     def onAddButton(self) -> None:
         """Handle a click in the Add button in the Check Spelling dialog."""
         self.handler.add()
 
-    # @+node:ekr.20110605121601.18391: *4* LeoQtSpellTab.onChangeButton & onChangeThenFindButton
+    # @+node:ekr.20110605121601.18391: *4* SpellTab.onChangeButton & onChangeThenFindButton
     def onChangeButton(self, event: QEvent | None = None) -> None:
         """Handle a click in the Change button in the Spell tab."""
         if self.updateButtons():
@@ -70,7 +67,7 @@ class LeoQtSpellTab:
                 self.handler.find()
             self.updateButtons()
 
-    # @+node:ekr.20110605121601.18392: *4* LeoQtSpellTab.onFindButton
+    # @+node:ekr.20110605121601.18392: *4* SpellTab.onFindButton
     def onFindButton(self) -> None:
         """Handle a click in the Find button in the Spell tab."""
         c = self.c
@@ -79,34 +76,34 @@ class LeoQtSpellTab:
         c.invalidateFocus()
         c.bodyWantsFocus()
 
-    # @+node:ekr.20110605121601.18393: *4* LeoQtSpellTab.onHideButton
+    # @+node:ekr.20110605121601.18393: *4* SpellTab.onHideButton
     def onHideButton(self) -> None:
         """Handle a click in the Hide button in the Spell tab."""
         self.handler.hide()
 
-    # @+node:ekr.20110605121601.18394: *4* LeoQtSpellTab.onIgnoreButton
+    # @+node:ekr.20110605121601.18394: *4* SpellTab.onIgnoreButton
     def onIgnoreButton(self, event: QEvent | None = None) -> None:
         """Handle a click in the Ignore button in the Check Spelling dialog."""
         self.handler.ignore()
 
-    # @+node:ekr.20110605121601.18395: *4* LeoQtSpellTab.onMap
+    # @+node:ekr.20110605121601.18395: *4* SpellTab.onMap
     def onMap(self, event: QEvent | None = None) -> None:
         """Respond to a Tk <Map> event."""
         self.update(show=False, fill=False)
 
-    # @+node:ekr.20110605121601.18396: *4* LeoQtSpellTab.onSelectListBox
+    # @+node:ekr.20110605121601.18396: *4* SpellTab.onSelectListBox
     def onSelectListBox(self, event: QEvent | None = None) -> None:
         """Respond to a click in the selection listBox."""
         c = self.c
         self.updateButtons()
         c.bodyWantsFocus()
 
-    # @+node:ekr.20110605121601.18397: *3* LeoQtSpellTab:Helpers
-    # @+node:ekr.20110605121601.18398: *4* LeoQtSpellTab.bringToFront
+    # @+node:ekr.20110605121601.18397: *3* SpellTab:Helpers
+    # @+node:ekr.20110605121601.18398: *4* SpellTab.bringToFront
     def bringToFront(self) -> None:
         self.c.frame.log.selectTab('Spell')
 
-    # @+node:ekr.20110605121601.18399: *4* LeoQtSpellTab.fillbox
+    # @+node:ekr.20110605121601.18399: *4* SpellTab.fillbox
     def fillbox(self, alts: list[str], word: str | None = None) -> None:
         """Update the suggestions listBox in the Check Spelling dialog."""
         self.suggestions = alts
@@ -118,14 +115,14 @@ class LeoQtSpellTab:
             self.listBox.addItems(self.suggestions)
             self.listBox.setCurrentRow(0)
 
-    # @+node:ekr.20110605121601.18400: *4* LeoQtSpellTab.getSuggestion
+    # @+node:ekr.20110605121601.18400: *4* SpellTab.getSuggestion
     def getSuggestion(self) -> str:
         """Return the selected suggestion from the listBox."""
         idx = self.listBox.currentRow()
         value = self.suggestions[idx]
         return value
 
-    # @+node:ekr.20110605121601.18401: *4* LeoQtSpellTab.update
+    # @+node:ekr.20110605121601.18401: *4* SpellTab.update
     def update(self, show: bool = True, fill: bool = False) -> None:
         """Update the Spell Check dialog."""
         c = self.c
@@ -136,7 +133,7 @@ class LeoQtSpellTab:
             self.bringToFront()
             c.bodyWantsFocus()
 
-    # @+node:ekr.20110605121601.18402: *4* LeoQtSpellTab.updateButtons
+    # @+node:ekr.20110605121601.18402: *4* SpellTab.updateButtons
     def updateButtons(self) -> bool:
         """Enable or disable buttons in the Check Spelling dialog."""
         c = self.c
@@ -162,7 +159,7 @@ class SpellTabHandler:
         self.currentWord: str = ''
         self.outerScrolledFrame = None
         self.seen: set[str] = set()  # Adding a word to seen will ignore it until restart.
-        self.tab = LeoQtSpellTab(c, self, label, listBox)
+        self.tab = SpellTab(c, self, label, listBox)
 
     # @+node:ekr.20150514063305.503: *3* SpellTabHandler.add
     def add(self, event: LeoKeyEvent | None = None) -> None:
@@ -441,7 +438,7 @@ class SpellCommandsClass:
         self.as_you_type_replace(word)
 
     # @+node:ekr.20261220034836.10: *3* spell.as_you_type_onkey (helper)
-    def as_you_type_onkey(self, tag: str, kwargs: KWargs) -> None:
+    def as_you_type_onkey(self, tag: str, kwargs: Any) -> None:
         """as_you_type_onkey - handle a keystroke in the body when
         spell as you type is active
 
@@ -591,11 +588,11 @@ class SpellCommandsClass:
             g.es_exception()
 
     # @+node:ekr.20180207073536.1: *3* spell.create_dict_from_file
-    def create_dict_from_file(self, fn: str, language: str) -> SpellDict:
+    def create_dict_from_file(self, fn: str, language: str) -> enchant.DictWithPWL | None:
         try:
             return enchant.DictWithPWL(language, fn)
         except Exception:
-            return {}
+            return None
 
     # @+node:ekr.20180207074613.1: *3* spell.default_dict
     def default_dict(self, language: str) -> Any:
@@ -662,11 +659,16 @@ class SpellCommandsClass:
         self.language = language
 
     # @+node:ekr.20261220041614.6: *3* spell.open_dict_file
-    def open_dict_file(self, fn: str) -> SpellDict:  # A pyenchant dict or a DefaultDict.
+    def open_dict_file(self, fn: str) -> enchant.DictWithPWL | enchant.Dict | None:
         """Open or create the dict with the given fn."""
+
+        def oops() -> None:
+            g.es_print('Error opening dictionary')
+            g.es_print('pip install pyenchant, NOT enchant')
+
         language = self.language
         if not fn or not language:
-            return {}
+            return None
         if g.app.spellDict:
             return g.app.spellDict
         if not g.os_path_exists(fn):
@@ -677,22 +679,19 @@ class SpellCommandsClass:
             # Merge the local and global dictionaries.
             try:
                 self.clean_dict(fn)
-                d = enchant.DictWithPWL(language, fn)
+                return enchant.DictWithPWL(language, fn)
             except Exception:
                 try:
-                    d = enchant.Dict(language)
+                    return enchant.Dict(language)
                 except Exception:
-                    d = {}
-        else:
-            # A fallback. Unlikely to happen.
-            try:
-                d = enchant.Dict(language)
-            except Exception:
-                d = {}
-        if not d:
-            g.es_print('Error opening dictionary')
-            g.es_print('pip install pyenchant, NOT enchant')
-        return d
+                    oops()
+                    return None
+        # A fallback. Unlikely to happen.
+        try:
+            return enchant.Dict(language)
+        except Exception:
+            oops()
+            return None
 
     # @+node:ekr.20261220041746.1: *3* spell.open_spell_tab
     def open_spell_tab(self) -> None:
