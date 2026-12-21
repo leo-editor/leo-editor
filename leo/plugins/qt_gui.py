@@ -569,6 +569,11 @@ class LeoQtGui(leoGui.LeoGui):
         finally:
             c.in_qt_dialog = False
 
+    # @+node:ekr.20110605121601.18492: *4* LeoQtGui.createLeoFrame
+    def createLeoFrame(self, c: Cmdr, title: str) -> qt_frame.LeoQtFrame:
+        """Create a new Leo frame."""
+        return qt_frame.LeoQtFrame(c, title, gui=self)
+
     # @+node:ekr.20110605121601.18489: *4* LeoQtGui.makeFilter
     def makeFilter(self, filetypes: list[tuple[str, str]]) -> str:
         """Return the Qt-style dialog filter from filetypes list."""
@@ -633,19 +638,6 @@ class LeoQtGui(leoGui.LeoGui):
             # This makes most standard bindings available.
         dialog.setModal(False)
         return dialog
-
-    # @+node:ekr.20110605121601.18492: *4* LeoQtGui.panels
-    def createComparePanel(self, c: Cmdr) -> None:
-        """Create a qt color picker panel."""
-        # This window is optional.
-
-    def createFindTab(self, c: Cmdr, parentFrame: QWidget) -> None:
-        """Create a qt find tab in the indicated frame."""
-        # Now done in dw.createFindTab.
-
-    def createLeoFrame(self, c: Cmdr, title: str) -> qt_frame.LeoQtFrame:
-        """Create a new Leo frame."""
-        return qt_frame.LeoQtFrame(c, title, gui=self)
 
     # @+node:ekr.20110605121601.18493: *4* LeoQtGui.runAboutLeoDialog
     def runAboutLeoDialog(
