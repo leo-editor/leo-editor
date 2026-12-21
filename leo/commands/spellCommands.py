@@ -655,22 +655,6 @@ class SpellCommandsClass:
             return []
         return d.suggest(word)
 
-    # @+node:ekr.20261220052115.6: *3* spell.read_words
-    def read_words(self, kind: str, fn: str) -> set[str]:
-        """Return all the words from the dictionary file."""
-        words = set()
-        try:
-            with open(fn, 'rb') as f:
-                s = g.toUnicode(f.read())
-                # #1688: Do this in place.
-                for line in g.splitLines(s):
-                    line = line.strip()
-                    if line and not line.startswith('#'):
-                        words.add(line)
-        except Exception:
-            g.es_print(f"can not open {kind} dictionary: {fn}")
-        return words
-
     # @+node:ekr.20180209142310.1: *3* spell.show_info
     def show_info(self) -> None:
         g.es_print('pyenchant spell checker')
