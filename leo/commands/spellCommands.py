@@ -13,7 +13,9 @@ from typing import Any, cast, TYPE_CHECKING
 try:
     import enchant
 except Exception:
+    print()
     print('spellCommands.py: can not import enchant')
+    print()
     enchant = None
 
 from leo.core import leoGlobals as g
@@ -394,8 +396,6 @@ class SpellCommandsClass:
         """Ctor for SpellCommandsClass class."""
         if g.app.initing and not g.unitTesting:
             return
-        if enchant is None:
-            return
         self.c = c
         assert c.config
         self.handler = cast(SpellTabHandler, None)  # Instantiated by dw.createSpellTab
@@ -607,7 +607,7 @@ class SpellCommandsClass:
     def open_dict_file(self, fn: str | None) -> enchant.DictWithPWL | enchant.Dict | None:
         """Init the dict, using a PWL (personal word list) if possible."""
         if not enchant:
-            return
+            return None
         language = self.language
         try:
             if fn and g.os_path_exists(fn):
