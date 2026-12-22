@@ -383,19 +383,6 @@ class NullGui(LeoGui):
     def set_focus(self, commander: str, widget: Widget) -> None:
         self.focusWidget = widget
 
-    # @+node:ekr.20230916153234.1: *3* NullGui.createSpellTab
-    def createSpellTab(self, c: Cmdr, spellHandler: Any, tabName: str) -> Any:
-        class NullSpellTab:
-            def __init__(self, c: Cmdr, spellHandler: Any, tabName: str) -> None:
-                self.c = c
-                self.spellHandler = spellHandler
-                self.tabName = tabName
-
-            def fillbox(self, alts: list[str], word: str) -> None:
-                pass
-
-        return NullSpellTab(c, spellHandler, tabName)
-
     # @+node:ekr.20070301171901: *3* NullGui.do nothings
     def alert(self, c: Cmdr, message: str) -> None:
         pass
@@ -777,10 +764,6 @@ class UnitTestGui(NullGui):
 
     def destroySelf(self) -> None:
         g.app.gui = self.oldGui
-
-    # @+node:ekr.20071128094234.1: *3* UnitTestGui.createSpellTab
-    def createSpellTab(self, c: Cmdr, spellHandler: Any, tabName: str) -> None:
-        pass
 
     # @+node:ekr.20111001155050.15484: *3* UnitTestGui.runAtIdle
     if 1:  # Huh?

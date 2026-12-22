@@ -86,10 +86,11 @@
 <v t="ekr.20200227064211.1"><vh>Notes</vh>
 <v t="ekr.20261103061256.1"><vh>Retired settings</vh>
 <v t="tbnorth.20160414102131.1"><vh>@@@bool drag-alt-drag-expands = True</vh></v>
+<v t="ekr.20100107060708.6390"><vh>@@@bool qt-tree-multiple-selection = True</vh></v>
 <v t="tbrown.20130813134319.7224"><vh>@@@bool richtext-cke-autosave = False</vh></v>
 <v t="ekr.20220524035531.1"><vh>@@@int rguide-col = 80</vh></v>
+<v t="ekr.20181018113857.1"><vh>@@@string main-spelling-dictionary = None</vh></v>
 <v t="ekr.20050126083026"><vh>@@@string undo-granularity = None</vh></v>
-<v t="ekr.20100107060708.6390"><vh>@@@bool qt-tree-multiple-selection = True</vh></v>
 </v>
 <v t="ekr.20200226104131.1"><vh>Future settings</vh>
 <v t="ekr.20190926110217.1"><vh>@string adoc-base-directory = None</vh></v>
@@ -2038,7 +2039,6 @@
 <v t="ekr.20051025084017"><vh>Spell checking</vh>
 <v t="ekr.20100904095239.8440"><vh>@string enchant-language = en-US</vh></v>
 <v t="ekr.20100904095239.8441"><vh>@string enchant-local-dictionary = None</vh></v>
-<v t="ekr.20181018113857.1"><vh>@string main-spelling-dictionary = None</vh></v>
 </v>
 <v t="ekr.20041119034357.70"><vh>Syntax coloring</vh>
 <v t="ekr.20190323043913.1"><vh>@bool use-pygments = False</vh></v>
@@ -2291,9 +2291,6 @@
 </v>
 </v>
 <v t="ekr.20140915194122.23428"></v>
-<v t="ekr.20260111055007.1"></v>
-<v t="ekr.20070224073109.1"></v>
-<v t="ekr.20060930111325"></v>
 </vnodes>
 <tnodes>
 <t tx="TL.20080702085131.2">If True: Save the Leo file and all modified derived files every time the external editor saves a modified file.
