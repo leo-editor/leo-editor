@@ -185,7 +185,7 @@ if g.app.gui.guiName() == "qt":
             w = self.output_area
             if w:
                 w.insertPlainText(s)
-                w.moveCursor(QtGui.QTextCursor.End)
+                w.moveCursor(QtGui.QTextCursor.MoveOperation.End)
             else:
                 print(s.rstrip())
 
