@@ -876,7 +876,7 @@ class EmergencyDialog:
         self.answer = None  # Value returned from run()
         self.title = title
         self.message = message
-        self.buttonsFrame = None  # Frame to hold typical dialog buttons.
+        self.buttonsFrame: Any = None  # Frame to hold typical dialog buttons.
         # Command to call when user click's the window's close box.
         self.defaultButtonCommand = None
         self.frame = None  # The outermost frame.
@@ -904,7 +904,7 @@ class EmergencyDialog:
         the properties of each button.
         """
         assert self.frame
-        self.buttonsFrame = f = Tk.Frame(self.top)
+        self.buttonsFrame = f = Tk.Frame(self.top)  # ty:ignore[missing-union-attribute]
         f.pack(side="top", padx=30)
         # Buttons is a list of dictionaries, with an empty dictionary
         # at the end if there is only one entry.
@@ -915,7 +915,14 @@ class EmergencyDialog:
             underline = d.get("underline", 0)
             command = d.get("command", None)
             bd = 4 if isDefault else 2
-            b = Tk.Button(f, width=6, text=text, bd=bd, underline=underline, command=command or '')
+            b = Tk.Button(  # ty:ignore[missing-union-attribute]
+                f,
+                width=6,
+                text=text,
+                bd=bd,
+                underline=underline,
+                command=command or '',
+            )
             b.pack(side="left", padx=5, pady=10)
             buttonList.append(b)
             if isDefault and command:
@@ -925,14 +932,25 @@ class EmergencyDialog:
     # @+node:ekr.20120219154958.10495: *4* emergencyDialog.createTopFrame
     def createTopFrame(self) -> None:
         """Create the Tk.Toplevel widget for a leoTkinterDialog."""
-        self.root = Tk.Tk()
-        self.top = Tk.Toplevel(self.root)
+        # fmt: off
+        self.root = Tk.Tk()                 # ty:ignore[missing-union-attribute]
+        self.top = Tk.Toplevel(self.root)   # ty:ignore[missing-union-attribute]
         self.top.title(self.title)
-        self.root.withdraw()  # This root window should *never* be shown.
-        self.frame = Tk.Frame(self.top)
-        self.frame.pack(side="top", expand=1, fill="both")
-        label = Tk.Label(self.frame, text=self.message, bg='white')
+        # This root window should *never* be shown.
+        self.root.withdraw()
+        self.frame = Tk.Frame(self.top)     # ty:ignore[missing-union-attribute]
+        self.frame.pack(
+            side="top",
+            expand=1,
+            fill="both",
+        )
+        label = Tk.Label(                   # ty:ignore[missing-union-attribute]
+            self.frame,
+            text=self.message,
+            bg='white',
+        )
         label.pack(pady=10)
+        # fmt: on
 
     # @+node:ekr.20120219154958.10496: *4* emergencyDialog.okButton
     def okButton(self) -> None:
@@ -952,7 +970,7 @@ class EmergencyDialog:
         self.top.geometry("%dx%d%+d%+d" % (300, 200, 50, 50))
         self.top.lift()
         self.top.grab_set()  # Make the dialog a modal dialog.
-        self.root.wait_window(self.top)
+        self.root.wait_window(self.top)  # ty:ignore[missing-union-attribute]
 
     # @-others
 
@@ -2214,17 +2232,26 @@ class TkIDDialog(EmergencyDialog):
     # @+node:ekr.20191013145757.1: *4* TkIDDialog.createTopFrame
     def createTopFrame(self) -> None:
         """Create the Tk.Toplevel widget for a leoTkinterDialog."""
-        self.root = Tk.Tk()
-        self.top = Tk.Toplevel(self.root)
+        # fmt: off
+        self.root = Tk.Tk()                 # ty:ignore[missing-union-attribute]
+        self.top = Tk.Toplevel(self.root)   # ty:ignore[missing-union-attribute]
         self.top.title(self.title)
         self.root.withdraw()
-        self.frame = Tk.Frame(self.top)
-        self.frame.pack(side="top", expand=1, fill="both")
-        label = Tk.Label(self.frame, text=self.message, bg='white')
+        self.frame = Tk.Frame(self.top)     # ty:ignore[missing-union-attribute]
+        self.frame.pack(
+            side="top",
+            expand=1, fill="both",
+        )
+        label = Tk.Label(                   # ty:ignore[missing-union-attribute]
+            self.frame,
+            text=self.message,
+            bg='white',
+        )  
         label.pack(pady=10)
-        self.entry = Tk.Entry(self.frame)
+        self.entry = Tk.Entry(self.frame)   # ty:ignore[missing-union-attribute]
         self.entry.pack()
         self.entry.focus_set()
+        # fmt: on
 
     # @+node:ekr.20191013150158.1: *4* TkIDDialog.okButton
     def okButton(self) -> None:
@@ -3400,6 +3427,7 @@ def getOutputNewline(c: Cmdr | None = None, name: str = '') -> str:
     if name:
         s = name
     elif c:
+        assert c.config  # For ty
         s = c.config.getString('output-newline')
     else:
         s = 'nl'  # Legacy value. Perhaps dubious.
@@ -3770,6 +3798,7 @@ def guessExternalEditor(c: Cmdr | None = None) -> str:
 
     editor = (
         c
+        and c.config
         and c.config.getString('external-editor')
         or os.environ.get("LEO_EDITOR")
         or os.environ.get("EDITOR")
@@ -7071,28 +7100,34 @@ def actualColor(color: str) -> str:
     from leo.core import leoGlobals as g
 
     c = g.app.log and g.app.log.c
+
+    def get_color(name: str) -> str:
+        return c.config.getColor(name) or ''  # ty:ignore[missing-union-attribute]
+
     # Careful: c.config may not yet exist.
-    if not c or not c.config:
+    if not c or not c.config:  # ty:ignore[missing-union-attribute]
         return color
     # Don't change absolute colors.
     if color and color.startswith('#'):
         return color
     # #788: Translate colors to theme-defined colors.
     if not color:
-        # Prefer text_foreground_color'
-        if color2 := c.config.getColor('log-text-foreground-color'):
+        # Prefer text_foreground_color.
+        if color2 := get_color('log-text-foreground-color'):
             return color2
         # Fall back to log_black_color.
-        color2 = c.config.getColor('log-black-color')
-        return color2 or 'black'
+        if color2 := get_color('log-black-color'):
+            return color2
+        return 'black'
     if color == 'black':
         # Prefer log_black_color.
-        if color2 := c.config.getColor('log-black-color'):
+        if color2 := get_color('log-black-color'):
             return color2
         # Fall back to log_text_foreground_color.
-        color2 = c.config.getColor('log-text-foreground-color')
-        return color2 or 'black'
-    color2 = c.config.getColor(f"log_{color}_color")
+        if color2 := get_color('log-text-foreground-color'):
+            return color2
+        return 'black'
+    color2 = get_color(f"log_{color}_color")
     return color2 or color
 
 
@@ -8744,7 +8779,7 @@ def openUrlOnClick(event: Any, url: str = '') -> None:
     # QTextEditWrapper.mouseReleaseEvent calls this outside Leo's command logic.
     # Make sure to catch all exceptions!
     try:
-        c = g.app.log.c  # A hack.
+        c = g.app.log.c  # ty:ignore[missing-union-attribute] # A hack.
         widget = c.frame.body.widget  # Another hack.
         wrapper = QTextEditWrapper(widget=widget, name='QMouseEvent-wrapper', c=c)
         leo_event = LeoKeyEvent(c, w=wrapper)
@@ -9000,7 +9035,7 @@ def parsePathData(c: Cmdr) -> dict[str, str]:
     """
     from leo.core import leoGlobals as g
 
-    lines = c.config.getData('unl-path-prefixes')
+    lines = c.config.getData('unl-path-prefixes')  # ty:ignore[missing-union-attribute]
     d: dict[str, str] = {}
     for line in lines or []:
         if m := path_data_pattern.match(line):
