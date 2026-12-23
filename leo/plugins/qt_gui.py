@@ -839,11 +839,15 @@ class LeoQtGui(leoGui.LeoGui):
 
         wide - edit a long string
         """
+        if g.unitTesting:
+            return None
+
         dialog = QtWidgets.QInputDialog()
-        ssm = g.app.gui.styleSheetManagerClass(c)
-        w = ssm.get_master_widget()
-        if sheet := w.styleSheet():
-            dialog.setStyleSheet(sheet)
+        if c:
+            ssm = g.app.gui.styleSheetManagerClass(c)
+            w = ssm.get_master_widget()
+            if sheet := w.styleSheet():
+                dialog.setStyleSheet(sheet)
         dialog.setWindowTitle(title)
         dialog.setLabelText(message)
         dialog.setTextValue(default)
@@ -855,9 +859,6 @@ class LeoQtGui(leoGui.LeoGui):
             dialog.setOkButtonText(okButtonText)
         self.attachLeoIcon(dialog)
 
-        if g.unitTesting:
-            return None
-
         dialog.raise_()
         ok = dialog.exec()
         return str(dialog.textValue()) if ok else None
@@ -867,6 +868,8 @@ class LeoQtGui(leoGui.LeoGui):
         self, c: Cmdr, title: str, message: str | None = None, text: str = "Ok"
     ) -> None:
         """Create and run a qt askOK dialog ."""
+        if g.unitTesting:
+            return
 
         # Create the dialog.
         top_frame: QWidget | None = c.frame.top if c else None
@@ -878,18 +881,19 @@ class LeoQtGui(leoGui.LeoGui):
         yes = dialog.addButton(text, QtWidgets.QMessageBox.ButtonRole.YesRole)
         dialog.setDefaultButton(yes)  # 2023/10/10.
 
-        if g.unitTesting:
-            return
-
         # Run the dialog.
-        try:
-            self._save_focus(c)
-            c.in_qt_dialog = True
+        if c:
+            try:
+                self._save_focus(c)
+                c.in_qt_dialog = True
+                dialog.raise_()
+                dialog.exec()
+            finally:
+                c.in_qt_dialog = False
+                self._restore_focus(c)
+        else:
             dialog.raise_()
             dialog.exec()
-        finally:
-            c.in_qt_dialog = False
-            self._restore_focus(c)
 
     # @+node:ekr.20110605121601.18497: *4* LeoQtGui.runAskYesNoCancelDialog
     def runAskYesNoCancelDialog(
