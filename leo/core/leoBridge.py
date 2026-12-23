@@ -138,7 +138,7 @@ class BridgeController:
             from leo.core import leoGlobals as g
 
             self.g = g
-        except ImportError:
+        except Exception:
             print("Error importing leoGlobals.py")
 
         # Create the application object.
@@ -154,7 +154,7 @@ class BridgeController:
             if self.tracePlugins:
                 g.app.debug.append('plugins')
             g.app.silentMode = self.silentMode
-        except ImportError:
+        except Exception:
             print("Error importing leoApp.py")
 
         # Create the g.app.pluginsController here.
