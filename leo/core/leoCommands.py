@@ -527,47 +527,51 @@ class Commands:
         Finish creating the commander and all sub-objects.
         This is the last step in the startup process.
         """
-        c = self
-        k = c.k
-        assert c.gui
-        assert k
-        t1 = time.process_time()
-        c.frame.finishCreate()  # Slightly slow.
-        t2 = time.process_time()
-        c.miniBufferWidget = c.frame.miniBufferWidget  # Will be None for nullGui.
-        # Only c.abbrevCommands needs a finishCreate method.
-        c.abbrevCommands.finishCreate()
-        # Finish other objects...
-        c.createCommandNames()
-        k.finishCreate()
-        c.findCommands.finishCreate()
-        if not c.gui.isNullGui and not g.unitTesting:
-            # #2485: register idle_focus_helper in the proper context.
-            assert g.app.pluginsController
-            try:
-                g.app.pluginsController.loadingModuleNameStack.append('leo.core.leoCommands')
-                g.registerHandler('idle', c.idle_focus_helper)
-            finally:
-                g.app.pluginsController.loadingModuleNameStack.pop()
-        if getattr(c.frame, 'menu', None):
-            c.frame.menu.finishCreate()
-        if getattr(c.frame, 'log', None):
-            c.frame.log.finishCreate()
-        c.undoer.clearUndoState()
-        if c.vimCommands and c.vim_mode:
-            c.vimCommands.finishCreate()  # Menus must exist at this point.
-        # Do not call chapterController.finishCreate here:
-        # It must be called after the first real redraw.
-        g.check_cmd_instance_dict(c, g)
-        c.bodyWantsFocus()
-        t3 = time.process_time()
-        if 'speed' in g.app.debug:
-            print('c.finishCreate')
-            print(
-                f"    1: {t2 - t1:5.2f}\n"  # 0.20 sec: qtGui.finishCreate.
-                f"    2: {t3 - t2:5.2f}\n"  # 0.16 sec: everything else.
-                f"total: {t3 - t1:5.2f}"
-            )
+        try:
+            c = self
+            k = c.k
+            assert c.gui
+            assert k
+            t1 = time.process_time()
+            c.frame.finishCreate()  # Slightly slow.
+            t2 = time.process_time()
+            c.miniBufferWidget = c.frame.miniBufferWidget  # Will be None for nullGui.
+            # Only c.abbrevCommands needs a finishCreate method.
+            c.abbrevCommands.finishCreate()
+            # Finish other objects...
+            c.createCommandNames()
+            k.finishCreate()
+            c.findCommands.finishCreate()
+            if not c.gui.isNullGui and not g.unitTesting:
+                # #2485: register idle_focus_helper in the proper context.
+                assert g.app.pluginsController
+                try:
+                    g.app.pluginsController.loadingModuleNameStack.append('leo.core.leoCommands')
+                    g.registerHandler('idle', c.idle_focus_helper)
+                finally:
+                    g.app.pluginsController.loadingModuleNameStack.pop()
+            if getattr(c.frame, 'menu', None):
+                c.frame.menu.finishCreate()
+            if getattr(c.frame, 'log', None):
+                c.frame.log.finishCreate()
+            c.undoer.clearUndoState()
+            if c.vimCommands and c.vim_mode:
+                c.vimCommands.finishCreate()  # Menus must exist at this point.
+            # Do not call chapterController.finishCreate here:
+            # It must be called after the first real redraw.
+            g.check_cmd_instance_dict(c, g)
+            c.bodyWantsFocus()
+            t3 = time.process_time()
+            if 'speed' in g.app.debug:
+                print('c.finishCreate')
+                print(
+                    f"    1: {t2 - t1:5.2f}\n"  # 0.20 sec: qtGui.finishCreate.
+                    f"    2: {t3 - t2:5.2f}\n"  # 0.16 sec: everything else.
+                    f"total: {t3 - t1:5.2f}"
+                )
+        except Exception:
+            print('Unexpected exception in c.finishCreate!')
+            g.es_exception()
 
     # @+node:ekr.20140815160132.18835: *5* c.createCommandNames
     def createCommandNames(self) -> None:
