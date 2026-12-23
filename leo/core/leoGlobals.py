@@ -6510,11 +6510,9 @@ def es(*args, **kwargs) -> None:
 
     # Do not call g.es, g.es_print, g.pr or g.trace here!
     if g.app.batchMode or g.unitTesting:
-        # if g.app.log:
-        #     g.app.log.put(s)
         return
-    assert isinstance(g.app.log, (LeoLog, LeoQtLog)), repr(g.app.log)  # for ty.
     if g.app.log and g.app.logInited:
+        assert isinstance(g.app.log, (LeoLog, LeoQtLog)), repr(g.app.log)  # for ty.
         if newline:
             s += '\n'
         g.app.log.put(s, color=color, tabName=tabName, nodeLink=d['nodeLink'])
