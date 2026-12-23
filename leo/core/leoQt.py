@@ -7,20 +7,14 @@
 from __future__ import annotations
 from typing import Any
 from PyQt6 import QtCore, QtGui, QtWidgets
-from PyQt6 import QtSvg
-from PyQt6 import QtWebEngineCore
-from PyQt6 import QtWebEngineWidgets
 from PyQt6.QtCore import Qt, QUrl
 from PyQt6.QtGui import QAction, QActionGroup, QCloseEvent
 
 # To placate checkers.
-assert QtSvg is not None
-assert QtWebEngineWidgets is not None
 assert QUrl is not None
 assert QAction is not None
 assert QActionGroup is not None
 assert QCloseEvent is not None
-
 # @-<< leoQt.py: imports >>
 
 # A public list of missing Qt modules. Good for debugging.
@@ -66,23 +60,23 @@ except Exception:
     printsupport = None
     _missing_modules.append('PyQt6.QtPrintSupport')
 
-# try:
-#     from PyQt6 import QtWebEngineCore  # included with PyQt6-WebEngine
-# except Exception:
-#     QtWebEngineCore = None
-#     _missing_modules.append('PyQt6.QtWebEngineCore')
+try:
+    from PyQt6 import QtWebEngineCore  # included with PyQt6-WebEngine
+except Exception:
+    QtWebEngineCore = None
+    _missing_modules.append('PyQt6.QtWebEngineCore')
 
-# try:
-#     from PyQt6 import QtWebEngineWidgets
-# except Exception:
-#     QtWebEngineWidgets = None
-#     _missing_modules.append('PyQt6.QtWebEngineWidgets')
+try:
+    from PyQt6 import QtWebEngineWidgets
+except Exception:
+    QtWebEngineWidgets = None
+    _missing_modules.append('PyQt6.QtWebEngineWidgets')
 
-# try:
-#     from PyQt6 import QtSvg
-# except Exception:
-#     QtSvg = None
-#     _missing_modules.append('PyQt6.QtSvg')
+try:
+    from PyQt6 import QtSvg
+except Exception:
+    QtSvg = None
+    _missing_modules.append('PyQt6.QtSvg')
 
 try:
     from PyQt6 import uic
