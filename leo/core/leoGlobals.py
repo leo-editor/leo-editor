@@ -45,10 +45,11 @@ import urllib.parse as urlparse
 # Third-party tools.
 import webbrowser
 
-try:
-    import tkinter as Tk
-except Exception:
-    Tk = None
+###
+# try:
+#     import tkinter as Tk
+# except Exception:
+#     Tk = None
 # @-<< leoGlobals: imports >>
 # @+<< leoGlobals: annotations >>
 # @+node:ekr.20220824084642.1: ** << leoGlobals: annotations >>
@@ -62,11 +63,8 @@ if TYPE_CHECKING:  # pragma: no cover
     from leo.plugins.qt_frame import QEvent
     from leo.plugins.qt_idle_time import IdleTime as QtIdleTime
 
-    Args = Any
-    KWargs = Any
     Tags = str | Sequence[str]
-    Request = Any  # A requests.Request object.
-    Value = Any
+
 # @-<< leoGlobals: annotations >>
 # @+<< leoGlobals: global constants >>
 # @+node:ekr.20240515093718.1: ** << leoGlobals: global constants >>
@@ -671,7 +669,7 @@ url_regex = re.compile(rf"""\b{url_kinds}://[^\s'"]+""")
 childrenModifiedSet: set[VNode] = set()
 contentModifiedSet: set[VNode] = set()
 tree_popup_handlers: list[Callable] = []  # Set later.
-user_dict: dict[str, Value] = {}  # Non-persistent dictionary for scripts and plugins.
+user_dict: dict[str, Any] = {}  # Non-persistent dictionary for scripts and plugins.
 
 # The singleton app object. Set by runLeo.py.
 # This suppression is essential:
@@ -841,15 +839,15 @@ class Bunch:
         result.extend(entries)
         return '\n    '.join(result) + '\n'
 
-    def __setitem__(self, key: str, value: Value) -> Value:
+    def __setitem__(self, key: str, value: Any) -> Any:
         """Support aBunch[key] = val"""
         return operator.setitem(self.__dict__, key, value)
 
-    def __getitem__(self, key: str) -> Value:
+    def __getitem__(self, key: str) -> Any:
         """Support aBunch[key]"""
         return operator.getitem(self.__dict__, key)
 
-    def get(self, key: str, theDefault: Value = None) -> Value:
+    def get(self, key: str, theDefault: Any = None) -> Any:
         return self.__dict__.get(key, theDefault)
 
     def __contains__(self, key: str) -> bool:
@@ -873,31 +871,35 @@ class EmergencyDialog:
     # @+node:ekr.20120219154958.10493: *4* emergencyDialog.__init__
     def __init__(self, title: str, message: str) -> None:
         """Constructor for the leoTkinterDialog class."""
-        self.answer = None  # Value returned from run()
+        from leo.plugins.qt_gui import LeoQtGui
+
+        g.trace(f"{g.app=} {message}")
+        # self.answer = None  # Value returned from run()
         self.title = title
         self.message = message
-        self.buttonsFrame: Any = None  # Frame to hold typical dialog buttons.
-        # Command to call when user click's the window's close box.
-        self.defaultButtonCommand = None
-        self.frame = None  # The outermost frame.
-        self.root = None  # Created in createTopFrame.
-        self.top: Any = None  # The toplevel Tk widget.
-        if Tk:  # #2512.
-            self.createTopFrame()
-            buttons = [
-                {
-                    "text": "OK",
-                    "command": self.okButton,
-                    "default": True,
-                }
-            ]
-            self.createButtons(buttons)
-            self.top.bind("<Key>", self.onKey)
-        else:
-            print(message.rstrip() + '\n')
+        # self.buttonsFrame: Any = None  # Frame to hold typical dialog buttons.
+        # # Command to call when user click's the window's close box.
+        # self.defaultButtonCommand = None
+        # self.frame = None  # The outermost frame.
+        # self.root = None  # Created in createTopFrame.
+        # self.top: Any = None  # The toplevel Tk widget.
+        ###
+        # if Tk:  # #2512.
+        #     self.createTopFrame()
+        #     buttons = [
+        #         {
+        #             "text": "OK",
+        #             "command": self.okButton,
+        #             "default": True,
+        #         }
+        #     ]
+        #     self.createButtons(buttons)
+        #     self.top.bind("<Key>", self.onKey)
+        # else:
+        #     print(message.rstrip() + '\n')
 
     # @+node:ekr.20120219154958.10494: *4* emergencyDialog.createButtons
-    def createButtons(self, buttons: list[dict[str, Value]]) -> list[Value]:
+    def createButtons(self, buttons: list[dict[str, Any]]) -> list[Any]:
         """Create a row of buttons.
 
         buttons is a list of dictionaries containing
@@ -985,7 +987,7 @@ class GeneralSetting:
         encoding: str = '',
         ivar: str = '',
         source: str = '',
-        val: Value = None,
+        val: Any = None,
         path: str = '',
         tag: str = 'setting',
         unl: str = '',
@@ -2002,7 +2004,7 @@ class RedirectClass:
         return self.old is not None
 
     # @+node:ekr.20041012082437.2: *5* flush
-    def flush(self, *args: Args) -> None:
+    def flush(self, *args: Any) -> None:
         return
 
     # @+node:ekr.20041012091252: *5* rawPrint
@@ -2203,66 +2205,6 @@ class TestLeoGlobals(unittest.TestCase):
     # @-others
 
 
-# @+node:ekr.20191013145307.1: *3* class g.TkIDDialog (EmergencyDialog)
-class TkIDDialog(EmergencyDialog):
-    """A class that creates an tkinter dialog to get the Leo ID."""
-
-    message = (
-        'leoID.txt not found\n\n'
-        'Please enter an id that identifies you uniquely.\n'
-        'Your git/cvs/bzr login name is a good choice.\n\n'
-        'Leo uses this id to uniquely identify nodes.\n\n'
-        'Your id should contain only letters and numbers\n'
-        'and must be at least 3 characters in length.'
-    )
-
-    title = 'Enter Leo id'
-
-    def __init__(self) -> None:
-        super().__init__(self.title, self.message)
-        self.val = ''
-
-    # @+others
-    # @+node:ekr.20191013145710.1: *4* TkIDDialog.onKey
-    def onKey(self, event: LeoKeyEvent) -> None:
-        """Handle Key events in askOk dialogs."""
-        if event.char in '\n\r':
-            self.okButton()
-
-    # @+node:ekr.20191013145757.1: *4* TkIDDialog.createTopFrame
-    def createTopFrame(self) -> None:
-        """Create the Tk.Toplevel widget for a leoTkinterDialog."""
-        # fmt: off
-        self.root = Tk.Tk()                 # ty:ignore[missing-union-attribute]
-        self.top = Tk.Toplevel(self.root)   # ty:ignore[missing-union-attribute]
-        self.top.title(self.title)
-        self.root.withdraw()
-        self.frame = Tk.Frame(self.top)     # ty:ignore[missing-union-attribute]
-        self.frame.pack(
-            side="top",
-            expand=1, fill="both",
-        )
-        label = Tk.Label(                   # ty:ignore[missing-union-attribute]
-            self.frame,
-            text=self.message,
-            bg='white',
-        )  
-        label.pack(pady=10)
-        self.entry = Tk.Entry(self.frame)   # ty:ignore[missing-union-attribute]
-        self.entry.pack()
-        self.entry.focus_set()
-        # fmt: on
-
-    # @+node:ekr.20191013150158.1: *4* TkIDDialog.okButton
-    def okButton(self) -> None:
-        """Do default click action in ok button."""
-        self.val = self.entry.get()  # Return is not possible.
-        self.top.destroy()
-        self.top = None
-
-    # @-others
-
-
 # @+node:ekr.20080531075119.1: *3* class g.Tracer
 class Tracer:
     """A "debugger" that computes a call graph.
@@ -2428,10 +2370,10 @@ class NullObject:
     def __delattr__(self, attr: str) -> None:
         return None
 
-    def __getattr__(self, attr: str) -> Value:
+    def __getattr__(self, attr: str) -> Any:
         return self  # Required.
 
-    def __setattr__(self, attr: str, val: Value) -> None:
+    def __setattr__(self, attr: str, val: Any) -> None:
         return None
 
     # Container methods..
@@ -2447,7 +2389,7 @@ class NullObject:
     def __delitem__(self, key: str) -> NoReturn:
         raise KeyError
 
-    def __setitem__(self, key: str, val: Value) -> None:
+    def __setitem__(self, key: str, val: Any) -> None:
         pass
 
     def __iter__(self) -> NullObject:
@@ -2486,7 +2428,7 @@ class TracingNullObject:
         g.null_object_print(id(self), f"attr: {attr}")
         return self  # Required.
 
-    def __setattr__(self, attr: str, val: Value) -> None:
+    def __setattr__(self, attr: str, val: Any) -> None:
         from leo.core import leoGlobals as g
 
         g.null_object_print(id(self), f"__setattr__: {attr} {val!r}")
@@ -2524,7 +2466,7 @@ class TracingNullObject:
         g.null_object_print(id(self), '__next__')
         raise StopIteration
 
-    def __setitem__(self, key: str, val: Value) -> None:
+    def __setitem__(self, key: str, val: Any) -> None:
         from leo.core import leoGlobals as g
 
         g.null_object_print(id(self), '__setitem__')
@@ -2986,9 +2928,9 @@ getLineAfter = get_line_after
 
 
 # @+node:ekr.20080729142651.1: *4* g.getIvarsDict and checkUnchangedIvars
-def getIvarsDict(obj: object) -> dict[str, Value]:
+def getIvarsDict(obj: object) -> dict[str, Any]:
     """Return a dictionary of ivars:values for non-methods of obj."""
-    d: dict[str, Value] = dict(
+    d: dict[str, Any] = dict(
         [
             [key, getattr(obj, key)]
             for key in dir(obj)
@@ -3000,7 +2942,7 @@ def getIvarsDict(obj: object) -> dict[str, Value]:
 
 def checkUnchangedIvars(
     obj: object,
-    d: dict[str, Value],
+    d: dict[str, Any],
     exceptions: Sequence[str] | None = None,
 ) -> bool:
     from leo.core import leoGlobals as g
@@ -5215,7 +5157,7 @@ class GitIssueController:
         self,
         label: str,
         page: int,
-        r: Request,
+        r: Any,  # A requests.Request object.
         root: Position,
     ) -> tuple[bool, int]:
         if self.milestone:
@@ -5240,7 +5182,7 @@ class GitIssueController:
     # @+node:ekr.20180127092201.1: *5* git.print_header
     def print_header(
         self,
-        r: Request,  # A requests.Request object.
+        r: Any,  # A requests.Request object.
     ) -> None:
         # r.headers is a CaseInsensitiveDict
         # so g.printObj(r.headers) is just repr(r.headers)
@@ -6732,7 +6674,7 @@ def goto_last_exception(c: Cmdr) -> None:
 
 
 # @+node:ekr.20100126062623.6240: *3* g.internalError
-def internalError(*args: Args) -> None:
+def internalError(*args: Any) -> None:
     """Report a serious internal error in Leo."""
     from leo.core import leoGlobals as g
 
@@ -7021,7 +6963,7 @@ trace_unique_class = traceUniqueClass
 console_encoding = None
 
 
-def translateArgs(args: Iterable, d: dict[str, Value]) -> str:
+def translateArgs(args: Iterable, d: dict[str, Any]) -> str:
     """
     Return the concatenation of s and all args, with odd args translated.
     """
@@ -7195,10 +7137,10 @@ def funcToMethod(f: Callable, theClass: object, name: str = '') -> None:
 # @+node:ekr.20060913090832.1: *3* g.init_zodb
 init_zodb_import_failed = False
 init_zodb_failed: dict[str, bool] = {}  # Keys are paths, values are True.
-init_zodb_db: dict[str, Value] = {}  # Keys are paths, values are ZODB.DB instances.
+init_zodb_db: dict[str, Any] = {}  # Keys are paths, values are ZODB.DB instances.
 
 
-def init_zodb(pathToZodbStorage: str, verbose: bool = True) -> Value:
+def init_zodb(pathToZodbStorage: str, verbose: bool = True) -> Any:
     """
     Return an ZODB.DB instance from the given path.
     return None on any error.
@@ -7354,7 +7296,7 @@ os_path_finalize = finalize  # Compatibility.
 
 
 # @+node:ekr.20230410133838.1: *3* g.finalize_join
-def finalize_join(*args: Args) -> str:
+def finalize_join(*args: Any) -> str:
     """
     Join and finalize. Do not call os.path.realpath.
 
@@ -7720,7 +7662,7 @@ def getDocStringForFunction(func: Callable) -> str:
     def name(func: Callable) -> str:
         return str(func.__name__) if hasattr(func, '__name__') else '<no __name__>'
 
-    def get_defaults(func: Callable, i: int) -> Value:
+    def get_defaults(func: Callable, i: int) -> Any:
         defaults = inspect.getfullargspec(func)[3]
         return defaults[i] if defaults else ''
 
@@ -7787,7 +7729,7 @@ def python_tokenize(s: str) -> list:
 
 # @+node:ekr.20040327103735.2: ** g.Scripting
 # @+node:ekr.20161223090721.1: *3* g.exec_file
-def exec_file(path: str, d: dict[str, Value], script: str = '') -> None:
+def exec_file(path: str, d: dict[str, Any], script: str = '') -> None:
     """Simulate python's execfile statement for python 3."""
     if not script:
         with open(path) as f:
