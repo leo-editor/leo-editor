@@ -6512,17 +6512,18 @@ def es(*args, **kwargs) -> None:
     if g.app.batchMode or g.unitTesting:
         return
     if g.app.log and g.app.logInited:
-        assert isinstance(g.app.log, (LeoLog, LeoQtLog)), repr(g.app.log)  # for ty.
+        log = g.app.log
+        assert isinstance(log, (LeoLog, LeoQtLog)), repr(g.app.log)  # for ty.
         if newline:
             s += '\n'
-        g.app.log.put(s, color=color, tabName=tabName, nodeLink=d['nodeLink'])
+        log.put(s, color=color, tabName=tabName, nodeLink=d['nodeLink'])
 
         # Count the number of *trailing* newlines.
         for ch in s:
             if ch == '\n':
-                g.app.log.newlines += 1
+                log.newlines += 1
             else:
-                g.app.log.newlines = 0
+                log.newlines = 0
     else:
         g.app.logWaiting.append((s, color, newline, d))
 
