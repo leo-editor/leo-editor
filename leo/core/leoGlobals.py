@@ -6407,20 +6407,36 @@ def ecnl(tabName: str = 'Log') -> None:
 
 def ecnls(n: int, tabName: str = 'Log') -> None:
     from leo.core import leoGlobals as g
+    from leo.core.leoFrame import LeoLog
+    from leo.plugins.qt_frame import LeoQtLog
 
+    if g.unitTesting:
+        return
     log = g.app.log
-    if log and not log.isNull:
-        while log.newlines < n:
-            g.enl(tabName)
+    if not log:
+        return
+    assert isinstance(log, (LeoLog, LeoQtLog)), repr(log)  # for ty.
+    if log.isNull:
+        return
+    while log.newlines < n:
+        g.enl(tabName)
 
 
 def enl(tabName: str = 'Log') -> None:
     from leo.core import leoGlobals as g
+    from leo.core.leoFrame import LeoLog
+    from leo.plugins.qt_frame import LeoQtLog
 
+    if g.unitTesting:
+        return
     log = g.app.log
-    if log and not log.isNull:
-        log.newlines += 1
-        log.putnl(tabName)
+    if not log:
+        return
+    assert isinstance(log, (LeoLog, LeoQtLog)), repr(log)  # for ty.
+    if log.isNull:
+        return
+    log.newlines += 1
+    log.putnl(tabName)
 
 
 # @+node:ekr.20100914094836.5892: *3* g.error, g.note, g.warning, g.red, g.blue
@@ -6467,9 +6483,13 @@ def es(*args, **kwargs) -> None:
     Supports color, comma, newline, spaces and tabName keyword arguments.
     """
     from leo.core import leoGlobals as g
+    from leo.core.leoFrame import LeoLog
+    from leo.plugins.qt_frame import LeoQtLog
 
     if not g.app or g.app.killed:
         return
+    if g.unitTesting:
+        return  ###
     # Compute the effective args.
     d: dict[str, bool | str] = {
         'color': '',
@@ -6487,21 +6507,24 @@ def es(*args, **kwargs) -> None:
     tabName = d.get('tabName') or 'Log'
     newline = d.get('newline')
     s = g.translateArgs(args, d)
+
     # Do not call g.es, g.es_print, g.pr or g.trace here!
     if g.app.batchMode or g.unitTesting:
-        if g.app.log:
-            g.app.log.put(s)
+        # if g.app.log:
+        #     g.app.log.put(s)
         return
+    assert isinstance(g.app.log, (LeoLog, LeoQtLog)), repr(g.app.log)  # for ty.
     if g.app.log and g.app.logInited:
         if newline:
             s += '\n'
         g.app.log.put(s, color=color, tabName=tabName, nodeLink=d['nodeLink'])
+
         # Count the number of *trailing* newlines.
         for ch in s:
             if ch == '\n':
                 g.app.log.newlines += 1
             else:
-                g.app.log.newlines = 0  # ty:ignore  # ty bug.
+                g.app.log.newlines = 0
     else:
         g.app.logWaiting.append((s, color, newline, d))
 
@@ -6636,7 +6659,7 @@ def getLastTracebackFileAndLineNumber() -> tuple[str, int]:
     typ, val, tb = sys.exc_info()
     if typ is SyntaxError:
         # IndentationError is a subclass of SyntaxError.
-        return val.filename, val.lineno
+        return val.filename, val.lineno  # ty:ignore[missing-attribute]
     # Data is a list of tuples, one per stack entry.
     # Tuples have the form (filename,lineNumber,functionName,text).
     if data := traceback.extract_tb(tb):
@@ -6820,16 +6843,6 @@ def print_exception(
         return fileName, n
     except Exception:
         return "<no file>", 0
-
-
-# @+node:ekr.20031218072017.3113: *3* g.printBindings
-def print_bindings(name: str, window: QWidget) -> None:
-    from leo.core import leoGlobals as g
-
-    bindings = window.bind()
-    g.pr("\nBindings for", name)
-    for b in bindings:
-        g.pr(b)
 
 
 # @+node:ekr.20070510074941: *3* g.printEntireTree
@@ -7130,7 +7143,7 @@ def funcToMethod(f: Callable, theClass: object, name: str = '') -> None:
     the optional name argument is supplied, in which case that name is
     used as the method name.
     """
-    setattr(theClass, name or f.__name__, f)
+    setattr(theClass, name or f.__name__, f)  # ty:ignore[missing-attribute]
 
 
 # @+node:ekr.20060913090832.1: *3* g.init_zodb
@@ -7541,7 +7554,7 @@ def os_startfile(fname: str) -> None:
         fname: str,
         ree: io.FileIO,
         subPopen: subprocess.Popen,
-        ito: Callable,
+        ito: Any,
     ) -> None:
         """Poll for subprocess done
 
@@ -8621,8 +8634,8 @@ def handleUrlHelper(url: str, c: Cmdr, p: Position) -> None:  # pragma: no cover
             pass
 
 
-# @+node:ekr.20170226060816.1: *4* g.traceUrl (not used)
-def traceUrl(c: Cmdr, path: str, parsed: tuple, url: str) -> None:  # pragma: no cover
+# @+node:ekr.20170226060816.1: *3* g.traceUrl (not used)
+def traceUrl(c: Cmdr, path: str, parsed: Any, url: str) -> None:  # pragma: no cover
     from leo.core import leoGlobals as g
 
     print()
