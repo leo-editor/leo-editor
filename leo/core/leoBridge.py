@@ -150,13 +150,13 @@ class BridgeController:
             from leo.core import leoApp
 
             g.app = leoApp.LeoApp()
+            g.app.leoID = ''
+            if self.tracePlugins:
+                g.app.debug.append('plugins')
+            g.app.silentMode = self.silentMode
         except ImportError:
             print("Error importing leoApp.py")
-        g.app.leoID = ''
-        if self.tracePlugins:
-            g.app.debug.append('plugins')
-        g.app.silentMode = self.silentMode
-        #
+
         # Create the g.app.pluginsController here.
         from leo.core import leoPlugins
 
