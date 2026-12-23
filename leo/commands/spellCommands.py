@@ -9,7 +9,7 @@ import os
 import re
 from typing import Any, cast, TYPE_CHECKING
 
-# Third-party annotations. Should never fail!
+# Third-party annotations. May fail, despite requirements.
 try:
     import enchant
 except Exception:
