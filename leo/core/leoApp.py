@@ -1143,26 +1143,15 @@ class LeoApp:
         return self.leoID
 
     # @+node:ekr.20191017061451.1: *5* app.cleanLeoID
-    def cleanLeoID(self, id_: str, tag: str) -> str:
+    def cleanLeoID(self, id_: str) -> str:
         """#1404: Make sure that the given Leo ID will not corrupt a .leo file."""
-        old_id = id_ if isinstance(id_, str) else repr(id_)
         try:
             id_ = id_.replace('.', '').replace(',', '').replace('"', '').replace("'", '')
             # Remove *all* whitespace: https://stackoverflow.com/questions/3739909
-            id_ = ''.join(id_.split())
+            return ''.join(id_.split())
         except Exception:
-            g.es_exception()
-            id_ = ''
-        if len(id_) < 3:
-            g.EmergencyDialog(
-                title=f"Invalid Leo ID: {tag}",
-                message=(
-                    f"Invalid Leo ID: {old_id!r}\n\n"
-                    "Your id should contain only letters and numbers\n"
-                    "and must be at least 3 characters in length."
-                ),
-            )
-        return id_
+            # g.es_exception()
+            return ''
 
     # @+node:ekr.20031218072017.1979: *5* app.setIDFromSys
     def setIDFromSys(self, verbose: bool) -> None:
@@ -1202,7 +1191,7 @@ class LeoApp:
             except OSError:
                 pass
             except Exception:
-                g.error('unexpected exception in app.setLeoID')
+                g.error('unexpected exception in app.setIDFromFile')
                 g.es_exception()
 
     # @+node:ekr.20060211140947.1: *5* app.setIDFromEnv
@@ -1220,31 +1209,52 @@ class LeoApp:
         except Exception:
             pass
 
-    # @+node:ekr.20031218072017.1981: *5* app.setIdFromDialog
+    # @+node:ekr.20031218072017.1981: *5* app.setIdFromDialog (calls sys_exit(1))
     def setIdFromDialog(self) -> None:
-        """Get leoID from a Tk dialog."""
-        # Don't put up a splash screen: it would obscure the coming dialog.
-        self.use_splash_screen = False
+        """
+        Get leoID from a Qt dialog.
+
+        For unit tests, leoTest2.py: create_app sets g.app.leoID.
+        """
+        from leo.plugins.qt_gui import LeoQtGui
+
+        if g.app.gui.__class__.__name__ != 'LeoQtGui':
+            g.app.gui = LeoQtGui()
+
         # Get the id, making sure it is at least three characters long.
-        attempt = 0
-        id_ = None
-        while attempt < 2:
-            attempt += 1
-            dialog = g.TkIDDialog()
-            dialog.run()
-            # #1404: Make sure the id will not corrupt the .leo file.
-            #        cleanLeoID raises a warning dialog.
-            id_ = self.cleanLeoID(dialog.val, "")
+        for attempt in range(3):
+            dialog_val = g.app.gui.runAskOkCancelStringDialog(
+                c=None,
+                title='Enter Leo id',
+                message=(
+                    'leoID.txt not found\n\n'
+                    'Please enter an id that identifies you uniquely.\n'
+                    'Your git/cvs/bzr login name is a good choice.\n\n'
+                    'Leo uses this id to uniquely identify nodes.\n\n'
+                    'Your id should contain only letters and numbers\n'
+                    'and must be at least 3 characters in length.'
+                ),
+            )
+            id_ = self.cleanLeoID(dialog_val)
             if id_ and len(id_) > 2:
-                break
-        # Put result in g.app.leoID.
-        # Note: For unit tests, leoTest2.py: create_app sets g.app.leoID.
-        if not id_:
-            print('Leo can not start without an id.')
-            print('Leo will now exit')
-            sys.exit(1)
-        self.leoID = id_
-        g.blue('leoID=', repr(self.leoID), spaces=False)
+                self.leoID = id_
+                g.blue('leoID=', repr(self.leoID), spaces=False)
+                return
+            g.app.gui.runAskOkDialog(
+                c=None,
+                title='Invalid Leo ID',
+                message=(
+                    f"Invalid Leo ID: {id_!r}\n\n"
+                    "Your id should contain only letters and numbers\n"
+                    "and must be at least 3 characters in length."
+                ),
+            )
+
+        # Report failure and exit.
+        message = 'Leo can not start without an id.\nLeo will now exit'
+        g.app.gui.runAskOkDialog(c=None, title='Leo will exit', message=message)
+        print(message)
+        sys.exit(1)
 
     # @+node:ekr.20031218072017.1982: *5* app.setIDFile
     def setIDFile(self) -> None:
