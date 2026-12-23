@@ -266,31 +266,22 @@ class BridgeController:
     def isValidPython(self) -> bool:
         if sys.platform == 'cli':
             return True
-        tag = 'leoBridge: isValidPython'
         try:
-            # This will fail if True/False are not defined.
             from leo.core import leoGlobals as g
 
             # Set leoGlobals.g here, rather than in leoGlobals.py.
             leoGlobals = g
             leoGlobals.g = g
         except Exception as e:
-            print(f"{tag}: can not import leoGlobals: {e}")
+            print(f"leoBridge: isValidPython: can not import leoGlobals: {e}")
             return False
 
-        message = (
-            f"Leo requires Python {g.minimum_python_version} or higher"
-            "You may download Python from http://python.org/download/"
-        )
-
-        try:
-            if not g.isValidPython:
-                print(message)
-                g.app.gui.runAskOkDialog(None, "Python version error", message=message, text="Exit")
-            return g.isValidPython
-        except Exception as e:
-            print(f"{tag}: unexpected exception: {e}")
-            return False
+        if not g.isValidPython:
+            print(
+                f"Leo requires Python {g.minimum_python_version} or higher\n"
+                'You may download Python from http://python.org/download/'
+            )
+        return g.isValidPython
 
     # @+node:ekr.20070227093629.9: *4* bridge.reportDirectories
     def reportDirectories(self) -> None:

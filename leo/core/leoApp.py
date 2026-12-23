@@ -1053,31 +1053,14 @@ class LeoApp:
     def createDefaultGui(self, fileName: str = '', verbose: bool = False) -> None:
         """A convenience routines for plugins to create the default gui class."""
         app = self
-        argName = app.guiArgName
         if g.in_bridge:
             return  # The bridge will create the gui later.
         if app.gui:
             return  # This method can be called twice if we had to get .leoID.txt.
-        if argName == 'qt':
-            app.createQtGui(fileName, verbose=verbose)
-        elif argName == 'null':
+        if app.guiArgName == 'null':
             g.app.gui = g.app.nullGui
-        if not app.gui:
-            # Raise an emergency dialog.
-            message = (
-                f"Can not load the requested gui: {argName}\n"
-                '*** Leo could not be started ***\n\n'
-                'Please verify you have installed the required dependencies:\n'
-                'pip install -r requirements.txt\n'
-                'https://leo-editor.github.io/leo-editor/installing.html\n'
-            )
-            try:
-                d = g.EmergencyDialog(title=message, message=message)
-                d.run()
-            except Exception:
-                g.es_exception()
-            # runLeo.py will catch the SystemExit exception and print the message.
-            sys.exit(message)
+        else:
+            app.createQtGui(fileName, verbose=verbose)
 
     # @+node:ekr.20031218072017.1938: *5* app.createNullGuiWithScript
     def createNullGuiWithScript(self, script: str = '') -> None:
@@ -1172,6 +1155,8 @@ class LeoApp:
     # @+node:ekr.20031218072017.1980: *5* app.setIDFromFile
     def setIDFromFile(self, verbose: bool) -> None:
         """Attempt to set g.app.leoID from leoID.txt."""
+        from leo.plugins.qt_gui import LeoQtGui
+
         tag = ".leoID.txt"
         for theDir in (self.homeLeoDir, self.globalConfigDir, self.loadDir):
             if not theDir:
@@ -1183,8 +1168,7 @@ class LeoApp:
                 if not s:
                     continue
                 # #1404: Ensure valid ID.
-                # cleanLeoID raises a warning dialog.
-                id_ = self.cleanLeoID(s, tag)
+                id_ = self.cleanLeoID(s)
                 if len(id_) > 2:
                     self.leoID = id_
                     return
@@ -1193,6 +1177,14 @@ class LeoApp:
             except Exception:
                 g.error('unexpected exception in app.setIDFromFile')
                 g.es_exception()
+
+        # Report unexpected failure and exit.
+        if g.app.gui.__class__.__name__ != 'LeoQtGui':
+            g.app.gui = LeoQtGui()
+        message = 'Leo can not start without an id.\nLeo will now exit'
+        g.app.gui.runAskOkDialog(c=None, title='Leo will exit', message=message)
+        print(message)
+        sys.exit(1)
 
     # @+node:ekr.20060211140947.1: *5* app.setIDFromEnv
     def setIDFromEnv(self, verbose: bool) -> None:
@@ -3170,27 +3162,26 @@ class LoadManager:
         if not sys.stderr:
             sys.stderr = sys.__stderr__ = LeoStdOut('stderr')  # type:ignore
 
-    # @+node:ekr.20120219154958.10491: *4* LM.isValidPython
+    # @+node:ekr.20120219154958.10491: *4* LM.isValidPython (calls sys_exit(1))
     def isValidPython(self) -> bool:
+        from leo.plugins.qt_gui import LeoQtGui
+
         if sys.platform == 'cli':
             return True
+        if g.isValidPython:
+            return True
+
+        # Raise a dialog and exit.
+        if g.app.gui.__class__.__name__ != 'LeoQtGui':
+            g.app.gui = LeoQtGui()
+
         message = (
             f"Leo requires Python {g.minimum_python_version} or higher"
             'You may download Python from http://python.org/download/'
         )
-        try:
-            if not g.isValidPython:
-                print(message)
-                try:
-                    # g.app.gui does not exist yet.
-                    d = g.EmergencyDialog(title='Python Version Error', message=message)
-                    d.run()
-                except Exception:
-                    g.es_exception()
-            return g.isValidPython
-        except Exception as e:
-            print(f"LM.isValidPython: unexpected exception {e}")
-            return False
+        g.app.gui.runAskOkDialog(c=None, title='Leo will exit', message=message)
+        print(message)
+        sys.exit(1)
 
     # @+node:ekr.20120223062418.10393: *4* LM.openWithFileName & helpers
     def openWithFileName(self, fn: str, gui: LeoGui | None, old_c: Cmdr | None) -> Cmdr:
