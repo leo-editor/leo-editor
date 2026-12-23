@@ -206,10 +206,11 @@ import sys
 import textwrap
 from typing import Any, TYPE_CHECKING
 from urllib.request import urlopen
-from leo.core import leoGlobals as g
+
 from leo.core.leoQt import QtCore, QtWidgets
 from leo.core.leoQt import QtMultimedia, QtSvg, QUrl
 from leo.core.leoQt import ContextMenuPolicy, WrapMode
+from leo.core import leoGlobals as g
 from leo.plugins import qt_text
 
 # Fail fast, right after all imports.
@@ -227,7 +228,9 @@ if TYPE_CHECKING:  # pragma: no cover
     QCloseEvent = QtGui.QCloseEvent
     QGraphicsScene = QtWidgets.QGraphicsScene
     QGraphicsView = QtWidgets.QGraphicsView
+    QTextBrowser = QtWidgets.QTextBrowser
     QWidget = QtWidgets.QWidget
+
 # @-<< vr: annotations >>
 trace = False  # This global trace is convenient.
 asciidoctor_exec = shutil.which('asciidoctor')
@@ -269,7 +272,7 @@ def init() -> bool:
 
 
 # @+node:ekr.20240727091022.1: *3* vr function: initVr
-def initVr(c: Cmdr, *, parent: QtWidgets.QWidget | None = None) -> None:
+def initVr(c: Cmdr, *, parent: QWidget | None = None) -> None:
     """
     Set c.vr, but *only* if this plugin is enabled.
 
@@ -714,6 +717,8 @@ class ViewRenderedController(QtWidgets.QWidget):
         splitter = self.parent()
         if not splitter:
             return
+        if not isinstance(splitter, QtWidgets.QSplitter):
+            return
         i = splitter.indexOf(self)
         assert i > -1
         sizes = splitter.sizes()
@@ -755,7 +760,7 @@ class ViewRenderedController(QtWidgets.QWidget):
         self.show()
 
     # @+node:ekr.20160921071239.1: *3* vr.set_html
-    def set_html(self, s: str, w: QWidget) -> None:
+    def set_html(self, s: str, w: QTextBrowser) -> None:
         """Set text in w to s, preserving scroll position."""
         p = self.c.p
         sb = w.verticalScrollBar()
@@ -1546,7 +1551,7 @@ class ViewRenderedController(QtWidgets.QWidget):
         colorizer = c.frame.body.colorizer
         language = colorizer.scanLanguageDirectives(p)
         if language == 'asciidoc':
-            p.update_asciidoc(s, keywords)
+            self.update_asciidoc(s, keywords)
         elif language in ('rest', 'rst'):
             self.update_rst(s, keywords)
         elif language in ('markdown', 'md'):
@@ -1602,7 +1607,7 @@ class ViewRenderedController(QtWidgets.QWidget):
         return w
 
     # @+node:ekr.20241226173150.1: *5* vr.create_web_engineview_with_pdf
-    def create_web_engineview_with_pdf(self) -> QWidget | None:
+    def create_web_engineview_with_pdf(self) -> QTextBrowser | None:
         """
         Return a *new* QWebEngineView instance with support for pdf.
         """
@@ -1664,7 +1669,7 @@ class ViewRenderedController(QtWidgets.QWidget):
 
     # @+node:ekr.20110322031455.5765: *3* vr: utils...
     # @+node:ekr.20190424083049.1: *4* vr.get_base_text_widget
-    def get_base_text_widget(self) -> QWidget:
+    def get_base_text_widget(self) -> QTextBrowser:
         """Create a QTextBrowser."""
         c = self.c
         self.hide_all()
