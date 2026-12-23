@@ -1154,9 +1154,10 @@ class LeoApp:
 
     # @+node:ekr.20031218072017.1980: *5* app.setIDFromFile
     def setIDFromFile(self, verbose: bool) -> None:
-        """Attempt to set g.app.leoID from leoID.txt."""
-        from leo.plugins.qt_gui import LeoQtGui
-
+        """
+        Attempt to set g.app.leoID from leoID.txt.
+        It's not a serious error to fail.
+        """
         tag = ".leoID.txt"
         for theDir in (self.homeLeoDir, self.globalConfigDir, self.loadDir):
             if not theDir:
@@ -1177,14 +1178,6 @@ class LeoApp:
             except Exception:
                 g.error('unexpected exception in app.setIDFromFile')
                 g.es_exception()
-
-        # Report unexpected failure and exit.
-        if g.app.gui.__class__.__name__ != 'LeoQtGui':
-            g.app.gui = LeoQtGui()
-        message = 'Leo can not start without an id.\nLeo will now exit'
-        g.app.gui.runAskOkDialog(c=None, title='Leo will exit', message=message)
-        print(message)
-        sys.exit(1)
 
     # @+node:ekr.20060211140947.1: *5* app.setIDFromEnv
     def setIDFromEnv(self, verbose: bool) -> None:
