@@ -59,7 +59,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoFrame import LeoFrame
     from leo.core.leoGui import LeoGui, LeoKeyEvent
     from leo.core.leoNodes import Position, VNode
-    from leo.plugins.qt_frame import QWidget, QEvent
+    from leo.plugins.qt_frame import QEvent
     from leo.plugins.qt_idle_time import IdleTime as QtIdleTime
 
     Args = Any
@@ -500,10 +500,12 @@ class Command:
         for c in app.commanders():
             c.k.registerCommand(self.name, func)
 
-        # Inject ivars for plugins_menu.py.
-        func.__func_name__ = func.__name__  # For leoInteg.
-        func.is_command = True
-        func.command_name = self.name
+        # Inject ivars for plugins_menu.py and leoInteg.
+        # fmt: off
+        func.__func_name__ = func.__name__  # ty:ignore[missing-attribute]
+        func.is_command = True              # ty:ignore[missing-attribute]
+        func.command_name = self.name       # ty:ignore[missing-attribute]
+        # fmt: off
         return func
 
 
@@ -515,7 +517,6 @@ def command_alias(alias: str, func: Callable) -> None:
     """Create an alias for the *already defined* method in the Commands class."""
     from leo.core import leoCommands
 
-    assert hasattr(leoCommands.Commands, func.__name__)
     funcToMethod(func, leoCommands.Commands, alias)
 
 
@@ -546,12 +547,12 @@ class CommanderCommand:
 
         def commander_command_wrapper(event: LeoKeyEvent) -> Any:
             c = event.get('c')
-            method = getattr(c, func.__name__, None)
+            method = getattr(c, func.__name__, None)  # ty:ignore[missing-attribute]
             # Return value to caller (for doCommand, doCommandByName...)
             return method(event=event) if method else None
 
-        # Inject ivars for plugins_menu.py.
-        commander_command_wrapper.__func_name__ = func.__name__  # For leoInteg.
+        # Inject ivars for plugins_menu.py and leoInteg.
+        commander_command_wrapper.__func_name__ = func.__name__  # ty:ignore[missing-attribute]
         commander_command_wrapper.__name__ = self.name
         commander_command_wrapper.__doc__ = func.__doc__
         global_commands_dict[self.name] = commander_command_wrapper
@@ -562,8 +563,10 @@ class CommanderCommand:
             for c in app.commanders():
                 c.k.registerCommand(self.name, func)
         # Inject ivars for plugins_menu.py.
-        func.is_command = True
-        func.command_name = self.name
+        # fmt: off
+        func.is_command = True         # ty:ignore[missing-attribute]
+        func.command_name = self.name  # ty:ignore[missing-attribute]
+        # fmt: on
         return func
 
 
@@ -621,7 +624,7 @@ def new_cmd_decorator(name: str, ivars: list[str]) -> Callable:
             except Exception:
                 g.es_exception()
 
-        new_cmd_wrapper.__func_name__ = func.__name__  # For leoInteg.
+        new_cmd_wrapper.__func_name__ = func.__name__  # ty:ignore[missing-attribute]
         new_cmd_wrapper.__name__ = name
         new_cmd_wrapper.__doc__ = func.__doc__
         # Put the *wrapper* into the global dict.
@@ -878,7 +881,7 @@ class EmergencyDialog:
         self.defaultButtonCommand = None
         self.frame = None  # The outermost frame.
         self.root = None  # Created in createTopFrame.
-        self.top = None  # The toplevel Tk widget.
+        self.top: Any = None  # The toplevel Tk widget.
         if Tk:  # #2512.
             self.createTopFrame()
             buttons = [
@@ -938,7 +941,7 @@ class EmergencyDialog:
         self.top = None
 
     # @+node:ekr.20120219154958.10497: *4* emergencyDialog.onKey
-    def onKey(self, event: QEvent) -> None:
+    def onKey(self, event: LeoKeyEvent) -> None:
         """Handle Key events in askOk dialogs."""
         self.okButton()
 
@@ -2017,10 +2020,14 @@ class RedirectClass:
     # @+node:ekr.20041012082437.5: *5* write
     def write(self, s: str) -> None:
         from leo.core import leoGlobals as g
+        from leo.core.leoFrame import LeoLog
+        from leo.plugins.qt_frame import LeoQtLog
 
         if self.old:
-            if g.app.log:
-                g.app.log.put(s, from_redirect=True)
+            log = g.app.log
+            assert isinstance(log, (LeoLog, LeoQtLog)), repr(g.app.log)  # for ty.
+            if log:
+                log.put(s, from_redirect=True)
             else:
                 self.old.write(s + '\n')
         else:
@@ -2199,7 +2206,7 @@ class TkIDDialog(EmergencyDialog):
 
     # @+others
     # @+node:ekr.20191013145710.1: *4* TkIDDialog.onKey
-    def onKey(self, event: QEvent) -> None:
+    def onKey(self, event: LeoKeyEvent) -> None:
         """Handle Key events in askOk dialogs."""
         if event.char in '\n\r':
             self.okButton()
@@ -2255,7 +2262,8 @@ class Tracer:
         self.verbose = verbose  # True: print returns as well as calls.
 
     # @+node:ekr.20080531075119.3: *4* Tracer.computeName
-    def computeName(self, frame: LeoFrame) -> str:
+    def computeName(self, frame: Any) -> str:
+        # frame is a stack frame.
         if not frame:
             return ''
         code = frame.f_code
@@ -2302,8 +2310,12 @@ class Tracer:
         self.report()
 
     # @+node:ekr.20080531075119.6: *4* Tracer.tracer
-    def tracer(self, frame: LeoFrame, event: QEvent, arg: object) -> Callable | None:
-        """A function to be passed to sys.settrace."""
+    def tracer(self, frame: Any, event: QEvent, arg: object) -> Callable | None:
+        """
+        A function to be passed to sys.settrace.
+
+        Frame is a stack frame.
+        """
         from leo.core import leoGlobals as g
 
         n = len(self.stack)
