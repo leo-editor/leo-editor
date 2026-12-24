@@ -29,6 +29,9 @@ exclude = [
     "leo/plugins/qt_gui.py",    #  47 errors.
     "leo/plugins/qt_text.py",   # 187 errors.
     "leo/plugins/qt_tree.py",   #  28 errors.
+    
+    # VR3: Delegated to Thomas.
+    "leo/plugins/viewrendered3.py",  # 20 errors.
 
     # Deprecated plugins...
     "leo/plugins/mod_http.py",          # Deprecated.
