@@ -428,7 +428,7 @@ class Visitor(ast.NodeVisitor):
         'g.app.config.context_menus',
         'g.app.drag_source',
         'g.app.globalFindTabManager',
-        'g.app.gui.log',
+        # 'g.app.gui.log',
         'g.app.gui.set_minibuffer_label',
         'g.app.gui.show_find_success',
         'g.app.openWithTable',

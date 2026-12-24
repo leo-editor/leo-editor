@@ -239,7 +239,7 @@ class LeoFrame:
 
     # @+others
     # @+node:ekr.20031218072017.3679: *3*  LeoFrame.__init__
-    def __init__(self, c: Cmdr | None, gui: LeoGui) -> None:
+    def __init__(self, c: Cmdr, gui: LeoGui) -> None:
         self.c = c
         self.gui = gui
 

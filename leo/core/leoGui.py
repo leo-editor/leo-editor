@@ -275,7 +275,7 @@ class NullGui(LeoGui):
         self.focusWidget: Widget = None
         self.isNullGui = True
         self.idleTimeClass: Any = g.NullObject
-        self.lastFrame: Widget = None  # The outer frame, to set g.app.log in runMainLoop.
+        self.lastFrame: Widget = None
         self.script = ''
 
     # @+node:ekr.20031218072017.3744: *3* NullGui.dialogs

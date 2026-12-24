@@ -1305,11 +1305,6 @@ class LeoApp:
         app.logWaiting = []
         g.app.setLog(None)  # Essential when opening multiple files...
 
-    # @+node:ekr.20180924093227.1: *3* app.c property
-    @property
-    def c(self) -> Cmdr | None:
-        return self.log.c if self.log else None
-
     # @+node:ekr.20171127111053.1: *3* app.Closing
     # @+node:ekr.20031218072017.2609: *4* app.closeLeoWindow
     def closeLeoWindow(
