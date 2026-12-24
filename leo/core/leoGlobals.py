@@ -45,11 +45,6 @@ import urllib.parse as urlparse
 # Third-party tools.
 import webbrowser
 
-###
-# try:
-#     import tkinter as Tk
-# except Exception:
-#     Tk = None
 # @-<< leoGlobals: imports >>
 # @+<< leoGlobals: annotations >>
 # @+node:ekr.20220824084642.1: ** << leoGlobals: annotations >>
@@ -60,7 +55,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoFrame import LeoFrame
     from leo.core.leoGui import LeoGui, LeoKeyEvent
     from leo.core.leoNodes import Position, VNode
-    from leo.plugins.qt_frame import QEvent
+    from leo.core.leoQt import QtCore
     from leo.plugins.qt_idle_time import IdleTime as QtIdleTime
 
     Tags = str | Sequence[str]
@@ -2159,7 +2154,7 @@ class Tracer:
         self.report()
 
     # @+node:ekr.20080531075119.6: *4* Tracer.tracer
-    def tracer(self, frame: Any, event: QEvent, arg: object) -> Callable | None:
+    def tracer(self, frame: Any, event: QtCore.QEvent, arg: object) -> Callable | None:
         """
         A function to be passed to sys.settrace.
 
