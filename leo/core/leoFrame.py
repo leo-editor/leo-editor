@@ -239,7 +239,7 @@ class LeoFrame:
 
     # @+others
     # @+node:ekr.20031218072017.3679: *3*  LeoFrame.__init__
-    def __init__(self, c: Cmdr, gui: LeoGui) -> None:
+    def __init__(self, c: Cmdr | None, gui: LeoGui) -> None:
         self.c = c
         self.gui = gui
 
@@ -626,7 +626,7 @@ class LeoLog:
 
     # @+others
     # @+node:ekr.20031218072017.3695: *3*  LeoLog.__init__
-    def __init__(self, frame: LeoLog | LeoQtFrame | NullFrame | None) -> None:
+    def __init__(self, frame: LeoLog | LeoQtFrame | NullFrame) -> None:
         """Ctor for LeoLog class."""
         g._assert(frame is None or issubclass(frame.__class__, LeoFrame))
         self.frame = frame
@@ -1200,10 +1200,9 @@ class NullFrame(LeoFrame):
 
     # @+others
     # @+node:ekr.20040327105706: *3*  NullFrame.__init__
-    def __init__(self, c: Cmdr, title: str, gui: LeoGui) -> None:
+    def __init__(self, c: Cmdr | None, title: str, gui: LeoGui) -> None:
         """Ctor for the NullFrame class."""
         super().__init__(c, gui)
-        assert self.c
         self.wrapper: QTextMixin | None = None
         self.iconBar = NullIconBarClass(self.c)
         self.initComplete = True
@@ -1454,7 +1453,7 @@ class NullLog(LeoLog):
 
     # @+others
     # @+node:ekr.20041012083237: *3*  NullLog.__init__
-    def __init__(self, frame: NullFrame | None = None) -> None:
+    def __init__(self, frame: NullFrame) -> None:
         super().__init__(frame)
         c = self.c
         self.isNull = True

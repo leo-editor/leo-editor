@@ -1333,8 +1333,10 @@ class Position:
     def _parentVnode(self) -> VNode:
         """Return the parent VNode or the hidden root VNode."""
         p = self
-        c = p.v.context if p.v else g.app.log.c  # PR #4795
-        if not p.v or p.v == c.hiddenRootNode:
+        c = p.v.context if p.v else g.app and g.app.log and g.app.log.c  # PR #4795
+        if not p.v:
+            return c.hiddenRootNode
+        if p.v == c.hiddenRootNode:
             return c.hiddenRootNode
         if data := p.stack and p.stack[-1]:
             v, _ = data

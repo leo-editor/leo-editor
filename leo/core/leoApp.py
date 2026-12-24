@@ -133,6 +133,14 @@ class LeoApp:
         from leo.core.leoConfig import GlobalConfigManager
         from leo.core.leoJupytext import JupytextManager
 
+        # Other imports
+        from leo.core import leoFrame
+        from leo.core import leoGui
+
+        self.nullGui = leoGui.NullGui()
+        self.nullFrame = leoFrame.NullFrame(c=None, title='null-frame', gui=self.nullGui)
+        self.nullLog = leoFrame.NullLog(self.nullFrame)
+
         # @+<< LeoApp: command-line arguments >>
         # @+node:ekr.20161028035755.1: *5* << LeoApp: command-line arguments >>
         # Default: write session data only if no files on command line.
@@ -287,14 +295,6 @@ class LeoApp:
         self.signon1 = ''
         self.signon2 = ''
         # @-<< LeoApp: the global log >>
-        # @+<< LeoApp: global types >>
-        # @+node:ekr.20161028040204.1: *5* << LeoApp: global types >>
-        from leo.core import leoFrame
-        from leo.core import leoGui
-
-        self.nullGui = leoGui.NullGui()
-        self.nullLog = leoFrame.NullLog()
-        # @-<< LeoApp: global types >>
         # @+<< LeoApp: plugins and event handlers >>
         # @+node:ekr.20161028040229.1: *5* << LeoApp: plugins and event handlers >>
         self.hookError = False  # True: suppress further calls to hooks.
