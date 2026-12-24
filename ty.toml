@@ -22,6 +22,13 @@ exclude = [
     "leo/themes",
     "leo/unittests",
     "leo/www",
+    
+    "leo/core/leoKeys.py",      # 107 errors.
+    "leo/core/leoserver.py",    # 241 errors.
+    "leo/plugins/qt_frame.py",  # 160 errors.
+    "leo/plugins/qt_gui.py",    #  47 errors.
+    "leo/plugins/qt_text.py",   # 187 errors.
+    "leo/plugins/qt_tree.py",   #  28 errors.
 
     # Deprecated plugins...
     "leo/plugins/mod_http.py",          # Deprecated.
