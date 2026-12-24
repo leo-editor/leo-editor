@@ -103,7 +103,7 @@ def save(c: Cmdr, verbose: bool) -> None:
     # Make sure nothing goes to the log.
     try:
         # Disable the log so that g.es will append to g.app.logWaiting.
-        g.app.log = None
+        g.app.log = None  # ty:ignore[invalid-assignment]  # Reasonable.
         # The following methods call g.es.
         fc.writeAllAtFileNodes()  # Ignore any errors.
         fc.writeOutline(f"{c.mFileName}.bak")

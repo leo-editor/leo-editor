@@ -166,7 +166,7 @@ class NodeDiffController:
     # @+node:peckj.20140113131037.5803: *3* differs
     # @+node:peckj.20140113131037.5804: *4* run_compare
     def run_compare(self, l):
-        g.app.log.deleteTab(self.tab_name)
+        self.c.frame.log.deleteTab(self.tab_name)
         n1 = l[0]
         n2 = l[1]
         d = difflib.Differ()
@@ -188,7 +188,7 @@ class NodeDiffController:
 
     # @+node:peckj.20140113131037.5805: *4* run_ndiff
     def run_ndiff(self, l):
-        g.app.log.deleteTab(self.tab_name)
+        self.c.frame.log.deleteTab(self.tab_name)
         n1 = l[0]
         n2 = l[1]
         diff = difflib.ndiff(n1.b.splitlines(), n2.b.splitlines())
@@ -209,7 +209,7 @@ class NodeDiffController:
 
     # @+node:peckj.20140113131037.5806: *4* run_unified_diff
     def run_unified_diff(self, l):
-        g.app.log.deleteTab(self.tab_name)
+        self.c.frame.log.deleteTab(self.tab_name)
         n1 = l[0]
         n2 = l[1]
         diff = difflib.unified_diff(n1.b.splitlines(), n2.b.splitlines())
