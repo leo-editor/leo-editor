@@ -6347,7 +6347,7 @@ def es(*args, **kwargs) -> None:
     if not g.app or g.app.killed:
         return
     if g.unitTesting:
-        return  ###
+        return
     # Compute the effective args.
     d: dict[str, bool | str] = {
         'color': '',
@@ -8596,11 +8596,12 @@ def openUrlOnClick(event: Any, url: str = '') -> None:
     # QTextEditWrapper.mouseReleaseEvent calls this outside Leo's command logic.
     # Make sure to catch all exceptions!
     try:
-        c = g.app.log.c  # ty:ignore[missing-union-attribute] # A hack.
-        widget = c.frame.body.widget  # Another hack.
-        wrapper = QTextEditWrapper(widget=widget, name='QMouseEvent-wrapper', c=c)
-        leo_event = LeoKeyEvent(c, w=wrapper)
-        openUrlHelper(leo_event, url)
+        c = g.app.log.c  # A hack.
+        if c:
+            widget = c.frame.body.widget  # Another hack.
+            wrapper = QTextEditWrapper(widget=widget, name='QMouseEvent-wrapper', c=c)
+            leo_event = LeoKeyEvent(c, w=wrapper)
+            openUrlHelper(leo_event, url)
     except Exception:
         g.es_exception()
 
