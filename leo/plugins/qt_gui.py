@@ -827,7 +827,7 @@ class LeoQtGui(leoGui.LeoGui):
     # @+node:ekr.20110605121601.18490: *4* LeoQtGui.runAskOkCancelStringDialog
     def runAskOkCancelStringDialog(
         self,
-        c: Cmdr,
+        c: Cmdr | None,
         title: str,
         message: str,
         cancelButtonText: str | None = None,

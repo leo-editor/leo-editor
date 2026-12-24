@@ -302,7 +302,7 @@ class NullGui(LeoGui):
 
     def runAskOkCancelStringDialog(
         self,
-        c: Cmdr,
+        c: Cmdr | None,
         title: str,
         message: str,
         cancelButtonText: str = '',

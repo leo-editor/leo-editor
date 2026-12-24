@@ -8852,7 +8852,7 @@ def parsePathData(c: Cmdr) -> dict[str, str]:
     """
     from leo.core import leoGlobals as g
 
-    lines = c.config.getData('unl-path-prefixes')  # ty:ignore[missing-union-attribute]
+    lines = c.config.getData('unl-path-prefixes')
     d: dict[str, str] = {}
     for line in lines or []:
         if m := path_data_pattern.match(line):

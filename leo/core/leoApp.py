@@ -1187,8 +1187,7 @@ class LeoApp:
                 if verbose:
                     g.blue("setting leoID from os.getenv('USER'):", repr(id_))
                 # Careful: periods in the gnx would corrupt the .leo file!
-                # cleanLeoID raises a warning dialog.
-                id_ = self.cleanLeoID(id_, "os.getenv('USER')")
+                id_ = self.cleanLeoID(id_)
                 if len(id_) > 2:
                     self.leoID = id_
         except Exception:
@@ -3966,7 +3965,7 @@ def demangle_recent_files_command(event: LeoKeyEvent | None = None) -> None:
     The default setting specifies no patterns.
     """
     if c := event and event.get('c'):
-        if data := c.config.getData('path-demangle'):
+        if data := c.config.getData('path-demangle'):  # ty:ignore[missing-union-attribute]
             g.app.recentFilesManager.demangleRecentFiles(c, data)
         else:
             g.es_print('No patterns in @data path-demangle')

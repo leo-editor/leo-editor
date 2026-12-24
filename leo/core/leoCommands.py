@@ -31,109 +31,62 @@ if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoApp import PreviousSettings
     from leo.core.leoGui import LeoKeyEvent
 
-    # The following imports *are* required, but flake8 won't know that without the asserts.
+    # The following imports *are* required, but checkers won't know that without the asserts.
 
     # 11 subcommanders...
-
     from leo.core.leoAtFile import AtFile
-
-    assert AtFile is not None
-
     from leo.core.leoChapters import ChapterController
-
-    assert ChapterController is not None
-
     from leo.core.leoFileCommands import FileCommands
-
-    assert FileCommands is not None
-
     from leo.core.leoFind import LeoFind
-
-    assert LeoFind is not None
-
     from leo.core.leoImport import LeoImportCommands
-
-    assert LeoImportCommands is not None
-
     from leo.core.leoKeys import KeyHandlerClass
-
-    assert KeyHandlerClass is not None
-
     from leo.core.leoHistory import NodeHistory
-
-    assert NodeHistory is not None
-
     from leo.core.leoPersistence import PersistenceDataController
-
-    assert PersistenceDataController is not None
-
     from leo.core.leoPrinting import PrintingController
-
-    assert PrintingController is not None
-
     from leo.core.leoShadow import ShadowController
-
-    assert ShadowController is not None
-
     from leo.core.leoUndo import Undoer
-
-    assert Undoer is not None
-
     from leo.core.leoVim import VimCommands
 
+    assert AtFile is not None
+    assert ChapterController is not None
+    assert FileCommands is not None
+    assert LeoFind is not None
+    assert LeoImportCommands is not None
+    assert KeyHandlerClass is not None
+    assert NodeHistory is not None
+    assert PersistenceDataController is not None
+    assert PrintingController is not None
+    assert ShadowController is not None
+    assert Undoer is not None
     assert VimCommands is not None
 
     # 14 command handlers...
     from leo.commands.abbrevCommands import AbbrevCommandsClass
-
-    assert AbbrevCommandsClass is not None
-
     from leo.commands.controlCommands import ControlCommandsClass
-
-    assert ControlCommandsClass is not None
-
     from leo.commands.convertCommands import ConvertCommandsClass
-
-    assert ConvertCommandsClass is not None
-
     from leo.commands.debugCommands import DebugCommandsClass
-
-    assert DebugCommandsClass is not None
-
     from leo.commands.editCommands import EditCommandsClass
-
-    assert EditCommandsClass is not None
-
     from leo.commands.editFileCommands import EditFileCommandsClass
-
-    assert EditFileCommandsClass is not None
-
     from leo.commands.gotoCommands import GoToCommands
-
-    assert GoToCommands is not None
-
     from leo.commands.helpCommands import HelpCommandsClass
-
-    assert HelpCommandsClass is not None
-
     from leo.commands.keyCommands import KeyHandlerCommandsClass
-
-    assert KeyHandlerCommandsClass is not None
-
     from leo.commands.killBufferCommands import KillBufferCommandsClass
-
-    assert KillBufferCommandsClass is not None
-
     from leo.commands.rectangleCommands import RectangleCommandsClass
-
-    assert RectangleCommandsClass is not None
-
     from leo.core.leoRst import RstCommands
-
-    assert RstCommands is not None
-
     from leo.commands.spellCommands import SpellCommandsClass
 
+    assert AbbrevCommandsClass is not None
+    assert ControlCommandsClass is not None
+    assert ConvertCommandsClass is not None
+    assert DebugCommandsClass is not None
+    assert EditCommandsClass is not None
+    assert EditFileCommandsClass is not None
+    assert GoToCommands is not None
+    assert HelpCommandsClass is not None
+    assert KeyHandlerCommandsClass is not None
+    assert KillBufferCommandsClass is not None
+    assert RectangleCommandsClass is not None
+    assert RstCommands is not None
     assert SpellCommandsClass is not None
 
     # Other objects...
@@ -192,6 +145,8 @@ class Commands:
         previousSettings: PreviousSettings | None = None,
         relativeFileName: str = '',
     ) -> None:
+        from leo.core import leoConfig
+
         t1 = time.process_time()
         c = self
 
@@ -203,6 +158,9 @@ class Commands:
         self.parentFrame: Widget = parentFrame  # New in Leo 6.0.
         self.gui: LeoGui = gui or g.app.gui
 
+        # Instantiate c.config *before* initing objects.
+        self.config = leoConfig.LocalConfigManager(c, previousSettings)
+
         # The stylesheet manager does not exist in all guis.
         self.styleSheetManager: StyleSheetManager | None = None
 
@@ -213,9 +171,6 @@ class Commands:
         c.initEventIvars()
         c.initFileIvars(fileName, relativeFileName)
         c.initOptionsIvars()
-        # Instantiate c.config *before* initing objects.
-        self.config = None
-        c.initSettings(previousSettings)
 
         # Initialize all subsidiary objects, including subcommanders.
         c.initObjects(self.gui)
@@ -506,14 +461,6 @@ class Commands:
         self.target_language = "python"
         self.untangle_batch_flag = False
         self.vim_mode = False
-
-    # @+node:ekr.20140815160132.18837: *5* c.initSettings
-    def initSettings(self, previousSettings: PreviousSettings | None = None) -> None:
-        """Instantiate c.config from previous settings."""
-        c = self
-        from leo.core import leoConfig
-
-        c.config = leoConfig.LocalConfigManager(c, previousSettings)
 
     # @+node:ekr.20031218072017.2814: *4* c.__repr__ & __str__
     def __repr__(self) -> str:
