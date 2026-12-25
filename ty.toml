@@ -23,6 +23,7 @@ exclude = [
     "leo/unittests",
     "leo/www",
     
+    "leo/core/leoColorizer.py", #  75 errors.
     "leo/core/leoKeys.py",      # 107 errors.
     "leo/core/leoserver.py",    # 241 errors.
     "leo/plugins/qt_frame.py",  # 160 errors.

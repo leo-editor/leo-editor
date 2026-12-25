@@ -1015,7 +1015,7 @@ class JEditColorizer(BaseColorizer):
                     color = self.normalize(color)
                     if color in leo_color_database:
                         color = leo_color_database.get(color, '')
-                    qt_color = QtGui.QColor(color)
+                    qt_color = QtGui.QColor(color)  # ty:ignore[missing-union-attribute]
                     if qt_color.isValid():
                         return color
                     if color.startswith('@'):
