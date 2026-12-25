@@ -675,6 +675,7 @@ visit_tree_item: CommandChainDispatcher
 app: LeoApp = None  # ty:ignore[invalid-assignment]
 
 # Global status vars.
+debugGC: bool = False  # Force debugging on.
 inScript: bool = False  # A synonym for app.inScript
 unitTesting: bool = False  # A synonym for app.unitTesting.
 
