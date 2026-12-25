@@ -430,10 +430,10 @@ class Commands:
 
         # Other objects
         # A list of other classes that have a reloadSettings method
-        c.configurables = c.subCommanders[:]
-        c.db = CommanderWrapper(c)
-        c.free_layout = None  # Compatibility. Always None.
-        c.quicksearch_controller = None  # Leo 6.8.0: Set by quicksearch plugin.
+        self.configurables = c.subCommanders[:]
+        self.db = CommanderWrapper(c)
+        self.free_layout = None  # Compatibility. Always None.
+        self.quicksearch_controller = None  # Leo 6.8.0: Set by quicksearch plugin.
 
         if hasattr(g.app.gui, 'styleSheetManagerClass'):
             self.styleSheetManager = g.app.gui.styleSheetManagerClass(c)
