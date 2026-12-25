@@ -29,7 +29,7 @@ Notes:
 from __future__ import annotations
 from typing import Any
 
-g = None  # set by init: do *not* import it here!
+g: Any = None  # set by init: do *not* import it here!
 inited = False
 pymacsFile = __file__
 
