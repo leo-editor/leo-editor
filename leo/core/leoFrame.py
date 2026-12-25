@@ -44,10 +44,11 @@ if TYPE_CHECKING:
         QtStatusLineClass,
     )
     from leo.plugins.qt_text import (
+        QLineEditWrapper,  ###
         QMinibufferWrapper,
         QScintillaWrapper,
         QTextEditWrapper,
-        QTextMixin,
+        ### QTextMixin,
     )
 
     Widget = Any  # 'Any' is the correct annotation for base class widgets.
@@ -135,7 +136,7 @@ class LeoBody:
     # @+node:ekr.20060528100747: *3* LeoBody: Editors
     # @+node:ekr.20070424053629.1: *4* LeoBody.utils
     # @+node:ekr.20060530204135: *5* LeoBody.recolorWidget (QScintilla only)
-    def recolorWidget(self, p: Position, w: QTextMixin) -> None:
+    def recolorWidget(self, p: Position, w: QTextEditWrapper) -> None:
         # Support QScintillaColorizer.colorize.
         c = self.c
         colorizer = c.frame.body.colorizer
@@ -644,7 +645,7 @@ class LeoLog:
         self.logNumber = 0  # To create unique name fields for text widgets.
         self.newTabCount = 0  # Number of new tabs created.
         self.textDict: dict[str, Widget] = {}  # Keys: page names. Values: text widgets.
-        self.wrapper: QTextMixin | None = None
+        self.wrapper: QTextEditWrapper | None = None
 
     # @+node:ekr.20070302094848.1: *3* LeoLog.clearTab
     def clearTab(self, tabName: str, wrap: str = 'none') -> None:
@@ -1098,7 +1099,7 @@ class LeoTree:
         ch = event.char
         # This test prevents flashing in the headline when the control key is held down.
         if ch and w:
-            self.updateHead(event, w)
+            self.updateHead(event, w)  # ty:ignore[invalid-argument-type] # It's a QLineEditWrapper.
 
     # @+node:ekr.20120314064059.9739: *4* LeoTree.OnIconCtrlClick (@url)
     def OnIconCtrlClick(self, p: Position) -> None:
@@ -1109,7 +1110,7 @@ class LeoTree:
         pass
 
     # @+node:ekr.20051026083544.2: *4* LeoTree.updateHead
-    def updateHead(self, event: LeoKeyEvent | None, w: QTextMixin) -> None:
+    def updateHead(self, event: LeoKeyEvent | None, w: QLineEditWrapper) -> None:
         """
         Update a headline from an event.
 
@@ -1167,7 +1168,7 @@ class NullBody(LeoBody):
 
     # @+node:ekr.20031218072017.2197: *3* NullBody: LeoBody interface
     # Birth, death...
-    def createControl(self, parentFrame: Widget, p: Position) -> QTextMixin | None:
+    def createControl(self, parentFrame: Widget, p: Position) -> QTextEditWrapper | None:
         pass
 
     # Events...
@@ -1202,8 +1203,8 @@ class NullFrame(LeoFrame):
     # @+node:ekr.20040327105706: *3*  NullFrame.__init__
     def __init__(self, c: Cmdr | None, title: str, gui: LeoGui) -> None:
         """Ctor for the NullFrame class."""
-        super().__init__(c, gui)
-        self.wrapper: QTextMixin | None = None
+        super().__init__(c, gui)  # ty:ignore[invalid-argument-type]
+        self.wrapper: QTextEditWrapper | None = None
         self.iconBar = NullIconBarClass(self.c)
         self.initComplete = True
         self.isNullFrame = True
@@ -1426,13 +1427,13 @@ class NullIconBarClass:
     def addRowIfNeeded(self) -> None:
         pass
 
-    def addWidget(self, w: QTextMixin) -> None:
+    def addWidget(self, w: QTextEditWrapper) -> None:
         pass
 
     def createChaptersIcon(self) -> None:
         pass
 
-    def deleteButton(self, w: QTextMixin) -> None:
+    def deleteButton(self, w: QTextEditWrapper) -> None:
         pass
 
     def getNewFrame(self) -> None:
@@ -1469,7 +1470,7 @@ class NullLog(LeoLog):
         return self.widget.hasSelection()
 
     # @+node:ekr.20111119145033.10186: *3* NullLog.isLogWidget
-    def isLogWidget(self, w: QTextMixin) -> bool:
+    def isLogWidget(self, w: QTextEditWrapper) -> bool:
         return False
 
     # @+node:ekr.20041012083237.3: *3* NullLog.put and putnl
@@ -1581,7 +1582,7 @@ class NullTree(LeoTree):
         self.editWidgetsDict: dict[VNode, StringTextWrapper] = {}
 
     # @+node:ekr.20070228163350.2: *3* NullTree.headline_wrapper
-    def headline_wrapper(self, p: Position) -> QTextMixin | None:
+    def headline_wrapper(self, p: Position) -> StringTextWrapper | None:
         d = self.editWidgetsDict
         if not p or not p.v:
             return None
