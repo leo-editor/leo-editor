@@ -696,7 +696,7 @@ class ViewRenderedController(QtWidgets.QWidget):
         # Create the inner contents.
         self.setObjectName('viewrendered_pane')
         self.setLayout(QtWidgets.QVBoxLayout())
-        self.layout().setContentsMargins(0, 0, 0, 0)
+        self.layout().setContentsMargins(0, 0, 0, 0)  # ty:ignore[missing-union-attribute]
 
     # @+node:tbrown.20110621120042.22676: *3* vr.closeEvent
     def closeEvent(self, event: QCloseEvent | None) -> None:
@@ -1058,7 +1058,8 @@ class ViewRenderedController(QtWidgets.QWidget):
             import nbformat
             from nbconvert import HTMLExporter
         except ImportError:
-            nbformat = None
+            g.trace('Can not import nbformat')
+            return ''
 
         body = c.p.b.lstrip()
         if body.startswith('<'):
@@ -1071,12 +1072,10 @@ class ViewRenderedController(QtWidgets.QWidget):
             url = c.p.h.split()[1]
             if not url:
                 return ''
-            if not nbformat:
-                return 'can not import nbformat to render url: %r' % url
             try:
                 s = urlopen(url).read().decode()
             except Exception:
-                return 'url not found: %s' % url
+                return f"url not found: {url!r}"
 
         try:
             nb = nbformat.reads(s, as_version=4)
@@ -1589,7 +1588,7 @@ class ViewRenderedController(QtWidgets.QWidget):
         try:
             from leo.core.leoQt import WebEngineAttribute, QtWebEngineWidgets
 
-            w = QtWebEngineWidgets.QWebEngineView()
+            w = QtWebEngineWidgets.QWebEngineView()  # ty:ignore[missing-union-attribute]
         except Exception:
             w = QtWidgets.QTextBrowser()
 
@@ -1601,6 +1600,8 @@ class ViewRenderedController(QtWidgets.QWidget):
 
         # Allow remote access.
         settings = w.settings()
+        if not settings:
+            return w
         wa = WebEngineAttribute.LocalContentCanAccessRemoteUrls
         settings.setAttribute(wa, True)
 
@@ -1633,13 +1634,13 @@ class ViewRenderedController(QtWidgets.QWidget):
         """Embed widget w in the layout."""
         assert w == self.w, g.callers()  # Invariant.
 
-        # Delete all previous widgets.
         layout = self.layout()
-        for i in range(layout.count()):
-            layout.removeItem(layout.itemAt(0))
-
-        # Add the new widget.
-        self.layout().addWidget(w)
+        if layout is not None:
+            # Delete all previous widgets.
+            for i in range(layout.count()):
+                layout.removeItem(layout.itemAt(0))
+            # Add the new widget.
+            layout.addWidget(w)
         w.show()
 
     # @+node:ekr.20260831094834.1: *5* vr.hide_all
