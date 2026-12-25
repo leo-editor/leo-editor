@@ -215,7 +215,7 @@ class LeoQtEventFilter(QtCore.QObject):
         return eventType not in (Type.ShortcutOverride, Type.KeyPress, Type.KeyRelease)
 
     # @+node:ekr.20180413180751.3: *4* LeoQtEventFilter.shouldIgnoreKeyEvent
-    def shouldIgnoreKeyEvent(self, event: LeoKeyEvent, obj: Any) -> bool:
+    def shouldIgnoreKeyEvent(self, event: Any, obj: Any) -> bool:
         """
         Return True if we should ignore the key event.
 
@@ -358,7 +358,7 @@ class LeoQtEventFilter(QtCore.QObject):
         return actual_ch, ch, mods
 
     # @+node:ekr.20110605121601.18544: *5* LeoQtEventFilter.qtKey
-    def qtKey(self, event: LeoKeyEvent) -> tuple[str, str, str, str]:
+    def qtKey(self, event: Any) -> tuple[str, str, str, str]:
         """
         Return the components of a Qt key event.
 
@@ -403,7 +403,7 @@ class LeoQtEventFilter(QtCore.QObject):
         return keynum, text, toString, ch
 
     # @+node:ekr.20120204061120.10084: *5* LeoQtEventFilter.qtMods
-    def qtMods(self, event: LeoKeyEvent) -> list[str]:
+    def qtMods(self, event: Any) -> list[str]:
         """Return the text version of the modifiers of the key event."""
         modifiers = event.modifiers()
         mod_table = (

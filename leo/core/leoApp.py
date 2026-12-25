@@ -233,7 +233,9 @@ class LeoApp:
         self.jupytextManager = cast(JupytextManager, None)
         self.loadManager = cast(LoadManager, None)
         self.nodeIndices = cast(NodeIndices, None)
+        self.openWithTable: list[dict] = []
         self.pluginsController = cast(LeoPluginsController, None)
+        self.recentFilesManager = cast(RecentFilesManager, None)
         self.sessionManager = cast(SessionManager, None)
 
         # Global status vars for the Commands class...
