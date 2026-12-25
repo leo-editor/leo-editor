@@ -144,7 +144,7 @@ QWebEngineSettings: Any
 WebEngineAttribute: Any
 
 try:
-    QWebEngineSettings = QtWebEngineCore.QWebEngineSettings
+    QWebEngineSettings = QtWebEngineCore.QWebEngineSettings  # ty:ignore[missing-union-attribute]
     WebEngineAttribute = QWebEngineSettings.WebAttribute
 except Exception:
     QWebEngineSettings = None
