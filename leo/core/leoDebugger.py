@@ -381,7 +381,8 @@ def listener(timer):
     xdb = getattr(g.app, 'xdb', None)
     if not xdb:
         return
-    c = g.app and g.app.log and g.app.log.c
+    ### c = g.app and g.app.log and g.app.log.c
+    c = g.app.c
     if not c:
         return
     xpd_pane = getattr(c, 'xpd_pane', None)
@@ -418,7 +419,8 @@ def make_at_file_node(line, path):
     """
     Make and populate an @auto node for the given path.
     """
-    c = g.app and g.app.log and g.app.log.c
+    ### c = g.app and g.app.log and g.app.log.c
+    c = g.app.c
     if not c:
         return None
     path = g.finalize(path)
@@ -446,7 +448,7 @@ def show_line(line, fn) -> None:
     Put the cursor on the requested line of the given file.
     fn should be a full path to a file.
     """
-    c = g.app.log.c if g.app.log else None
+    c = g.app.c  ###
     if not c:
         return
     target = g.finalize(fn)

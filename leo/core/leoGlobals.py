@@ -1869,20 +1869,20 @@ class RedirectClass:
     # @+<< RedirectClass methods >>
     # @+node:ekr.20031218072017.1656: *4* << RedirectClass methods >>
     # @+others
-    # @+node:ekr.20041012082437: *5* RedirectClass.__init__
+    # @+node:ekr.20041012082437: *5* g.RedirectClass.__init__
     def __init__(self) -> None:
         self.old = None
         self.encoding = 'utf-8'  # 2019/03/29 For pdb.
 
-    # @+node:ekr.20041012082437.1: *5* isRedirected
+    # @+node:ekr.20041012082437.1: *5* g.RedirectClass.isRedirected
     def isRedirected(self) -> bool:
         return self.old is not None
 
-    # @+node:ekr.20041012082437.2: *5* flush
+    # @+node:ekr.20041012082437.2: *5* g.RedirectClass.flush
     def flush(self, *args: Any) -> None:
         return
 
-    # @+node:ekr.20041012091252: *5* rawPrint
+    # @+node:ekr.20041012091252: *5* g.RedirectClass.rawPrint
     def rawPrint(self, s: str) -> None:
         from leo.core import leoGlobals as g
 
@@ -1891,7 +1891,7 @@ class RedirectClass:
         else:
             g.pr(s)
 
-    # @+node:ekr.20041012082437.3: *5* redirect
+    # @+node:ekr.20041012082437.3: *5* g.RedirectClass.redirect
     def redirect(self, stdout: bool = True) -> None:
         from leo.core import leoGlobals as g
 
@@ -1904,7 +1904,7 @@ class RedirectClass:
             else:
                 self.old, sys.stderr = sys.stderr, self
 
-    # @+node:ekr.20041012082437.4: *5* undirect
+    # @+node:ekr.20041012082437.4: *5* g.RedirectClass.undirect
     def undirect(self, stdout: bool = True) -> None:
         if self.old:
             if stdout:
@@ -1912,19 +1912,29 @@ class RedirectClass:
             else:
                 sys.stderr, self.old = self.old, None
 
-    # @+node:ekr.20041012082437.5: *5* write
+    # @+node:ekr.20041012082437.5: *5* g.RedirectClass.write
     def write(self, s: str) -> None:
         from leo.core import leoGlobals as g
         from leo.core.leoFrame import LeoLog
         from leo.plugins.qt_frame import LeoQtLog
 
         if self.old:
-            log = g.app.log
-            assert isinstance(log, (LeoLog, LeoQtLog)), repr(g.app.log)  # for ty.
-            if log:
-                log.put(s, from_redirect=True)
-            else:
+            c = g.app.c
+            if not c:
                 self.old.write(s + '\n')
+                return
+            log = c.frame.log if c.frame else None
+            if not log:
+                self.old.write(s + '\n')
+                return
+            # log = g.app.log
+            assert isinstance(log, (LeoLog, LeoQtLog)), repr(log)  # for ty.
+            ###
+            # if log:
+            #     log.put(s, from_redirect=True)
+            # else:
+            #     self.old.write(s + '\n')
+            log.put(s, from_redirect=True)
         else:
             # Can happen when g.batchMode is True.
             g.pr(s)
@@ -6270,7 +6280,16 @@ def ecnls(n: int, tabName: str = 'Log') -> None:
 
     if g.unitTesting:
         return
-    log = g.app.log
+    ###
+    # log = g.app.log
+    # if not log:
+    #     return
+    if g.app.logIsLocked:
+        return
+    c = g.app.c
+    if not c:
+        return
+    log = c.frame.log if c.frame else None
     if not log:
         return
     assert isinstance(log, (LeoLog, LeoQtLog)), repr(log)  # for ty.
@@ -6287,7 +6306,16 @@ def enl(tabName: str = 'Log') -> None:
 
     if g.unitTesting:
         return
-    log = g.app.log
+    ###
+    # log = g.app.log
+    # if not log:
+    #     return
+    if g.app.logIsLocked:
+        return
+    c = g.app.c
+    if not c:
+        return
+    log = c.frame.log if c.frame else None
     if not log:
         return
     assert isinstance(log, (LeoLog, LeoQtLog)), repr(log)  # for ty.
@@ -6369,9 +6397,22 @@ def es(*args, **kwargs) -> None:
     # Do not call g.es, g.es_print, g.pr or g.trace here!
     if g.app.batchMode or g.unitTesting:
         return
-    if g.app.log and g.app.logInited:
-        log = g.app.log
-        assert isinstance(log, (LeoLog, LeoQtLog)), repr(g.app.log)  # for ty.
+    if g.app.logIsLocked:
+        return
+    c = g.app.c
+    if not c:
+        return
+    log = c.frame.log if c.frame else None
+    if not log:
+        return
+    assert isinstance(log, (LeoLog, LeoQtLog)), repr(log)  # for ty.
+
+    ###
+    # if g.app.log and g.app.logInited:
+    #     log = g.app.log
+    #     assert isinstance(log, (LeoLog, LeoQtLog)), repr(log)  # for ty.
+
+    if g.app.logInited:
         if newline:
             s += '\n'
         log.put(s, color=color, tabName=tabName, nodeLink=d['nodeLink'])
@@ -6916,7 +6957,8 @@ def actualColor(color: str) -> str:
     """Return the actual color corresponding to the requested color."""
     from leo.core import leoGlobals as g
 
-    c = g.app.log and g.app.log.c
+    ### c = g.app.log and g.app.log.c
+    c = g.app.c
 
     def get_color(name: str) -> str:
         return c.config.getColor(name) or ''  # ty:ignore[missing-union-attribute]
@@ -8596,8 +8638,7 @@ def openUrlOnClick(event: Any, url: str = '') -> None:
     # QTextEditWrapper.mouseReleaseEvent calls this outside Leo's command logic.
     # Make sure to catch all exceptions!
     try:
-        c = g.app.log.c  # A hack.
-        if c:
+        if c := g.app.c:
             widget = c.frame.body.widget  # Another hack.
             wrapper = QTextEditWrapper(widget=widget, name='QMouseEvent-wrapper', c=c)
             leo_event = LeoKeyEvent(c, w=wrapper)

@@ -1217,11 +1217,11 @@ class Commands:
 
         # Execute the script!
         self.redirectScriptOutput()
-        oldLog = g.app.log
+        ### oldLog = g.app.log
         callResult = None
         try:
             log = c.frame.log
-            g.app.log = log
+            ### g.app.log = log
             if script.strip():
                 sys.path.insert(0, os.getcwd())
                 sys.path.insert(0, g.os_path_dirname(c.fileName()))  # per SegundoBob
@@ -1253,7 +1253,7 @@ class Commands:
                 tabName = log and hasattr(log, 'tabName') and log.tabName or 'Log'
                 g.warning("no script selected", tabName=tabName)
         finally:
-            g.app.log = oldLog
+            ### g.app.log = oldLog
             self.unredirectScriptOutput()
         return callResult
 

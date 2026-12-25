@@ -409,15 +409,17 @@ class LeoQtGui(leoGui.LeoGui):
     # @+node:ekr.20130930062914.16000: *3* LeoQtGui.runMainLoop
     def runMainLoop(self) -> None:
         """Start the Qt main loop."""
+        c = g.app.c
         try:  # #2127: A crash here hard-crashes Leo: There is no main loop!
             g.app.gui.dismiss_splash_screen()
-            c = g.app.log and g.app.log.c
             if c and c.config.getBool('show-tips', default=False):
                 g.app.gui.show_tips(c)
         except Exception:
             g.es_exception()
         if self.script:
-            if log := g.app.log:
+            log = c.frame.log if c and c.frame else None
+            if log:
+                ### if log := g.app.log:
                 g.pr('Start of batch script...\n')
                 log.c.executeScript(script=self.script)
                 g.pr('End of batch script')
@@ -431,7 +433,8 @@ class LeoQtGui(leoGui.LeoGui):
     @g.command('show-tips')
     def show_next_tip(self, event: LeoKeyEvent | None = None) -> None:
         """Show the next tip"""
-        if c := g.app.log and g.app.log.c:
+        # if c := g.app.log and g.app.log.c:
+        if c := g.app.c:
             g.app.gui.show_tips(c)
 
     # @+<< define DialogWithCheckBox >>
@@ -439,7 +442,7 @@ class LeoQtGui(leoGui.LeoGui):
     class DialogWithCheckBox(QtWidgets.QMessageBox):
         def __init__(self, controller: LeoQtGui, checked: bool, tip: UserTip) -> None:
             super().__init__()
-            c = g.app.log.c
+            c = g.app.c  ###
             self.leo_checked = True
             self.setObjectName('TipMessageBox')
             self.setIcon(QtWidgets.QMessageBox.Icon.Information)  # #2127.
@@ -492,7 +495,7 @@ class LeoQtGui(leoGui.LeoGui):
 
     # @+node:ekr.20180117073603.1: *4* onClick
     def onClick(self, state: str) -> None:
-        c = g.app.log.c
+        c = g.app.c  ###
         self.show_tips_flag = bool(state)
         if c:  # #2390: The setting *has* changed.
             c.config.setUserSetting('@bool show-tips', self.show_tips_flag)

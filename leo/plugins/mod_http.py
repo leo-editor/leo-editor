@@ -363,7 +363,8 @@ def getConfiguration(c):
 def getData(setting):
     """Return the given @data node."""
     # Plug an important security hole.
-    c = g.app and g.app.log and g.app.log.c
+    ### c = g.app and g.app.log and g.app.log.c
+    c = g.app.c
     key = g.app.config.munge(setting)
     if c and key == 'httpscript' and c.config.isLocalSetting(key, 'data'):
         g.issueSecurityWarning('@data http-script')

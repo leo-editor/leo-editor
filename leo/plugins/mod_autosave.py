@@ -99,11 +99,14 @@ def onIdle(tag, keywords):
 def save(c: Cmdr, verbose: bool) -> None:
     """Save c's outlines to a .bak file without changing any part of the UI."""
     fc = c.fileCommands
-    old_log = g.app.log
+
     # Make sure nothing goes to the log.
+    ### old_log = g.app.log
+    old_logIsLocked = g.app.logIsLocked
     try:
         # Disable the log so that g.es will append to g.app.logWaiting.
-        g.app.log = None  # ty:ignore[invalid-assignment]  # Reasonable.
+        g.app.logIsLocked = True
+
         # The following methods call g.es.
         fc.writeAllAtFileNodes()  # Ignore any errors.
         fc.writeOutline(f"{c.mFileName}.bak")
@@ -115,9 +118,10 @@ def save(c: Cmdr, verbose: bool) -> None:
             for msg in g.app.logWaiting:
                 s, color, newline = msg[:3]  # May have 4 elements.
                 print(s.rstrip())
-        # Restore the log.
-        g.app.logWaiting = []
-        g.app.log = old_log
+        # Allow writing to the log.
+        ### g.app.logWaiting = []
+        ### g.app.log = old_log
+        g.app.logIsLocked = old_logIsLocked
 
 
 # @-others

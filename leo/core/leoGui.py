@@ -453,9 +453,11 @@ class NullGui(LeoGui):
     def runMainLoop(self) -> None:
         """Run the null gui's main loop."""
         if self.script:
-            frame = self.lastFrame
-            g.app.log = frame.log
-            self.lastFrame.c.executeScript(script=self.script)
+            ### frame = self.lastFrame
+            ### g.app.log = frame.log
+            g.app.c = c = self.lastFrame.c
+            ### self.lastFrame.c.executeScript(script=self.script)
+            c.executeScript(script=self.script)
         else:
             print('**** NullGui.runMainLoop: terminating Leo.')
         # Getting here will terminate Leo.

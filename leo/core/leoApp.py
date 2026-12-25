@@ -39,6 +39,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from types import ModuleType
 
     # Do not import these at the top level: they would cause circular imports.
+    from leo.core.leoCommands import Commands as Cmdr
     from leo.core.leoFrame import LeoFrame
     from leo.core.leoGui import LeoKeyEvent, LeoGui
     from leo.commands.leoCache import SqlitePickleShare
@@ -137,6 +138,8 @@ class LeoApp:
         from leo.core import leoFrame
         from leo.core import leoGui
 
+        # New in Leo 6.9.2. Another little lie: g.app.c is almost always a commander.
+        self.c: Cmdr = None  # ty:ignore[invalid-assignment]
         self.nullGui = leoGui.NullGui()
         self.nullFrame = leoFrame.NullFrame(c=None, title='null-frame', gui=self.nullGui)
         self.nullLog = leoFrame.NullLog(self.nullFrame)
@@ -282,8 +285,9 @@ class LeoApp:
         # @+<< LeoApp: the global log >>
         # @+node:ekr.20161028040141.1: *5* << LeoApp: the global log >>
         # The LeoFrame containing the present log.
-        self.log: leoFrame.LeoFrame = None
+        ### self.log: leoFrame.LeoFrame = None
         # False: all log message go to logWaiting list.
+
         self.logInited = False
         # True: no changes to log are allowed.
         self.logIsLocked = False
@@ -2382,13 +2386,15 @@ class LoadManager:
         # #1128: support for restart-leo.
         if not g.app.start_minimized:
             try:
-                g.app.log.c.frame.bringToFront()
+                ### g.app.log.c.frame.bringToFront()
+                g.app.c.frame.bringToFront()
             except Exception:
                 pass
         # #4614:
         if 'abbrev' in g.app.debug:
             try:
-                g.app.log.c.abbrevCommands.listAbbrevs()
+                ### g.app.log.c.abbrevCommands.listAbbrevs()
+                g.app.c.abbrevCommands.listAbbrevs()
             except Exception:
                 pass
 

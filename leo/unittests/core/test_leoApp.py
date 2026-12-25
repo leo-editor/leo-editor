@@ -32,6 +32,7 @@ class TestApp(LeoUnitTest):
     # @+node:ekr.20210901140645.12: *3* TestApp.test_official_g_app_ivars
     def test_official_g_app_ivars(self):
         ivars = (
+            'c',
             # Global managers.
             'config',
             # 'externalFilesController',
@@ -44,7 +45,7 @@ class TestApp(LeoUnitTest):
             'killed',
             'quitting',
             'leoID',
-            'log',
+            # 'log',
             'logIsLocked',
             'logWaiting',
             'nodeIndices',
