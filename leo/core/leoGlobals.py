@@ -55,6 +55,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoFrame import LeoFrame
     from leo.core.leoGui import LeoGui, LeoKeyEvent
     from leo.core.leoNodes import Position, VNode
+    from leo.core.leoPlugins import CommandChainDispatcher
     from leo.core.leoQt import QtCore
     from leo.plugins.qt_idle_time import IdleTime as QtIdleTime
 
@@ -665,6 +666,7 @@ childrenModifiedSet: set[VNode] = set()
 contentModifiedSet: set[VNode] = set()
 tree_popup_handlers: list[Callable] = []  # Set later.
 user_dict: dict[str, Any] = {}  # Non-persistent dictionary for scripts and plugins.
+visit_tree_item: CommandChainDispatcher
 
 # The singleton app object. Set by runLeo.py.
 # This suppression is essential:
