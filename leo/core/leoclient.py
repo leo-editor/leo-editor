@@ -185,7 +185,7 @@ async def client_main_loop(timeout: float) -> None:
     uri = f"ws://{wsHost}:{wsPort}"
     action_list = _get_action_list()
     print("leoserver must be started with argument --password test ", flush=True)
-    async with websockets.connect(uri) as websocket:
+    async with websockets.connect(uri) as websocket:  # ty:ignore[missing-union-attribute]
         if trace:
             print(f"{tag}: asyncInterval.timeout: {timeout}")
 
@@ -253,10 +253,10 @@ async def client_main_loop(timeout: float) -> None:
                         n_async_responses += 1
                     else:
                         break
-            except websockets.exceptions.ConnectionClosedError as e:
+            except websockets.exceptions.ConnectionClosedError as e:  # ty:ignore[missing-union-attribute]
                 print(f"{tag}: connection closed: {e}")
                 break
-            except websockets.exceptions.ConnectionClosed:
+            except websockets.exceptions.ConnectionClosed:  # ty:ignore[missing-union-attribute]
                 print(f"{tag}: connection closed normally")
                 break
             except Exception as e:
