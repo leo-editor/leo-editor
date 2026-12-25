@@ -44,11 +44,10 @@ if TYPE_CHECKING:
         QtStatusLineClass,
     )
     from leo.plugins.qt_text import (
-        QLineEditWrapper,  ###
+        QLineEditWrapper,
         QMinibufferWrapper,
         QScintillaWrapper,
         QTextEditWrapper,
-        ### QTextMixin,
     )
 
     Widget = Any  # 'Any' is the correct annotation for base class widgets.
