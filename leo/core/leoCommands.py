@@ -582,38 +582,39 @@ class Commands:
     # @+node:ekr.20090213065933.6: *4* c.initConfigSettings
     def initConfigSettings(self) -> None:
         """Init all cached commander config settings."""
-        c = self
-        getBool = c.config.getBool
-        getColor = c.config.getColor
-        getData = c.config.getData
-        getInt = c.config.getInt
-        getString = c.config.getString
-        c.autoindent_in_nocolor = getBool('autoindent-in-nocolor-mode')
-        c.collapse_nodes_after_move = getBool('collapse-nodes-after-move')
-        c.collapse_on_lt_arrow = getBool('collapse-on-lt-arrow', default=True)
-        c.contractVisitedNodes = getBool('contractVisitedNodes')
-        c.fixedWindowPositionData = getData('fixedWindowPosition')
-        c.focus_border_color = getColor('focus-border-color') or 'red'
-        c.focus_border_command_state_color = getColor('focus-border-command-state-color') or 'blue'
-        c.focus_border_overwrite_state_color = (
+        getBool = self.config.getBool
+        getColor = self.config.getColor
+        getData = self.config.getData
+        getInt = self.config.getInt
+        getString = self.config.getString
+        self.autoindent_in_nocolor = getBool('autoindent-in-nocolor-mode')
+        self.collapse_nodes_after_move = getBool('collapse-nodes-after-move')
+        self.collapse_on_lt_arrow = getBool('collapse-on-lt-arrow', default=True)
+        self.contractVisitedNodes = getBool('contractVisitedNodes')
+        self.fixedWindowPositionData = getData('fixedWindowPosition')
+        self.focus_border_color = getColor('focus-border-color') or 'red'
+        self.focus_border_command_state_color = (
+            getColor('focus-border-command-state-color') or 'blue'
+        )
+        self.focus_border_overwrite_state_color = (
             getColor('focus-border-overwrite-state-color') or 'green'
         )
-        c.focus_border_width = getInt('focus-border-width') or 1  # pixels
-        c.forceExecuteEntireBody = getBool('force-execute-entire-body', default=False)
-        c.make_node_conflicts_node = getBool('make-node-conflicts-node', default=True)
-        c.outlineHasInitialFocus = getBool('outline-pane-has-initial-focus')
-        c.page_width = getInt('page-width') or 132
-        c.sparse_move = getBool('sparse-move-outline-left')
-        c.sparse_find = getBool('collapse-nodes-during-finds')
-        c.sparse_spell = getBool('collapse-nodes-while-spelling')
-        c.sparse_goto_visible = getBool('collapse-on-goto-first-last-visible', default=False)
-        c.stayInTreeAfterSelect = getBool('stayInTreeAfterSelect')
-        c.smart_tab = getBool('smart-tab')
-        c.tab_width = getInt('tab-width') or -4
-        c.target_language = getString('target-language') or 'python'
-        c.verbose_check_outline = getBool('verbose-check-outline', default=False)
-        c.vim_mode = getBool('vim-mode', default=False)
-        c.write_script_file = getBool('write-script-file')
+        self.focus_border_width = getInt('focus-border-width') or 1  # pixels
+        self.forceExecuteEntireBody = getBool('force-execute-entire-body', default=False)
+        self.make_node_conflicts_node = getBool('make-node-conflicts-node', default=True)
+        self.outlineHasInitialFocus = getBool('outline-pane-has-initial-focus')
+        self.page_width = getInt('page-width') or 132
+        self.sparse_move = getBool('sparse-move-outline-left')
+        self.sparse_find = getBool('collapse-nodes-during-finds')
+        self.sparse_spell = getBool('collapse-nodes-while-spelling')
+        self.sparse_goto_visible = getBool('collapse-on-goto-first-last-visible', default=False)
+        self.stayInTreeAfterSelect = getBool('stayInTreeAfterSelect')
+        self.smart_tab = getBool('smart-tab')
+        self.tab_width = getInt('tab-width') or -4
+        self.target_language = getString('target-language') or 'python'
+        self.verbose_check_outline = getBool('verbose-check-outline', default=False)
+        self.vim_mode = getBool('vim-mode', default=False)
+        self.write_script_file = getBool('write-script-file')
 
     # @+node:ekr.20090213065933.7: *4* c.setWindowPosition
     def setWindowPosition(self) -> None:
