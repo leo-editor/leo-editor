@@ -1715,8 +1715,8 @@ class Position:
         """
         p = self
         p.setDirty()  # Mark @file nodes dirty!
-        sib = p.copy()
         if newNode:  # PR #5143
+            sib = p.copy()
             while sib.hasNext():
                 sib.moveToNext()
                 if sib == newNode:
