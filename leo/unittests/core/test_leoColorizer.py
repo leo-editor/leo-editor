@@ -171,6 +171,27 @@ class TestColorizer(LeoUnitTest):
         language = g.findLanguageDirectives(c, c.p)
         self.assertEqual(language, 'python')
 
+    def test_create_font_fallback_name(self):
+        # The fallback for 'text_font' must be 'text', not 'tex':
+        # rstrip('_font') strips a character set, not the suffix.
+        from types import SimpleNamespace
+
+        queried = []
+
+        def get(name, kind):
+            queried.append(name)
+            return None
+
+        colorizer = object.__new__(leoColorizer.BaseColorizer)
+        colorizer.c = SimpleNamespace(config=SimpleNamespace(get=get))
+        for setting_name, fallback in (
+            ('text_font', 'text'),
+            ('doc_part_font', 'doc_part'),
+        ):
+            queried.clear()
+            self.assertIsNone(colorizer.create_font('xt', setting_name))
+            self.assertIn(fallback + '_family', queried)
+
     # @+node:ekr.20260519084534.1: *3* TestQtColorizer.test_underlines_in_setTag
     def test_underlines_in_setTag(self):
         # Test the calls in setTag.
