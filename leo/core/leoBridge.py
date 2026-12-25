@@ -249,7 +249,7 @@ class BridgeController:
 
         if name == 'nullGui':  # Predefined objects.
             assert g.app is not None
-            g.app.gui = g.app.nullGui  # t--y:ignore[missing-union-attribute]
+            g.app.gui = g.app.nullGui  # ty:ignore[missing-union-attribute]
             log = g.app.nullLog
             log.isNull = False
             log.enabled = True  # Allow prints from NullLog.
