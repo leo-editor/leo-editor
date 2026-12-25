@@ -11,14 +11,12 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 from leo.core import leoGlobals as g
+from leo.core.leoQt import DialogCode, QtGui
 
-# Qt imports. May fail from the bridge.
 try:  # #1973
-    from leo.core.leoQt import printsupport, QtGui
-    from leo.core.leoQt import DialogCode
+    from leo.core.leoQt import printsupport
 except Exception:
-    printsupport = QtGui = None
-    DialogCode = None
+    printsupport = None
 
 if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoCommands import Commands as Cmdr
@@ -126,14 +124,14 @@ class PrintingController:
 
     # @+node:ekr.20150420081215.1: *3* pr.Preview
     # @+node:ekr.20150419124739.21: *4* pr.preview_body
-    @cmd('preview-body')
+    @cmd('print-preview-body')
     def preview_body(self, event: LeoKeyEvent | None = None) -> None:
         """Preview the body of the selected node."""
         doc = self.document(self.c.p.b)
         self.preview_doc(doc)
 
     # @+node:ekr.20150419124739.19: *4* pr.preview_html
-    @cmd('preview-html')
+    @cmd('print-preview-html')
     def preview_html(self, event: LeoKeyEvent | None = None) -> None:
         """
         Preview the body of the selected text as html. The body must be valid
@@ -330,11 +328,12 @@ class PrintingController:
     # @+node:ekr.20150419124739.13: *4* pr.preview_doc
     def preview_doc(self, doc: QtGui.QTextDocument) -> None:
         """Preview the document."""
-        dialog = printsupport.QPrintPreviewDialog()
-        dialog.setSizeGripEnabled(True)
-        dialog.setStyleSheet(self.stylesheet)
-        dialog.paintRequested.connect(doc.print)
-        dialog.exec()
+        if printsupport:
+            dialog = printsupport.QPrintPreviewDialog()
+            dialog.setSizeGripEnabled(True)
+            dialog.setStyleSheet(self.stylesheet)
+            dialog.paintRequested.connect(doc.print)
+            dialog.exec()
 
     # @-others
 
