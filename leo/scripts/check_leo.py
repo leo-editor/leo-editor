@@ -417,7 +417,7 @@ class Visitor(ast.NodeVisitor):
         # Injected from Qt plugins.
         'c._style_deltas',
         'c.active_stylesheet',
-        'c.frame.detached_body_info',
+        # 'c.frame.detached_body_info',
         'c.frame.nav',
         'c.ftm',
         'c.k.autoCompleter',  # PR #4812

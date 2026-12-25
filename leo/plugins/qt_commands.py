@@ -34,64 +34,6 @@ def onSelect(tag: str, keywords: Any) -> None:
     wdg.setWindowTitle(c.p.h)
 
 
-# @+node:ekr.20110605121601.18001: ** qt: detach-editor-toggle & helpers
-@g.command('detach-editor-toggle')
-def detach_editor_toggle(event: LeoKeyEvent | None = None) -> None:
-    """Detach or undetach body editor"""
-    c = event.get('c') if event else None
-    if not c:
-        return
-    detach = True
-    try:
-        if c.frame.detached_body_info is not None:
-            detach = False
-    except AttributeError:
-        pass
-    if detach:
-        detach_editor(c)
-    else:
-        undetach_editor(c)
-
-
-@g.command('detach-editor-toggle-max')
-def detach_editor_toggle_max(event: LeoKeyEvent | None = None) -> None:
-    """Detach editor, maximize"""
-    c = event.get('c') if event else None
-    if not c:
-        return
-    detach_editor_toggle(event)
-    if c.frame.detached_body_info is not None:
-        wdg: QWidget = c.frame.top.leo_body_frame
-        wdg.showMaximized()
-
-
-# @+node:ekr.20170324145714.1: *3* qt: detach_editor
-def detach_editor(c: Cmdr) -> None:
-    wdg: QWidget = c.frame.top.leo_body_frame
-    parent = wdg.parent()
-    if parent is None:
-        # just show if already detached
-        wdg.show()
-    else:
-        c.frame.detached_body_info = parent, parent.sizes()
-        wdg.setParent(None)  # ty:ignore[invalid-argument-type]
-        sheets: list[str] = c.config.getData('qt-gui-plugin-style-sheet')
-        if sheets:
-            sheet = '\n'.join(sheets)
-            wdg.setStyleSheet(sheet)
-        wdg.show()
-
-
-# @+node:ekr.20170324145716.1: *3* qt: undetach_editor
-def undetach_editor(c: Cmdr) -> None:
-    wdg: QWidget = c.frame.top.leo_body_frame
-    parent, sizes = c.frame.detached_body_info
-    parent.insertWidget(0, wdg)
-    wdg.show()
-    parent.setSizes(sizes)
-    c.frame.detached_body_info = None
-
-
 # @+node:ekr.20170324143944.2: ** qt: show-color-names
 @g.command('show-color-names')
 def showColorNames(event: LeoKeyEvent | None = None) -> None:
