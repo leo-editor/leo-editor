@@ -284,10 +284,7 @@ class LeoApp:
         # @-<< LeoApp: global status vars >>
         # @+<< LeoApp: the global log >>
         # @+node:ekr.20161028040141.1: *5* << LeoApp: the global log >>
-        # The LeoFrame containing the present log.
-        ### self.log: leoFrame.LeoFrame = None
         # False: all log message go to logWaiting list.
-
         self.logInited = False
         # True: no changes to log are allowed.
         self.logIsLocked = False
@@ -2386,14 +2383,12 @@ class LoadManager:
         # #1128: support for restart-leo.
         if not g.app.start_minimized:
             try:
-                ### g.app.log.c.frame.bringToFront()
                 g.app.c.frame.bringToFront()
             except Exception:
                 pass
         # #4614:
         if 'abbrev' in g.app.debug:
             try:
-                ### g.app.log.c.abbrevCommands.listAbbrevs()
                 g.app.c.abbrevCommands.listAbbrevs()
             except Exception:
                 pass

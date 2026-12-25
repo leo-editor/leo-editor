@@ -419,7 +419,6 @@ class LeoQtGui(leoGui.LeoGui):
         if self.script:
             log = c.frame.log if c and c.frame else None
             if log:
-                ### if log := g.app.log:
                 g.pr('Start of batch script...\n')
                 log.c.executeScript(script=self.script)
                 g.pr('End of batch script')
@@ -442,7 +441,7 @@ class LeoQtGui(leoGui.LeoGui):
     class DialogWithCheckBox(QtWidgets.QMessageBox):
         def __init__(self, controller: LeoQtGui, checked: bool, tip: UserTip) -> None:
             super().__init__()
-            c = g.app.c  ###
+            c = g.app.c
             self.leo_checked = True
             self.setObjectName('TipMessageBox')
             self.setIcon(QtWidgets.QMessageBox.Icon.Information)  # #2127.
@@ -451,7 +450,8 @@ class LeoQtGui(leoGui.LeoGui):
             ButtonRole = QtWidgets.QMessageBox.ButtonRole
             self.next_tip_button = self.addButton('Show Next Tip', ButtonRole.ActionRole)
             self.addButton('Ok', ButtonRole.YesRole)
-            c.styleSheetManager.set_style_sheets(w=self)
+            if c:
+                c.styleSheetManager.set_style_sheets(w=self)
             # Workaround #693.
             layout = self.layout()
             checkbox = QtWidgets.QCheckBox()
@@ -495,7 +495,7 @@ class LeoQtGui(leoGui.LeoGui):
 
     # @+node:ekr.20180117073603.1: *4* onClick
     def onClick(self, state: str) -> None:
-        c = g.app.c  ###
+        c = g.app.c
         self.show_tips_flag = bool(state)
         if c:  # #2390: The setting *has* changed.
             c.config.setUserSetting('@bool show-tips', self.show_tips_flag)

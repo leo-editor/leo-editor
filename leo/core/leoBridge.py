@@ -249,9 +249,8 @@ class BridgeController:
 
         if name == 'nullGui':  # Predefined objects.
             assert g.app is not None
-            g.app.gui = g.app.nullGui  # ty:ignore[missing-union-attribute]
-            ### g.app.log = log = g.app.nullLog  # ty:ignore[missing-union-attribute]
-            log = g.app.nullLog  ###
+            g.app.gui = g.app.nullGui  # t--y:ignore[missing-union-attribute]
+            log = g.app.nullLog
             log.isNull = False
             log.enabled = True  # Allow prints from NullLog.
         else:
@@ -318,7 +317,6 @@ class BridgeController:
         # available gnx by scanning the entire outline.
         g.app.nodeIndices.compute_last_index(c)
         if useLog:
-            ### g.app.log = log = c.frame.log
             g.app.c = c
             log = c.frame.log
             log.isNull = False

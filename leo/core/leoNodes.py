@@ -1333,14 +1333,13 @@ class Position:
     def _parentVnode(self) -> VNode:
         """Return the parent VNode or the hidden root VNode."""
         p = self
-        ### c = p.v.context if p.v else g.app and g.app.log and g.app.log.c  # PR #4795
         c = (
             p.v.context if p.v
             else g.app.c if g.app
             else None
         )  # fmt: skip
         if not c:
-            raise ValueError('no c')  ###
+            raise ValueError('no c')
         if not p.v:
             return c.hiddenRootNode
         if p.v == c.hiddenRootNode:

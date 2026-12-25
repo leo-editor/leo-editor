@@ -1927,13 +1927,7 @@ class RedirectClass:
             if not log:
                 self.old.write(s + '\n')
                 return
-            # log = g.app.log
             assert isinstance(log, (LeoLog, LeoQtLog)), repr(log)  # for ty.
-            ###
-            # if log:
-            #     log.put(s, from_redirect=True)
-            # else:
-            #     self.old.write(s + '\n')
             log.put(s, from_redirect=True)
         else:
             # Can happen when g.batchMode is True.
@@ -6280,10 +6274,6 @@ def ecnls(n: int, tabName: str = 'Log') -> None:
 
     if g.unitTesting:
         return
-    ###
-    # log = g.app.log
-    # if not log:
-    #     return
     if g.app.logIsLocked:
         return
     c = g.app.c
@@ -6306,10 +6296,6 @@ def enl(tabName: str = 'Log') -> None:
 
     if g.unitTesting:
         return
-    ###
-    # log = g.app.log
-    # if not log:
-    #     return
     if g.app.logIsLocked:
         return
     c = g.app.c
@@ -6406,12 +6392,6 @@ def es(*args, **kwargs) -> None:
     if not log:
         return
     assert isinstance(log, (LeoLog, LeoQtLog)), repr(log)  # for ty.
-
-    ###
-    # if g.app.log and g.app.logInited:
-    #     log = g.app.log
-    #     assert isinstance(log, (LeoLog, LeoQtLog)), repr(log)  # for ty.
-
     if g.app.logInited:
         if newline:
             s += '\n'
@@ -6957,18 +6937,17 @@ def actualColor(color: str) -> str:
     """Return the actual color corresponding to the requested color."""
     from leo.core import leoGlobals as g
 
-    ### c = g.app.log and g.app.log.c
     c = g.app.c
-
-    def get_color(name: str) -> str:
-        return c.config.getColor(name) or ''  # ty:ignore[missing-union-attribute]
-
     # Careful: c.config may not yet exist.
-    if not c or not c.config:  # ty:ignore[missing-union-attribute]
+    if not c or not c.config:
         return color
     # Don't change absolute colors.
     if color and color.startswith('#'):
         return color
+
+    def get_color(name: str) -> str:
+        return c.config.getColor(name) or ''  # t--y:ignore[missing-union-attribute]
+
     # #788: Translate colors to theme-defined colors.
     if not color:
         # Prefer text_foreground_color.

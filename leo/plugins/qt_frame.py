@@ -4281,10 +4281,8 @@ class TabbedFrameFactory:
             return  # PR #4812
         w.setFocus()
         f = self.leoFrames[w]
-        ### c = f.c
         g.app.c = c = f.c
         c.bodyWantsFocusNow()
-        ### g.app.log = f.log
 
     # @+node:ekr.20110605121601.18469: *3* TabbedFrameFactory.setTabForCommander
     def setTabForCommander(self, c: Cmdr) -> None:
@@ -4329,7 +4327,6 @@ class TabbedFrameFactory:
         tabw.setWindowTitle(title)
         # Don't do this: it would break --minimize.
         # g.app.selectLeoWindow(c)
-        ### g.app.log = f.log
         c.redraw()
 
     # @-others

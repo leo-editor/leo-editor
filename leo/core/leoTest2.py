@@ -101,11 +101,6 @@ class LeoUnitTest(unittest.TestCase):
 
         # New inits:  PR #5082
         g.app.c = c
-
-        ### g.app.log = c.frame
-        #### g.app.log is (confusingly) a LeoFrame
-        ### assert isinstance(g.app.log, (NullFrame, LeoQtFrame)), g.app.log.__class__.__name__
-
         lm = g.app.loadManager
         assert c.config is not None
         c.config.settingsDict = lm.globalSettingsDict

@@ -2612,7 +2612,6 @@ class AtFile:
     # @+node:ekr.20090514111518.5661: *5* at.checkPythonCode & helpers
     def checkPythonCode(self, contents: str, fileName: str, root: Position) -> None:
         """Perform python-related checks on root."""
-        ### if not g.app.log:
         if g.app.logIsLocked:
             return  # We are auto-saving.
         is_python = fileName and fileName.endswith(('py', 'pyw'))

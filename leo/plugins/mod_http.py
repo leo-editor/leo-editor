@@ -362,11 +362,10 @@ def getConfiguration(c):
 # @+node:ekr.20161003140938.1: ** getData
 def getData(setting):
     """Return the given @data node."""
-    # Plug an important security hole.
-    ### c = g.app and g.app.log and g.app.log.c
     c = g.app.c
     key = g.app.config.munge(setting)
     if c and key == 'httpscript' and c.config.isLocalSetting(key, 'data'):
+        # Plug an important security hole.
         g.issueSecurityWarning('@data http-script')
         return ""
     aList = g.app.config.getData(
