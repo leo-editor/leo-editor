@@ -868,7 +868,7 @@ class LeoQtGui(leoGui.LeoGui):
 
     # @+node:ekr.20110605121601.18495: *4* LeoQtGui.runAskOkDialog
     def runAskOkDialog(
-        self, c: Cmdr, title: str, message: str | None = None, text: str = "Ok"
+        self, c: Cmdr | None, title: str, message: str | None = None, text: str = "Ok"
     ) -> None:
         """Create and run a qt askOK dialog ."""
         if g.unitTesting:

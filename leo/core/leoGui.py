@@ -282,92 +282,34 @@ class NullGui(LeoGui):
     def openFindDialog(self, c: Cmdr) -> None:
         return None
 
-    def runAboutLeoDialog(
-        self, c: Cmdr, version: str, theCopyright: str, url: str, email: str
-    ) -> None:
+    def runAboutLeoDialog(self, *args, **kwargs) -> None:
         return None
 
-    def runAskOkDialog(self, c: Cmdr, title: str, message: str = '', text: str = "Ok") -> str:
+    def runAskOkDialog(self, *args, **kwargs) -> str:
         return 'Ok'
 
-    def runAskOkCancelNumberDialog(
-        self,
-        c: Cmdr,
-        title: str,
-        message: str,
-        cancelButtonText: str = '',
-        okButtonText: str = '',
-    ) -> str:
+    def runAskOkCancelNumberDialog(self, *args, **kwargs) -> str:
         return 'no'
 
-    def runAskOkCancelStringDialog(
-        self,
-        c: Cmdr | None,
-        title: str,
-        message: str,
-        cancelButtonText: str = '',
-        okButtonText: str = '',
-        default: str = "",
-        wide: bool = False,
-    ) -> str:
+    def runAskOkCancelStringDialog(self, *args, **kwargs) -> str:
         return ''
 
     def runCompareDialog(self, c: Cmdr) -> str:
         return ''
 
-    def runOpenFileDialog(
-        self,
-        c: Cmdr,
-        title: str,
-        *,
-        filetypes: list[tuple[str, str]] | None = None,
-        defaultextension: str = '',  # Not used
-        startpath: str = '',
-    ) -> str:
+    def runOpenFileDialog(self, *args, **kwargs) -> str:
         return ''
 
-    def runSaveFileDialog(
-        self,
-        c: Cmdr,
-        title: str,
-        *,
-        filetypes: list[tuple[str, str]] | None = None,
-        defaultextension: str = '',  # Not used
-    ) -> str:
+    def runSaveFileDialog(self, *args, **kwargs) -> str:
         return ''
 
-    def runOpenFilesDialog(
-        self,
-        c: Cmdr,
-        title: str,
-        *,
-        filetypes: list[tuple[str, str]] | None = None,
-        defaultextension: str = '',  # Not used
-        startpath: str = '',
-    ) -> list[str]:
+    def runOpenFilesDialog(self, *args, **kwargs) -> list[str]:
         return []
 
-    def runAskYesNoDialog(
-        self,
-        c: Cmdr,
-        title: str,
-        message: str = '',
-        yes_all: bool = False,
-        no_all: bool = False,
-    ) -> str:
+    def runAskYesNoDialog(self, *args, **kwargs) -> str:
         return 'no'
 
-    def runAskYesNoCancelDialog(
-        self,
-        c: Cmdr,
-        title: str,
-        message: str = '',
-        yesMessage: str = "Yes",
-        noMessage: str = "No",
-        yesToAllMessage: str = '',
-        defaultButton: str = "Yes",
-        cancelMessage: str = '',
-    ) -> str:
+    def runAskYesNoCancelDialog(self, *args, **kwargs) -> str:
         return 'cancel'
 
     # @+node:ekr.20170613101737.1: *3* NullGui.clipboard & focus
