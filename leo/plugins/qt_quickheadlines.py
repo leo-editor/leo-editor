@@ -20,7 +20,7 @@ def install_qt_quickheadlines_tab(c: Cmdr) -> None:
     __qh = QuickHeadlines(c)
 
 
-g.insqh = install_qt_quickheadlines_tab
+g.insqh = install_qt_quickheadlines_tab  # ty:ignore[missing-attribute] # Monkey-patch.
 
 
 # @+node:ekr.20110605121601.18534: ** class QuickHeadlines
