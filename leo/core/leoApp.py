@@ -40,6 +40,7 @@ if TYPE_CHECKING:  # pragma: no cover
 
     # Do not import these at the top level: they would cause circular imports.
     from leo.core.leoCommands import Commands as Cmdr
+    from leo.core.leoDebugger import Xdb
     from leo.core.leoFrame import LeoFrame
     from leo.core.leoGui import LeoKeyEvent, LeoGui
     from leo.commands.leoCache import SqlitePickleShare
@@ -237,6 +238,7 @@ class LeoApp:
         self.pluginsController = cast(LeoPluginsController, None)
         self.recentFilesManager = cast(RecentFilesManager, None)
         self.sessionManager = cast(SessionManager, None)
+        self.xdb: Xdb | None = None
 
         # Global status vars for the Commands class...
         self.commandName = ''  # The name of the command being executed.

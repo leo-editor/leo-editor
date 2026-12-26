@@ -666,6 +666,8 @@ childrenModifiedSet: set[VNode] = set()
 contentModifiedSet: set[VNode] = set()
 tree_popup_handlers: list[Callable] = []  # Set later.
 user_dict: dict[str, Any] = {}  # Non-persistent dictionary for scripts and plugins.
+
+# Declare vars set by plugins.
 visit_tree_item: CommandChainDispatcher
 
 # The singleton app object. Set by runLeo.py.
