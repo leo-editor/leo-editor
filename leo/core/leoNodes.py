@@ -1704,7 +1704,6 @@ class Position:
             p.firstChild().doDelete()
 
     # @+node:ekr.20040303175026.2: *4* p.doDelete
-    ### def doDelete(self, newNode: Position | None = None) -> None:
     def doDelete(self, newNode: Position | None = None) -> None:
         """
         Deletes position p from the outline.

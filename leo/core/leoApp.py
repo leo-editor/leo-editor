@@ -1407,7 +1407,6 @@ class LeoApp:
             return
         app.logInited = True  # Prevent recursive call.
         app.logIsLocked = False  # Enable the log.
-        ### app.log = c.frame.log
         # Write the signon to the log: similar to self.computeSignon().
         table = (
             ('Leo Log Window', 'red'),
@@ -1426,8 +1425,7 @@ class LeoApp:
                 kwargs = {k: v for k, v in kwargs.items() if k not in ('color', 'newline')}
                 g.es('', s, color=color, newline=newline, **kwargs)
         app.logWaiting = []
-        ### g.app.setLog(None)  # Essential when opening multiple files...
-        g.app.lockLog()
+        g.app.lockLog()  # Essential when opening multiple files...
 
     # @+node:ekr.20171127111053.1: *3* app.Closing
     # @+node:ekr.20031218072017.2609: *4* app.closeLeoWindow
@@ -1462,7 +1460,6 @@ class LeoApp:
             c.promptingForClose = False
             if veto:
                 return False
-        ### g.app.setLog(None)  # no log until we reactive a window.
         g.app.lockLog()
         g.doHook("close-frame", c=c)
         # Save the window state for *all* open files.
@@ -1741,7 +1738,6 @@ class LeoApp:
         frame = c.frame
         frame.deiconify()
         frame.lift()
-        ### g.app.setLog(c.frame.log)
         g.app.unlockLog()
         if master := getattr(frame.top, 'leo_master', None):
             # master is a TabbedTopLevel.
@@ -2528,7 +2524,6 @@ class LoadManager:
         for frame in g.app.windowList:
             c = frame.c
             g.app.writeWaitingLog(c)
-            ### g.app.setLog(c.frame.log)
             g.app.unlockLog()
             c.frame.log.enable(True)
         g.app.unlockLog()
@@ -2612,7 +2607,6 @@ class LoadManager:
 
         g.app.initing = False  # "idle" hooks may now call g.app.forceShutdown.
         g.app.initComplete = True
-        ### g.app.setLog(c.frame.log)
         g.app.unlockLog()
         g.app.disable_redraw = False
         c.redraw()
@@ -3358,7 +3352,6 @@ class LoadManager:
             c = frame.c
             if g.os_path_realpath(munge(fn)) == g.os_path_realpath(munge(c.mFileName)):
                 # Don't call frame.bringToFront(), it breaks --minimize
-                ### g.app.setLog(c.frame.log)
                 g.app.unlockLog()
                 # Selecting the new tab ensures focus is set.
                 master = getattr(frame.top, 'leo_master', None)
@@ -3428,7 +3421,6 @@ class LoadManager:
         lm = self
 
         # Disable the log.
-        ### g.app.setLog(None)
         g.app.lockLog()
 
         # Create the commander.
@@ -3463,7 +3455,6 @@ class LoadManager:
         lm = self
 
         # Disable the log.
-        ### g.app.setLog(None)
         g.app.lockLog()
 
         # Get the appropriate settings.
@@ -3536,7 +3527,6 @@ class LoadManager:
         lm = self
 
         # Disable the log.
-        ### g.app.setLog(None)
         g.app.lockLog()
 
         # Create the commander.
