@@ -409,15 +409,16 @@ class LeoQtGui(leoGui.LeoGui):
     # @+node:ekr.20130930062914.16000: *3* LeoQtGui.runMainLoop
     def runMainLoop(self) -> None:
         """Start the Qt main loop."""
+        c = g.app.c
         try:  # #2127: A crash here hard-crashes Leo: There is no main loop!
             g.app.gui.dismiss_splash_screen()
-            c = g.app.log and g.app.log.c
             if c and c.config.getBool('show-tips', default=False):
                 g.app.gui.show_tips(c)
         except Exception:
             g.es_exception()
         if self.script:
-            if log := g.app.log:
+            log = c.frame.log if c and c.frame else None
+            if log:
                 g.pr('Start of batch script...\n')
                 log.c.executeScript(script=self.script)
                 g.pr('End of batch script')
@@ -431,7 +432,8 @@ class LeoQtGui(leoGui.LeoGui):
     @g.command('show-tips')
     def show_next_tip(self, event: LeoKeyEvent | None = None) -> None:
         """Show the next tip"""
-        if c := g.app.log and g.app.log.c:
+        # if c := g.app.log and g.app.log.c:
+        if c := g.app.c:
             g.app.gui.show_tips(c)
 
     # @+<< define DialogWithCheckBox >>
@@ -439,7 +441,7 @@ class LeoQtGui(leoGui.LeoGui):
     class DialogWithCheckBox(QtWidgets.QMessageBox):
         def __init__(self, controller: LeoQtGui, checked: bool, tip: UserTip) -> None:
             super().__init__()
-            c = g.app.log.c
+            c = g.app.c
             self.leo_checked = True
             self.setObjectName('TipMessageBox')
             self.setIcon(QtWidgets.QMessageBox.Icon.Information)  # #2127.
@@ -448,7 +450,8 @@ class LeoQtGui(leoGui.LeoGui):
             ButtonRole = QtWidgets.QMessageBox.ButtonRole
             self.next_tip_button = self.addButton('Show Next Tip', ButtonRole.ActionRole)
             self.addButton('Ok', ButtonRole.YesRole)
-            c.styleSheetManager.set_style_sheets(w=self)
+            if c:
+                c.styleSheetManager.set_style_sheets(w=self)
             # Workaround #693.
             layout = self.layout()
             checkbox = QtWidgets.QCheckBox()
@@ -492,7 +495,7 @@ class LeoQtGui(leoGui.LeoGui):
 
     # @+node:ekr.20180117073603.1: *4* onClick
     def onClick(self, state: str) -> None:
-        c = g.app.log.c
+        c = g.app.c
         self.show_tips_flag = bool(state)
         if c:  # #2390: The setting *has* changed.
             c.config.setUserSetting('@bool show-tips', self.show_tips_flag)
@@ -827,7 +830,7 @@ class LeoQtGui(leoGui.LeoGui):
     # @+node:ekr.20110605121601.18490: *4* LeoQtGui.runAskOkCancelStringDialog
     def runAskOkCancelStringDialog(
         self,
-        c: Cmdr,
+        c: Cmdr | None,
         title: str,
         message: str,
         cancelButtonText: str | None = None,
@@ -839,11 +842,15 @@ class LeoQtGui(leoGui.LeoGui):
 
         wide - edit a long string
         """
+        if g.unitTesting:
+            return None
+
         dialog = QtWidgets.QInputDialog()
-        ssm = g.app.gui.styleSheetManagerClass(c)
-        w = ssm.get_master_widget()
-        if sheet := w.styleSheet():
-            dialog.setStyleSheet(sheet)
+        if c:
+            ssm = g.app.gui.styleSheetManagerClass(c)
+            w = ssm.get_master_widget()
+            if sheet := w.styleSheet():
+                dialog.setStyleSheet(sheet)
         dialog.setWindowTitle(title)
         dialog.setLabelText(message)
         dialog.setTextValue(default)
@@ -855,18 +862,17 @@ class LeoQtGui(leoGui.LeoGui):
             dialog.setOkButtonText(okButtonText)
         self.attachLeoIcon(dialog)
 
-        if g.unitTesting:
-            return None
-
         dialog.raise_()
         ok = dialog.exec()
         return str(dialog.textValue()) if ok else None
 
     # @+node:ekr.20110605121601.18495: *4* LeoQtGui.runAskOkDialog
     def runAskOkDialog(
-        self, c: Cmdr, title: str, message: str | None = None, text: str = "Ok"
+        self, c: Cmdr | None, title: str, message: str | None = None, text: str = "Ok"
     ) -> None:
         """Create and run a qt askOK dialog ."""
+        if g.unitTesting:
+            return
 
         # Create the dialog.
         top_frame: QWidget | None = c.frame.top if c else None
@@ -878,18 +884,19 @@ class LeoQtGui(leoGui.LeoGui):
         yes = dialog.addButton(text, QtWidgets.QMessageBox.ButtonRole.YesRole)
         dialog.setDefaultButton(yes)  # 2023/10/10.
 
-        if g.unitTesting:
-            return
-
         # Run the dialog.
-        try:
-            self._save_focus(c)
-            c.in_qt_dialog = True
+        if c:
+            try:
+                self._save_focus(c)
+                c.in_qt_dialog = True
+                dialog.raise_()
+                dialog.exec()
+            finally:
+                c.in_qt_dialog = False
+                self._restore_focus(c)
+        else:
             dialog.raise_()
             dialog.exec()
-        finally:
-            c.in_qt_dialog = False
-            self._restore_focus(c)
 
     # @+node:ekr.20110605121601.18497: *4* LeoQtGui.runAskYesNoCancelDialog
     def runAskYesNoCancelDialog(

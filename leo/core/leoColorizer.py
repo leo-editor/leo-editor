@@ -1015,7 +1015,7 @@ class JEditColorizer(BaseColorizer):
                     color = self.normalize(color)
                     if color in leo_color_database:
                         color = leo_color_database.get(color, '')
-                    qt_color = QtGui.QColor(color)
+                    qt_color = QtGui.QColor(color)  # ty:ignore[missing-union-attribute]
                     if qt_color.isValid():
                         return color
                     if color.startswith('@'):
@@ -1071,7 +1071,7 @@ class JEditColorizer(BaseColorizer):
             valid_languages.append('rest_comments')
             valid_tags = self.default_font_dict.keys()
             for setting in sorted(c.config.settingsDict):
-                gs = c.config.settingsDict.get(setting)
+                gs = c.config.settingsDict.get(setting)  # ty:ignore[invalid-assignment] # Ty bug?
                 if gs and gs.source:  # An @font setting.
                     if m := setting_pat.match(gs.source):
                         language, tag = m.group(1), m.group(2)

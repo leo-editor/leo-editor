@@ -206,10 +206,11 @@ import sys
 import textwrap
 from typing import Any, TYPE_CHECKING
 from urllib.request import urlopen
-from leo.core import leoGlobals as g
+
 from leo.core.leoQt import QtCore, QtWidgets
 from leo.core.leoQt import QtMultimedia, QtSvg, QUrl
 from leo.core.leoQt import ContextMenuPolicy, WrapMode
+from leo.core import leoGlobals as g
 from leo.plugins import qt_text
 
 # Fail fast, right after all imports.
@@ -222,12 +223,13 @@ if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoGui import LeoKeyEvent
     from leo.core.leoNodes import Position, VNode
     from leo.core.leoQt import QtGui
-    from QtMultimedia import QMediaPlayer
 
     QCloseEvent = QtGui.QCloseEvent
     QGraphicsScene = QtWidgets.QGraphicsScene
     QGraphicsView = QtWidgets.QGraphicsView
+    QTextBrowser = QtWidgets.QTextBrowser
     QWidget = QtWidgets.QWidget
+
 # @-<< vr: annotations >>
 trace = False  # This global trace is convenient.
 asciidoctor_exec = shutil.which('asciidoctor')
@@ -269,7 +271,7 @@ def init() -> bool:
 
 
 # @+node:ekr.20240727091022.1: *3* vr function: initVr
-def initVr(c: Cmdr, *, parent: QtWidgets.QWidget | None = None) -> None:
+def initVr(c: Cmdr, *, parent: QWidget | None = None) -> None:
     """
     Set c.vr, but *only* if this plugin is enabled.
 
@@ -609,7 +611,7 @@ class ViewRenderedController(QtWidgets.QWidget):
         self.gs: QGraphicsScene | None = None
         self.gv: QGraphicsView | None = None
         self.text_widget: Any | None = None
-        self.vp: QMediaPlayer | None = None
+        self.vp: Any = None  # A  QMediaPlayer (an optional module)
         self.w: Any = None  # The present widget in the rendering pane.
         # Set the ivars.
         self.active = True
@@ -694,7 +696,7 @@ class ViewRenderedController(QtWidgets.QWidget):
         # Create the inner contents.
         self.setObjectName('viewrendered_pane')
         self.setLayout(QtWidgets.QVBoxLayout())
-        self.layout().setContentsMargins(0, 0, 0, 0)
+        self.layout().setContentsMargins(0, 0, 0, 0)  # ty:ignore[missing-union-attribute]
 
     # @+node:tbrown.20110621120042.22676: *3* vr.closeEvent
     def closeEvent(self, event: QCloseEvent | None) -> None:
@@ -713,6 +715,8 @@ class ViewRenderedController(QtWidgets.QWidget):
     def change_size(self, delta: int) -> None:
         splitter = self.parent()
         if not splitter:
+            return
+        if not isinstance(splitter, QtWidgets.QSplitter):
             return
         i = splitter.indexOf(self)
         assert i > -1
@@ -755,7 +759,7 @@ class ViewRenderedController(QtWidgets.QWidget):
         self.show()
 
     # @+node:ekr.20160921071239.1: *3* vr.set_html
-    def set_html(self, s: str, w: QWidget) -> None:
+    def set_html(self, s: str, w: QTextBrowser) -> None:
         """Set text in w to s, preserving scroll position."""
         p = self.c.p
         sb = w.verticalScrollBar()
@@ -1054,7 +1058,8 @@ class ViewRenderedController(QtWidgets.QWidget):
             import nbformat
             from nbconvert import HTMLExporter
         except ImportError:
-            nbformat = None
+            g.trace('Can not import nbformat')
+            return ''
 
         body = c.p.b.lstrip()
         if body.startswith('<'):
@@ -1067,12 +1072,10 @@ class ViewRenderedController(QtWidgets.QWidget):
             url = c.p.h.split()[1]
             if not url:
                 return ''
-            if not nbformat:
-                return 'can not import nbformat to render url: %r' % url
             try:
                 s = urlopen(url).read().decode()
             except Exception:
-                return 'url not found: %s' % url
+                return f"url not found: {url!r}"
 
         try:
             nb = nbformat.reads(s, as_version=4)
@@ -1188,11 +1191,13 @@ class ViewRenderedController(QtWidgets.QWidget):
 
         The first line of `s` should be the path to the movie.
         """
-        ok, path = self.get_fn(s, '@movie')
-        if not ok:
-            w = self.get_base_text_widget()
-            w.setPlainText('Not found: %s' % (path))
-            return
+        is_url = s.startswith('https://')
+        if not is_url:
+            ok, path = self.get_fn(s, '@movie')
+            if not ok:
+                w = self.get_base_text_widget()
+                w.setPlainText('Not found: %s' % (path))
+                return
         if not QtMultimedia:
             if not self.movie_warning:
                 self.movie_warning = True
@@ -1205,14 +1210,19 @@ class ViewRenderedController(QtWidgets.QWidget):
             self.vp.stop()
             self.vp.deleteLater()
 
+        # Compute the QUrl.
+        if is_url:
+            url_s = g.splitLines(s)[0].strip()
+            url = QtCore.QUrl(url_s)
+        else:
+            url_s = path
+            url = QtCore.QUrl.fromLocalFile(path)
+        g.es_print('playing', url_s)
+
         # Create a fresh player.
-        g.es_print('playing', path)
-        url = QtCore.QUrl.fromLocalFile(path)
-        content = QtMultimedia.QMediaContent(url)
-        self.vp = vp = QtMultimedia.QMediaPlayer()
-        vp.setMedia(content)
-        # Won't play .mp4 files: https://bugreports.qt.io/browse/QTBUG-32783
-        vp.play()
+        self.player = QtMultimedia.QMediaPlayer(self)
+        self.player.setSource(url)
+        self.player.play()
 
     # @+node:ekr.20110320120020.14484: *4* vr.update_networkx
     def update_networkx(self, s: str, keywords: Any) -> None:
@@ -1506,7 +1516,7 @@ class ViewRenderedController(QtWidgets.QWidget):
     def update_typst(self, s: str, keywords: Any) -> None:
         """Display the typest text in `s` in the VR pane."""
         # Create a new QWebEngineView.
-        w = self.create_web_engineview_with_pdf()
+        w = self.create_web_engineview_with_pdf()  # QtWebEngineWidgets | QTextBrowser
         if isinstance(w, QtWidgets.QTextBrowser):
             g.print_unique_message('typst rendering requires PyQt6-WebEngine')
             w.setHtml(s)
@@ -1525,17 +1535,15 @@ class ViewRenderedController(QtWidgets.QWidget):
         with open(tex_path, 'w') as f:
             f.write(contents)
             g.print_unique_message(f"Wrote {tex_path}")
-        g.execute_shell_commands(
-            [
-                f"typst compile {tex_path}",  # Invoke the typst app.
-            ]
-        )
+
+        # Invoke the typst app.
+        g.execute_shell_commands([f"typst compile {tex_path}"])
 
         # Render the .pdf file.
         url = QUrl.fromLocalFile(pdf_path)
         # https://www.rfc-editor.org/rfc/rfc8118
         url.setFragment(f"zoom={self.pdf_zoom}")
-        w.load(url)
+        w.load(url)  # t--y:ignore[missing-attribute]
         self.show()
 
     # @+node:ekr.20110321005148.14537: *4* vr.update_url
@@ -1546,7 +1554,7 @@ class ViewRenderedController(QtWidgets.QWidget):
         colorizer = c.frame.body.colorizer
         language = colorizer.scanLanguageDirectives(p)
         if language == 'asciidoc':
-            p.update_asciidoc(s, keywords)
+            self.update_asciidoc(s, keywords)
         elif language in ('rest', 'rst'):
             self.update_rst(s, keywords)
         elif language in ('markdown', 'md'):
@@ -1564,7 +1572,7 @@ class ViewRenderedController(QtWidgets.QWidget):
 
     # @+node:ekr.20241227053437.1: *4* vr.update_vr: helpers
     # @+node:ekr.20241224074331.1: *5* vr.create_web_engineview
-    def create_web_engineview(self) -> Any:
+    def create_web_engineview(self) -> Any:  # QtWebEngineWidgets | QTextBrowser
         """
         Return a *new* QWebEngineView instance.
         """
@@ -1580,7 +1588,7 @@ class ViewRenderedController(QtWidgets.QWidget):
         try:
             from leo.core.leoQt import WebEngineAttribute, QtWebEngineWidgets
 
-            w = QtWebEngineWidgets.QWebEngineView()
+            w = QtWebEngineWidgets.QWebEngineView()  # ty:ignore[missing-union-attribute]
         except Exception:
             w = QtWidgets.QTextBrowser()
 
@@ -1592,6 +1600,8 @@ class ViewRenderedController(QtWidgets.QWidget):
 
         # Allow remote access.
         settings = w.settings()
+        if not settings:
+            return w
         wa = WebEngineAttribute.LocalContentCanAccessRemoteUrls
         settings.setAttribute(wa, True)
 
@@ -1602,7 +1612,7 @@ class ViewRenderedController(QtWidgets.QWidget):
         return w
 
     # @+node:ekr.20241226173150.1: *5* vr.create_web_engineview_with_pdf
-    def create_web_engineview_with_pdf(self) -> QWidget | None:
+    def create_web_engineview_with_pdf(self) -> Any:  # QtWebEngineWidgets | QTextBrowser
         """
         Return a *new* QWebEngineView instance with support for pdf.
         """
@@ -1624,13 +1634,13 @@ class ViewRenderedController(QtWidgets.QWidget):
         """Embed widget w in the layout."""
         assert w == self.w, g.callers()  # Invariant.
 
-        # Delete all previous widgets.
         layout = self.layout()
-        for i in range(layout.count()):
-            layout.removeItem(layout.itemAt(0))
-
-        # Add the new widget.
-        self.layout().addWidget(w)
+        if layout is not None:
+            # Delete all previous widgets.
+            for i in range(layout.count()):
+                layout.removeItem(layout.itemAt(0))
+            # Add the new widget.
+            layout.addWidget(w)
         w.show()
 
     # @+node:ekr.20260831094834.1: *5* vr.hide_all
@@ -1664,7 +1674,7 @@ class ViewRenderedController(QtWidgets.QWidget):
 
     # @+node:ekr.20110322031455.5765: *3* vr: utils...
     # @+node:ekr.20190424083049.1: *4* vr.get_base_text_widget
-    def get_base_text_widget(self) -> QWidget:
+    def get_base_text_widget(self) -> QTextBrowser:
         """Create a QTextBrowser."""
         c = self.c
         self.hide_all()

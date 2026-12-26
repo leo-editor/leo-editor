@@ -297,9 +297,9 @@ class Position:
         return not self.__eq__(other) and not self.__gt__(other)
 
     # @+node:ekr.20091210082012.6233: *4* p.__gt__
-    def __gt__(self, other: object) -> bool:
+    def __gt__(self, other: object) -> bool:  # other must be annotated as object.
         """Return True if self appears after other in outline order."""
-        stack1, stack2 = self.stack, other.stack
+        stack1, stack2 = self.stack, other.stack  # ty:ignore[missing-attribute]
         n1, n2 = len(stack1), len(stack2)
         n = min(n1, n2)
         # Compare the common part of the stacks.
@@ -312,15 +312,15 @@ class Position:
                 return False
         # Finish the comparison.
         if n1 == n2:
-            x1, x2 = self._childIndex, other._childIndex
+            x1, x2 = self._childIndex, other._childIndex  # ty:ignore[missing-attribute]
             return x1 > x2
         if n1 < n2:
             x1 = self._childIndex
-            v2, x2 = other.stack[n]
+            v2, x2 = other.stack[n]  # ty:ignore[missing-attribute]
             return x1 > x2
         # n1 > n2
         # 2011/07/28: Bug fix suggested by SegundoBob.
-        x1 = other._childIndex
+        x1 = other._childIndex  # ty:ignore[missing-attribute]
         v2, x2 = self.stack[n]
         return x2 >= x1
 
@@ -951,7 +951,7 @@ class Position:
             return True
 
         if c.hoistStack:  # Chapters are a form of hoist.
-            root = c.hoistStack[-1].p
+            root = c.hoistStack[-1].p  # ty:ignore[missing-attribute] # A bunch.
             if p == root:
                 # #12.
                 return True
@@ -1333,8 +1333,16 @@ class Position:
     def _parentVnode(self) -> VNode:
         """Return the parent VNode or the hidden root VNode."""
         p = self
-        c = p.v.context if p.v else g.app.log.c  # PR #4795
-        if not p.v or p.v == c.hiddenRootNode:
+        c = (
+            p.v.context if p.v
+            else g.app.c if g.app
+            else None
+        )  # fmt: skip
+        if not c:
+            raise ValueError('no c')
+        if not p.v:
+            return c.hiddenRootNode
+        if p.v == c.hiddenRootNode:
             return c.hiddenRootNode
         if data := p.stack and p.stack[-1]:
             v, _ = data
@@ -1696,6 +1704,7 @@ class Position:
             p.firstChild().doDelete()
 
     # @+node:ekr.20040303175026.2: *4* p.doDelete
+    ### def doDelete(self, newNode: Position | None = None) -> None:
     def doDelete(self, newNode: Position | None = None) -> None:
         """
         Deletes position p from the outline.
@@ -1706,13 +1715,14 @@ class Position:
         """
         p = self
         p.setDirty()  # Mark @file nodes dirty!
-        sib = p.copy()
-        while sib.hasNext():
-            sib.moveToNext()
-            if sib == newNode:
-                # Adjust newNode._childIndex if newNode is a following sibling of p.
-                newNode._childIndex -= 1
-                break
+        if newNode:  # PR #5143
+            sib = p.copy()
+            while sib.hasNext():
+                sib.moveToNext()
+                if sib == newNode:
+                    # Adjust newNode._childIndex if newNode is a following sibling of p.
+                    newNode._childIndex -= 1
+                    break
         p._unlink()
 
     # @+node:ekr.20040303175026.3: *4* p.insertAfter

@@ -1076,7 +1076,7 @@ if has_webengineview:
 
         QWebEngineSettings = QtWebEngineCore.QWebEngineSettings
     except Exception:
-        QWebEngineSettings = QtWebEngineWidgets.QWebEngineSettings
+        QWebEngineSettings = QtWebEngineWidgets.QWebEngineSettings  # ty:ignore[missing-attribute]
     from leo.core.leoQt import WebEngineAttribute
 else:
     try:
@@ -4063,7 +4063,7 @@ class ViewRenderedController3(QtWidgets.QWidget):
         if os.path.isdir(path):
             os.chdir(path)
         if self.title:
-            s = self.make_pandoc_title(self.title) + s
+            s = self.make_pandoc_title(self.title) + s  # ty:ignore[missing-attribute] # VR3 bug?
             self.title = None
         s = self.run_pandoc(s)
         return g.toUnicode(s)

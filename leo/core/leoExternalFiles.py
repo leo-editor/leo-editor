@@ -153,7 +153,7 @@ class ExternalFilesController:
         self.on_idle_count += 1
         # New in Leo 5.7: always handle delayed requests.
         if g.app.windowList:
-            if c := g.app.log and g.app.log.c:
+            if c := g.app.c:
                 c.outerUpdate()
         # Fix #262: Improve performance when @bool check-for-changed-external-files is True.
         if self.unchecked_files:

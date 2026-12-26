@@ -21,7 +21,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoGui import LeoKeyEvent
     from leo.core.leoKeys import KeyHandlerClass as KeyHandler
     from leo.core.leoNodes import VNode
-    from leo.plugins.qt_text import QTextMixin
+    from leo.plugins.qt_text import QTextEditWrapper
 # @-<< leoFind imports & annotations >>
 # @+<< Theory of operation of find/change >>
 # @+node:ekr.20031218072017.2414: ** << Theory of operation of find/change >>
@@ -643,6 +643,8 @@ class LeoFind:
         """Put all matches in the Nav pane."""
         c = self.c
         x = c.quicksearch_controller
+        if x is None:
+            return
         w = c.frame.nav
         e = w.ui.lineEdit  # A QLineEdit.
         # Filter out uniques matches.
@@ -2015,11 +2017,12 @@ class LeoFind:
             return c
 
         table = (
-            (c.openMyLeoSettings, 'myLeoSettings.leo'),
-            (c.openLeoPy, 'leoPy.leo'),
-            (c.openLeoPyRef, 'LeoPyRef.leo'),
-            (c.openLeoSettings, 'leoSettings.leo'),
-        )
+            # These methods exist, but ty has trouble seeing them.
+            (c.openMyLeoSettings, 'myLeoSettings.leo'), # ty:ignore[missing-attribute]
+            (c.openLeoPy, 'leoPy.leo'),                 # ty:ignore[missing-attribute]
+            (c.openLeoPyRef, 'LeoPyRef.leo'),           # ty:ignore[missing-attribute]
+            (c.openLeoSettings, 'leoSettings.leo'),     # ty:ignore[missing-attribute]
+        )  # fmt: skip
 
         # Look in the the usual places.
         for _func, expected_file_name in table:
@@ -2152,14 +2155,14 @@ class LeoFind:
             return all(b1.get(z) == b2.get(z) for z in b1.keys())
 
         # Replace the placeholder text.
-        settings.find_text = settings.find_text.replace('<find pattern here>', '')
+        settings.find_text = settings.find_text.replace('<find pattern here>', '')  # ty:ignore[missing-attribute]
 
         # Don't add empty find patterns to the search history.
-        if not settings.find_text.strip():
+        if not settings.find_text.strip():  # ty:ignore[missing-attribute]
             return
 
         # Ignore the two state entries: they are usually False anyway.
-        settings.in_headline = settings.reverse = False
+        settings.in_headline = settings.reverse = False  # ty:ignore[missing-attribute]
 
         # Remove any previous match.
         for bunch in self.prev_searches:
@@ -2673,7 +2676,7 @@ class LeoFind:
                 return True
         if c.hoistStack:
             bunch = c.hoistStack[-1]
-            if not bunch.p.isAncestorOf(p):
+            if not bunch.p.isAncestorOf(p):  # ty:ignore[missing-attribute]
                 g.trace('outside hoist', p.h)
                 g.warning('found match outside of hoisted outline')
                 return True
@@ -2946,7 +2949,7 @@ class LeoFind:
         Restore Leo's gui and settings from data, a g.Bunch.
         """
         c = self.c
-        p = data.p
+        p = data.p  # ty:ignore[missing-attribute]
 
         # #4688: Restore previous settings.
         if self.previous_settings:
@@ -2965,7 +2968,7 @@ class LeoFind:
         else:
             # Looks good and provides clear indication of failure or termination.
             w = c.frame.body.wrapper
-            w.setSelectionRange(data.start, data.end, insert=data.insert)
+            w.setSelectionRange(data.start, data.end, insert=data.insert)  # ty:ignore[missing-attribute]
             w.seeInsertPoint()
             c.widgetWantsFocus(w)
 
@@ -2993,21 +2996,21 @@ class LeoFind:
     # @+node:ekr.20031218072017.3091: *4* find.show_success
     def show_success(
         self, p: Position, pos: int, newpos: int, showState: bool = True
-    ) -> QTextMixin:
+    ) -> QTextEditWrapper:
         """Display the result of a successful find operation."""
         c = self.c
         # Set state vars.
         # Ensure progress in backwards searches.
         insert = min(pos, newpos) if self.reverse else max(pos, newpos)
         if c.sparse_find:  # pragma: no cover
-            c.expandOnlyAncestorsOfNode(p=p)
+            c.expandOnlyAncestorsOfNode(p=p)  # ty:ignore[missing-attribute]
         if self.in_headline:
             c.endEditing()
             c.redraw(p)
             c.frame.tree.editLabel(p)
             w = c.headline_wrapper(p)  # #2220
             if g.isTextWrapper(w):
-                w.setSelectionRange(pos, newpos, insert)  # #2220
+                w.setSelectionRange(pos, newpos, insert)  # ty:ignore[missing-union-attribute] #2220
         else:
             # Tricky code.  Do not change without careful thought.
             w = c.frame.body.wrapper
@@ -3271,7 +3274,7 @@ class LeoFind:
         return p, i, j, in_headline
 
     # @+node:ekr.20131117164142.16954: *5* find.set_widget
-    def set_widget(self) -> QTextMixin:
+    def set_widget(self) -> QTextEditWrapper:
         c = self.c
         p = c.p
         wrapper = c.frame.body.wrapper
@@ -3370,7 +3373,7 @@ class LeoFind:
     # @+node:ekr.20131119204029.16479: *4* find.help_for_find_commands
     def help_for_find_commands(self, event: LeoKeyEvent | None = None) -> None:
         """Called from Find panel.  Redirect."""
-        self.c.helpCommands.help_for_find_commands(event)
+        self.c.helpCommands.help_for_find_commands(event)  # ty:ignore[missing-attribute]
 
     # @+node:ekr.20210111082524.1: *4* find.init_vim_search
     def init_vim_search(self, pattern: str) -> None:
@@ -3383,7 +3386,7 @@ class LeoFind:
             )
 
     # @+node:ekr.20150629072547.1: *4* find.preload_find_pattern
-    def preload_find_pattern(self, w: QTextMixin) -> None:
+    def preload_find_pattern(self, w: QTextEditWrapper) -> None:
         """Preload the find pattern from the selected text of widget w."""
         c = self.c
         ftm = self.ftm
@@ -3443,14 +3446,14 @@ class LeoFind:
             ('mark-Changes', ftm.check_box_mark_changes),
             ('mark-Finds', ftm.check_box_mark_finds),
         )  # fmt: skip
-        result = [option for option, ivar in table if ivar.isChecked()]
+        result = [option for option, ivar in table if ivar.isChecked()]  # ty:ignore[missing-attribute]
         table2 = (
             ('Suboutline', ftm.radio_button_suboutline_only),
             ('Node',       ftm.radio_button_node_only),
             ('File',       ftm.radio_button_file_only),
         )  # fmt: skip
         for option, ivar in table2:
-            if ivar.isChecked():
+            if ivar.isChecked():  # ty:ignore[missing-attribute]
                 result.append(f"[{option}]")
                 break
         return f"Find: {' '.join(result)}"
@@ -3519,7 +3522,7 @@ class LeoFind:
             max(0, min(i, n - 1))
         )  # fmt: skip
         bunch = self.prev_searches[self.prev_searches_i]
-        find_s, change_s = bunch.find_text, bunch.change_text
+        find_s, change_s = bunch.find_text, bunch.change_text  # ty:ignore[missing-attribute]
 
         # Show the options in the status area. Like compute_find_options_in_status_area.
         options: list[str] = []

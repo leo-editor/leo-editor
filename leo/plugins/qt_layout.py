@@ -70,7 +70,7 @@ def is_module_loaded(module_name: str) -> bool:
 # @+node:tom.20241015161609.1: *3* decorator:  register_layout (qt_layout.py)
 def register_layout(name: str) -> Callable:
 
-    def decorator(func: Callable) -> Callable:
+    def decorator(func: Any) -> Callable:
         # Register the function's name and docstring in the dictionary
         LAYOUT_REGISTRY[name] = func.__doc__ or ''
         # PR #4958: Inject the following into *this* callback for use
@@ -738,8 +738,8 @@ class LayoutCacheWidget(QWidget):
         # In case the editor has been moved to e.g. a QTabWidget,
         # Move it back to its standard place.
 
-        bsw: QWidget = self.find_widget('bodyStackedWidget')
-        editor: QWidget = self.find_widget('bodyPage2')
+        bsw: Any = self.find_widget('bodyStackedWidget')
+        editor = self.find_widget('bodyPage2')
         if bsw.indexOf(editor) == -1:
             bsw.insertWidget(0, editor)
         bsw.setCurrentIndex(0)
@@ -759,7 +759,7 @@ class LayoutCacheWidget(QWidget):
             for i in range(splitter.count()):
                 widget = splitter.widget(i)
                 try:
-                    objname = widget.objectName()
+                    objname = widget.objectName()  # ty:ignore[missing-union-attribute]
                 # Probably can't happen but just in case
                 except Exception:
                     objname = ''
@@ -769,7 +769,7 @@ class LayoutCacheWidget(QWidget):
 
         for widget in cache_list:
             if widget not in self.children():
-                widget.setParent(self)
+                widget.setParent(self)  # ty:ignore[missing-union-attribute]
 
         for splitter in self.created_splitter_dict.values():
             if splitter not in self.children():

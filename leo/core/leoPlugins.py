@@ -353,12 +353,12 @@ class LeoPluginsController:
     # @+node:ekr.20100908125007.6016: *5* plugins.callTagHandler
     def callTagHandler(self, bunch: g.Bunch, tag: str, keywords: Keywords) -> Value:
         """Call the event handler."""
-        handler, moduleName = bunch.fn, bunch.moduleName
+        handler, moduleName = bunch.fn, bunch.moduleName  # ty:ignore[missing-attribute]
         # Make sure the new commander exists.
         for key in ('c', 'new_c'):
             if c := keywords.get(key):
                 # Make sure c exists and has a frame.
-                if not c.exists or not hasattr(c, 'frame'):
+                if not c.exists or not hasattr(c, 'frame'):  # ty:ignore[missing-attribute]
                     return None
         # Calls to registerHandler from inside the handler belong to moduleName.
         self.loadingModuleNameStack.append(moduleName)
@@ -420,8 +420,8 @@ class LeoPluginsController:
         for tag in self.handlers:
             bunches = self.handlers.get(tag, [])
             for bunch in bunches:
-                fn = bunch.fn
-                name = bunch.moduleName
+                fn = bunch.fn  # ty:ignore[missing-attribute]
+                name = bunch.moduleName  # ty:ignore[missing-attribute]
                 tags = modules_d.get(name, [])
                 tags.append(tag)
                 key = f"{name}.{fn.__name__}"
@@ -663,7 +663,7 @@ class LeoPluginsController:
             del self.loadedModules[moduleName]
         for tag in self.handlers:
             bunches = self.handlers.get(tag, [])
-            bunches = [bunch for bunch in bunches if bunch.moduleName != moduleName]
+            bunches = [bunch for bunch in bunches if bunch.moduleName != moduleName]  # ty:ignore[missing-attribute]
             self.handlers[tag] = bunches
 
     # @+node:ekr.20100909065501.5951: *3* plugins.Registration
@@ -710,7 +710,7 @@ class LeoPluginsController:
             moduleName = '<no module>'
         # print(f"{g.unitTesting:6} {moduleName:15} {tag:25} {fn.__name__}")
         items = self.handlers.get(tag, [])
-        functions = [z.fn for z in items]
+        functions = [z.fn for z in items]  # ty:ignore[missing-attribute]
         if fn not in functions:  # Vitalije
             bunch = g.Bunch(fn=fn, moduleName=moduleName, tag='handler')
             items.append(bunch)
@@ -726,7 +726,7 @@ class LeoPluginsController:
 
     def unregisterOneHandler(self, tag: str, fn: Callable) -> None:
         bunches = self.handlers.get(tag, [])
-        bunches = [bunch for bunch in bunches if bunch and bunch.fn != fn]
+        bunches = [bunch for bunch in bunches if bunch and bunch.fn != fn]  # ty:ignore[missing-attribute]
         self.handlers[tag] = bunches
 
     # @-others

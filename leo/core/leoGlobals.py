@@ -45,10 +45,6 @@ import urllib.parse as urlparse
 # Third-party tools.
 import webbrowser
 
-try:
-    import tkinter as Tk
-except Exception:
-    Tk = None
 # @-<< leoGlobals: imports >>
 # @+<< leoGlobals: annotations >>
 # @+node:ekr.20220824084642.1: ** << leoGlobals: annotations >>
@@ -59,14 +55,12 @@ if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoFrame import LeoFrame
     from leo.core.leoGui import LeoGui, LeoKeyEvent
     from leo.core.leoNodes import Position, VNode
-    from leo.plugins.qt_frame import QWidget, QEvent
+    from leo.core.leoPlugins import CommandChainDispatcher
+    from leo.core.leoQt import QtCore
     from leo.plugins.qt_idle_time import IdleTime as QtIdleTime
 
-    Args = Any
-    KWargs = Any
     Tags = str | Sequence[str]
-    Request = Any  # A requests.Request object.
-    Value = Any
+
 # @-<< leoGlobals: annotations >>
 # @+<< leoGlobals: global constants >>
 # @+node:ekr.20240515093718.1: ** << leoGlobals: global constants >>
@@ -500,10 +494,12 @@ class Command:
         for c in app.commanders():
             c.k.registerCommand(self.name, func)
 
-        # Inject ivars for plugins_menu.py.
-        func.__func_name__ = func.__name__  # For leoInteg.
-        func.is_command = True
-        func.command_name = self.name
+        # Inject ivars for plugins_menu.py and leoInteg.
+        # fmt: off
+        func.__func_name__ = func.__name__  # ty:ignore[missing-attribute]
+        func.is_command = True              # ty:ignore[missing-attribute]
+        func.command_name = self.name       # ty:ignore[missing-attribute]
+        # fmt: off
         return func
 
 
@@ -515,7 +511,6 @@ def command_alias(alias: str, func: Callable) -> None:
     """Create an alias for the *already defined* method in the Commands class."""
     from leo.core import leoCommands
 
-    assert hasattr(leoCommands.Commands, func.__name__)
     funcToMethod(func, leoCommands.Commands, alias)
 
 
@@ -546,12 +541,12 @@ class CommanderCommand:
 
         def commander_command_wrapper(event: LeoKeyEvent) -> Any:
             c = event.get('c')
-            method = getattr(c, func.__name__, None)
+            method = getattr(c, func.__name__, None)  # ty:ignore[missing-attribute]
             # Return value to caller (for doCommand, doCommandByName...)
             return method(event=event) if method else None
 
-        # Inject ivars for plugins_menu.py.
-        commander_command_wrapper.__func_name__ = func.__name__  # For leoInteg.
+        # Inject ivars for plugins_menu.py and leoInteg.
+        commander_command_wrapper.__func_name__ = func.__name__  # ty:ignore[missing-attribute]
         commander_command_wrapper.__name__ = self.name
         commander_command_wrapper.__doc__ = func.__doc__
         global_commands_dict[self.name] = commander_command_wrapper
@@ -562,8 +557,10 @@ class CommanderCommand:
             for c in app.commanders():
                 c.k.registerCommand(self.name, func)
         # Inject ivars for plugins_menu.py.
-        func.is_command = True
-        func.command_name = self.name
+        # fmt: off
+        func.is_command = True         # ty:ignore[missing-attribute]
+        func.command_name = self.name  # ty:ignore[missing-attribute]
+        # fmt: on
         return func
 
 
@@ -621,7 +618,7 @@ def new_cmd_decorator(name: str, ivars: list[str]) -> Callable:
             except Exception:
                 g.es_exception()
 
-        new_cmd_wrapper.__func_name__ = func.__name__  # For leoInteg.
+        new_cmd_wrapper.__func_name__ = func.__name__  # ty:ignore[missing-attribute]
         new_cmd_wrapper.__name__ = name
         new_cmd_wrapper.__doc__ = func.__doc__
         # Put the *wrapper* into the global dict.
@@ -668,7 +665,8 @@ url_regex = re.compile(rf"""\b{url_kinds}://[^\s'"]+""")
 childrenModifiedSet: set[VNode] = set()
 contentModifiedSet: set[VNode] = set()
 tree_popup_handlers: list[Callable] = []  # Set later.
-user_dict: dict[str, Value] = {}  # Non-persistent dictionary for scripts and plugins.
+user_dict: dict[str, Any] = {}  # Non-persistent dictionary for scripts and plugins.
+visit_tree_item: CommandChainDispatcher
 
 # The singleton app object. Set by runLeo.py.
 # This suppression is essential:
@@ -677,6 +675,7 @@ user_dict: dict[str, Value] = {}  # Non-persistent dictionary for scripts and pl
 app: LeoApp = None  # ty:ignore[invalid-assignment]
 
 # Global status vars.
+debugGC: bool = False  # Force debugging on.
 inScript: bool = False  # A synonym for app.inScript
 unitTesting: bool = False  # A synonym for app.unitTesting.
 
@@ -838,15 +837,15 @@ class Bunch:
         result.extend(entries)
         return '\n    '.join(result) + '\n'
 
-    def __setitem__(self, key: str, value: Value) -> Value:
+    def __setitem__(self, key: str, value: Any) -> Any:
         """Support aBunch[key] = val"""
         return operator.setitem(self.__dict__, key, value)
 
-    def __getitem__(self, key: str) -> Value:
+    def __getitem__(self, key: str) -> Any:
         """Support aBunch[key]"""
         return operator.getitem(self.__dict__, key)
 
-    def get(self, key: str, theDefault: Value = None) -> Value:
+    def get(self, key: str, theDefault: Any = None) -> Any:
         return self.__dict__.get(key, theDefault)
 
     def __contains__(self, key: str) -> bool:
@@ -854,104 +853,6 @@ class Bunch:
 
 
 bunch = Bunch
-
-
-# @+node:ekr.20120219154958.10492: *3* class g.EmergencyDialog
-class EmergencyDialog:
-    """
-    A class that creates an tkinter dialog with a single OK button.
-
-    If tkinter doesn't exist (#2512), this class just prints the message
-    passed to the ctor.
-
-    """
-
-    # @+others
-    # @+node:ekr.20120219154958.10493: *4* emergencyDialog.__init__
-    def __init__(self, title: str, message: str) -> None:
-        """Constructor for the leoTkinterDialog class."""
-        self.answer = None  # Value returned from run()
-        self.title = title
-        self.message = message
-        self.buttonsFrame = None  # Frame to hold typical dialog buttons.
-        # Command to call when user click's the window's close box.
-        self.defaultButtonCommand = None
-        self.frame = None  # The outermost frame.
-        self.root = None  # Created in createTopFrame.
-        self.top = None  # The toplevel Tk widget.
-        if Tk:  # #2512.
-            self.createTopFrame()
-            buttons = [
-                {
-                    "text": "OK",
-                    "command": self.okButton,
-                    "default": True,
-                }
-            ]
-            self.createButtons(buttons)
-            self.top.bind("<Key>", self.onKey)
-        else:
-            print(message.rstrip() + '\n')
-
-    # @+node:ekr.20120219154958.10494: *4* emergencyDialog.createButtons
-    def createButtons(self, buttons: list[dict[str, Value]]) -> list[Value]:
-        """Create a row of buttons.
-
-        buttons is a list of dictionaries containing
-        the properties of each button.
-        """
-        assert self.frame
-        self.buttonsFrame = f = Tk.Frame(self.top)
-        f.pack(side="top", padx=30)
-        # Buttons is a list of dictionaries, with an empty dictionary
-        # at the end if there is only one entry.
-        buttonList = []
-        for d in buttons:
-            text = d.get("text", "<missing button name>")
-            isDefault = d.get("default", False)
-            underline = d.get("underline", 0)
-            command = d.get("command", None)
-            bd = 4 if isDefault else 2
-            b = Tk.Button(f, width=6, text=text, bd=bd, underline=underline, command=command or '')
-            b.pack(side="left", padx=5, pady=10)
-            buttonList.append(b)
-            if isDefault and command:
-                self.defaultButtonCommand = command
-        return buttonList
-
-    # @+node:ekr.20120219154958.10495: *4* emergencyDialog.createTopFrame
-    def createTopFrame(self) -> None:
-        """Create the Tk.Toplevel widget for a leoTkinterDialog."""
-        self.root = Tk.Tk()
-        self.top = Tk.Toplevel(self.root)
-        self.top.title(self.title)
-        self.root.withdraw()  # This root window should *never* be shown.
-        self.frame = Tk.Frame(self.top)
-        self.frame.pack(side="top", expand=1, fill="both")
-        label = Tk.Label(self.frame, text=self.message, bg='white')
-        label.pack(pady=10)
-
-    # @+node:ekr.20120219154958.10496: *4* emergencyDialog.okButton
-    def okButton(self) -> None:
-        """Do default click action in ok button."""
-        self.top.destroy()
-        self.top = None
-
-    # @+node:ekr.20120219154958.10497: *4* emergencyDialog.onKey
-    def onKey(self, event: QEvent) -> None:
-        """Handle Key events in askOk dialogs."""
-        self.okButton()
-
-    # @+node:ekr.20120219154958.10498: *4* emergencyDialog.run
-    def run(self) -> None:
-        """Run the modal emergency dialog."""
-        # Suppress f-stringify.
-        self.top.geometry("%dx%d%+d%+d" % (300, 200, 50, 50))
-        self.top.lift()
-        self.top.grab_set()  # Make the dialog a modal dialog.
-        self.root.wait_window(self.top)
-
-    # @-others
 
 
 # @+node:ekr.20120123143207.10223: *3* class g.GeneralSetting
@@ -964,7 +865,7 @@ class GeneralSetting:
         encoding: str = '',
         ivar: str = '',
         source: str = '',
-        val: Value = None,
+        val: Any = None,
         path: str = '',
         tag: str = 'setting',
         unl: str = '',
@@ -1971,20 +1872,20 @@ class RedirectClass:
     # @+<< RedirectClass methods >>
     # @+node:ekr.20031218072017.1656: *4* << RedirectClass methods >>
     # @+others
-    # @+node:ekr.20041012082437: *5* RedirectClass.__init__
+    # @+node:ekr.20041012082437: *5* g.RedirectClass.__init__
     def __init__(self) -> None:
         self.old = None
         self.encoding = 'utf-8'  # 2019/03/29 For pdb.
 
-    # @+node:ekr.20041012082437.1: *5* isRedirected
+    # @+node:ekr.20041012082437.1: *5* g.RedirectClass.isRedirected
     def isRedirected(self) -> bool:
         return self.old is not None
 
-    # @+node:ekr.20041012082437.2: *5* flush
-    def flush(self, *args: Args) -> None:
+    # @+node:ekr.20041012082437.2: *5* g.RedirectClass.flush
+    def flush(self, *args: Any) -> None:
         return
 
-    # @+node:ekr.20041012091252: *5* rawPrint
+    # @+node:ekr.20041012091252: *5* g.RedirectClass.rawPrint
     def rawPrint(self, s: str) -> None:
         from leo.core import leoGlobals as g
 
@@ -1993,7 +1894,7 @@ class RedirectClass:
         else:
             g.pr(s)
 
-    # @+node:ekr.20041012082437.3: *5* redirect
+    # @+node:ekr.20041012082437.3: *5* g.RedirectClass.redirect
     def redirect(self, stdout: bool = True) -> None:
         from leo.core import leoGlobals as g
 
@@ -2006,7 +1907,7 @@ class RedirectClass:
             else:
                 self.old, sys.stderr = sys.stderr, self
 
-    # @+node:ekr.20041012082437.4: *5* undirect
+    # @+node:ekr.20041012082437.4: *5* g.RedirectClass.undirect
     def undirect(self, stdout: bool = True) -> None:
         if self.old:
             if stdout:
@@ -2014,15 +1915,23 @@ class RedirectClass:
             else:
                 sys.stderr, self.old = self.old, None
 
-    # @+node:ekr.20041012082437.5: *5* write
+    # @+node:ekr.20041012082437.5: *5* g.RedirectClass.write
     def write(self, s: str) -> None:
         from leo.core import leoGlobals as g
+        from leo.core.leoFrame import LeoLog
+        from leo.plugins.qt_frame import LeoQtLog
 
         if self.old:
-            if g.app.log:
-                g.app.log.put(s, from_redirect=True)
-            else:
+            c = g.app.c
+            if not c:
                 self.old.write(s + '\n')
+                return
+            log = c.frame.log if c.frame else None
+            if not log:
+                self.old.write(s + '\n')
+                return
+            assert isinstance(log, (LeoLog, LeoQtLog)), repr(log)  # for ty.
+            log.put(s, from_redirect=True)
         else:
             # Can happen when g.batchMode is True.
             g.pr(s)
@@ -2178,57 +2087,6 @@ class TestLeoGlobals(unittest.TestCase):
     # @-others
 
 
-# @+node:ekr.20191013145307.1: *3* class g.TkIDDialog (EmergencyDialog)
-class TkIDDialog(EmergencyDialog):
-    """A class that creates an tkinter dialog to get the Leo ID."""
-
-    message = (
-        'leoID.txt not found\n\n'
-        'Please enter an id that identifies you uniquely.\n'
-        'Your git/cvs/bzr login name is a good choice.\n\n'
-        'Leo uses this id to uniquely identify nodes.\n\n'
-        'Your id should contain only letters and numbers\n'
-        'and must be at least 3 characters in length.'
-    )
-
-    title = 'Enter Leo id'
-
-    def __init__(self) -> None:
-        super().__init__(self.title, self.message)
-        self.val = ''
-
-    # @+others
-    # @+node:ekr.20191013145710.1: *4* TkIDDialog.onKey
-    def onKey(self, event: QEvent) -> None:
-        """Handle Key events in askOk dialogs."""
-        if event.char in '\n\r':
-            self.okButton()
-
-    # @+node:ekr.20191013145757.1: *4* TkIDDialog.createTopFrame
-    def createTopFrame(self) -> None:
-        """Create the Tk.Toplevel widget for a leoTkinterDialog."""
-        self.root = Tk.Tk()
-        self.top = Tk.Toplevel(self.root)
-        self.top.title(self.title)
-        self.root.withdraw()
-        self.frame = Tk.Frame(self.top)
-        self.frame.pack(side="top", expand=1, fill="both")
-        label = Tk.Label(self.frame, text=self.message, bg='white')
-        label.pack(pady=10)
-        self.entry = Tk.Entry(self.frame)
-        self.entry.pack()
-        self.entry.focus_set()
-
-    # @+node:ekr.20191013150158.1: *4* TkIDDialog.okButton
-    def okButton(self) -> None:
-        """Do default click action in ok button."""
-        self.val = self.entry.get()  # Return is not possible.
-        self.top.destroy()
-        self.top = None
-
-    # @-others
-
-
 # @+node:ekr.20080531075119.1: *3* class g.Tracer
 class Tracer:
     """A "debugger" that computes a call graph.
@@ -2255,7 +2113,8 @@ class Tracer:
         self.verbose = verbose  # True: print returns as well as calls.
 
     # @+node:ekr.20080531075119.3: *4* Tracer.computeName
-    def computeName(self, frame: LeoFrame) -> str:
+    def computeName(self, frame: Any) -> str:
+        # frame is a stack frame.
         if not frame:
             return ''
         code = frame.f_code
@@ -2302,8 +2161,12 @@ class Tracer:
         self.report()
 
     # @+node:ekr.20080531075119.6: *4* Tracer.tracer
-    def tracer(self, frame: LeoFrame, event: QEvent, arg: object) -> Callable | None:
-        """A function to be passed to sys.settrace."""
+    def tracer(self, frame: Any, event: QtCore.QEvent, arg: object) -> Callable | None:
+        """
+        A function to be passed to sys.settrace.
+
+        Frame is a stack frame.
+        """
         from leo.core import leoGlobals as g
 
         n = len(self.stack)
@@ -2389,10 +2252,10 @@ class NullObject:
     def __delattr__(self, attr: str) -> None:
         return None
 
-    def __getattr__(self, attr: str) -> Value:
+    def __getattr__(self, attr: str) -> Any:
         return self  # Required.
 
-    def __setattr__(self, attr: str, val: Value) -> None:
+    def __setattr__(self, attr: str, val: Any) -> None:
         return None
 
     # Container methods..
@@ -2408,7 +2271,7 @@ class NullObject:
     def __delitem__(self, key: str) -> NoReturn:
         raise KeyError
 
-    def __setitem__(self, key: str, val: Value) -> None:
+    def __setitem__(self, key: str, val: Any) -> None:
         pass
 
     def __iter__(self) -> NullObject:
@@ -2447,7 +2310,7 @@ class TracingNullObject:
         g.null_object_print(id(self), f"attr: {attr}")
         return self  # Required.
 
-    def __setattr__(self, attr: str, val: Value) -> None:
+    def __setattr__(self, attr: str, val: Any) -> None:
         from leo.core import leoGlobals as g
 
         g.null_object_print(id(self), f"__setattr__: {attr} {val!r}")
@@ -2485,7 +2348,7 @@ class TracingNullObject:
         g.null_object_print(id(self), '__next__')
         raise StopIteration
 
-    def __setitem__(self, key: str, val: Value) -> None:
+    def __setitem__(self, key: str, val: Any) -> None:
         from leo.core import leoGlobals as g
 
         g.null_object_print(id(self), '__setitem__')
@@ -2947,9 +2810,9 @@ getLineAfter = get_line_after
 
 
 # @+node:ekr.20080729142651.1: *4* g.getIvarsDict and checkUnchangedIvars
-def getIvarsDict(obj: object) -> dict[str, Value]:
+def getIvarsDict(obj: object) -> dict[str, Any]:
     """Return a dictionary of ivars:values for non-methods of obj."""
-    d: dict[str, Value] = dict(
+    d: dict[str, Any] = dict(
         [
             [key, getattr(obj, key)]
             for key in dir(obj)
@@ -2961,7 +2824,7 @@ def getIvarsDict(obj: object) -> dict[str, Value]:
 
 def checkUnchangedIvars(
     obj: object,
-    d: dict[str, Value],
+    d: dict[str, Any],
     exceptions: Sequence[str] | None = None,
 ) -> bool:
     from leo.core import leoGlobals as g
@@ -3388,6 +3251,7 @@ def getOutputNewline(c: Cmdr | None = None, name: str = '') -> str:
     if name:
         s = name
     elif c:
+        assert c.config  # For ty
         s = c.config.getString('output-newline')
     else:
         s = 'nl'  # Legacy value. Perhaps dubious.
@@ -3758,6 +3622,7 @@ def guessExternalEditor(c: Cmdr | None = None) -> str:
 
     editor = (
         c
+        and c.config
         and c.config.getString('external-editor')
         or os.environ.get("LEO_EDITOR")
         or os.environ.get("EDITOR")
@@ -5174,7 +5039,7 @@ class GitIssueController:
         self,
         label: str,
         page: int,
-        r: Request,
+        r: Any,  # A requests.Request object.
         root: Position,
     ) -> tuple[bool, int]:
         if self.milestone:
@@ -5199,7 +5064,7 @@ class GitIssueController:
     # @+node:ekr.20180127092201.1: *5* git.print_header
     def print_header(
         self,
-        r: Request,  # A requests.Request object.
+        r: Any,  # A requests.Request object.
     ) -> None:
         # r.headers is a CaseInsensitiveDict
         # so g.printObj(r.headers) is just repr(r.headers)
@@ -6407,20 +6272,46 @@ def ecnl(tabName: str = 'Log') -> None:
 
 def ecnls(n: int, tabName: str = 'Log') -> None:
     from leo.core import leoGlobals as g
+    from leo.core.leoFrame import LeoLog
+    from leo.plugins.qt_frame import LeoQtLog
 
-    log = g.app.log
-    if log and not log.isNull:
-        while log.newlines < n:
-            g.enl(tabName)
+    if g.unitTesting:
+        return
+    if g.app.logIsLocked:
+        return
+    c = g.app.c
+    if not c:
+        return
+    log = c.frame.log if c.frame else None
+    if not log:
+        return
+    assert isinstance(log, (LeoLog, LeoQtLog)), repr(log)  # for ty.
+    if log.isNull:
+        return
+    while log.newlines < n:
+        g.enl(tabName)
 
 
 def enl(tabName: str = 'Log') -> None:
     from leo.core import leoGlobals as g
+    from leo.core.leoFrame import LeoLog
+    from leo.plugins.qt_frame import LeoQtLog
 
-    log = g.app.log
-    if log and not log.isNull:
-        log.newlines += 1
-        log.putnl(tabName)
+    if g.unitTesting:
+        return
+    if g.app.logIsLocked:
+        return
+    c = g.app.c
+    if not c:
+        return
+    log = c.frame.log if c.frame else None
+    if not log:
+        return
+    assert isinstance(log, (LeoLog, LeoQtLog)), repr(log)  # for ty.
+    if log.isNull:
+        return
+    log.newlines += 1
+    log.putnl(tabName)
 
 
 # @+node:ekr.20100914094836.5892: *3* g.error, g.note, g.warning, g.red, g.blue
@@ -6467,8 +6358,12 @@ def es(*args, **kwargs) -> None:
     Supports color, comma, newline, spaces and tabName keyword arguments.
     """
     from leo.core import leoGlobals as g
+    from leo.core.leoFrame import LeoLog
+    from leo.plugins.qt_frame import LeoQtLog
 
     if not g.app or g.app.killed:
+        return
+    if g.unitTesting:
         return
     # Compute the effective args.
     d: dict[str, bool | str] = {
@@ -6487,21 +6382,30 @@ def es(*args, **kwargs) -> None:
     tabName = d.get('tabName') or 'Log'
     newline = d.get('newline')
     s = g.translateArgs(args, d)
+
     # Do not call g.es, g.es_print, g.pr or g.trace here!
     if g.app.batchMode or g.unitTesting:
-        if g.app.log:
-            g.app.log.put(s)
         return
-    if g.app.log and g.app.logInited:
+    if g.app.logIsLocked:
+        return
+    c = g.app.c
+    if not c:
+        return
+    log = c.frame.log if c.frame else None
+    if not log:
+        return
+    assert isinstance(log, (LeoLog, LeoQtLog)), repr(log)  # for ty.
+    if g.app.logInited:
         if newline:
             s += '\n'
-        g.app.log.put(s, color=color, tabName=tabName, nodeLink=d['nodeLink'])
+        log.put(s, color=color, tabName=tabName, nodeLink=d['nodeLink'])
+
         # Count the number of *trailing* newlines.
         for ch in s:
             if ch == '\n':
-                g.app.log.newlines += 1
+                log.newlines += 1
             else:
-                g.app.log.newlines = 0  # ty:ignore  # ty bug.
+                log.newlines = 0
     else:
         g.app.logWaiting.append((s, color, newline, d))
 
@@ -6636,7 +6540,7 @@ def getLastTracebackFileAndLineNumber() -> tuple[str, int]:
     typ, val, tb = sys.exc_info()
     if typ is SyntaxError:
         # IndentationError is a subclass of SyntaxError.
-        return val.filename, val.lineno
+        return val.filename, val.lineno  # ty:ignore[missing-attribute]
     # Data is a list of tuples, one per stack entry.
     # Tuples have the form (filename,lineNumber,functionName,text).
     if data := traceback.extract_tb(tb):
@@ -6669,7 +6573,7 @@ def goto_last_exception(c: Cmdr) -> None:
 
 
 # @+node:ekr.20100126062623.6240: *3* g.internalError
-def internalError(*args: Args) -> None:
+def internalError(*args: Any) -> None:
     """Report a serious internal error in Leo."""
     from leo.core import leoGlobals as g
 
@@ -6822,16 +6726,6 @@ def print_exception(
         return "<no file>", 0
 
 
-# @+node:ekr.20031218072017.3113: *3* g.printBindings
-def print_bindings(name: str, window: QWidget) -> None:
-    from leo.core import leoGlobals as g
-
-    bindings = window.bind()
-    g.pr("\nBindings for", name)
-    for b in bindings:
-        g.pr(b)
-
-
 # @+node:ekr.20070510074941: *3* g.printEntireTree
 def printEntireTree(c: Cmdr, tag: str = '') -> None:
     from leo.core import leoGlobals as g
@@ -6968,7 +6862,7 @@ trace_unique_class = traceUniqueClass
 console_encoding = None
 
 
-def translateArgs(args: Iterable, d: dict[str, Value]) -> str:
+def translateArgs(args: Iterable, d: dict[str, Any]) -> str:
     """
     Return the concatenation of s and all args, with odd args translated.
     """
@@ -7046,29 +6940,35 @@ def actualColor(color: str) -> str:
     """Return the actual color corresponding to the requested color."""
     from leo.core import leoGlobals as g
 
-    c = g.app.log and g.app.log.c
+    c = g.app.c
     # Careful: c.config may not yet exist.
     if not c or not c.config:
         return color
     # Don't change absolute colors.
     if color and color.startswith('#'):
         return color
+
+    def get_color(name: str) -> str:
+        return c.config.getColor(name) or ''  # t--y:ignore[missing-union-attribute]
+
     # #788: Translate colors to theme-defined colors.
     if not color:
-        # Prefer text_foreground_color'
-        if color2 := c.config.getColor('log-text-foreground-color'):
+        # Prefer text_foreground_color.
+        if color2 := get_color('log-text-foreground-color'):
             return color2
         # Fall back to log_black_color.
-        color2 = c.config.getColor('log-black-color')
-        return color2 or 'black'
+        if color2 := get_color('log-black-color'):
+            return color2
+        return 'black'
     if color == 'black':
         # Prefer log_black_color.
-        if color2 := c.config.getColor('log-black-color'):
+        if color2 := get_color('log-black-color'):
             return color2
         # Fall back to log_text_foreground_color.
-        color2 = c.config.getColor('log-text-foreground-color')
-        return color2 or 'black'
-    color2 = c.config.getColor(f"log_{color}_color")
+        if color2 := get_color('log-text-foreground-color'):
+            return color2
+        return 'black'
+    color2 = get_color(f"log_{color}_color")
     return color2 or color
 
 
@@ -7130,16 +7030,16 @@ def funcToMethod(f: Callable, theClass: object, name: str = '') -> None:
     the optional name argument is supplied, in which case that name is
     used as the method name.
     """
-    setattr(theClass, name or f.__name__, f)
+    setattr(theClass, name or f.__name__, f)  # ty:ignore[missing-attribute]
 
 
 # @+node:ekr.20060913090832.1: *3* g.init_zodb
 init_zodb_import_failed = False
 init_zodb_failed: dict[str, bool] = {}  # Keys are paths, values are True.
-init_zodb_db: dict[str, Value] = {}  # Keys are paths, values are ZODB.DB instances.
+init_zodb_db: dict[str, Any] = {}  # Keys are paths, values are ZODB.DB instances.
 
 
-def init_zodb(pathToZodbStorage: str, verbose: bool = True) -> Value:
+def init_zodb(pathToZodbStorage: str, verbose: bool = True) -> Any:
     """
     Return an ZODB.DB instance from the given path.
     return None on any error.
@@ -7295,7 +7195,7 @@ os_path_finalize = finalize  # Compatibility.
 
 
 # @+node:ekr.20230410133838.1: *3* g.finalize_join
-def finalize_join(*args: Args) -> str:
+def finalize_join(*args: Any) -> str:
     """
     Join and finalize. Do not call os.path.realpath.
 
@@ -7541,7 +7441,7 @@ def os_startfile(fname: str) -> None:
         fname: str,
         ree: io.FileIO,
         subPopen: subprocess.Popen,
-        ito: Callable,
+        ito: Any,
     ) -> None:
         """Poll for subprocess done
 
@@ -7661,7 +7561,7 @@ def getDocStringForFunction(func: Callable) -> str:
     def name(func: Callable) -> str:
         return str(func.__name__) if hasattr(func, '__name__') else '<no __name__>'
 
-    def get_defaults(func: Callable, i: int) -> Value:
+    def get_defaults(func: Callable, i: int) -> Any:
         defaults = inspect.getfullargspec(func)[3]
         return defaults[i] if defaults else ''
 
@@ -7728,7 +7628,7 @@ def python_tokenize(s: str) -> list:
 
 # @+node:ekr.20040327103735.2: ** g.Scripting
 # @+node:ekr.20161223090721.1: *3* g.exec_file
-def exec_file(path: str, d: dict[str, Value], script: str = '') -> None:
+def exec_file(path: str, d: dict[str, Any], script: str = '') -> None:
     """Simulate python's execfile statement for python 3."""
     if not script:
         with open(path) as f:
@@ -8621,8 +8521,8 @@ def handleUrlHelper(url: str, c: Cmdr, p: Position) -> None:  # pragma: no cover
             pass
 
 
-# @+node:ekr.20170226060816.1: *4* g.traceUrl (not used)
-def traceUrl(c: Cmdr, path: str, parsed: tuple, url: str) -> None:  # pragma: no cover
+# @+node:ekr.20170226060816.1: *3* g.traceUrl (not used)
+def traceUrl(c: Cmdr, path: str, parsed: Any, url: str) -> None:  # pragma: no cover
     from leo.core import leoGlobals as g
 
     print()
@@ -8720,11 +8620,11 @@ def openUrlOnClick(event: Any, url: str = '') -> None:
     # QTextEditWrapper.mouseReleaseEvent calls this outside Leo's command logic.
     # Make sure to catch all exceptions!
     try:
-        c = g.app.log.c  # A hack.
-        widget = c.frame.body.widget  # Another hack.
-        wrapper = QTextEditWrapper(widget=widget, name='QMouseEvent-wrapper', c=c)
-        leo_event = LeoKeyEvent(c, w=wrapper)
-        openUrlHelper(leo_event, url)
+        if c := g.app.c:
+            widget = c.frame.body.widget  # Another hack.
+            wrapper = QTextEditWrapper(widget=widget, name='QMouseEvent-wrapper', c=c)
+            leo_event = LeoKeyEvent(c, w=wrapper)
+            openUrlHelper(leo_event, url)
     except Exception:
         g.es_exception()
 

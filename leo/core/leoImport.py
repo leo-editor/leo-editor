@@ -28,6 +28,7 @@ try:
     import lxml.html
 except ImportError:
     lxml = None
+    g.missing('lxml', tag='leoImport.py')
 
 # Abbreviation.
 StringIO = io.StringIO
@@ -90,22 +91,24 @@ class FreeMindImporter:
         """The main line of the FreeMindImporter class."""
         c = self.c
         sfn = g.shortFileName(path)
-        if g.os_path_exists(path):
-            htmltree = lxml.html.parse(path)
-            root = htmltree.getroot()
-            body = root.findall('body')[0]
-            if not body:
-                g.error(f"no body in: {sfn}")
-            else:
-                root_p = c.lastTopLevel().insertAfter()
-                root_p.h = g.shortFileName(path)
-                for child in body:
-                    if child != body:
-                        self.add_children(root_p, child)
-                c.selectPosition(root_p)
-                c.redraw()
-        else:
+        if lxml is None:
+            return
+        if not g.os_path_exists(path):
             g.error(f"file not found: {sfn}")
+            return
+        htmltree = lxml.html.parse(path)
+        root = htmltree.getroot()
+        body = root.findall('body')[0]
+        if not body:
+            g.error(f"no body in: {sfn}")
+        else:
+            root_p = c.lastTopLevel().insertAfter()
+            root_p.h = g.shortFileName(path)
+            for child in body:
+                if child != body:
+                    self.add_children(root_p, child)
+            c.selectPosition(root_p)
+            c.redraw()
 
     # @+node:ekr.20160503145113.1: *3* freemind.import_files
     def import_files(self, files: list[str]) -> None:
@@ -2418,13 +2421,11 @@ class ZimImportController:
             return None
         results = []
         for result in parse:
-            level = len(result[0])
-            name = result[1].decode('utf-8')
-            unquote = urllib.parse.unquote
-            # mypy: error: "str" has no attribute "decode"; maybe "encode"?  [attr-defined]
-            path = [
-                g.os_path_abspath(g.os_path_join(pathToZim, unquote(result[2]).decode('utf-8')))
-            ]
+            scheme, netloc, path, query, fragment = result
+            level = len(scheme)
+            name = g.toUnicode(netloc)
+            path = g.toUnicode(urllib.parse.unquote(path))
+            path = [g.os_path_abspath(g.os_path_join(pathToZim, path))]
             results.append((level, name, path))
         return results
 

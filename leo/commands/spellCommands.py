@@ -9,7 +9,7 @@ import os
 import re
 from typing import Any, cast, TYPE_CHECKING
 
-# Third-party annotations. Should never fail!
+# Third-party annotations. May fail, despite requirements.
 try:
     import enchant
 except Exception:
@@ -21,11 +21,11 @@ except Exception:
 from leo.core import leoGlobals as g
 
 if TYPE_CHECKING:  # pragma: no cover
+    from PyQt6 import QtWidgets
+    from PyQt6.QtCore import QEvent
     from leo.core.leoCommands import Commands as Cmdr
     from leo.core.leoGui import LeoKeyEvent
     from leo.core.leoNodes import Position
-    from leo.core.leoQt import QtWidgets
-    from leo.plugins.qt_frame import QEvent
 # @-<< spellCommands imports & annotations >>
 
 

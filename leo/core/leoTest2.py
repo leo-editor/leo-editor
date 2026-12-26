@@ -19,8 +19,8 @@ import warnings
 from typing import Any, TYPE_CHECKING
 from leo.core import leoGlobals as g
 from leo.core import leoApp
-from leo.core.leoFrame import NullFrame
-from leo.plugins.qt_frame import LeoQtFrame
+### from leo.core.leoFrame import NullFrame
+### from leo.plugins.qt_frame import LeoQtFrame
 
 if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoCommands import Commands as Cmdr
@@ -100,9 +100,7 @@ class LeoUnitTest(unittest.TestCase):
         t3 = time.process_time()  # Commander creation time.
 
         # New inits:  PR #5082
-        g.app.log = c.frame
-        # g.app.log is (confusingly) a LeoFrame
-        assert isinstance(g.app.log, (NullFrame, LeoQtFrame)), g.app.log.__class__.__name__
+        g.app.c = c
         lm = g.app.loadManager
         assert c.config is not None
         c.config.settingsDict = lm.globalSettingsDict

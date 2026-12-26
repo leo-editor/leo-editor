@@ -133,34 +133,27 @@ class BridgeController:
         t1 = time.process_time()
         # @+<< initLeo imports >>
         # @+node:ekr.20070227093629.1: *4* << initLeo imports >> initLeo (leoBridge)
-        try:
-            # #1472: Simplify import of g
-            from leo.core import leoGlobals as g
+        from leo.core import leoApp
+        from leo.core import leoGlobals as g
+        from leo.core import leoPlugins
 
-            self.g = g
-        except ImportError:
-            print("Error importing leoGlobals.py")
-
-        # Create the application object.
-        try:
-            # Tell leoApp.createDefaultGui not to create a gui.
-            # This module will create the gui later.
-            g.in_bridge = self.vs_code_flag  # #2098.
-            g.in_vs_code = True  # 2098.
-            from leo.core import leoApp
-
-            g.app = leoApp.LeoApp()
-        except ImportError:
-            print("Error importing leoApp.py")
+        # Create the application object
+        g.app = leoApp.LeoApp()
         g.app.leoID = ''
+
+        # Init g
+        self.g = g
+        g.in_bridge = self.vs_code_flag  # #2098.
+        g.in_vs_code = True  # 2098.
+
+        # Create the g.app.pluginsController here. Set g.app.pluginsController.
         if self.tracePlugins:
             g.app.debug.append('plugins')
         g.app.silentMode = self.silentMode
-        #
-        # Create the g.app.pluginsController here.
-        from leo.core import leoPlugins
+        leoPlugins.init()
 
-        leoPlugins.init()  # Necessary. Sets g.app.pluginsController.
+        # Other imports.
+
         try:
             from leo.core import leoJupytext
         except ImportError:
@@ -255,8 +248,9 @@ class BridgeController:
             name = 'nullGui'
 
         if name == 'nullGui':  # Predefined objects.
-            g.app.gui = g.app.nullGui
-            g.app.log = g.app.gui.log = log = g.app.nullLog
+            assert g.app is not None
+            g.app.gui = g.app.nullGui  # ty:ignore[missing-union-attribute]
+            log = g.app.nullLog
             log.isNull = False
             log.enabled = True  # Allow prints from NullLog.
         else:
@@ -266,31 +260,22 @@ class BridgeController:
     def isValidPython(self) -> bool:
         if sys.platform == 'cli':
             return True
-        tag = 'leoBridge: isValidPython'
         try:
-            # This will fail if True/False are not defined.
             from leo.core import leoGlobals as g
 
             # Set leoGlobals.g here, rather than in leoGlobals.py.
             leoGlobals = g
             leoGlobals.g = g
         except Exception as e:
-            print(f"{tag}: can not import leoGlobals: {e}")
+            print(f"leoBridge: isValidPython: can not import leoGlobals: {e}")
             return False
 
-        message = (
-            f"Leo requires Python {g.minimum_python_version} or higher"
-            "You may download Python from http://python.org/download/"
-        )
-
-        try:
-            if not g.isValidPython:
-                print(message)
-                g.app.gui.runAskOkDialog(None, "Python version error", message=message, text="Exit")
-            return g.isValidPython
-        except Exception as e:
-            print(f"{tag}: unexpected exception: {e}")
-            return False
+        if not g.isValidPython:
+            print(
+                f"Leo requires Python {g.minimum_python_version} or higher\n"
+                'You may download Python from http://python.org/download/'
+            )
+        return g.isValidPython
 
     # @+node:ekr.20070227093629.9: *4* bridge.reportDirectories
     def reportDirectories(self) -> None:
@@ -332,7 +317,8 @@ class BridgeController:
         # available gnx by scanning the entire outline.
         g.app.nodeIndices.compute_last_index(c)
         if useLog:
-            g.app.gui.log = log = c.frame.log
+            g.app.c = c
+            log = c.frame.log
             log.isNull = False
             log.enabled = True
         t2 = time.process_time()

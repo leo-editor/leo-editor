@@ -97,7 +97,7 @@ class LeoFigureManagerQT(FigureManager):
     def __init__(self, canvas, num):
         """Ctor for the LeoFigureManagerQt class."""
         gui = g.app.gui
-        self.c = c = g.app.log.c
+        self.c = c = g.app.c
         super().__init__(canvas, num)
         self.canvas = canvas
 

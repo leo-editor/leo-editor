@@ -1397,6 +1397,220 @@ with open(target, 'w') as f:
     f.write('p = c.p\n')
     f.write('# Actual script starts here.\n')
     f.write(script + '\n')
+# @+node:ekr.20261223080251.1: *3* --- deleted by PR #5143
+@nosearch
+# @+node:mike.20261207022900.1: *4* TestApp.test_LM_quit_option
+def test_LM_quit_option(self) -> None:
+    repo_root = g.os_path_abspath(g.os_path_join(g.app.loadDir, '..', '..'))
+    with tempfile.TemporaryDirectory() as tmpdir:
+        env = os.environ.copy()
+        env['HOME'] = tmpdir
+        env['USERPROFILE'] = tmpdir
+        env.setdefault('USER', 'test_user')
+        existing_pypath = env.get('PYTHONPATH', '')
+        env['PYTHONPATH'] = (
+            f"{repo_root}{os.pathsep}{existing_pypath}" if existing_pypath else repo_root
+        )
+        proc = subprocess.run(
+            [
+                sys.executable,
+                '-m',
+                'leo.core.runLeo',
+                '--gui=null',
+                '--no-splash',
+                '--trace=startup',
+                '--quit',
+            ],
+            capture_output=True,
+            cwd=repo_root,
+            env=env,
+            text=True,
+            timeout=30,
+        )
+    output = proc.stdout + proc.stderr
+    self.assertEqual(proc.returncode, 0, msg=output)
+    self.assertNotIn('Traceback', output)
+    self.assertNotIn('Can not create workbook', output)
+    self.assertIn('--quit', output)
+
+# @+node:ekr.20191013145307.1: *4* class g.TkIDDialog (EmergencyDialog)
+class TkIDDialog(EmergencyDialog):
+    """A class that creates an tkinter dialog to get the Leo ID."""
+
+    message = (
+        'leoID.txt not found\n\n'
+        'Please enter an id that identifies you uniquely.\n'
+        'Your git/cvs/bzr login name is a good choice.\n\n'
+        'Leo uses this id to uniquely identify nodes.\n\n'
+        'Your id should contain only letters and numbers\n'
+        'and must be at least 3 characters in length.'
+    )
+
+    title = 'Enter Leo id'
+
+    def __init__(self) -> None:
+        super().__init__(self.title, self.message)
+        self.val = ''
+
+    @others
+
+
+# @+node:ekr.20191013145710.1: *5* TkIDDialog.onKey
+def onKey(self, event: LeoKeyEvent) -> None:
+    """Handle Key events in askOk dialogs."""
+    if event.char in '\n\r':
+        self.okButton()
+
+# @+node:ekr.20191013145757.1: *5* TkIDDialog.createTopFrame
+def createTopFrame(self) -> None:
+    """Create the Tk.Toplevel widget for a leoTkinterDialog."""
+    # fmt: off
+    self.root = Tk.Tk()                 # ty:ignore[missing-union-attribute]
+    self.top = Tk.Toplevel(self.root)   # ty:ignore[missing-union-attribute]
+    self.top.title(self.title)
+    self.root.withdraw()
+    self.frame = Tk.Frame(self.top)     # ty:ignore[missing-union-attribute]
+    self.frame.pack(
+        side="top",
+        expand=1, fill="both",
+    )
+    label = Tk.Label(                   # ty:ignore[missing-union-attribute]
+        self.frame,
+        text=self.message,
+        bg='white',
+    )  
+    label.pack(pady=10)
+    self.entry = Tk.Entry(self.frame)   # ty:ignore[missing-union-attribute]
+    self.entry.pack()
+    self.entry.focus_set()
+    # fmt: on
+
+# @+node:ekr.20191013150158.1: *5* TkIDDialog.okButton
+def okButton(self) -> None:
+    """Do default click action in ok button."""
+    self.val = self.entry.get()  # Return is not possible.
+    self.top.destroy()
+    self.top = None
+
+# @+node:ekr.20120219154958.10492: *4* class g.EmergencyDialog
+class EmergencyDialog:
+    """
+    A class that creates an tkinter dialog with a single OK button.
+
+    If tkinter doesn't exist (#2512), this class just prints the message
+    passed to the ctor.
+
+    """
+
+    @others
+
+
+# @+node:ekr.20120219154958.10493: *5* emergencyDialog.__init__
+def __init__(self, title: str, message: str) -> None:
+    """Constructor for the leoTkinterDialog class."""
+    from leo.plugins.qt_gui import LeoQtGui
+
+    g.trace(f"{g.app=} {message}")
+    # self.answer = None  # Value returned from run()
+    self.title = title
+    self.message = message
+    # self.buttonsFrame: Any = None  # Frame to hold typical dialog buttons.
+    # # Command to call when user click's the window's close box.
+    # self.defaultButtonCommand = None
+    # self.frame = None  # The outermost frame.
+    # self.root = None  # Created in createTopFrame.
+    # self.top: Any = None  # The toplevel Tk widget.
+    ###
+    # if Tk:  # #2512.
+    #     self.createTopFrame()
+    #     buttons = [
+    #         {
+    #             "text": "OK",
+    #             "command": self.okButton,
+    #             "default": True,
+    #         }
+    #     ]
+    #     self.createButtons(buttons)
+    #     self.top.bind("<Key>", self.onKey)
+    # else:
+    #     print(message.rstrip() + '\n')
+
+# @+node:ekr.20120219154958.10494: *5* emergencyDialog.createButtons
+def createButtons(self, buttons: list[dict[str, Any]]) -> list[Any]:
+    """Create a row of buttons.
+
+    buttons is a list of dictionaries containing
+    the properties of each button.
+    """
+    assert self.frame
+    self.buttonsFrame = f = Tk.Frame(self.top)  # ty:ignore[missing-union-attribute]
+    f.pack(side="top", padx=30)
+    # Buttons is a list of dictionaries, with an empty dictionary
+    # at the end if there is only one entry.
+    buttonList = []
+    for d in buttons:
+        text = d.get("text", "<missing button name>")
+        isDefault = d.get("default", False)
+        underline = d.get("underline", 0)
+        command = d.get("command", None)
+        bd = 4 if isDefault else 2
+        b = Tk.Button(  # ty:ignore[missing-union-attribute]
+            f,
+            width=6,
+            text=text,
+            bd=bd,
+            underline=underline,
+            command=command or '',
+        )
+        b.pack(side="left", padx=5, pady=10)
+        buttonList.append(b)
+        if isDefault and command:
+            self.defaultButtonCommand = command
+    return buttonList
+
+# @+node:ekr.20120219154958.10495: *5* emergencyDialog.createTopFrame
+def createTopFrame(self) -> None:
+    """Create the Tk.Toplevel widget for a leoTkinterDialog."""
+    # fmt: off
+    self.root = Tk.Tk()                 # ty:ignore[missing-union-attribute]
+    self.top = Tk.Toplevel(self.root)   # ty:ignore[missing-union-attribute]
+    self.top.title(self.title)
+    # This root window should *never* be shown.
+    self.root.withdraw()
+    self.frame = Tk.Frame(self.top)     # ty:ignore[missing-union-attribute]
+    self.frame.pack(
+        side="top",
+        expand=1,
+        fill="both",
+    )
+    label = Tk.Label(                   # ty:ignore[missing-union-attribute]
+        self.frame,
+        text=self.message,
+        bg='white',
+    )
+    label.pack(pady=10)
+    # fmt: on
+
+# @+node:ekr.20120219154958.10496: *5* emergencyDialog.okButton
+def okButton(self) -> None:
+    """Do default click action in ok button."""
+    self.top.destroy()
+    self.top = None
+
+# @+node:ekr.20120219154958.10497: *5* emergencyDialog.onKey
+def onKey(self, event: LeoKeyEvent) -> None:
+    """Handle Key events in askOk dialogs."""
+    self.okButton()
+
+# @+node:ekr.20120219154958.10498: *5* emergencyDialog.run
+def run(self) -> None:
+    """Run the modal emergency dialog."""
+    # Suppress f-stringify.
+    self.top.geometry("%dx%d%+d%+d" % (300, 200, 50, 50))
+    self.top.lift()
+    self.top.grab_set()  # Make the dialog a modal dialog.
+    self.root.wait_window(self.top)  # ty:ignore[missing-union-attribute]
+
 # @-all
 # @@nosearch
 # @-leo

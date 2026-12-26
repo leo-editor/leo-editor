@@ -17,7 +17,7 @@ from leo.core import leoPlugins  # Uses leoPlugins.TryNext.
 
 # @-<< imports >>
 # @+others
-# @+node:ville.20090310191936.14: ** init
+# @+node:ville.20090310191936.14: ** init (colorize_headlines.py)
 def init():
     """Return True if the plugin has loaded successfully."""
     ok = g.app.gui.guiName() == "qt"

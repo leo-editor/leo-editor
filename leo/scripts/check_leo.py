@@ -417,21 +417,18 @@ class Visitor(ast.NodeVisitor):
         # Injected from Qt plugins.
         'c._style_deltas',
         'c.active_stylesheet',
-        'c.frame.detached_body_info',
+        # 'c.frame.detached_body_info',
         'c.frame.nav',
         'c.ftm',
         'c.k.autoCompleter',  # PR #4812
         'c.zoom_delta',
-        'g.app.openWithTable',
         'g.insqh',
         # Not always present:
         'g.app.config.context_menus',
         'g.app.drag_source',
         'g.app.globalFindTabManager',
-        'g.app.gui.log',
         'g.app.gui.set_minibuffer_label',
         'g.app.gui.show_find_success',
-        'g.app.openWithTable',
         # p/v properties.
         'p.script',
         'p.v.h',

@@ -2610,11 +2610,9 @@ class AtFile:
         c.orphan_at_file_nodes.append(root.h)
 
     # @+node:ekr.20090514111518.5661: *5* at.checkPythonCode & helpers
-    def checkPythonCode(
-        self, contents: str, fileName: str, root: Position
-    ) -> None:  # pragma: no cover
+    def checkPythonCode(self, contents: str, fileName: str, root: Position) -> None:
         """Perform python-related checks on root."""
-        if not g.app.log:
+        if g.app.logIsLocked:
             return  # We are auto-saving.
         is_python = fileName and fileName.endswith(('py', 'pyw'))
         if g.unitTesting or not contents or not is_python:

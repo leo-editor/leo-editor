@@ -15,7 +15,6 @@ assert QUrl is not None
 assert QAction is not None
 assert QActionGroup is not None
 assert QCloseEvent is not None
-
 # @-<< leoQt.py: imports >>
 
 # A public list of missing Qt modules. Good for debugging.
@@ -145,7 +144,7 @@ QWebEngineSettings: Any
 WebEngineAttribute: Any
 
 try:
-    QWebEngineSettings = QtWebEngineCore.QWebEngineSettings
+    QWebEngineSettings = QtWebEngineCore.QWebEngineSettings  # ty:ignore[missing-union-attribute]
     WebEngineAttribute = QWebEngineSettings.WebAttribute
 except Exception:
     QWebEngineSettings = None

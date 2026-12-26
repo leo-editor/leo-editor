@@ -22,6 +22,17 @@ exclude = [
     "leo/themes",
     "leo/unittests",
     "leo/www",
+    
+    "leo/core/leoColorizer.py", #  75 errors.
+    "leo/core/leoKeys.py",      # 107 errors.
+    "leo/core/leoserver.py",    # 241 errors.
+    "leo/plugins/qt_frame.py",  # 160 errors.
+    "leo/plugins/qt_gui.py",    #  47 errors.
+    "leo/plugins/qt_text.py",   # 187 errors.
+    "leo/plugins/qt_tree.py",   #  28 errors.
+    
+    # VR3: Delegated to Thomas.
+    "leo/plugins/viewrendered3.py",  # 20 errors.
 
     # Deprecated plugins...
     "leo/plugins/mod_http.py",          # Deprecated.
@@ -39,8 +50,8 @@ strict-equality-semantics = true
 [rules]
 #@+<< ty.toml: rules >>
 #@+node:ekr.20260902044553.1: ** << ty.toml: rules >>
-missing-attribute = "ignore"         # 1020 errors.
-missing-union-attribute = "ignore"   # 1094 errors.
+missing-attribute = "error"         # 1020 errors.
+missing-union-attribute = "error"   # 1094 errors.
 
 # EKR's environment does not specify a path to python, so this suppression is required.
 import-not-found = "ignore"  # Do not delete this.
