@@ -215,7 +215,7 @@ class ExternalFilesController:
                 state = self.ask(c, path, p=p)
             if state in ('yes', 'yes-all'):
                 changed = True
-                c.refreshFromDisk(p, silent=False)
+                c.refreshFromDisk(p, silent=False)  # ty:ignore[missing-attribute]
                 # #4565: set all clones in p's subtree dirty.
                 for p2 in p.subtree():
                     if p2.v.isCloned():
@@ -245,7 +245,7 @@ class ExternalFilesController:
 
         if self.ask_reload_outline(c, path):
             # Do a complete restart of Leo.
-            c.forceRestartLeo()
+            c.forceRestartLeo()  # ty:ignore[missing-attribute]
             g.es_print(f"reloaded {path}")
 
     # @+node:ekr.20150407124259.1: *5* efc.idle_check_open_with_file & helper
@@ -287,7 +287,7 @@ class ExternalFilesController:
         if c.config.getBool('open-with-goto-node-on-update'):
             c.selectPosition(p)
         if c.config.getBool('open-with-save-on-update'):
-            c.save()
+            c.save()  # ty:ignore[missing-attribute]
         else:
             p.setDirty()
             c.setChanged()
