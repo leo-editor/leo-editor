@@ -7,7 +7,7 @@
 from __future__ import annotations
 from collections.abc import Callable
 import re
-from typing import cast, Any, TYPE_CHECKING
+from typing import cast, TYPE_CHECKING
 from leo.core import leoGlobals as g
 from leo.core.leoNodes import Position
 
@@ -334,8 +334,8 @@ class ChapterController:
         if not c.positionExists(p):
             return
         # New in Leo 4.11: prefer the given chapter if possible.
-        theChapter: Any = chapter or selChapter
-        if not theChapter:
+        theChapter = chapter or selChapter
+        if theChapter is None:
             return
         # First, try the presently selected chapter.
         firstName = theChapter.name
@@ -347,7 +347,7 @@ class ChapterController:
         for name in cc.chaptersDict:
             if name not in (firstName, 'main'):
                 theChapter = cc.chaptersDict.get(name)
-                if theChapter.positionIsInChapter(p):
+                if theChapter and theChapter.positionIsInChapter(p):
                     cc.selectChapterByName(name)
                     break
         else:
@@ -501,12 +501,12 @@ class Chapter:
         root = None
         while c.hoistStack:
             bunch = c.hoistStack.pop()
-            root = bunch.p
+            root = bunch.p  # ty:ignore[missing-attribute]
             if root == self.root:
                 break
         # Re-institute the previous hoist.
         if c.hoistStack:
-            p = c.hoistStack[-1].p
+            p = c.hoistStack[-1].p  # ty:ignore[missing-attribute]
             # Careful: c.selectPosition would pop the hoist stack.
             c.p = p
         elif root:
