@@ -77,7 +77,8 @@ class ParserBaseClass:
 
         # True if this is the .leo file being opened, not myLeoSettings.leo or leoSettings.leo.
         self.localFlag: bool = localFlag
-        self.shortcutsDict: dict[str, list[g.BindingInfo]] = g.SettingsDict('parser.shortcutsDict')
+        ### self.shortcutsDict: dict[str, list[g.BindingInfo]] = g.SettingsDict('parser.shortcutsDict')
+        self.shortcutsDict = g.SettingsDict('parser.shortcutsDict')
         # A list of dicts containing 'name','shortcut','command' keys.
         self.openWithList: list[dict[str, Any]] = []
         # Keys are canonicalized names.
@@ -1044,11 +1045,11 @@ class ActiveSettingsOutline:
 
         # Save any changes so they can be seen.
         if old_c.isChanged():
-            old_c.save()
+            old_c.save()  # ty:ignore[missing-attribute]
         old_c.outerUpdate()
 
         # Disable the log.
-        g.app.setLog(None)
+        g.app.setLog(None)  # ty:ignore[invalid-argument-type]
         g.app.lockLog()
 
         # Switch to the new commander. Do *not* use previous settings.
@@ -2219,7 +2220,7 @@ class LocalConfigManager:
         fn = g.shortFileName(c.fileName())
         p = self.findSettingsPosition(setting)
         if not p:
-            c = c.openMyLeoSettings()
+            c = c.openMyLeoSettings()  # ty:ignore[missing-attribute]
             if not c:
                 return
             fn = 'myLeoSettings.leo'
