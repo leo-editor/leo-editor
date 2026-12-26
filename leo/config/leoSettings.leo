@@ -604,6 +604,7 @@
 <v t="peckj.20130514082859.5599"><vh>print settings</vh>
 <v t="peckj.20130514082859.5600"><vh>@string printing-font-size = 12</vh></v>
 <v t="peckj.20130514082859.5601"><vh>@string printing-font-family = DejaVu Sans Mono</vh></v>
+<v t="codex.20261225210931.3"><vh>@bool print-using-body-fonts = False</vh></v>
 </v>
 </v>
 <v t="ekr.20070926132045"><vh>Common @button nodes</vh>
@@ -2341,6 +2342,7 @@ The following integer values are supported:
 False: Legacy operation: Qt swaps Command and Control into cross-platform roles.
 True:  Tell Qt not to swap Command and Control before QApplication is created.
 </t>
+<t tx="codex.20261225210931.3">Use the current body font and size for print-body and preview-body, including zoom changes.</t>
 <t tx="edward.20081129091117.12">horizontal: body pane to the right
 vertical: body pane on the botton
 
