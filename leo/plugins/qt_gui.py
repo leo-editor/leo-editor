@@ -432,7 +432,6 @@ class LeoQtGui(leoGui.LeoGui):
     @g.command('show-tips')
     def show_next_tip(self, event: LeoKeyEvent | None = None) -> None:
         """Show the next tip"""
-        # if c := g.app.log and g.app.log.c:
         if c := g.app.c:
             g.app.gui.show_tips(c)
 

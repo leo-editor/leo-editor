@@ -122,6 +122,129 @@ class LeoApp:
     Ivars of this class are Leo's global variables.
     """
 
+    # @+<< LeoApp: slots >>
+    # @+node:ekr.20261226082548.1: *3* << LeoApp: slots >>
+    __slots__ = (
+        'allow_undefined_refs',
+        'already_open_files',
+        'always_write_session_data',
+        'atAutoDict',
+        'atAutoNames',
+        'atAutoWritersDict',
+        'atFileNames',
+        'backgroundProcessManager',
+        'batchMode',
+        'c',
+        'classDispatchDict',
+        'commandInterruptFlag',
+        'commandName',
+        'config',
+        'db',
+        'debug',
+        'debug_dict',
+        'delegate_language_dict',
+        'diff',
+        'disableSave',
+        'disable_redraw',
+        'dragging',
+        'enablePlugins',
+        'extension_dict',
+        'extensionsDir',
+        'externalFilesController',
+        'extra_extension_dict',
+        'failFast',
+        'force_at_auto_sentinels',
+        'globalConfigDir',
+        'globalKillBuffer',
+        'globalOpenDir',
+        'globalRegisters',
+        'global_cacher',
+        'gui',
+        'guiArgName',
+        'homeDir',
+        'homeLeoDir',
+        'hookError',
+        'hookFunction',
+        'idleTimeManager',
+        'idle_time_hooks_enabled',
+        'idle_timers',
+        'importerClassesDict',
+        'importerModulesDict',
+        'inBridge',
+        'inScript',
+        'initComplete',
+        'initStyleFlag',
+        'initial_cwd',
+        'initing',
+        'isTheme',
+        'jupytextManager',
+        'killed',
+        'language_delims_dict',
+        'language_extension_dict',
+        'leoDir',
+        'leoEditorDir',
+        'leoID',
+        'listen_to_log_flag',
+        'loadDir',
+        'loadManager',
+        'loaded_session',
+        'logInited',
+        'logIsLocked',
+        'logWaiting',
+        'log_listener',
+        'lossage',
+        'machineDir',
+        'menuWarningsGiven',
+        'nodeIndices',
+        'nullFrame',
+        'nullGui',
+        'nullLog',
+        'numberOfUntitledWindows',
+        'openWithTable',
+        'paste_c',
+        'permanentScriptDict',
+        'pluginsController',
+        'positions',
+        'preReadFlag',
+        'printWaiting',
+        'prolog_namespace_string',
+        'prolog_postfix_string',
+        'prolog_prefix_string',
+        'quit_after_load',
+        'quitting',
+        'realMenuNameDict',
+        'recentFilesManager',
+        'restarting',
+        'reverting',
+        'scanErrors',
+        'scriptDict',
+        'scriptResult',
+        'sessionManager',
+        'signon',
+        'signon1',
+        'signon2',
+        'silentMode',
+        'spellDict',
+        'start_fullscreen',
+        'start_maximized',
+        'start_minimized',
+        'statsDict',
+        'statsLockout',
+        'syntax_error_files',
+        'testDir',
+        'theme_directory',
+        'trace_binding',
+        'trace_setting',
+        'translateToUpperCase',
+        'unicodeErrorGiven',
+        'use_splash_screen',
+        'validate_outline',
+        'windowList',
+        'writersDispatchDict',
+        'xdb',
+    )
+    # @-<< LeoApp: slots >>
+
     # @+others
     # @+node:ekr.20150509193643.1: *3* app.Birth & startup
     # @+node:ekr.20031218072017.1416: *4* app.__init__ (helpers contain language dicts)
@@ -1263,11 +1386,6 @@ class LeoApp:
                 g.error('can not create', tag, 'in', theDir)
 
     # @+node:ekr.20031218072017.1847: *4* app.setLog, lockLog, unlocklog
-    def setLog(self, log: LeoFrame) -> None:
-        """set the frame to which log messages will go"""
-        if not self.logIsLocked:
-            self.log = log
-
     def lockLog(self) -> None:
         """Disable changes to the log"""
         # print("app.lockLog:")
@@ -1289,7 +1407,7 @@ class LeoApp:
             return
         app.logInited = True  # Prevent recursive call.
         app.logIsLocked = False  # Enable the log.
-        app.log = c.frame.log
+        ### app.log = c.frame.log
         # Write the signon to the log: similar to self.computeSignon().
         table = (
             ('Leo Log Window', 'red'),
@@ -1308,7 +1426,8 @@ class LeoApp:
                 kwargs = {k: v for k, v in kwargs.items() if k not in ('color', 'newline')}
                 g.es('', s, color=color, newline=newline, **kwargs)
         app.logWaiting = []
-        g.app.setLog(None)  # Essential when opening multiple files...
+        ### g.app.setLog(None)  # Essential when opening multiple files...
+        g.app.lockLog()
 
     # @+node:ekr.20171127111053.1: *3* app.Closing
     # @+node:ekr.20031218072017.2609: *4* app.closeLeoWindow
@@ -1343,7 +1462,8 @@ class LeoApp:
             c.promptingForClose = False
             if veto:
                 return False
-        g.app.setLog(None)  # no log until we reactive a window.
+        ### g.app.setLog(None)  # no log until we reactive a window.
+        g.app.lockLog()
         g.doHook("close-frame", c=c)
         # Save the window state for *all* open files.
         # This may remove frame from the window list.
@@ -1612,10 +1732,17 @@ class LeoApp:
 
     # @+node:ekr.20120304065838.15588: *3* app.selectLeoWindow
     def selectLeoWindow(self, c: Cmdr) -> None:
+        if g.in_leo_server:
+            g.leoServer.c = c
+            g.leoServer.c.selectPosition(c.p)
+            g.leoServer.c.recreateGnxDict()
+            g.leoServer._check_outline(c)
+            return
         frame = c.frame
         frame.deiconify()
         frame.lift()
-        g.app.setLog(c.frame.log)
+        ### g.app.setLog(c.frame.log)
+        g.app.unlockLog()
         if master := getattr(frame.top, 'leo_master', None):
             # master is a TabbedTopLevel.
             # Selecting the new tab ensures focus is set.
@@ -2401,7 +2528,8 @@ class LoadManager:
         for frame in g.app.windowList:
             c = frame.c
             g.app.writeWaitingLog(c)
-            g.app.setLog(c.frame.log)
+            ### g.app.setLog(c.frame.log)
+            g.app.unlockLog()
             c.frame.log.enable(True)
         g.app.unlockLog()
 
@@ -2484,7 +2612,8 @@ class LoadManager:
 
         g.app.initing = False  # "idle" hooks may now call g.app.forceShutdown.
         g.app.initComplete = True
-        g.app.setLog(c.frame.log)
+        ### g.app.setLog(c.frame.log)
+        g.app.unlockLog()
         g.app.disable_redraw = False
         c.redraw()
         g.doHook("start2", c=c, p=c.p, fileName=c.fileName())
@@ -3229,7 +3358,8 @@ class LoadManager:
             c = frame.c
             if g.os_path_realpath(munge(fn)) == g.os_path_realpath(munge(c.mFileName)):
                 # Don't call frame.bringToFront(), it breaks --minimize
-                g.app.setLog(c.frame.log)
+                ### g.app.setLog(c.frame.log)
+                g.app.unlockLog()
                 # Selecting the new tab ensures focus is set.
                 master = getattr(frame.top, 'leo_master', None)
                 if master:  # master is a TabbedTopLevel.
@@ -3298,7 +3428,7 @@ class LoadManager:
         lm = self
 
         # Disable the log.
-        g.app.setLog(None)
+        ### g.app.setLog(None)
         g.app.lockLog()
 
         # Create the commander.
@@ -3333,7 +3463,7 @@ class LoadManager:
         lm = self
 
         # Disable the log.
-        g.app.setLog(None)
+        ### g.app.setLog(None)
         g.app.lockLog()
 
         # Get the appropriate settings.
@@ -3406,7 +3536,7 @@ class LoadManager:
         lm = self
 
         # Disable the log.
-        g.app.setLog(None)
+        ### g.app.setLog(None)
         g.app.lockLog()
 
         # Create the commander.

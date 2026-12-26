@@ -2211,10 +2211,9 @@ class Commands:
         """
         c.setLog: retained only for compatibility.
 
-        Use g.app.setLog(c.frame.log) instead!
+        Use g.app.unlockLog instead!
         """
-        c = self
-        g.app.setLog(c.frame.log)
+        g.app.unlockLog()
 
     # @+node:ekr.20060906211138.1: *5* c.setMarked (calls hook)
     def setMarked(self, p: Position) -> None:
@@ -3030,7 +3029,8 @@ class Commands:
         """
         c = self
         p = c.p
-        g.app.setLog(c.frame.log)
+        ### g.app.setLog(c.frame.log)
+        g.app.unlockLog()
         self.command_count += 1
         # New in Leo 6.2. Set command_function and command_name ivars.
         self.command_function = command_func

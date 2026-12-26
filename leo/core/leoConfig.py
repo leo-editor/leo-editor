@@ -1049,7 +1049,7 @@ class ActiveSettingsOutline:
         old_c.outerUpdate()
 
         # Disable the log.
-        g.app.setLog(None)  # ty:ignore[invalid-argument-type]
+        ### g.app.setLog(None)  # t--y:ignore[invalid-argument-type]
         g.app.lockLog()
 
         # Switch to the new commander. Do *not* use previous settings.

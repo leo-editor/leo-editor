@@ -998,8 +998,8 @@ class LeoServer:
         # * hook open2 for commander creation completion and inclusion in windowList
 
         g.registerHandler('open2', self._open2Hook)
-        # override for selectLeoWindow
-        g.app.selectLeoWindow = self._selectLeoWindow
+        ### override for selectLeoWindow
+        ### g.app.selectLeoWindow = self._selectLeoWindow
 
         # override for "revert to file" operation
         g.app.gui.runAskOkDialog = self._runAskOkDialog
@@ -1043,14 +1043,6 @@ class LeoServer:
         g.leoServer.finishCreate(c)
         # print(str(tag))
         # print(str(keywords))
-
-    # @+node:felix.20240108011940.1: *4* LeoServer._selectLeoWindow
-    def _selectLeoWindow(self, c: Cmdr) -> None:
-        """Replaces selectLeoWindow in Leo server"""
-        g.leoServer.c = c
-        g.leoServer.c.selectPosition(c.p)
-        g.leoServer.c.recreateGnxDict()
-        g.leoServer._check_outline(c)
 
     # @+node:felix.20230206202334.1: *4* LeoServer._endEditLabel
     def _endEditLabel(self) -> None:
