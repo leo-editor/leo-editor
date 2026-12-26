@@ -91,6 +91,19 @@ class PrintingController:
         doc.setHtml(contents)
         return doc
 
+    # @+node:codex.20261225210931.1: *4* pr.body_document
+    def body_document(self) -> QtGui.QTextDocument:
+        """Use the current body font for print and preview when requested."""
+        c = self.c
+        if c.config.getBool('print-using-body-fonts'):
+            w = c.frame.body.wrapper.widget
+            if w is not None:
+                doc = QtGui.QTextDocument()
+                doc.setDefaultFont(w.font())
+                doc.setPlainText(c.p.b)
+                return doc
+        return self.document(c.p.b)
+
     # @+node:ekr.20150419124739.10: *4* pr.html_document
     def html_document(self, text: str) -> QtGui.QTextDocument:
         """Create an HTML document."""
@@ -129,7 +142,7 @@ class PrintingController:
     @cmd('preview-body')
     def preview_body(self, event: LeoKeyEvent | None = None) -> None:
         """Preview the body of the selected node."""
-        doc = self.document(self.c.p.b)
+        doc = self.body_document()
         self.preview_doc(doc)
 
     # @+node:ekr.20150419124739.19: *4* pr.preview_html
@@ -225,7 +238,7 @@ class PrintingController:
     @cmd('print-body')
     def print_body(self, event: LeoKeyEvent | None = None) -> None:
         """Print the selected node's body"""
-        doc = self.document(self.c.p.b)
+        doc = self.body_document()
         self.print_doc(doc)
 
     # @+node:ekr.20150419124739.18: *4* pr.print_html

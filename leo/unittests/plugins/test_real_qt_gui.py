@@ -207,6 +207,32 @@ class TestRealQtGui(LeoUnitTest):
         app.sendEvent(w.viewport(), release_event)
         app.processEvents()
 
+    # @+node:codex.20261225210909.1: *3* TestRealQtGui.test_print_body_font
+    def test_print_body_font(self) -> None:
+        from unittest.mock import patch
+
+        c = self.c
+        c.p.b = '  <body> & text\nsecond line'
+        pc = c.printingController
+        w = c.frame.body.wrapper.widget
+        with (
+            patch.dict(c.config.settingsDict),
+            patch.object(pc, 'print_doc') as output,
+            patch.object(pc, 'preview_doc') as preview,
+        ):
+            pc.print_body()
+            self.assertEqual(output.call_args.args[0].toHtml(), pc.document(c.p.b).toHtml())
+            self._set_setting(c, 'bool', 'print-using-body-fonts', True)
+            for size in (15, 19):
+                w.setStyleSheet(f'font-family: serif; font-size: {size}pt;')
+                pc.print_body()
+                pc.preview_body()
+                for target in (output, preview):
+                    doc = target.call_args.args[0]
+                    self.assertEqual(doc.defaultFont().family(), w.font().family())
+                    self.assertEqual(doc.defaultFont().pointSizeF(), size)
+                    self.assertEqual(doc.toPlainText(), c.p.b)
+
     # @+node:ekr.20261129145951.1: *3* TestRealQtGui.test_QScintillaWrapper
     def test_QScintillaWrapper(self) -> None:
         from PyQt6 import Qsci
