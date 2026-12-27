@@ -1,5 +1,8 @@
+# ty: ignore
 # @+leo-ver=5-thin
 # @+node:tbrown.20171028115541.1: * @file signal_manager.py
+# @@first
+
 # @+<< signal_manager docstring >>
 # @+node:ekr.20220901092728.1: ** << signal_manager docstring >>
 """
