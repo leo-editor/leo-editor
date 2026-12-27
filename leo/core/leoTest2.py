@@ -128,9 +128,6 @@ class LeoUnitTest(unittest.TestCase):
                     f"    total: {(t4 - t1):.3f}\n"
                 )
 
-    def tearDown(self) -> None:
-        self.c = None
-
     # @+node:ekr.20230703103458.1: *3* LeoUnitTest._set_setting
     def _set_setting(self, c: Cmdr, kind: str, name: str, val: Any) -> None:
         """
