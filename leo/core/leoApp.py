@@ -1540,7 +1540,7 @@ class LeoApp:
         g.doHook("end1")
         if trace:
             g.pr('forceShutdown: after end1')
-        self.log = None  # Disable logging.
+        self.lockLog()
         self.killed = True  # Disable all further hooks.
         for w in self.windowList[:]:
             if trace:
