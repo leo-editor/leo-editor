@@ -904,6 +904,7 @@ class TestFind(LeoUnitTest):
             # s                  find        change  count   result
             ('a ba aa a ab a',   r'\b\w+\b', 'C',    6,      'C C C C C C'),
             ('a AA aa aab ab a', r'\baa\b',  'C',    1,      'a AA C aab ab a'),
+            ('b ab',             r'(a)?b',   r'<\1>', 2,    '<> <a>'),
             # Multi-line
             ('aaa AA\naa aab',   r'\baa\b',  'C',    1,      'aaa AA\nC aab'),
         )  # fmt: skip
