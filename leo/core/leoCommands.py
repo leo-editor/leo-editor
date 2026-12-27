@@ -15,7 +15,7 @@ import tabnanny
 import tempfile
 import time
 import tokenize
-from typing import cast, Any, TYPE_CHECKING
+from typing import cast, no_type_check, Any, TYPE_CHECKING
 from xml.etree import ElementTree
 
 from leo.core import leoGlobals as g
@@ -30,6 +30,7 @@ from leo.core.leoNodes import Position, VNode
 if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoApp import PreviousSettings
     from leo.core.leoGui import LeoKeyEvent
+    from leo.plugins.qt_text import QMinibufferWrapper
 
     # The following imports *are* required, but checkers won't know that without the asserts.
 
@@ -310,6 +311,7 @@ class Commands:
         self._topPosition: Position | None = None
         self.command_count = 0
         self.frame: Any = None  # This saves a lot of asserts.
+        self.miniBufferWidget: QMinibufferWrapper
         self.parentFrame: Widget = parentFrame  # New in Leo 6.0.
         self.gui: LeoGui = gui or g.app.gui
 
@@ -397,6 +399,7 @@ class Commands:
         self.navTime: float | None = None
         self.recent_commands_list: list[str] = []  # List of command names.
         self.vr: Any | None = None
+        self.windowPosition: tuple[int, int, int, int] | None = None
 
     # @+node:ekr.20120217070122.10466: *5* c.initDebugIvars
     def initDebugIvars(self) -> None:
@@ -2162,7 +2165,7 @@ class Commands:
         cc = c.chapterController
         if c.hoistStack:
             bunch = c.hoistStack[-1]
-            p = bunch.p
+            p = bunch.p  # ty:ignore[missing-attribute]
             limitIsVisible = not cc or not p.h.startswith('@chapter')
             return p, limitIsVisible
         return None, False
@@ -2892,6 +2895,7 @@ class Commands:
     # @+node:ekr.20040723094220.6: *4* c.tabNannyNode
     # This code is based on tabnanny.check.
 
+    @no_type_check
     def tabNannyNode(self, p: Position, headline: str, body: str) -> None:
         """Check indentation using tabnanny."""
         try:
@@ -3313,7 +3317,7 @@ class Commands:
                 g.es_print(s)
                 return
             # Get the line number.
-            m = regex.match(s)
+            m = regex.match(s)  # ty:ignore[missing-attribute]
             if not m:
                 g.es_print(s)
                 return
@@ -3322,7 +3326,7 @@ class Commands:
                 s1 = m.group(1)
                 s2 = m.group(2)
             except IndexError:
-                g.es_print(f"Regex {regex.pattern()} must define two groups")
+                g.es_print(f"Regex {regex.pattern()} must define two groups")  # ty:ignore[missing-attribute]
                 return
             if s1.isdigit():
                 n = int(s1)
@@ -3432,7 +3436,7 @@ class Commands:
         if not stroke:
             return
         # #1448: Very late special cases.
-        if stroke.isNumPadKey() and k.state.kind == 'getArg':
+        if stroke.isNumPadKey() and k.state.kind == 'getArg':  # ty:ignore[missing-attribute]
             stroke.removeNumPadModifier()
             k.getArg(event, stroke=stroke)
             return
@@ -3517,7 +3521,7 @@ class Commands:
             keywords: dict[str, Any] | None
             if hasattr(self, 'theContextMenuController'):
                 cm = self.theContextMenuController
-                keywords = cm.mb_keywords
+                keywords = cm.mb_keywords  # ty:ignore[missing-attribute]
             else:
                 cm = keywords = None
             if not keywords:
@@ -3538,7 +3542,7 @@ class Commands:
                     cast(Any, cm).mb_retval = retval
 
         minibufferCallback.__doc__ = function.__doc__  # For g.getDocStringForFunction
-        minibufferCallback.source_c = source_c  # For GetArgs.command_source
+        minibufferCallback.source_c = source_c  # ty:ignore[missing-attribute] # For GetArgs.command_source
         return minibufferCallback
 
     # fix bobjack's spelling error.
@@ -3659,7 +3663,7 @@ class Commands:
             path = fn
         if path:
             # Issues saved message.
-            c.saveTo(fileName=path, silent=silent)
+            c.saveTo(fileName=path, silent=silent)  # ty:ignore[missing-attribute]
             # g.es('in', theDir)
         return path
 
@@ -3920,9 +3924,9 @@ class Commands:
         # Create the file!
         outline_path = os.path.join(directory, outline_name)
         c2.clearChanged()  # Essential!
-        c2.saveTo(fileName=outline_path, silent=True)
+        c2.saveTo(fileName=outline_path, silent=True)  # ty:ignore[missing-attribute]
         c2.redraw()
-        c2.close()
+        c2.close()  # ty:ignore[missing-attribute]
 
     # @+node:ekr.20031218072017.2925: *4* c.markAllAtFileNodesDirty
     def markAllAtFileNodesDirty(
@@ -4498,7 +4502,7 @@ class Commands:
         if c.hoistStack:
             # #2380: Handle hoists properly.
             bunch = c.hoistStack[-1]
-            p = bunch.p
+            p = bunch.p  # ty:ignore[missing-attribute]
         else:
             # Select the topmost ancestor of the presently selected node.
             p = c.p
@@ -4697,7 +4701,7 @@ class Commands:
         if c.hoistStack:
             current = c.p
             bunch = c.hoistStack[-1]
-            return current != bunch.p
+            return current != bunch.p  # ty:ignore[missing-attribute]
         return True
 
     # @+node:ekr.20031218072017.2956: *6* c.canContractAllHeadlines
@@ -4736,7 +4740,7 @@ class Commands:
         p = c.p
         if c.hoistStack:
             bunch = c.hoistStack[0]
-            if p == bunch.p:
+            if p == bunch.p:  # ty:ignore[missing-attribute]
                 return False
         return p.hasParent() or p.hasThreadBack() or p.hasNext()
 
@@ -4841,7 +4845,7 @@ class Commands:
             bunch = c.hoistStack[-1]
             if p and p.hasParent():
                 p.moveToParent()
-                return p != bunch.p and bunch.p.isAncestorOf(p)
+                return p != bunch.p and bunch.p.isAncestorOf(p)  # ty:ignore[missing-attribute]
             return False
         return bool(p and p.hasParent())
 
@@ -4851,10 +4855,10 @@ class Commands:
         p = c.p
         if c.hoistStack:
             bunch = c.hoistStack[-1]
-            return bool(p and p.hasBack() and p != bunch.p)
+            return bool(p and p.hasBack() and p != bunch.p)  # ty:ignore[missing-attribute]
         return bool(p and p.hasBack())
 
-    # @+node:ekr.20031218072017.2973: *6* c.canMoveOutlineUp Bug!
+    # @+node:ekr.20031218072017.2973: *6* c.canMoveOutlineUp
     def canMoveOutlineUp(self) -> bool:
         c = self
         current = c.p
@@ -4869,7 +4873,8 @@ class Commands:
                 assert limit
                 return current != limit
             # A chapter.
-            return current != limit.firstChild()
+            if limit:  # PR #5143
+                return current != limit.firstChild()
         return current != c.rootPosition()
 
     # @+node:ekr.20031218072017.2974: *6* c.canPasteOutline
@@ -5051,7 +5056,7 @@ class Commands:
         if c.hoistStack:
             while c.hoistStack:
                 bunch = c.hoistStack[-1]
-                if c.positionExists(p, bunch.p):
+                if c.positionExists(p, bunch.p):  # ty:ignore[missing-attribute]
                     break
                 if trace:
                     # #2167: Give detailed trace.

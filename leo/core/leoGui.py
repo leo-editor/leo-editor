@@ -104,6 +104,11 @@ class LeoGui:
             c, binding=binding, char=char, w=w, x=x, y=y, x_root=x_root, y_root=y_root
         )
 
+    # @+node:ekr.20261227074437.1: *4* leoGui.createLeoFrame
+    def createLeoFrame(self, c: Cmdr, title: str) -> Any:
+        """Create a new Leo frame."""
+        return None
+
     # @+node:ekr.20031218072017.3740: *4* LeoGui.guiName
     def guiName(self) -> str:
         try:
