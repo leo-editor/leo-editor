@@ -2881,7 +2881,7 @@ class LeoFind:
         r"""
         Substitute group[i-1] for \i strings in change_text.
 
-        Groups is a tuple of strings, one for every matched group.
+        Unmatched groups are None and expand to the empty string.
         """
 
         def repl(match_object: re.Match) -> str:
@@ -2891,7 +2891,7 @@ class LeoFind:
             if 0 <= n < len(groups):
                 # Executed only if the change text contains groups that match.
                 return (
-                    groups[n]
+                    (groups[n] or '')
                     .replace(r'\b', r'\\b')
                     .replace(r'\f', r'\\f')
                     .replace(r'\n', r'\\n')
