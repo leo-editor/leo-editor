@@ -78,7 +78,7 @@ class LeoUnitTest(unittest.TestCase):
         create_app(gui_name='null')
 
     # @+others
-    # @+node:ekr.20210901140855.2: *3*  LeoUnitTest.setUp & tearDown
+    # @+node:ekr.20210901140855.2: *3*  LeoUnitTest.setUp
     def setUp(self) -> None:
         """
         Create a commander using g.app.gui.
