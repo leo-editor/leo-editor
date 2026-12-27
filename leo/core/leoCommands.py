@@ -118,6 +118,7 @@ class Commands:
     # @+<< Commands class: slots >>
     # @+node:ekr.20261226172505.1: *3* << Commands class: slots >>
     __slots__ = (  # noqa: RUF023 # unsorted slots.
+        # Set full_check = True in check_leo.py to see all chains.
         # Core...
         '_currentPosition',
         '_style_deltas',
@@ -202,7 +203,7 @@ class Commands:
         'page_width',
         'page_width',
         'parentFrame',
-        'patched_quicksearch_controller',  # leoserver.py
+        'patched_quicksearch_controller',  # A QuickSearchController, defined in leoserver.py
         'persistenceController',
         'pluginsMenu',
         'printingController',
@@ -238,7 +239,8 @@ class Commands:
         'vr',
         'windowPosition',
         'write_script_file',
-        # Plugins...
+        'zoom_delta',
+        # Plugins: #5149 suggests removing all these.
         '__active_path',
         '_at_produce_count',
         '_at_produce_max',
@@ -251,7 +253,7 @@ class Commands:
         'leo_screen',
         'opmlCommands',
         'opmlController',
-        'pluginsMenu',
+        'quickMove',
         'quicksearch_controller',
         'screencast_controller',
         'script_io_to_body_oldexec',

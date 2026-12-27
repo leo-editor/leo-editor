@@ -57,6 +57,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoNodes import Position, VNode
     from leo.core.leoPlugins import CommandChainDispatcher
     from leo.core.leoQt import QtCore
+    from leo.core.leoserver import LeoServer
     from leo.plugins.qt_idle_time import IdleTime as QtIdleTime
 
     Tags = str | Sequence[str]
@@ -662,12 +663,19 @@ url_regex = re.compile(rf"""\b{url_kinds}://[^\s'"]+""")
 
 # fmt: on
 # @-<< define regexes >>
+
+# Global status vars.
+debugGC: bool = False  # Force debugging on.
+inScript: bool = False  # A synonym for app.inScript
+unitTesting: bool = False  # A synonym for app.unitTesting.
+
+# Global objects..
 childrenModifiedSet: set[VNode] = set()
 contentModifiedSet: set[VNode] = set()
+insqh: Any | None = None  # qt_quickheadlines.py
+leoServer: LeoServer | None = None  # leoserver.py.
 tree_popup_handlers: list[Callable] = []  # Set later.
 user_dict: dict[str, Any] = {}  # Non-persistent dictionary for scripts and plugins.
-
-# Declare vars set by plugins.
 visit_tree_item: CommandChainDispatcher
 
 # The singleton app object. Set by runLeo.py.
@@ -675,11 +683,6 @@ visit_tree_item: CommandChainDispatcher
 # - We *must* annotate g.app as LeoApp to avoid suppressions in Leo's startup code.
 # - We *can't* use a cast here because we can't import leo.core.leoApp at the top level.
 app: LeoApp = None  # ty:ignore[invalid-assignment]
-
-# Global status vars.
-debugGC: bool = False  # Force debugging on.
-inScript: bool = False  # A synonym for app.inScript
-unitTesting: bool = False  # A synonym for app.unitTesting.
 
 
 # @+others

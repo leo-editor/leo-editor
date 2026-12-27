@@ -391,63 +391,44 @@ class Visitor(ast.NodeVisitor):
     # @+node:ekr.20251201051957.1: *5* << define Attribute ignore_dict >>
     # A list of (prefixes of) chains to be ignored.
     ignore_list = (
+        # stdlib.
         'aList.get',
-        # Obsolete ast Nodes in leoAst.py.
-        'ast.Num',
-        'ast.Str',
-        # Injected by leoserver.py.
-        'c.patched_quicksearch_controller',
-        'g.in_leo_server',
-        'g.leoServer',
-        # Injected by plugins.
-        'c._bookmarks',
-        'c.cleo',
-        'c.menuAccels',
-        'c.quickMove',
-        'c.pluginsMenu',
-        'c.screenCastController',
-        'c.theScriptingController',
-        'c.theTagController',
-        'c.vr',  # viewrendered.py
-        'g._bookmarks_target',
-        'g._bookmarks_target_v',
-        'g._quickmove_target_list',
-        'g.app.xdb',  # leoDebugger.py
-        'p.update_asciidoc',
-        # Injected from Qt plugins.
+        's.decode',
+        # Core and official plugins.
         'c._style_deltas',
         'c.active_stylesheet',
-        # 'c.frame.detached_body_info',
         'c.frame.nav',
         'c.ftm',
         'c.k.autoCompleter',  # PR #4812
+        'c.patched_quicksearch_controller',
+        'c.pluginsMenu',
+        'c.theScriptingController',
+        'c.theTagController',
+        'c.vr',  # viewrendered.py
         'c.zoom_delta',
-        'g.insqh',
-        # Not always present:
         'g.app.config.context_menus',
         'g.app.drag_source',
         'g.app.globalFindTabManager',
         'g.app.gui.set_minibuffer_label',
         'g.app.gui.show_find_success',
-        # p/v properties.
         'p.script',
-        'p.v.h',
         'p.v.gnx',
+        'p.v.h',
         'p.v.script',
-        'v.h',
-        'v.gnx',
-        # p/v injected attributes.
         'p.v.tempAttributes',
         'p.v.tempAttributes.get',
-        # Injected into v...
         'v.archive_ua',
+        'v.gnx',
+        'v.h',
         'v.undo_info',
         'v.unknownAttributes',
-        # Exists only io.StringIO objects.
-        'sys.stdout.getvalue',
-        # Minor mysteries.
-        'c.config.exists',
-        's.decode',
+        # Injected by other plugins...
+        'c._bookmarks',
+        'c.quickMove',
+        'c.screenCastController',
+        'g._bookmarks_target',
+        'g._bookmarks_target_v',
+        'g._quickmove_target_list',
     )
     ignore_dict = {z: 1 for z in ignore_list}
     # @-<< define Attribute ignore_dict >>
