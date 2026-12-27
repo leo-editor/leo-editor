@@ -4854,7 +4854,7 @@ class ViewRenderedController3(QtWidgets.QWidget):
         colorizer = c.frame.body.colorizer
         language = colorizer.scanLanguageDirectives(p)
         if language == 'asciidoc':
-            p.update_asciidoc(s, keywords)
+            self.update_asciidoc(s, keywords)
         elif language in ('rest', 'rst'):
             self.update_rst(s, keywords)
         elif language in ('markdown', 'md'):
