@@ -2698,17 +2698,18 @@ class LeoQtMenu(leoMenu.LeoMenu):
         self.c = c
         self.menuBar: QMenuBar = c.frame.top.menuBar()
         assert self.menuBar
+        ###
         # Inject this dict into the commander.
-        if not hasattr(c, 'menuAccels'):
-            cast(Any, c).menuAccels = {}  # PR #4827
-        if 0:
-            self.font = c.config.getFontFromParams(
-                'menu_text_font_family',
-                'menu_text_font_size',
-                'menu_text_font_slant',
-                'menu_text_font_weight',
-                c.config.defaultMenuFontSize,
-            )
+        # if not hasattr(c, 'menuAccels'):
+        #     cast(Any, c).menuAccels = {}  # PR #4827
+        # if 0:
+        #     self.font = c.config.getFontFromParams(
+        #         'menu_text_font_family',
+        #         'menu_text_font_size',
+        #         'menu_text_font_slant',
+        #         'menu_text_font_weight',
+        #         c.config.defaultMenuFontSize,
+        #     )
 
     # @+node:ekr.20120306130648.9848: *3* LeoQtMenu.__repr__
     def __repr__(self) -> str:
