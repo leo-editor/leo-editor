@@ -115,8 +115,162 @@ def cmd(name: str) -> Callable:
 # @+others
 # @+node:ekr.20160514120615.1: ** class Commands
 class Commands:
-    # @+<< docstring: Commands class >>
-    # @+node:ekr.20240406100300.1: *3* << docstring: Commands class >>
+    # @+<< Commands class: slots >>
+    # @+node:ekr.20261226172505.1: *3* << Commands class: slots >>
+    __slots__ = (  # noqa: RUF023 # unsorted slots.
+        # Core...
+        '_currentPosition',
+        '_style_deltas',
+        '_topPosition',
+        'abbrevCommands',
+        'abbrev_place_end',
+        'abbrev_place_start',
+        'abbrev_subst_end',
+        'abbrev_subst_env',
+        'abbrev_subst_start',
+        'active_stylesheet',
+        'atFileCommands',
+        'autoindent_in_nocolor',
+        'changed',
+        'chapterController',
+        'collapse_nodes_after_move',
+        'collapse_on_lt_arrow',
+        'command_count',
+        'command_function',
+        'command_name',
+        'commandsDict',
+        'config',
+        'configInited',
+        'configurables',
+        'contractVisitedNodes',
+        'controlCommands',
+        'convertCommands',
+        'db',
+        'debugCommands',
+        'disableCommandsMessage',
+        'doubleClickFlag',
+        'editCommands',
+        'editFileCommands',
+        'enableRedrawFlag',
+        'exists',
+        'expansionLevel',
+        'expansionNode',
+        'fileCommands',
+        'findCommands',
+        'fixed',
+        'fixedWindowPosition',
+        'fixedWindowPositionData',
+        'focus_border_color',
+        'focus_border_command_state_color',
+        'focus_border_overwrite_state_color',
+        'focus_border_width',
+        'forceExecuteEntireBody',
+        'frame',
+        'free_layout',
+        'gotoCommands',
+        'gui',
+        'helpCommands',
+        'hiddenRootNode',
+        'hoistStack',
+        'hookFunction',
+        'ignoreChangedPaths',
+        'ignored_at_file_nodes',
+        'importCommands',
+        'inCommand',
+        'in_qt_dialog',
+        'k',
+        'keyHandler',
+        'keyHandlerCommands',
+        'killBufferCommands',
+        'last_dir',
+        'loading',
+        'mFileName',
+        'mRelativeFileName',
+        'make_node_conflicts_node',
+        'markupCommands',
+        ### 'menuAccels',  ###
+        'miniBufferWidget',
+        'mod_time_cache',
+        'navPrefix',
+        'navTime',
+        'nodeConflictFileName',
+        'nodeConflictList',
+        'nodeHistory',
+        'orphan_at_file_nodes',
+        'outlineHasInitialFocus',
+        'outlineHasInitialFocus',
+        'outlineToNowebDefaultFileName',
+        'page_width',
+        'page_width',
+        'parentFrame',
+        'patched_quicksearch_controller',  # leoserver.py
+        'persistenceController',
+        'pluginsMenu',
+        'printingController',
+        'promptingForClose',
+        'quicksearch_controller',
+        'recent_commands_list',
+        'rectangleCommands',
+        'redraw_count',
+        'requestCloseWindow',
+        'requestLaterRedraw',
+        'requestedFocusWidget',
+        'rstCommands',
+        'scanAtPathDirectivesCount',
+        'shadowController',
+        'smart_tab',
+        'sparse_find',
+        'sparse_goto_visible',
+        'sparse_move',
+        'sparse_spell',
+        'spellCommands',
+        'stayInTreeAfterSelect',
+        'styleSheetManager',
+        'subCommanders',
+        'tab_width',
+        'target_language',
+        'theScriptingController',
+        'trace_focus_count',
+        'undoer',
+        'user_dict',
+        'verbose_check_outline',
+        'vimCommands',
+        'vim_mode',
+        'vr',
+        'windowPosition',
+        'write_script_file',
+        # Plugins...
+        '__active_path',
+        '_at_produce_count',
+        '_at_produce_max',
+        '_bookmarks',
+        '_livecode',
+        '_wikiview',
+        'at_produce_command',
+        'attribEditor',
+        'geotag',
+        'leo_screen',
+        'opmlCommands',
+        'opmlController',
+        'pluginsMenu',
+        'quicksearch_controller',
+        'screencast_controller',
+        'script_io_to_body_oldexec',
+        'script_io_to_body_oldput',
+        'script_io_to_body_oldputnl',
+        'tableController',
+        'theDateNodesController',
+        'theNodeDiffController',
+        'theNodewatchController',
+        'theRSSController',
+        'theSFTPController',
+        'theScriptingController',
+        'theTagController',
+        'xpd_pane',
+    )
+    # @-<< Commands class: slots >>
+    # @+<< Commands class: docstring >>
+    # @+node:ekr.20240406100300.1: *3* << Commands class: docstring >>
     """
     A per-outline class that implements most of Leo's commands. The
     "c" predefined object is an instance of this class.
@@ -132,7 +286,7 @@ class Commands:
     The @g..commander_command decorator injects methods into this class.
     """
 
-    # @-<< docstring: Commands class >>
+    # @-<< Commands class: docstring >>
 
     # @+others
     # @+node:ekr.20031218072017.2811: *3*  c.Birth & death
@@ -247,6 +401,7 @@ class Commands:
     def initDebugIvars(self) -> None:
         """Init Commander debugging ivars."""
         self.command_count = 0
+        self.redraw_count = 0  # For unit tests and undo.
         self.scanAtPathDirectivesCount = 0
         self.trace_focus_count = 0
 
@@ -457,9 +612,9 @@ class Commands:
         self.sparse_goto_visible = False
         self.stayInTreeAfterSelect = False
         self.tab_width = -4
-        self.tangle_batch_flag = False
+        ### self.tangle_batch_flag = False
         self.target_language = "python"
-        self.untangle_batch_flag = False
+        ### self.untangle_batch_flag = False
         self.vim_mode = False
 
     # @+node:ekr.20031218072017.2814: *4* c.__repr__ & __str__
@@ -4171,7 +4326,7 @@ class Commands:
         c.enableRedrawFlag = True
 
     # @+node:ekr.20090110073010.1: *6* c.redraw
-    redraw_count = 0  # For unit tests and undo.
+    ### redraw_count = 0  # For unit tests and undo.
 
     def redraw(self, p: Position | None = None) -> None:
         """
