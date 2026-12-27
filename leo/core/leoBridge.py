@@ -228,6 +228,8 @@ class BridgeController:
             'core',
             'test',
         )
+        assert g
+        assert g.app
         for theDir in leoDirs:
             path = os.path.normpath(os.path.join(g.app.loadDir, '..', theDir))
             if path not in sys.path:
@@ -242,14 +244,15 @@ class BridgeController:
     # @+node:ekr.20070227095743: *4* bridge.createGui
     def createGui(self) -> None:
         g = self.g
+        assert g
+        assert g.app
         name = self.guiName
         if name not in ('qt', 'nullGui'):
             g.trace(f"Unknown gui: {name}. Using null gui.")
             name = 'nullGui'
 
         if name == 'nullGui':  # Predefined objects.
-            assert g.app is not None
-            g.app.gui = g.app.nullGui  # ty:ignore[missing-union-attribute]
+            g.app.gui = g.app.nullGui
             log = g.app.nullLog
             log.isNull = False
             log.enabled = True  # Allow prints from NullLog.
@@ -265,7 +268,7 @@ class BridgeController:
 
             # Set leoGlobals.g here, rather than in leoGlobals.py.
             leoGlobals = g
-            leoGlobals.g = g
+            leoGlobals.g = g  # ty:ignore[missing-attribute]
         except Exception as e:
             print(f"leoBridge: isValidPython: can not import leoGlobals: {e}")
             return False
@@ -281,6 +284,8 @@ class BridgeController:
     def reportDirectories(self) -> None:
         if not self.silentMode:
             g = self.g
+            assert g
+            assert g.app
             for kind, theDir in (
                 ("global config", g.app.globalConfigDir),
                 ("home", g.app.homeDir),
@@ -297,6 +302,8 @@ class BridgeController:
     def openLeoFile(self, fileName: str | None) -> Cmdr | None:
         """Open a .leo file, or create a new Leo frame if no fileName is given."""
         g = self.g
+        assert g
+        assert g.app
         g.app.silentMode = self.silentMode
         useLog = False
         if not self.isOpen():
@@ -329,6 +336,8 @@ class BridgeController:
     # @+node:ekr.20070227093629.5: *4* bridge.completeFileName
     def completeFileName(self, fileName: str | None) -> str:
         g = self.g
+        assert g
+        assert g.app
         if not (fileName and fileName.strip()):
             return ''
         fileName = g.finalize_join(os.getcwd(), fileName)
@@ -342,6 +351,8 @@ class BridgeController:
         from leo.core import leoCache
 
         g = self.g
+        assert g
+        assert g.app
         try:
             g.app.db.get('dummy')
         except Exception:
