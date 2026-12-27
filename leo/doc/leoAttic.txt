@@ -1399,99 +1399,6 @@ with open(target, 'w') as f:
     f.write(script + '\n')
 # @+node:ekr.20261223080251.1: *3* --- deleted by PR #5143
 @nosearch
-# @+node:mike.20261207022900.1: *4* TestApp.test_LM_quit_option
-def test_LM_quit_option(self) -> None:
-    repo_root = g.os_path_abspath(g.os_path_join(g.app.loadDir, '..', '..'))
-    with tempfile.TemporaryDirectory() as tmpdir:
-        env = os.environ.copy()
-        env['HOME'] = tmpdir
-        env['USERPROFILE'] = tmpdir
-        env.setdefault('USER', 'test_user')
-        existing_pypath = env.get('PYTHONPATH', '')
-        env['PYTHONPATH'] = (
-            f"{repo_root}{os.pathsep}{existing_pypath}" if existing_pypath else repo_root
-        )
-        proc = subprocess.run(
-            [
-                sys.executable,
-                '-m',
-                'leo.core.runLeo',
-                '--gui=null',
-                '--no-splash',
-                '--trace=startup',
-                '--quit',
-            ],
-            capture_output=True,
-            cwd=repo_root,
-            env=env,
-            text=True,
-            timeout=30,
-        )
-    output = proc.stdout + proc.stderr
-    self.assertEqual(proc.returncode, 0, msg=output)
-    self.assertNotIn('Traceback', output)
-    self.assertNotIn('Can not create workbook', output)
-    self.assertIn('--quit', output)
-
-# @+node:ekr.20191013145307.1: *4* class g.TkIDDialog (EmergencyDialog)
-class TkIDDialog(EmergencyDialog):
-    """A class that creates an tkinter dialog to get the Leo ID."""
-
-    message = (
-        'leoID.txt not found\n\n'
-        'Please enter an id that identifies you uniquely.\n'
-        'Your git/cvs/bzr login name is a good choice.\n\n'
-        'Leo uses this id to uniquely identify nodes.\n\n'
-        'Your id should contain only letters and numbers\n'
-        'and must be at least 3 characters in length.'
-    )
-
-    title = 'Enter Leo id'
-
-    def __init__(self) -> None:
-        super().__init__(self.title, self.message)
-        self.val = ''
-
-    @others
-
-
-# @+node:ekr.20191013145710.1: *5* TkIDDialog.onKey
-def onKey(self, event: LeoKeyEvent) -> None:
-    """Handle Key events in askOk dialogs."""
-    if event.char in '\n\r':
-        self.okButton()
-
-# @+node:ekr.20191013145757.1: *5* TkIDDialog.createTopFrame
-def createTopFrame(self) -> None:
-    """Create the Tk.Toplevel widget for a leoTkinterDialog."""
-    # fmt: off
-    self.root = Tk.Tk()                 # ty:ignore[missing-union-attribute]
-    self.top = Tk.Toplevel(self.root)   # ty:ignore[missing-union-attribute]
-    self.top.title(self.title)
-    self.root.withdraw()
-    self.frame = Tk.Frame(self.top)     # ty:ignore[missing-union-attribute]
-    self.frame.pack(
-        side="top",
-        expand=1, fill="both",
-    )
-    label = Tk.Label(                   # ty:ignore[missing-union-attribute]
-        self.frame,
-        text=self.message,
-        bg='white',
-    )  
-    label.pack(pady=10)
-    self.entry = Tk.Entry(self.frame)   # ty:ignore[missing-union-attribute]
-    self.entry.pack()
-    self.entry.focus_set()
-    # fmt: on
-
-# @+node:ekr.20191013150158.1: *5* TkIDDialog.okButton
-def okButton(self) -> None:
-    """Do default click action in ok button."""
-    self.val = self.entry.get()  # Return is not possible.
-    self.top.destroy()
-    self.top = None
-
 # @+node:ekr.20120219154958.10492: *4* class g.EmergencyDialog
 class EmergencyDialog:
     """
@@ -1610,6 +1517,65 @@ def run(self) -> None:
     self.top.lift()
     self.top.grab_set()  # Make the dialog a modal dialog.
     self.root.wait_window(self.top)  # ty:ignore[missing-union-attribute]
+
+# @+node:ekr.20191013145307.1: *4* class g.TkIDDialog (EmergencyDialog)
+class TkIDDialog(EmergencyDialog):
+    """A class that creates an tkinter dialog to get the Leo ID."""
+
+    message = (
+        'leoID.txt not found\n\n'
+        'Please enter an id that identifies you uniquely.\n'
+        'Your git/cvs/bzr login name is a good choice.\n\n'
+        'Leo uses this id to uniquely identify nodes.\n\n'
+        'Your id should contain only letters and numbers\n'
+        'and must be at least 3 characters in length.'
+    )
+
+    title = 'Enter Leo id'
+
+    def __init__(self) -> None:
+        super().__init__(self.title, self.message)
+        self.val = ''
+
+    @others
+
+
+# @+node:ekr.20191013145710.1: *5* TkIDDialog.onKey
+def onKey(self, event: LeoKeyEvent) -> None:
+    """Handle Key events in askOk dialogs."""
+    if event.char in '\n\r':
+        self.okButton()
+
+# @+node:ekr.20191013145757.1: *5* TkIDDialog.createTopFrame
+def createTopFrame(self) -> None:
+    """Create the Tk.Toplevel widget for a leoTkinterDialog."""
+    # fmt: off
+    self.root = Tk.Tk()                 # ty:ignore[missing-union-attribute]
+    self.top = Tk.Toplevel(self.root)   # ty:ignore[missing-union-attribute]
+    self.top.title(self.title)
+    self.root.withdraw()
+    self.frame = Tk.Frame(self.top)     # ty:ignore[missing-union-attribute]
+    self.frame.pack(
+        side="top",
+        expand=1, fill="both",
+    )
+    label = Tk.Label(                   # ty:ignore[missing-union-attribute]
+        self.frame,
+        text=self.message,
+        bg='white',
+    )  
+    label.pack(pady=10)
+    self.entry = Tk.Entry(self.frame)   # ty:ignore[missing-union-attribute]
+    self.entry.pack()
+    self.entry.focus_set()
+    # fmt: on
+
+# @+node:ekr.20191013150158.1: *5* TkIDDialog.okButton
+def okButton(self) -> None:
+    """Do default click action in ok button."""
+    self.val = self.entry.get()  # Return is not possible.
+    self.top.destroy()
+    self.top = None
 
 # @+node:ekr.20031218072017.3633: *4* class LeoCompare
 class BaseLeoCompare:
@@ -2063,6 +2029,98 @@ def showIvars(self) -> None:
     self.show("printMatches:" + str(self.printMatches))
     self.show("printMismatches:" + str(self.printMismatches))
     self.show("printTrailingMismatches:" + str(self.printTrailingMismatches))
+
+# @+node:ekr.20110605121601.18001: *4* qt: detach-editor-toggle & helpers
+@g.command('detach-editor-toggle')
+def detach_editor_toggle(event: LeoKeyEvent | None = None) -> None:
+    """Detach or undetach body editor"""
+    c = event.get('c') if event else None
+    if not c:
+        return
+    detach = True
+    try:
+        if c.frame.detached_body_info is not None:
+            detach = False
+    except AttributeError:
+        pass
+    if detach:
+        detach_editor(c)
+    else:
+        undetach_editor(c)
+
+
+@g.command('detach-editor-toggle-max')
+def detach_editor_toggle_max(event: LeoKeyEvent | None = None) -> None:
+    """Detach editor, maximize"""
+    c = event.get('c') if event else None
+    if not c:
+        return
+    detach_editor_toggle(event)
+    if c.frame.detached_body_info is not None:
+        wdg: QWidget = c.frame.top.leo_body_frame
+        wdg.showMaximized()
+
+
+# @+node:ekr.20170324145714.1: *5* qt: detach_editor
+def detach_editor(c: Cmdr) -> None:
+    wdg: QWidget = c.frame.top.leo_body_frame
+    parent = wdg.parent()
+    if parent is None:
+        # just show if already detached
+        wdg.show()
+    else:
+        c.frame.detached_body_info = parent, parent.sizes()
+        wdg.setParent(None)  # ty:ignore[invalid-argument-type]
+        sheets: list[str] = c.config.getData('qt-gui-plugin-style-sheet')
+        if sheets:
+            sheet = '\n'.join(sheets)
+            wdg.setStyleSheet(sheet)
+        wdg.show()
+
+
+# @+node:ekr.20170324145716.1: *5* qt: undetach_editor
+def undetach_editor(c: Cmdr) -> None:
+    wdg: QWidget = c.frame.top.leo_body_frame
+    parent.insertWidget(0, wdg)
+    parent = c.frame.detached_body_info
+    wdg.show()
+    parent.setSizes(sizes)
+    c.frame.detached_body_info = None
+
+
+# @+node:mike.20261207022900.1: *4* TestApp.test_LM_quit_option
+def test_LM_quit_option(self) -> None:
+    repo_root = g.os_path_abspath(g.os_path_join(g.app.loadDir, '..', '..'))
+    with tempfile.TemporaryDirectory() as tmpdir:
+        env = os.environ.copy()
+        env['HOME'] = tmpdir
+        env['USERPROFILE'] = tmpdir
+        env.setdefault('USER', 'test_user')
+        existing_pypath = env.get('PYTHONPATH', '')
+        env['PYTHONPATH'] = (
+            f"{repo_root}{os.pathsep}{existing_pypath}" if existing_pypath else repo_root
+        )
+        proc = subprocess.run(
+            [
+                sys.executable,
+                '-m',
+                'leo.core.runLeo',
+                '--gui=null',
+                '--no-splash',
+                '--trace=startup',
+                '--quit',
+            ],
+            capture_output=True,
+            cwd=repo_root,
+            env=env,
+            text=True,
+            timeout=30,
+        )
+    output = proc.stdout + proc.stderr
+    self.assertEqual(proc.returncode, 0, msg=output)
+    self.assertNotIn('Traceback', output)
+    self.assertNotIn('Can not create workbook', output)
+    self.assertIn('--quit', output)
 
 # @-all
 # @@nosearch

@@ -996,10 +996,7 @@ class LeoServer:
         g.IdleTime = self._idleTime  # type:ignore
 
         # * hook open2 for commander creation completion and inclusion in windowList
-
         g.registerHandler('open2', self._open2Hook)
-        ### override for selectLeoWindow
-        ### g.app.selectLeoWindow = self._selectLeoWindow
 
         # override for "revert to file" operation
         g.app.gui.runAskOkDialog = self._runAskOkDialog

@@ -188,7 +188,6 @@ class Commands:
         'mRelativeFileName',
         'make_node_conflicts_node',
         'markupCommands',
-        ### 'menuAccels',  ###
         'miniBufferWidget',
         'mod_time_cache',
         'navPrefix',
@@ -612,9 +611,7 @@ class Commands:
         self.sparse_goto_visible = False
         self.stayInTreeAfterSelect = False
         self.tab_width = -4
-        ### self.tangle_batch_flag = False
         self.target_language = "python"
-        ### self.untangle_batch_flag = False
         self.vim_mode = False
 
     # @+node:ekr.20031218072017.2814: *4* c.__repr__ & __str__
@@ -3184,7 +3181,6 @@ class Commands:
         """
         c = self
         p = c.p
-        ### g.app.setLog(c.frame.log)
         g.app.unlockLog()
         self.command_count += 1
         # New in Leo 6.2. Set command_function and command_name ivars.
@@ -4326,8 +4322,6 @@ class Commands:
         c.enableRedrawFlag = True
 
     # @+node:ekr.20090110073010.1: *6* c.redraw
-    ### redraw_count = 0  # For unit tests and undo.
-
     def redraw(self, p: Position | None = None) -> None:
         """
         Redraw the screen immediately.
