@@ -32,7 +32,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoGui import LeoKeyEvent
     from leo.core.leoNodes import Position
     from leo.plugins.qt_frame import LeoQtLog
-    from leo.plugins.qt_text import QTextMixin
+    from leo.plugins.qt_text import QTextEditWrapper
 
     QWidget = QtWidgets.QWidget
     Stroke = Any
@@ -1830,7 +1830,7 @@ class KeyHandlerClass:
         # Values are dicts: keys are strokes, values are BindingInfo objects.
         self.masterBindingsDict: dict[Stroke, dict[Stroke, g.BindingInfo]] = {}
         # Keys are strokes; value is list of Widgets in which the strokes are bound.
-        self.masterGuiBindingsDict: dict[Stroke, list[QTextMixin]] = {}
+        self.masterGuiBindingsDict: dict[Stroke, list[QTextEditWrapper]] = {}
         # Special bindings for k.fullCommand...
         self.mb_copyKey = None
         self.mb_pasteKey = None
@@ -2288,7 +2288,7 @@ class KeyHandlerClass:
                     g.trace(f"No shortcut for {name} = {key}")
 
     # @+node:ekr.20061031131434.97: *4* k.completeAllBindings
-    def completeAllBindings(self, w: QTextMixin | None = None) -> None:
+    def completeAllBindings(self, w: QTextEditWrapper | None = None) -> None:
         """
         Make an actual binding in *all* the standard places.
 
@@ -2301,7 +2301,7 @@ class KeyHandlerClass:
             k.makeMasterGuiBinding(stroke, w=w)
 
     # @+node:ekr.20061031131434.96: *4* k.completeAllBindingsForWidget
-    def completeAllBindingsForWidget(self, w: QTextMixin) -> None:
+    def completeAllBindingsForWidget(self, w: QTextEditWrapper) -> None:
         """Make all a master gui binding for widget w."""
         k = self
         for stroke in k.bindingsDict:
@@ -2386,7 +2386,7 @@ class KeyHandlerClass:
         k.checkBindings()
 
     # @+node:ekr.20061031131434.103: *4* k.makeMasterGuiBinding
-    def makeMasterGuiBinding(self, stroke: Stroke, w: QTextMixin | None = None) -> None:
+    def makeMasterGuiBinding(self, stroke: Stroke, w: QTextEditWrapper | None = None) -> None:
         """Make a master gui binding for stroke in pane w, or in all the standard widgets."""
         k = self
         c = k.c
@@ -3241,7 +3241,7 @@ class KeyHandlerClass:
         k.resetCommandHistory()
 
     # @+node:ekr.20061031131434.126: *4* k.manufactureKeyPressForCommandName (no longer used)
-    def manufactureKeyPressForCommandName(self, w: QTextMixin, commandName: str) -> None:
+    def manufactureKeyPressForCommandName(self, w: QTextEditWrapper, commandName: str) -> None:
         """
         Implement a command by passing a keypress to the gui.
 
@@ -3902,7 +3902,7 @@ class KeyHandlerClass:
         key: str,
         name: str,
         stroke: Stroke,
-        w: QTextMixin | None,
+        w: QTextEditWrapper | None,
     ) -> g.BindingInfo | None:
         """Find a binding for the widget with the given name."""
         k = self
@@ -4175,7 +4175,9 @@ class KeyHandlerClass:
         k.setLabelGrey(f"@mode {modeName} is not defined (or is empty)")
 
     # @+node:ekr.20061031131434.158: *4* k.createModeBindings
-    def createModeBindings(self, modeName: str, d: dict[str, list], w: QTextMixin | None) -> None:
+    def createModeBindings(
+        self, modeName: str, d: dict[str, list], w: QTextEditWrapper | None
+    ) -> None:
         """Create mode bindings for the named mode using dictionary d for w, a text widget."""
         k = self
         c = k.c
@@ -4628,7 +4630,7 @@ class ModeInfo:
         return prompt
 
     # @+node:ekr.20120208064440.10160: *3* mode_i.createModeBindings
-    def createModeBindings(self, w: QTextMixin | None) -> None:
+    def createModeBindings(self, w: QTextEditWrapper | None) -> None:
         """Create mode bindings for w, a text widget."""
         c = self.c
         d = self.d

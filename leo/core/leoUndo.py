@@ -21,7 +21,7 @@ from leo.core.leoNodes import Position, VNode
 if TYPE_CHECKING:
     from leo.core.leoCommands import Commands as Cmdr
     from leo.core.leoGui import LeoKeyEvent
-    from leo.plugins.qt_text import QTextMixin
+    from leo.plugins.qt_text import QTextEditWrapper
 
 
 # @-<< leoUndo imports & annotations >>
@@ -70,7 +70,7 @@ class UndoBead:
         self.undo_finishers: list[Callable] = []
         self.undo_functions: list[Callable] = []
         self.undoer = undoer
-        self.w: QTextMixin | None = None
+        self.w: QTextEditWrapper | None = None
 
     # @+node:ekr.20261014182326.1: *3* undoBead.add_redraw_finishers
     def add_redraw_finishers(
@@ -211,7 +211,7 @@ class TypingBead(UndoBead):
         old_ins: int,
         old_sel: tuple[int, int],
         old_text: str,
-        w: QTextMixin,
+        w: QTextEditWrapper,
     ) -> None:
         """Init a new Typing bead when a new bead is needed."""
         super().__init__(undoer)
@@ -429,7 +429,7 @@ class Undoer:
         oldIns: int,
         oldSel: tuple[int, int],
         oldYview: int | None = None,
-        w: QTextMixin,
+        w: QTextEditWrapper,
     ) -> None:
         """
         Handle all undo tasks related to typing in the body pane.
@@ -440,7 +440,7 @@ class Undoer:
         Called by:
         - ec.selfInsertCommand.
         - LeoQListWidget.select_callback.
-        - QTextMixin.onTextChanged.
+        - QTextEditWrapper.onTextChanged.
         """
         # Let block.
         w_ins = w.getInsertPoint()
@@ -475,7 +475,7 @@ class Undoer:
         u._update_after_typing(p, w)
 
     # @+node:ekr.20201127035748.1: *5* u._update_after_typing
-    def _update_after_typing(self, p: Position, w: QTextMixin) -> None:
+    def _update_after_typing(self, p: Position, w: QTextEditWrapper) -> None:
         """Update everything after changing body text."""
         c = self.c
 

@@ -10,12 +10,14 @@ import re
 from typing import cast, Any, TYPE_CHECKING
 
 from leo.core import leoGlobals as g
-from leo.plugins.qt_text import QTextMixin  # For cast.
+from leo.plugins.qt_text import QTextMixin, QTextEditWrapper  # For casts.
 
 if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoCommands import Commands as Cmdr
     from leo.core.leoGui import LeoKeyEvent
     from leo.core.leoNodes import Position, VNode
+
+
 # @-<< editCommands imports & annotations  >>
 
 
@@ -393,7 +395,7 @@ class EditCommandsClass:
         self.moveSpot: int  # For retaining preferred column when moving up or down.
         self.moveCol: int  # For retaining preferred column when moving up or down.
         self.sampleWidget = None  # Created later.
-        self.w = cast(QTextMixin, None)  # For use by state handlers.
+        self.w = cast(QTextEditWrapper, None)  # For use by state handlers.
         # Settings...
         cf = c.config
         self.autocompleteBrackets = cf.getBool('autocomplete-brackets')
@@ -449,7 +451,7 @@ class EditCommandsClass:
         if not g.isTextWrapper(w):  # pragma: no cover
             return
 
-        def callback(arg: str, w: QTextMixin = w) -> None:
+        def callback(arg: str, w: QTextEditWrapper = w) -> None:
             if g.app.gui.widget_name(w) == 'body':
                 with u.change_node(c.p, 'insert-file-name'):
                     i = w.getSelectionRange()[0]
@@ -2151,7 +2153,7 @@ class EditCommandsClass:
         inBrackets: bool,
         oldSel: tuple[int, int],
         stroke: g.KeyStroke,
-        w: QTextMixin,
+        w: QTextEditWrapper,
     ) -> None:
         c = self.c
         p = c.p
@@ -2194,7 +2196,9 @@ class EditCommandsClass:
             self.flashMatchingBracketsHelper(c, ch, i, p, w)
 
     # @+node:ekr.20180806045802.1: *5* ec.doSmartQuote
-    def doSmartQuote(self, action: str, ch: str, oldSel: tuple[int, int], w: QTextMixin) -> None:
+    def doSmartQuote(
+        self, action: str, ch: str, oldSel: tuple[int, int], w: QTextEditWrapper
+    ) -> None:
         """Convert a straight quote to a curly quote, depending on context."""
         i, j = oldSel
         if i > j:
@@ -2217,7 +2221,7 @@ class EditCommandsClass:
         w.setInsertPoint(ins + 1)
 
     # @+node:ekr.20150514063305.271: *5* ec.flashCharacter
-    def flashCharacter(self, w: QTextMixin, i: int) -> None:
+    def flashCharacter(self, w: QTextEditWrapper, i: int) -> None:
         """Flash the character at position i of widget w."""
         bg = self.bracketsFlashBg or 'DodgerBlue1'
         fg = self.bracketsFlashFg or 'white'
@@ -2227,7 +2231,7 @@ class EditCommandsClass:
 
     # @+node:ekr.20150514063305.272: *5* ec.flashMatchingBracketsHelper
     def flashMatchingBracketsHelper(
-        self, c: Cmdr, ch: str, i: int, p: Position, w: QTextMixin
+        self, c: Cmdr, ch: str, i: int, p: Position, w: QTextEditWrapper
     ) -> None:
         """Flash matching brackets at char ch at position i at widget w."""
         d = {}
@@ -2257,7 +2261,9 @@ class EditCommandsClass:
             self.closeBracketsList = ')]}'
 
     # @+node:ekr.20150514063305.274: *5* ec.insertNewlineHelper
-    def insertNewlineHelper(self, w: QTextMixin, oldSel: tuple[int, int], undoType: str) -> None:
+    def insertNewlineHelper(
+        self, w: QTextEditWrapper, oldSel: tuple[int, int], undoType: str
+    ) -> None:
         c = self.c
         p = c.p
         i, j = oldSel
@@ -2281,7 +2287,7 @@ class EditCommandsClass:
     # @+node:ekr.20150514063305.275: *5* ec.updateAutoIndent
     trailing_colon_pat = re.compile(r'^.*:\s*?#.*$')  # #2230
 
-    def updateAutoIndent(self, p: Position, w: QTextMixin) -> None:
+    def updateAutoIndent(self, p: Position, w: QTextEditWrapper) -> None:
         """Handle auto indentation."""
         c = self.c
         tab_width = c.getTabWidth(p)
@@ -2317,7 +2323,7 @@ class EditCommandsClass:
 
     # @+node:ekr.20150514063305.276: *5* ec.updateAutomatchBracket
     def updateAutomatchBracket(
-        self, p: Position, w: QTextMixin, ch: str, oldSel: tuple[int, int]
+        self, p: Position, w: QTextEditWrapper, ch: str, oldSel: tuple[int, int]
     ) -> None:
         c = self.c
         language = c.getLanguage(p)
@@ -2349,7 +2355,7 @@ class EditCommandsClass:
         self,
         event: LeoKeyEvent | None,
         p: Position,
-        w: QTextMixin,
+        w: QTextEditWrapper,
         smartTab: bool = True,
     ) -> None:
         """
@@ -2384,7 +2390,7 @@ class EditCommandsClass:
         s: str,
         i: int,
         tab_width: int,
-        w: QTextMixin,
+        w: QTextEditWrapper,
     ) -> None:
         """
         A helper for selfInsertCommand, called from updateTab.
@@ -2455,7 +2461,7 @@ class EditCommandsClass:
     # @+node:ekr.20150514063305.287: *5* ec.extendHelper
     def extendHelper(
         self,
-        w: QTextMixin,
+        w: QTextEditWrapper,
         extend: bool,
         spot: int,
         upOrDown: bool = False,
@@ -2696,7 +2702,7 @@ class EditCommandsClass:
         self.moveToHelper(event, i, extend)
 
     # @+node:ekr.20150514063305.289: *5* ec.setMoveCol
-    def setMoveCol(self, w: QTextMixin, spot: int) -> None:
+    def setMoveCol(self, w: QTextEditWrapper, spot: int) -> None:
         """Set the column to which an up or down arrow will attempt to move."""
         p = self.c.p
         row, col = w.toPythonIndexRowCol(spot)
@@ -3012,7 +3018,7 @@ class EditCommandsClass:
         self,
         event: LeoKeyEvent | None = None,
         select: bool = True,
-        w: QTextMixin | None = None,
+        w: QTextEditWrapper | None = None,
     ) -> tuple[int, int]:
         """Compute the word at the cursor. Select it if select arg is True."""
         c = self.c
@@ -3601,7 +3607,7 @@ class EditCommandsClass:
         self.selectParagraphHelper(w, i)
 
     # @+node:ekr.20150514063305.326: *5* ec.selectParagraphHelper
-    def selectParagraphHelper(self, w: QTextMixin, start: int) -> None:
+    def selectParagraphHelper(self, w: QTextEditWrapper, start: int) -> None:
         """Select from start to the end of the paragraph."""
         s = w.getAllText()
         i1, j = g.getLine(s, start)

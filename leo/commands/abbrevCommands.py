@@ -12,7 +12,7 @@ import string
 from typing import TYPE_CHECKING
 from leo.core import leoGlobals as g
 from leo.core import leoNodes
-from leo.plugins.qt_text import QTextMixin
+from leo.plugins.qt_text import QTextEditWrapper
 
 if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoCommands import Commands as Cmdr
@@ -66,7 +66,7 @@ class AbbrevCommandsClass:
         self.expanding = False  # True: expanding abbreviations.
         self.subst_env: list[str] = []  # The scripting environment.
         self.tree_abbrevs_d: dict[str, str] = {}  # Keys are names, values are (tree,tag).
-        self.w: QTextMixin
+        self.w: QTextEditWrapper
 
     # @+node:ekr.20150514043850.11: *3* abbrev.expandAbbrev & helpers (entry point)
     def expandAbbrev(self, event: LeoKeyEvent | None, stroke: g.KeyStroke) -> bool:
@@ -588,7 +588,7 @@ class AbbrevCommandsClass:
 
     # @+node:ekr.20260511152312.1: *3* abbrev: Commands & helpers
     # @+node:ekr.20150514043850.23: *4* abbrev._getDynamicList (helper)
-    def _getDynamicList(self, w: QTextMixin, s: str) -> list[str]:
+    def _getDynamicList(self, w: QTextEditWrapper, s: str) -> list[str]:
         """Return a list of dynamic abbreviations."""
         if self.globalDynamicAbbrevs:
             # Look in all nodes.h
@@ -676,7 +676,7 @@ class AbbrevCommandsClass:
         event: LeoKeyEvent | None = None,
         prefix: str = '',
         aList: list[str] | None = None,
-        w: QTextMixin | None = None,
+        w: QTextEditWrapper | None = None,
     ) -> None:
         """State handler for dabbrev-expands command."""
         c = self.c

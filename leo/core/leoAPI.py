@@ -9,7 +9,7 @@ Abstract base classes and Protocol classes for Leo's gui.
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from leo.core import leoGlobals as g
-from leo.plugins.qt_text import QTextMixin
+from leo.plugins.qt_text import QTextMixin  # Do not change.
 
 if TYPE_CHECKING:
     from leo.core.leoCommands import Commands as Cmdr
