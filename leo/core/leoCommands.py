@@ -29,6 +29,7 @@ from leo.core.leoNodes import Position, VNode
 # @+<< leoCommands annotations >>
 # @+node:ekr.20220820051212.1: ** << leoCommands annotations >>
 if TYPE_CHECKING:  # pragma: no cover
+    from leo.core.leoAPI import StringTextWrapper
     from leo.core.leoApp import PreviousSettings
     from leo.core.leoGui import LeoKeyEvent
     from leo.plugins.qt_text import QMinibufferWrapper
@@ -2937,9 +2938,14 @@ class Commands:
         c = self
         c.fileCommands.save(fileName=c.fileName())
 
-    def saveTo(self, event: LeoKeyEvent | None = None) -> None:
+    def saveTo(
+        self,
+        event: LeoKeyEvent | None = None,
+        fileName: str = '',
+        silent: bool = True,
+    ) -> None:
         c = self
-        c.fileCommands.saveTo()
+        c.fileCommands.saveTo(fileName=fileName, silent=silent)
 
     # @+node:ekr.20171123200644.1: *3* c.Convenience methods
     # @+node:ekr.20230402232100.1: *4* c.fullPath
@@ -3674,8 +3680,7 @@ class Commands:
             path = fn
         if path:
             # Issues saved message.
-            c.saveTo(fileName=path, silent=silent)  # ty:ignore[missing-attribute]
-            # g.es('in', theDir)
+            c.saveTo(fileName=path, silent=silent)
         return path
 
     # @+node:ekr.20180210092235.1: *4* c.backup_helper
@@ -3935,7 +3940,7 @@ class Commands:
         # Create the file!
         outline_path = os.path.join(directory, outline_name)
         c2.clearChanged()  # Essential!
-        c2.saveTo(fileName=outline_path, silent=True)  # ty:ignore[missing-attribute]
+        c2.saveTo(fileName=outline_path, silent=True)
         c2.redraw()
         c2.close()  # ty:ignore[missing-attribute]
 
@@ -4636,7 +4641,7 @@ class Commands:
         tree = c.frame.tree
         c.request_focus(tree and tree.canvas)
 
-    def widgetWantsFocus(self, w: QTextEditWrapper) -> None:
+    def widgetWantsFocus(self, w: QTextEditWrapper | StringTextWrapper) -> None:
         c = self
         c.request_focus(w)
 

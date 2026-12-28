@@ -631,7 +631,9 @@ def saveAs(self: Self, event: LeoKeyEvent | None = None, fileName: str | None = 
 @g.command('file-save-to')
 @g.command('save-file-to')
 def saveTo(
-    event: LeoKeyEvent | None = None, fileName: str | None = None, silent: bool = False
+    event: LeoKeyEvent | None = None,
+    fileName: str | None = None,
+    silent: bool = False,
 ) -> None:
     """
     Save a copy of the Leo outline to a file, prompting for a new file name.
@@ -697,9 +699,8 @@ def save_as_leojs(self: Self, event: LeoKeyEvent | None = None) -> None:
         return
     if not fileName.endswith('.leojs'):
         fileName = f"{fileName}.leojs"
-    # Leo 6.4: Using save-to instead of save-as allows two versions of the file.
-    c.saveTo(fileName=fileName)  # ty:ignore[missing-attribute]
-    c.fileCommands.putSavedMessage(fileName)
+    c.saveTo(fileName=fileName)
+    c.fileCommands.putSavedMessage(fileName=fileName)
 
 
 # @+node:ekr.20070413045221: *3* c_file.save-as-zipped
@@ -723,7 +724,7 @@ def save_as_db(self: Self, event: LeoKeyEvent | None = None) -> None:
     if not fileName.endswith('.db'):
         fileName = f"{fileName}.db"
     # Leo 6.4: Using save-to instead of save-as allows two versions of the file.
-    c.saveTo(fileName=fileName)  # ty:ignore[missing-attribute]
+    c.saveTo(fileName=fileName)
     c.fileCommands.putSavedMessage(fileName)
 
 
@@ -749,7 +750,7 @@ def save_as_xml(self: Self, event: LeoKeyEvent | None = None) -> None:
     if not fileName.endswith('.leo'):
         fileName = f"{fileName}.leo"
     # Leo 6.4: Using save-to instead of save-as allows two versions of the file.
-    c.saveTo(fileName=fileName)  # ty:ignore[missing-attribute]
+    c.saveTo(fileName=fileName)
     c.fileCommands.putSavedMessage(fileName)
 
 

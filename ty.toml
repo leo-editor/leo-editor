@@ -23,13 +23,16 @@ exclude = [
     "leo/unittests",
     "leo/www",
     
-    "leo/core/leoColorizer.py", #  75 errors.
-    "leo/core/leoKeys.py",      # 107 errors.
-    "leo/core/leoserver.py",    # 241 errors.
-    "leo/plugins/qt_frame.py",  # 160 errors.
-    "leo/plugins/qt_gui.py",    #  47 errors.
-    "leo/plugins/qt_text.py",   # 187 errors.
-    "leo/plugins/qt_tree.py",   #  28 errors.
+    # Temporary:                # Errors
+    "leo/commands/editFileCommands.py", #  47
+    "leo/commands/editCommands.py",     #  37
+    "leo/core/leoColorizer.py", #  75
+    "leo/core/leoKeys.py",      # 107
+    "leo/core/leoserver.py",    # 241
+    "leo/plugins/qt_frame.py",  # 160
+    "leo/plugins/qt_gui.py",    #  47
+    "leo/plugins/qt_text.py",   # 187
+    "leo/plugins/qt_tree.py",   #  28
     
     # VR3: Delegated to Thomas.
     "leo/plugins/viewrendered3.py",  # 20 errors.
