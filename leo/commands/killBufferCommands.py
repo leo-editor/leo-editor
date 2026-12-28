@@ -13,7 +13,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoCommands import Commands as Cmdr
     from leo.core.leoGui import LeoKeyEvent
     from leo.core.leoNodes import Position
-    from leo.plugins.qt_text import QTextEditWrapper
+
 
 # @-<< killBufferCommands imports & annotations >>
 
@@ -75,7 +75,7 @@ class KillBufferCommandsClass:
             return
         with u.change_node(p, 'backward-kill-sentence'):
             i2 = s.rfind('.', 0, i) + 1
-            self.killHelper(event, i2, i + 1, w)
+            self.killHelper(event, i2, i + 1)
             w.setInsertPoint(i2)
             c.k.resetLabel()
             p.v.b = w.getAllText()
@@ -95,7 +95,7 @@ class KillBufferCommandsClass:
             c.editCommands.backwardWord(event)
             c.editCommands.extendToWord(event)
             i, j = w.getSelectionRange()
-            self.killHelper(event, i, j, w)
+            self.killHelper(event, i, j)
             if g.app.is_body_wrapper(w):
                 p.v.b = w.getAllText()
             c.k.resetLabel()
@@ -113,7 +113,7 @@ class KillBufferCommandsClass:
         with u.change_node(p, 'kill-word'):
             c.editCommands.extendToWord(event)
             i, j = w.getSelectionRange()
-            self.killHelper(event, i, j, w)
+            self.killHelper(event, i, j)
             if g.app.is_body_wrapper(w):
                 p.v.b = w.getAllText()
             c.k.resetLabel()
@@ -175,7 +175,7 @@ class KillBufferCommandsClass:
         return self.KillBufferIterClass(self.c)
 
     # @+node:ekr.20150514063305.419: *3* ec.killHelper
-    def killHelper(self, event: LeoKeyEvent | None, frm: int, to: int, w: QTextEditWrapper) -> None:
+    def killHelper(self, event: LeoKeyEvent | None, frm: int, to: int) -> None:
         """
         A helper method for all kill commands except kill-paragraph commands.
         """
@@ -238,7 +238,7 @@ class KillBufferCommandsClass:
             i = j
         if i < j:
             with u.change_node(p, 'kill-to-end-of-line'):
-                self.killHelper(event, i, j, w)
+                self.killHelper(event, i, j)
                 if g.app.is_body_wrapper(w):
                     p.v.b = w.getAllText()
                 c.k.resetLabel()
@@ -266,7 +266,7 @@ class KillBufferCommandsClass:
         else:
             pass  # Kill the newline in the present line.
         with u.change_node(p, 'kill-line'):
-            self.killHelper(event, i, j, w)
+            self.killHelper(event, i, j)
             p.v.b = w.getAllText()
             c.k.resetLabel()
 
@@ -322,7 +322,7 @@ class KillBufferCommandsClass:
             return
         with u.change_node(p, 'kill-sentence'):
             i2 = s.rfind('.', 0, ins) + 1
-            self.killHelper(event, i2, i + 1, w)
+            self.killHelper(event, i2, i + 1)
             p.v.b = w.getAllText()
             c.k.resetLabel()
 
