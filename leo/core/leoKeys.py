@@ -188,7 +188,7 @@ class AutoCompleterClass:
         # Declare ivars.
         self.qcompleter: Callable
         self.qw: Any = None  # The object that supports qcompletion methods.
-        self.w: Widget  # The widget that gets focus after autocomplete is done.
+        self.w: QTextEditWrapper  # The widget that gets focus after autocomplete is done.
 
         # Init ivars.
         self.language: str = ''
