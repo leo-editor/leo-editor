@@ -16,12 +16,13 @@ from copy import deepcopy
 from typing import cast, Self, TYPE_CHECKING
 from types import TracebackType
 from leo.core import leoGlobals as g
+from leo.core.leoAPI import StringTextWrapper
 from leo.core.leoNodes import Position, VNode
+from leo.plugins.qt_text import QTextEditWrapper
 
 if TYPE_CHECKING:
     from leo.core.leoCommands import Commands as Cmdr
     from leo.core.leoGui import LeoKeyEvent
-    from leo.plugins.qt_text import QTextEditWrapper
 
 
 # @-<< leoUndo imports & annotations >>
@@ -211,7 +212,6 @@ class TypingBead(UndoBead):
         old_ins: int,
         old_sel: tuple[int, int],
         old_text: str,
-        w: QTextEditWrapper,
     ) -> None:
         """Init a new Typing bead when a new bead is needed."""
         super().__init__(undoer)
@@ -219,6 +219,7 @@ class TypingBead(UndoBead):
         # g.trace(f"{c.redraw_count=}")
 
         # Let block.
+        w = c.frame.body.wrapper  # PR #5143
         w_text = w.getAllText()
         w_ins = w.getInsertPoint()
         w_sel = w.getSelectionRange()
@@ -239,6 +240,7 @@ class TypingBead(UndoBead):
         self.scroll: int = w_scroll
         self.marked = p.isMarked()
         self.w = w
+        assert isinstance(self.w, (StringTextWrapper, QTextEditWrapper)), repr(w)  # For ty.
 
     # @+node:ekr.20261109034734.1: *3* TypingBead.compute_line_number
     def compute_line_number(self, ins: int, s: str) -> int:
@@ -254,6 +256,7 @@ class TypingBead(UndoBead):
         c = self.c
         p = self.p
         w = self.w
+        assert isinstance(w, (StringTextWrapper, QTextEditWrapper)), repr(w)  # For ty.
 
         # Update p's data.
         p.v.b = self.old_lines
@@ -280,6 +283,7 @@ class TypingBead(UndoBead):
         c = self.c
         p = self.p
         w = self.w
+        assert isinstance(w, (StringTextWrapper, QTextEditWrapper)), repr(w)  # For ty.
 
         # Update p's data.
         p.v.b = self.new_lines
@@ -465,7 +469,7 @@ class Undoer:
             # Can't merge: create a new TypingBead.
 
             # This is the only instantiation of TypingBead in Leo.
-            b = TypingBead(u, p, old_ins=oldIns, old_sel=oldSel, old_text=oldText, w=w)
+            b = TypingBead(u, p, old_ins=oldIns, old_sel=oldSel, old_text=oldText)
             u.pushBead(b)
         else:
             # Can merge: use the existing TypingBead.
@@ -725,7 +729,7 @@ class Undoer:
         elif (
             as_child
             or p.hasChildren() and p.isExpanded()
-            or c.hoistStack and p == c.hoistStack[-1].p
+            or c.hoistStack and p == c.hoistStack[-1].p  # ty:ignore[missing-attribute]
         ):  # fmt: skip
             if index is None:
                 insert_at_end = c.config.getBool('insert-new-nodes-at-end')
@@ -820,6 +824,8 @@ class Undoer:
             if old_state == new_state:
                 return
 
+            assert isinstance(u.undoBead, UndoBead), repr(u.undoBead)  # For ty.
+
             u._redraw(new_p)  # PR #5027 Redraw only if node has changed.
             new_ui = u.capture_ui()
 
@@ -913,6 +919,7 @@ class Undoer:
             if not old_delta:
                 return
 
+            assert isinstance(u.undoBead, UndoBead), repr(u.undoBead)  # For ty.
             new_ui = u.capture_ui()
 
             def change_outline_redoer() -> None:
@@ -975,6 +982,8 @@ class Undoer:
             if old_files == new_files:
                 return
 
+            assert isinstance(u.undoBead, UndoBead), repr(u.undoBead)  # For ty.
+
             def restore_recent_files(files: list[str]) -> None:
                 rf.recentFiles = files[:]
                 for frame in g.app.windowList:
@@ -1025,6 +1034,7 @@ class Undoer:
             if old_p == new_p:
                 return
 
+            assert isinstance(u.undoBead, UndoBead), repr(u.undoBead)  # For ty.
             new_ui = u.capture_ui()
             u._redraw(new_p)  # PR #5005: calls new_p.setDirty()
 
@@ -1148,6 +1158,7 @@ class Undoer:
             c.setChanged()
         c.p.setDirty()  # p.setDirty() calls p.v.setAllAncestorAtFileNodesDirty()
         c.redraw_after_head_changed()
+        assert isinstance(u.undoBead, UndoBead), repr(u.undoBead)  # For ty.
         u.undoBead.add_redraw_after_head_changed()
 
     # @+node:ekr.20261011190258.1: *5* u.redraw_and_edit
@@ -1163,7 +1174,8 @@ class Undoer:
             c.setChanged()
         c.p.setDirty()  # p.setDirty() calls p.v.setAllAncestorAtFileNodesDirty()
         c.redrawAndEdit(new_p, selectAll=True)
-        u.undoBead.add_redraw_and_edit(new_p, self.undoBead.old_p)
+        assert isinstance(u.undoBead, UndoBead), repr(u.undoBead)  # For ty.
+        u.undoBead.add_redraw_and_edit(new_p, u.undoBead.old_p)
 
     # @+node:ekr.20050416092908.1: *3* u: Helpers
     # @+node:ekr.20261005094529.1: *4* u.__enter__ and __exit__
