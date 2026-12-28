@@ -605,6 +605,12 @@ class Commands:
     # @+node:ekr.20120217070122.10469: *5* c.initOptionsIvars
     def initOptionsIvars(self) -> None:
         """Init Commander ivars corresponding to user options."""
+        getString = self.config.getString
+        self.abbrev_place_end = getString('abbreviations-place-end') or '|>'
+        self.abbrev_place_start = getString('abbreviations-place-start') or '<|'
+        self.abbrev_subst_env: dict[str, Any] = {'c': self, 'g': g, '_values': {}}
+        self.abbrev_subst_start = getString('abbreviations-subst-start') or '{|{'
+        self.abbrev_subst_end = getString('abbreviations-subst-end') or '}|}'
         self.fixed = False
         self.fixedWindowPosition: list[int] = []
         self.forceExecuteEntireBody = False
