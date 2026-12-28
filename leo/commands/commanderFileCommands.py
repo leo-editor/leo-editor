@@ -301,7 +301,7 @@ def importAnyFile(self: Self, event: LeoKeyEvent | None = None) -> None:
             leoImport.MORE_Importer(c).import_file(fn)  # #1522.
         elif ext == 'txt':
             # #1522: Create an @edit node.
-            c.import_txt_file(fn)
+            c.import_txt_file(fn)  # ty:ignore[missing-attribute]
         else:
             # Make *sure* that parent.b is empty.
             last = c.lastTopLevel()
@@ -560,11 +560,11 @@ def save(
 def saveAll(self: Self, event: LeoKeyEvent | None = None) -> None:
     """Save all open tabs windows/tabs."""
     c = self
-    c.save()  # Force a write of the present window.
+    c.save()  # ty:ignore[missing-attribute] # Force a write of the present window.
     for f in g.app.windowList:
         c2 = f.c
         if c2 != c and c2.isChanged():
-            c2.save()
+            c2.save()  # ty:ignore[missing-attribute]
     # Restore the present tab.
     dw = c.frame.top  # A DynamicWindow
     dw.select(c)
@@ -696,7 +696,7 @@ def save_as_leojs(self: Self, event: LeoKeyEvent | None = None) -> None:
     if not fileName.endswith('.leojs'):
         fileName = f"{fileName}.leojs"
     # Leo 6.4: Using save-to instead of save-as allows two versions of the file.
-    c.saveTo(fileName=fileName)
+    c.saveTo(fileName=fileName)  # ty:ignore[missing-attribute]
     c.fileCommands.putSavedMessage(fileName)
 
 
@@ -721,7 +721,7 @@ def save_as_db(self: Self, event: LeoKeyEvent | None = None) -> None:
     if not fileName.endswith('.db'):
         fileName = f"{fileName}.db"
     # Leo 6.4: Using save-to instead of save-as allows two versions of the file.
-    c.saveTo(fileName=fileName)
+    c.saveTo(fileName=fileName)  # ty:ignore[missing-attribute]
     c.fileCommands.putSavedMessage(fileName)
 
 
@@ -747,7 +747,7 @@ def save_as_xml(self: Self, event: LeoKeyEvent | None = None) -> None:
     if not fileName.endswith('.leo'):
         fileName = f"{fileName}.leo"
     # Leo 6.4: Using save-to instead of save-as allows two versions of the file.
-    c.saveTo(fileName=fileName)
+    c.saveTo(fileName=fileName)  # ty:ignore[missing-attribute]
     c.fileCommands.putSavedMessage(fileName)
 
 
