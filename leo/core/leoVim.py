@@ -28,7 +28,7 @@ import string
 from typing import Any, TYPE_CHECKING
 from leo.core import leoGlobals as g
 from leo.core.leoGui import LeoKeyEvent
-from leo.plugins.qt_text import QTextEditWrapper
+from leo.plugins.qt_text import QLineEditWrapper, QTextEditWrapper
 
 if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoCommands import Commands as Cmdr
@@ -632,7 +632,11 @@ class VimCommands:
 
     # @+node:ekr.20140802225657.18034: *4* indirect acceptance methods
     # @+node:ekr.20140222064735.16709: *5* vc.begin_insert_mode
-    def begin_insert_mode(self, i: int | None = None, w: QTextEditWrapper | None = None) -> None:
+    def begin_insert_mode(
+        self,
+        i: int | None = None,
+        w: QTextEditWrapper | QLineEditWrapper | None = None,
+    ) -> None:
         """Common code for beginning insert mode."""
         self.do_trace()
         # c = self.c
@@ -2451,7 +2455,7 @@ class VimCommands:
         """Return True if stroke is a plain key."""
         return self.k.isPlainKey(stroke)
 
-    def is_text_wrapper(self, w: QTextEditWrapper | None = None) -> bool:
+    def is_text_wrapper(self, w: QTextEditWrapper | QLineEditWrapper | None = None) -> bool:
         """Return True if w is a text widget."""
         return self.is_body(w) or self.is_head(w) or g.isTextWrapper(w)
 

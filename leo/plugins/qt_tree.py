@@ -75,7 +75,7 @@ class LeoQtTree(leoFrame.LeoTree):
 
         # Early inits...
         try:
-            w.headerItem().setHidden(True)
+            w.headerItem().setHidden(True)  # ty:ignore[missing-union-attribute]
         except Exception:
             pass
         n = c.config.getInt('icon-height') or 16
@@ -211,7 +211,7 @@ class LeoQtTree(leoFrame.LeoTree):
             s = ''
             if cmd == 'REPLACE':
                 try:
-                    s = pattern.sub(arg, text)
+                    s = pattern.sub(arg, text)  # ty:ignore[missing-attribute]
                 except re.error as e:
                     g.es_print_unique_message(
                         f"Error in declutter: {e!r}\n"
@@ -441,7 +441,7 @@ class LeoQtTree(leoFrame.LeoTree):
         # Draw all top-level nodes and their visible descendants.
         if c.hoistStack:
             bunch = c.hoistStack[-1]
-            p = bunch.p
+            p = bunch.p  # ty:ignore[missing-union-attribute]
             h = p.h
             if len(c.hoistStack) == 1 and h.startswith('@chapter') and p.hasChildren():
                 p = p.firstChild()
@@ -898,6 +898,7 @@ class LeoQtTree(leoFrame.LeoTree):
         # @+node:ekr.20201109043641.1: *5* function: editingFinished_callback
         def editingFinished_callback() -> None:
             """Called when Qt emits the editingFinished signal."""
+            assert e  # For ty.
             s = e.text()
             # #3633: Replace newlines with a blank.
             if '\n' in s:
@@ -937,7 +938,7 @@ class LeoQtTree(leoFrame.LeoTree):
         assert isinstance(item, QtWidgets.QTreeWidgetItem), repr(item)
         w.setCurrentItem(item)  # Must do this first.
         if self.use_declutter:
-            item.setText(0, item._real_text)
+            item.setText(0, item._real_text)  # ty:ignore[missing-attribute]
         w.editItem(item)
         e = w.itemWidget(item, 0)
         assert isinstance(e, (QtWidgets.QLineEdit, NoneType)), repr(e)  # For ty.
@@ -1016,19 +1017,6 @@ class LeoQtTree(leoFrame.LeoTree):
         # This is **not* an error: we must redraw the tree.
         return None
 
-    # @+node:ekr.20110605121601.18430: *4* LeoQtTree.scrollToItem
-    def scrollToItem(self, item: QTreeWidgetItem) -> None:
-        """
-        Scroll the tree widget so that item is visible.
-        Leo's core no longer calls this method.
-        """
-        w = self.treeWidget
-        hPos, vPos = self.getScroll()
-        # Fix #265: Erratic scrolling bug.
-        # w.PositionAtCenter causes unwanted scrolling.
-        w.scrollToItem(item, w.EnsureVisible)
-        self.setHScroll(0)  # Necessary
-
     # @+node:ekr.20110605121601.18431: *4* LeoQtTree.setCurrentItemHelper
     def setCurrentItemHelper(self, item: QTreeWidgetItem) -> None:
         w = self.treeWidget
@@ -1059,8 +1047,8 @@ class LeoQtTree(leoFrame.LeoTree):
         w = self.treeWidget
         hScroll = w.horizontalScrollBar()
         vScroll = w.verticalScrollBar()
-        hPos = hScroll.sliderPosition()
-        vPos = vScroll.sliderPosition()
+        hPos = hScroll.sliderPosition() if hScroll else 0
+        vPos = vScroll.sliderPosition() if vScroll else 0
         return hPos, vPos
 
     # @+node:btheado.20111110215920.7164: *4* LeoQtTree.scrollDelegate
@@ -1072,14 +1060,11 @@ class LeoQtTree(leoFrame.LeoTree):
         c = self.c
         w = self.treeWidget
         if kind in ('left', 'right'):
-            hScroll = w.horizontalScrollBar()
-            if kind == 'right':
-                delta = hScroll.pageStep()
-            else:
-                delta = -hScroll.pageStep()
-            hScroll.setValue(int(hScroll.value() + delta))
+            if hScroll := w.horizontalScrollBar():
+                step = hScroll.pageStep()
+                delta = step if kind == 'right' else -step
+                hScroll.setValue(int(hScroll.value() + delta))
         else:
-            vScroll = w.verticalScrollBar()
             h = w.size().height()
             lineSpacing = w.fontMetrics().lineSpacing()
             n = h / lineSpacing
@@ -1098,20 +1083,21 @@ class LeoQtTree(leoFrame.LeoTree):
             else:
                 delta = 0
                 g.trace('bad kind:', kind)
-            val = vScroll.value()
-            vScroll.setValue(int(val + delta))
+            if vScroll := w.verticalScrollBar():
+                val = vScroll.value()
+                vScroll.setValue(int(val + delta))
         c.treeWantsFocus()
 
     # @+node:ekr.20110605121601.18435: *4* LeoQtTree.setH/VScroll
     def setHScroll(self, hPos: int) -> None:
         w = self.treeWidget
-        hScroll = w.horizontalScrollBar()
-        hScroll.setValue(hPos)
+        if hScroll := w.horizontalScrollBar():
+            hScroll.setValue(hPos)
 
     def setVScroll(self, vPos: int) -> None:
         w = self.treeWidget
-        vScroll = w.verticalScrollBar()
-        vScroll.setValue(vPos)
+        if vScroll := w.verticalScrollBar():
+            vScroll.setValue(vPos)
 
     # @+node:ekr.20110605121601.17905: *3* LeoQtTree: Selecting & editing
     # @+node:ekr.20110605121601.17908: *4* LeoQtTree.headline_wrapper
@@ -1146,7 +1132,7 @@ class LeoQtTree(leoFrame.LeoTree):
         item = self.position2item(p)
         if item:
             if self.use_declutter:
-                item.setText(0, item._real_text)
+                item.setText(0, item._real_text)  # ty:ignore[missing-attribute]
             e, _wrapper = self.editLabelHelper(item, selectAll, selection)
         else:
             e = None
