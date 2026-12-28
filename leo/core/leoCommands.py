@@ -2932,10 +2932,14 @@ class Commands:
             raise
 
     # @+node:ekr.20261228093205.1: *3* c.Command definitions
-    # @+node:ekr.20261228094535.1: *4* 'save'
-    def save(self, event: LeoKeyEvent | None = None, fileName: str | None = '') -> None:
+    # @+node:ekr.20261228094535.1: *4* c.save & c.saveTo
+    def save(self, event: LeoKeyEvent | None = None) -> None:
         c = self
         c.fileCommands.save(fileName=c.fileName())
+
+    def saveTo(self, event: LeoKeyEvent | None = None) -> None:
+        c = self
+        c.fileCommands.saveTo()
 
     # @+node:ekr.20171123200644.1: *3* c.Convenience methods
     # @+node:ekr.20230402232100.1: *4* c.fullPath

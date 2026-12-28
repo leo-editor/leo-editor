@@ -627,14 +627,11 @@ def saveAs(self: Self, event: LeoKeyEvent | None = None, fileName: str | None = 
 
 
 # @+node:ekr.20031218072017.2836: *3* c_file.saveTo
-@g.commander_command('save-to')
-@g.commander_command('file-save-to')
-@g.commander_command('save-file-to')
+@g.command('save-to')
+@g.command('file-save-to')
+@g.command('save-file-to')
 def saveTo(
-    self: Self,
-    event: LeoKeyEvent | None = None,
-    fileName: str | None = None,
-    silent: bool = False,
+    event: LeoKeyEvent | None = None, fileName: str | None = None, silent: bool = False
 ) -> None:
     """
     Save a copy of the Leo outline to a file, prompting for a new file name.
@@ -642,7 +639,10 @@ def saveTo(
 
     kwarg: a file name, for use by scripts using Leo's bridge.
     """
-    c = self
+    ### c = self
+    c = event.get('c') if event else None
+    if not c:
+        return
 
     if g.app.disableSave:
         g.es("save commands disabled", color="purple")

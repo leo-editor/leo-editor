@@ -1409,6 +1409,9 @@ class FileCommands:
         """fc.save: A helper for c.save."""
         c = self.c
         p = c.p
+        if not fileName:
+            g.trace(f"Empty file name! {g.callers()}")
+            return False
         # New in 4.2.  Return ok flag so shutdown logic knows if all went well.
         ok = g.doHook("save1", c=c, p=p, fileName=fileName)
         if ok is None:
