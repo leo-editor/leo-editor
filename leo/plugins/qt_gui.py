@@ -20,7 +20,7 @@ from PyQt6 import Qsci, QtCore, QtGui, QtSvg, QtWidgets
 from PyQt6.QtCore import Qt
 from leo.core.leoTips import UserTip
 from leo.plugins import qt_events, qt_frame, qt_idle_time
-from leo.plugins.qt_text import QTextEditWrapper
+from leo.plugins.qt_text import QTextEditWrapper, QTextMixin
 
 QWidget = QtWidgets.QWidget
 # @-<< qt_gui imports  >>
@@ -1589,7 +1589,7 @@ class LeoQtGui(leoGui.LeoGui):
         """Return True if w is a Text widget suitable for text-oriented commands."""
         return (
             isinstance(w, (g.NullObject, g.TracingNullObject))
-            or issubclass(w.__class__, QTextEditWrapper)
+            or issubclass(w.__class__, QTextMixin)  # Do not change.
         )  # fmt: skip
 
     # @+node:ekr.20110605121601.18527: *4* LeoQtGui.widget_name
