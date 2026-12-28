@@ -429,10 +429,9 @@ class Undoer:
         oldIns: int,
         oldSel: tuple[int, int],
         oldYview: int | None = None,
-        w: QTextEditWrapper,
     ) -> None:
         """
-        Handle all undo tasks related to typing in the body pane.
+        Handle all undo tasks related to typing in the **body** pane.
         Push a new UndoTyping bead or merge the incoming changes to the top UndoTyping bead.
 
         This method is neither an action nor a context.
@@ -442,16 +441,18 @@ class Undoer:
         - LeoQListWidget.select_callback.
         - QTextEditWrapper.onTextChanged.
         """
+        if self.undoing or self.redoing:
+            return
         # Let block.
+        u = self
+        c = u.c
+        b = u.getBead(u.bead)
+        w = c.frame.body.wrapper
         w_ins = w.getInsertPoint()
         w_sel = w.getSelectionRange()
         w_text = w.getAllText()
-        if self.undoing or self.redoing or oldText == w_text:  # pragma: no cover
+        if oldText == w_text:
             return
-        u = self
-        c = u.c
-        w = c.frame.body.wrapper
-        b = u.getBead(u.bead)
         if (
             not isinstance(b, TypingBead)
             or not u.beads

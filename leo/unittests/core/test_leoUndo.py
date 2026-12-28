@@ -1050,7 +1050,6 @@ class TestUndo(LeoUnitTest):
         p = c.p
         u = c.undoer
         w = c.frame.body.wrapper
-
         old_ins = w.getInsertPoint()
         old_sel = w.getSelectionRange()
         old_text = w.getAllText()
@@ -1069,7 +1068,7 @@ class TestUndo(LeoUnitTest):
             p.v.b = new_text
             c.clearChanged()  # To cover a call to c.setChanged()
             p.v.setMarked()  # To cover a call to p.setMarked()
-            u.type_text(p, oldIns=old_ins, oldSel=old_sel, oldText=old_text, w=w)
+            u.type_text(p, oldIns=old_ins, oldSel=old_sel, oldText=old_text)
 
         test_type_text()
 
@@ -1108,7 +1107,7 @@ class TestUndo(LeoUnitTest):
             w.setInsertPoint(oldIns)
             ec.backwardDeleteCharacter()
             assert w.getAllText() == 'original tex'
-            u.type_text(p, oldIns=oldIns, oldSel=oldSel, oldText=oldText, w=w)
+            u.type_text(p, oldIns=oldIns, oldSel=oldSel, oldText=oldText)
             assert len(u.beads) == 1
 
             # Insert three characters.
@@ -1116,7 +1115,7 @@ class TestUndo(LeoUnitTest):
             oldSel = (oldIns, oldIns)
             p.b = oldText = w.getAllText() + 'XXX'
             w.setAllText(p.b)
-            u.type_text(p, oldIns=oldIns, oldSel=oldSel, oldText=oldText, w=w)
+            u.type_text(p, oldIns=oldIns, oldSel=oldSel, oldText=oldText)
             assert len(u.beads) == 1
 
         merge_beads()

@@ -232,17 +232,17 @@ class QTextMixin:
     # @+node:ekr.20140901062324.18714: *4* QTextMixin.onTextChanged
     def onTextChanged(self) -> None:
         """
-        Update Leo after the body has been changed.
+        Update Leo after the *body* has been changed.
 
         tree.tree_select_lockout is True during the entire selection process.
         """
         # #4785: Do not delete this method. It is essential!
-        w = self
         c = self.c
         p = c.p
         u = c.undoer
+        w = c.frame.body.wrapper  # PR #5143
         tree = c.frame.tree
-        if w.changingText:
+        if self.changingText:
             return
         if tree.tree_select_lockout:
             return
@@ -253,7 +253,7 @@ class QTextMixin:
             return
         i, j = p.v.selectionStart, p.v.selectionLength
         oldSel = (i, i + j)
-        u.type_text(p, oldIns=i, oldSel=oldSel, oldText=oldText, w=w)
+        u.type_text(p, oldIns=i, oldSel=oldSel, oldText=oldText)
 
     # @+node:ekr.20140901122110.18734: *3* QTextMixin.Generic high-level interface
     # These call only wrapper methods.
@@ -675,7 +675,7 @@ class LeoQTextBrowser(QtWidgets.QTextBrowser):
             c = self.leo_c
             p = c.p
             u = c.undoer
-            w = c.k.autoCompleter.w or c.frame.body.wrapper
+            w = c.frame.body.wrapper  # PR #5143: Autocompletion is valid only in the body.
             oldIns = w.getInsertPoint()
             oldSel = w.getSelectionRange()
             oldText = w.getAllText()
@@ -695,7 +695,7 @@ class LeoQTextBrowser(QtWidgets.QTextBrowser):
                 j = i + len(completion)
                 c.setChanged()
                 w.setInsertPoint(j)
-                u.type_text(p, oldIns=oldIns, oldSel=oldSel, oldText=oldText, w=w)
+                u.type_text(p, oldIns=oldIns, oldSel=oldSel, oldText=oldText)
             self.end_completer()
 
         # @+node:tbrown.20111011094944.27031: *5* LeoQListWidget.tab_callback

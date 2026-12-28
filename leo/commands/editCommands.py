@@ -1693,7 +1693,7 @@ class EditCommandsClass:
                 w.delete(i, ins)
                 w.setSelectionRange(i, i, insert=i)
             # PR #5050: *always* call u.type_text!
-            u.type_text(p, oldIns=i, oldSel=oldSel, oldText=p.b, w=w)
+            u.type_text(p, oldIns=i, oldSel=oldSel, oldText=p.b)
             return
         # No *direct* undo in this widget.
         # Undo in headlines is handled indirectly.
@@ -1862,7 +1862,7 @@ class EditCommandsClass:
                 w.setInsertPoint(i - 1)
             p.v.b = w.getAllText()
             c.k.resetLabel()
-            u.type_text(p, oldIns=w_ins, oldSel=w_sel, oldText=w_text, w=w)
+            u.type_text(p, oldIns=w_ins, oldSel=w_sel, oldText=w_text)
             return
         # No *direct* undo in this widget.
         # Undo in headlines is handled indirectly.
@@ -1925,7 +1925,7 @@ class EditCommandsClass:
         i += 1
         w.setSelectionRange(i, i, insert=i)
         p.v.b = w.getAllText()
-        u.type_text(p, oldIns=w_ins, oldSel=w_sel, oldText=w_text, w=w)
+        u.type_text(p, oldIns=w_ins, oldSel=w_sel, oldText=w_text)
 
     # @+node:ekr.20150514063305.262: *4* ec.insertNewLine (insert-newline)
     @cmd('insert-newline')
@@ -2141,7 +2141,7 @@ class EditCommandsClass:
         # Update the text and handle undo.
         newText = w.getAllText()
         if newText != oldText:
-            u.type_text(p, oldIns=oldIns, oldSel=oldSel, oldText=oldText, oldYview=oldYview, w=w)
+            u.type_text(p, oldIns=oldIns, oldSel=oldSel, oldText=oldText, oldYview=oldYview)
         g.doHook("bodykey2", c=c, p=p, ch=ch, oldSel=oldSel, undoType=undoType)
 
     # @+node:ekr.20160924135613.1: *5* ec.doPlainChar

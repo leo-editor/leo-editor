@@ -2704,7 +2704,7 @@ class AtFile:
 
         # PR #5050: only changes to the current node (c.p.b) are undoable.
         if w_old_text != c.p.b:
-            u.type_text(old_p, oldText=w_old_text, oldIns=w_old_ins, oldSel=w_old_sel, w=w)
+            u.type_text(old_p, oldText=w_old_text, oldIns=w_old_ins, oldSel=w_old_sel)
             c.redraw(old_p)  # Required.
         return True
 
