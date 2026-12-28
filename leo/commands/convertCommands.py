@@ -483,35 +483,6 @@ class To_Python:  # pragma: no cover
 
 
 # @+others
-# @+node:ekr.20210830070921.1: ** function: convert_at_test_nodes
-def convert_at_test_nodes(
-    c: Cmdr,
-    converter: Callable,
-    root: Position,
-    copy_tree: bool = False,
-) -> None:  # pragma: no cover
-    """
-    Use converter.convert() to convert all the @test nodes in the
-    root's tree to children of a new last top-level node.
-    """
-    if not root:
-        print('no root')
-        return
-    last = c.lastTopLevel()
-    target = last.insertAfter()
-    target.h = 'Converted nodes'
-    count = 0
-    for p in root.subtree():
-        if p.h.startswith('@test'):
-            converter.convert_node(c, p, target)
-            if copy_tree and p.hasChildren():
-                converter.copy_children(c, p, target.lastChild())
-            count += 1
-    target.expand()
-    c.redraw(target)
-    print(f"converted {count} @test nodes")
-
-
 # @+node:ekr.20220416082017.1: ** class AnnotationError
 class AnnotationError(Exception):
     pass
@@ -615,7 +586,7 @@ class ConvertCommandsClass:
                 # Convert p and (recursively) all its descendants.
                 self.convert_node(p)
                 # Redraw.
-                c.expandAllSubheads(p)
+                c.expandAllSubheads(p)  # ty:ignore[missing-attribute]
                 c.treeWantsFocusNow()
             except Exception:
                 g.es_exception()
@@ -1690,7 +1661,7 @@ class ConvertCommandsClass:
                 p.h = p.h.replace('.py', '.rs').replace('@', '@@')
                 self.ensure_at_language(p)
                 c.redraw(p)
-                c.expandAllSubheads(p)
+                c.expandAllSubheads(p)  # ty:ignore[missing-attribute]
                 c.treeWantsFocusNow()
             except Exception:
                 g.es_exception()
@@ -1781,7 +1752,7 @@ class ConvertCommandsClass:
             return i + 1
 
         # @+node:ekr.20231119103026.10: *8* py2rust.do_args
-        def do_args(self, args: list[str]) -> str:
+        def do_args(self, args: str) -> str:
             """Add type annotations and remove the 'self' argument."""
             result = []
             for arg in (z.strip() for z in args.split(',')):
@@ -2424,7 +2395,7 @@ class ConvertCommandsClass:
                 p = c.lastTopLevel()
                 p.h = p.h.replace('.py', '.ts').replace('@', '@@')
                 c.redraw(p)
-                c.expandAllSubheads(p)
+                c.expandAllSubheads(p)  # ty:ignore[missing-attribute]
                 c.treeWantsFocusNow()
             except Exception:
                 g.es_exception()
@@ -2521,7 +2492,7 @@ class ConvertCommandsClass:
             return i + 1
 
         # @+node:ekr.20211014031722.1: *8* py2ts.do_args
-        def do_args(self, args: list[str]) -> str:
+        def do_args(self, args: str) -> str:
             """Add type annotations and remove the 'self' argument."""
             result = []
             for arg in (z.strip() for z in args.split(',')):

@@ -2122,6 +2122,49 @@ def test_LM_quit_option(self) -> None:
     self.assertNotIn('Can not create workbook', output)
     self.assertIn('--quit', output)
 
+# @+node:ekr.20210829132319.1: *4* script: cvt-tests
+"""Convert old-style tests to new-style tests"""
+g.cls()
+import importlib
+from leo.commands import convertCommands
+importlib.reload(convertCommands)
+
+root_h = '--- To be converted'
+root = g.findNodeAnywhere(c, root_h)
+converter = convertCommands.ConvertAtTests()
+# converter = convertCommands.ConvertShadowTests()
+# converter = convertCommands.ConvertUndoTests()
+# converter = convertCommands.ConvertColorizerTests()
+convertCommands.convert_at_test_nodes(c, converter, root, copy_tree=True)
+# @+node:ekr.20210830070921.1: *4* function: convert_at_test_nodes
+def convert_at_test_nodes(
+    c: Cmdr,
+    converter: ConvertAtTests,
+    root: Position,
+    copy_tree: bool = False,
+) -> None:  # pragma: no cover
+    """
+    Use converter.convert() to convert all the @test nodes in the
+    root's tree to children of a new last top-level node.
+    """
+    if not root:
+        print('no root')
+        return
+    last = c.lastTopLevel()
+    target = last.insertAfter()
+    target.h = 'Converted nodes'
+    count = 0
+    for p in root.subtree():
+        if p.h.startswith('@test'):
+            converter.convert_node(c, p, target)
+            if copy_tree and p.hasChildren():
+                converter.copy_children(c, p, target.lastChild())
+            count += 1
+    target.expand()
+    c.redraw(target)
+    print(f"converted {count} @test nodes")
+
+
 # @-all
 # @@nosearch
 # @-leo
