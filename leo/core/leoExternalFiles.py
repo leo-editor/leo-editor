@@ -287,7 +287,7 @@ class ExternalFilesController:
         if c.config.getBool('open-with-goto-node-on-update'):
             c.selectPosition(p)
         if c.config.getBool('open-with-save-on-update'):
-            c.save()  # ty:ignore[missing-attribute]
+            c.save()
         else:
             p.setDirty()
             c.setChanged()

@@ -24,6 +24,7 @@ from leo.core import leoGlobals as g
 # thereby breaking circular dependencies.
 from leo.core.leoNodes import Position, VNode
 
+
 # @-<< leoCommands imports >>
 # @+<< leoCommands annotations >>
 # @+node:ekr.20220820051212.1: ** << leoCommands annotations >>
@@ -2929,6 +2930,12 @@ class Commands:
             g.trace("unexpected exception")
             g.es_exception()
             raise
+
+    # @+node:ekr.20261228093205.1: *3* c.Command definitions
+    # @+node:ekr.20261228094535.1: *4* 'save'
+    def save(self, event: LeoKeyEvent | None = None, fileName: str | None = '') -> None:
+        c = self
+        c.fileCommands.save(fileName=c.fileName())
 
     # @+node:ekr.20171123200644.1: *3* c.Convenience methods
     # @+node:ekr.20230402232100.1: *4* c.fullPath

@@ -493,21 +493,21 @@ def pwd_command(self: Self, event: LeoKeyEvent | None = None) -> None:
 
 
 # @+node:ekr.20031218072017.2834: *3* c_file.save
-@g.commander_command('save')
-@g.commander_command('file-save')
-@g.commander_command('save-file')
-def save(
-    self: Self,
-    event: LeoKeyEvent | None = None,
-    fileName: str | None = None,
-) -> None:
+@g.command('save')
+@g.command('file-save')
+@g.command('save-file')
+def save(event: LeoKeyEvent | None = None, fileName: str | None = None) -> None:
     """
     Save a Leo outline to a file, using the existing file name unless
     the fileName kwarg is given.
 
     kwarg: a file name, for use by scripts using Leo's bridge.
     """
-    c = self
+    c = event.get('c') if event else None
+    if not c:
+        return
+    if not fileName:
+        fileName = c.fileName()
 
     if g.app.disableSave:
         g.es("save commands disabled", color="purple")
@@ -556,15 +556,17 @@ def save(
 
 
 # @+node:ekr.20110228162720.13980: *3* c_file.saveAll
-@g.commander_command('save-all')
-def saveAll(self: Self, event: LeoKeyEvent | None = None) -> None:
+@g.command('save-all')
+def saveAll(event: LeoKeyEvent | None = None) -> None:
     """Save all open tabs windows/tabs."""
-    c = self
-    c.save()  # ty:ignore[missing-attribute] # Force a write of the present window.
+    c = event.get('c') if event else None
+    if not c:
+        return
+    c.save()  # Force a write of the present window.
     for f in g.app.windowList:
         c2 = f.c
         if c2 != c and c2.isChanged():
-            c2.save()  # ty:ignore[missing-attribute]
+            c2.save()
     # Restore the present tab.
     dw = c.frame.top  # A DynamicWindow
     dw.select(c)

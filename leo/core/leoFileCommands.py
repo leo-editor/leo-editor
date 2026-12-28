@@ -1862,7 +1862,7 @@ class FileCommands:
         try:
             f = open(fileName, 'wb')  # Must write bytes.
         except Exception:
-            g.es(f"can not open {fileName}")
+            g.es(f"can not open {fileName!r}")
             return False
         self.mFileName = fileName
         try:
