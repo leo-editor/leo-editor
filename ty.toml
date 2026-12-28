@@ -28,7 +28,6 @@ exclude = [
     "leo/commands/editCommands.py",     #  37
     "leo/core/leoColorizer.py", #  75
     "leo/core/leoKeys.py",      # 107
-    "leo/core/leoserver.py",    # 241
     "leo/plugins/qt_frame.py",  # 160
     "leo/plugins/qt_gui.py",    #  47
     "leo/plugins/qt_text.py",   # 187
