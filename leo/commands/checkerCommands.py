@@ -257,7 +257,7 @@ def mypy_command(event: LeoKeyEvent | None = None) -> None:
     if not c:
         return
     if c.isChanged():
-        c.save()
+        c.save()  # ty:ignore[missing-attribute]
     if MYPY_AVAILABLE:
         MypyCommand(c).run(c.p)
     else:
@@ -278,7 +278,7 @@ def ruff_command(event: LeoKeyEvent | None = None) -> None:
     if not c:
         return
     if c.isChanged():
-        c.save()
+        c.save()  # ty:ignore[missing-attribute]
     if ruff:
         RuffCommand(c).run(c.p)
     else:
@@ -299,7 +299,7 @@ def ty_command(event: LeoKeyEvent | None = None) -> None:
     if not c:
         return
     if c.isChanged():
-        c.save()
+        c.save()  # ty:ignore[missing-attribute]
     if ty:
         TyCommand(c).run(c.p)
     else:
