@@ -290,6 +290,10 @@ class LeoFrame:
         return v
 
     # @+node:ekr.20061109125528: *3* LeoFrame: May be defined in subclasses
+    # @+node:ekr.20261228052424.1: *4* LeoFrame.destroySelf
+    def destroySelf(self) -> None:
+        pass
+
     # @+node:ekr.20031218072017.3688: *4* LeoFrame.getTitle & setTitle
     def getTitle(self) -> str:
         return self.title

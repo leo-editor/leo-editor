@@ -13,7 +13,7 @@ import sys
 import textwrap
 import time
 import typing
-from typing import cast, Any, TYPE_CHECKING
+from typing import cast, no_type_check, Any, TYPE_CHECKING
 import zipfile
 import platform
 from leo.core import leoGlobals as g
@@ -21,12 +21,13 @@ from leo.core import leoExternalFiles
 from leo.core.leoCache import GlobalCacher
 from leo.core.leoQt import QCloseEvent
 
-# For casts
+# For casts and asserts
 from leo.core.leoBackground import BackgroundProcessManager
 from leo.core.leoCommands import Commands as Cmdr
 from leo.core.leoExternalFiles import ExternalFilesController
 from leo.core.leoNodes import NodeIndices, Position
 from leo.core.leoPlugins import LeoPluginsController
+from leo.core.leoserver import LeoServer
 from leo.core.leoSessions import SessionManager
 from leo.plugins.qt_events import LossageData
 from leo.plugins.qt_idle_time import IdleTime
@@ -82,7 +83,7 @@ class IdleTimeManager:
         self.callback_list.append(callback)
 
     # @+node:ekr.20161026124810.1: *3* itm.on_idle
-    def on_idle(self, timer: Callable) -> None:
+    def on_idle(self, timer: Any) -> None:
         """IdleTimeManager: Run all idle-time callbacks."""
         if not g.app:
             return
@@ -143,6 +144,7 @@ class LeoApp:
         'debug',
         'debug_dict',
         'delegate_language_dict',
+        'demo',  # Dubious
         'diff',
         'disableSave',
         'disable_redraw',
@@ -264,6 +266,7 @@ class LeoApp:
 
         # New in Leo 6.9.2. Another little lie: g.app.c is almost always a commander.
         self.c: Cmdr = None  # ty:ignore[invalid-assignment]
+        self.demo: Any = None  # For demo plugin.
         self.nullGui = leoGui.NullGui()
         self.nullFrame = leoFrame.NullFrame(c=None, title='null-frame', gui=self.nullGui)
         self.nullLog = leoFrame.NullLog(self.nullFrame)
@@ -323,8 +326,8 @@ class LeoApp:
         self.leoDir = ''  # The leo-editor/leo directory.
         self.loadDir = ''  # The leo/core directory.
         self.machineDir = ''  # The machine-specific directory.
-        # The directory from which the theme file was loaded, if any.
-        self.theme_directory = ''
+        self.testDir = ''
+        self.theme_directory = ''  # The directory from which the theme file was loaded, if any.
         # @-<< LeoApp: global directories >>
         # @+<< LeoApp: global data >>
         # @+node:ekr.20161028035956.1: *5* << LeoApp: global data >>
@@ -1254,8 +1257,10 @@ class LeoApp:
         return self.leoID
 
     # @+node:ekr.20191017061451.1: *5* app.cleanLeoID
-    def cleanLeoID(self, id_: str) -> str:
+    def cleanLeoID(self, id_: Any) -> str:
         """#1404: Make sure that the given Leo ID will not corrupt a .leo file."""
+        if not isinstance(id_, str):
+            return ''
         try:
             id_ = id_.replace('.', '').replace(',', '').replace('"', '').replace("'", '')
             # Remove *all* whitespace: https://stackoverflow.com/questions/3739909
@@ -1274,7 +1279,7 @@ class LeoApp:
         if id_ := getattr(sys, "leoID", None):
             # Careful: periods in the id field of a gnx will corrupt the .leo file!
             # cleanLeoID raises a warning dialog.
-            id_ = self.cleanLeoID(id_, 'sys.leoID')
+            id_ = self.cleanLeoID(id_)
             if len(id_) > 2:
                 self.leoID = id_
                 if verbose:
@@ -1730,6 +1735,7 @@ class LeoApp:
     # @+node:ekr.20120304065838.15588: *3* app.selectLeoWindow
     def selectLeoWindow(self, c: Cmdr) -> None:
         if g.in_leo_server:
+            assert isinstance(g.leoServer, LeoServer), repr(g.leoServer)
             g.leoServer.c = c
             g.leoServer.c.selectPosition(c.p)
             g.leoServer.c.recreateGnxDict()
@@ -1801,11 +1807,11 @@ class LoadManager:
 
         # Themes...
         self.leo_settings_c: Cmdr | None = None
-        self.leo_settings_path = ''
+        self.leo_settings_path: str = ''
         self.my_settings_c: Cmdr | None = None
-        self.my_settings_path = ''
+        self.my_settings_path: str = ''
         self.theme_c: Cmdr | None = None  # #1374.
-        self.theme_path = ''
+        self.theme_path: str = ''
 
     # @+node:ekr.20120211121736.10812: *3* LM.Directory & file utils
     # @+node:ekr.20120219154958.10481: *4* LM.completeFileName
@@ -1886,6 +1892,7 @@ class LoadManager:
         """
         lm = self
         join = os.path.join
+        assert isinstance(g.app, LeoApp), repr(g.app)  # For ty
         g.app.loadDir = lm.computeLoadDir()
         g.app.globalConfigDir = lm.computeGlobalConfigDir()
         g.app.homeDir = lm.computeHomeDir()
@@ -2317,7 +2324,11 @@ class LoadManager:
         """
         if not d:
             d = {}
-        result = g.SettingsDict(f"inverted {d.name()}")
+        try:
+            name = d.name()  # ty:ignore[missing-attribute] # Ty bug?
+        except AttributeError:
+            name = 'no name'
+        result = g.SettingsDict(f"inverted {name}")
         for commandName in d.keys():
             for bi in d.get(commandName, []):
                 stroke = bi.stroke  # This is canonicalized.
@@ -2426,6 +2437,7 @@ class LoadManager:
                 g.app.forgetOpenFile(c.fileName())
 
     # @+node:ekr.20120214165710.10838: *4* LM.traceSettingsDict
+    @no_type_check
     def traceSettingsDict(self, d: dict[str, str], verbose: bool = False) -> None:
         if verbose:
             print(d)
@@ -2437,6 +2449,7 @@ class LoadManager:
             print(f"{d.name()} {len(d.keys())}")
 
     # @+node:ekr.20120214165710.10822: *4* LM.traceShortcutsDict
+    @no_type_check
     def traceShortcutsDict(self, d: dict[str, str], verbose: bool = True) -> None:
         print(d)
         if verbose:
@@ -2681,7 +2694,7 @@ class LoadManager:
         lm.readGlobalSettingsFiles()
         if not g.app.quit_after_load:
             # Read the recent files file.
-            localConfigFile = lm.files[0] if lm.files else None
+            localConfigFile = lm.files[0] if lm.files else ''
             g.app.recentFilesManager.readRecentFiles(localConfigFile)
         # Create the gui after reading options and settings.
         lm.createGui(pymacs)
@@ -2814,7 +2827,7 @@ class LoadManager:
                 for s in at_auto:
                     aClass = d.get(s)
                     if aClass and aClass != scanner_class:
-                        g.trace(f"{sfn}: duplicate {s} class {aClass.__name__} in {m.__file__}:")
+                        g.trace(f"{sfn}: duplicate {s} class {aClass.__name__} in {m.__file__}:")  # ty:ignore[missing-attribute]
                     else:
                         d[s] = scanner_class
                         g.app.atAutoNames.add(s)
@@ -3240,7 +3253,7 @@ class LoadManager:
                 app = g.app
                 if not app or app.killed:
                     return
-                log = app.log
+                log = app.log  # ty:ignore[missing-attribute]
                 # Compute the effective args.
                 d: dict[str, Any] = {
                     'color': None,
@@ -3509,7 +3522,7 @@ class LoadManager:
             # Make the root node an @edit node.
             p = c.rootPosition()
             p.h = f"@edit {fn}"
-            c.refreshFromDisk(p)  # Calls c.redraw()
+            c.refreshFromDisk(p)  # ty:ignore[missing-attribute] # Calls c.redraw()
 
         c.mFileName = fn  # It *is* valid to save the file.
         title = c.computeWindowTitle()
@@ -3568,7 +3581,7 @@ class LoadManager:
             func = g.app.scanner_for_ext(ext)
             p = c.rootPosition()
             p.h = f"@auto {fn}" if func else f"@edit {fn}"
-            c.refreshFromDisk(p)
+            c.refreshFromDisk(p)  # ty:ignore[missing-attribute]
 
         c.mFileName = ''  # #3546: Do *not* automatically save the .leo file.
         c.frame.title = c.computeTabTitle()
@@ -3984,7 +3997,7 @@ class RecentFilesManager:
             rf.writeRecentFilesFile(c)
             rf.updateRecentFiles('')
             c.selectPosition(p)
-            c.deleteOutline()
+            c.deleteOutline()  # ty:ignore[missing-attribute]
         else:
             g.red('not found:', self.edit_headline)
 
@@ -4086,7 +4099,7 @@ def demangle_recent_files_command(event: LeoKeyEvent | None = None) -> None:
     """
     if c := event and event.get('c'):
         if data := c.config.getData('path-demangle'):  # ty:ignore[missing-union-attribute]
-            g.app.recentFilesManager.demangleRecentFiles(c, data)
+            g.app.recentFilesManager.demangleRecentFiles(c, data)  # ty:ignore[invalid-argument-type]
         else:
             g.es_print('No patterns in @data path-demangle')
 
