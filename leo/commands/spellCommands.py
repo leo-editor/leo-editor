@@ -604,8 +604,10 @@ class SpellCommandsClass:
         self.language = language
 
     # @+node:ekr.20261220041614.6: *3* spell.open_dict_file
-    def open_dict_file(self, fn: str | None) -> enchant.DictWithPWL | enchant.Dict | None:
+    def open_dict_file(self, fn: str | None) -> enchant.DictWithPWL | enchant.Dict | None:  # ty:ignore[missing-union-attribute]
         """Init the dict, using a PWL (personal word list) if possible."""
+        if not fn:
+            return None
         if not enchant:
             return None
         language = self.language
