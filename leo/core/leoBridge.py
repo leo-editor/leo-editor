@@ -330,7 +330,7 @@ class BridgeController:
             log.enabled = True
         t2 = time.process_time()
         if self.verbose:
-            print(f"bridge.open:    {t2 - t1:.2f} sec. {g.shortFileName(fileName)} ")
+            print(f"bridge.open:    {t2 - t1:.2f} sec. {g.shortFileName(fileName)!r} ")
         return c
 
     # @+node:ekr.20070227093629.5: *4* bridge.completeFileName
