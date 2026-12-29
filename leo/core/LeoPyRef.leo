@@ -632,7 +632,7 @@ in LeoDocs.leo for full details.
 <t tx="edream.110203113231.872">@nocolor-node
 
 These plugins create new kinds of nodes, some of which affect the file system.</t>
-<t tx="ekr.20031218072017.2406">f# This file contains almost all of Leo's sources.
+<t tx="ekr.20031218072017.2406"># This file contains almost all of Leo's sources.
 # See the "About this file" node for important notes.
 </t>
 <t tx="ekr.20031218072017.2604"></t>
