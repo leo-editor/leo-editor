@@ -48,7 +48,7 @@ def init():
 
 
 # @+node:ekr.20070119094733.6: ** class DT
-class DT(BaseLeoPlugin):
+class DT:
     """Sends code to the doctest module and reports the result
     If text is selected, tests only the selection.
 

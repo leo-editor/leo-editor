@@ -30,7 +30,6 @@ if TYPE_CHECKING:  # pragma: no cover
     from typing import TypeAlias  # Requires Python 3.12+
     from leo.core.leoCommands import Commands as Cmdr
     from leo.core.leoGui import LeoKeyEvent
-    from leo.core.leoNodes import Position
 
     QDialog = QtWidgets.QDialog
     QEvent: TypeAlias = QtCore.QEvent
@@ -267,78 +266,6 @@ class LeoQtGui(leoGui.LeoGui):
             # g.es_exception()
             qtLevel = '<qtLevel>'
         return f"PyQt {qtLevel}"
-
-    # @+node:ekr.20110605121601.18528: *3* LeoQtGui.makeScriptButton
-    def makeScriptButton(
-        self,
-        c: Cmdr,
-        args: Any | None = None,
-        p: Position | None = None,  # A node containing the script.
-        script: str | None = None,  # The script itself.
-        buttonText: str | None = None,
-        balloonText: str = 'Script Button',
-        shortcut: str | None = None,
-        bg: str = 'LightSteelBlue1',
-        define_g: bool = True,
-        define_name: str = '__main__',
-        silent: bool = False,  # Passed on to c.executeScript.
-    ) -> None:
-        """
-        Create a script button for the script in node p.
-        The button's text defaults to p.headString.
-        """
-        k = c.k
-        if p and not buttonText:
-            buttonText = p.h.strip()
-        if not buttonText:
-            buttonText = 'Unnamed Script Button'
-        # create the button.
-        iconBar = c.frame.getIconBarObject()
-        b = iconBar.add(text=buttonText)
-
-        # @+<< define the callbacks for b >>
-        # @+node:ekr.20110605121601.18530: *4* << define the callbacks for b >>
-        def deleteButtonCallback(event: LeoKeyEvent, b: QPushButton = b, c: Cmdr = c) -> None:
-            if b:
-                b.pack_forget()
-            c.bodyWantsFocus()
-
-        def executeScriptCallback(
-            event: LeoKeyEvent,
-            b: QPushButton = b,
-            c: Cmdr = c,
-            buttonText: str = buttonText,
-            p: Position | None = p and p.copy(),
-            script: str | None = script,
-        ) -> None:
-            if c.disableCommandsMessage:
-                g.blue('', c.disableCommandsMessage)
-            else:
-                g.app.scriptDict = {'script_gnx': p.gnx}
-                c.executeScript(
-                    args=args,
-                    p=p,
-                    script=script,
-                    define_g=define_g,
-                    define_name=define_name,
-                    silent=silent,
-                )
-                # Remove the button if the script asks to be removed.
-                if g.app.scriptDict.get('removeMe'):
-                    g.es('removing', f"'{buttonText}'", 'button at its request')
-                    b.pack_forget()
-            # Do not assume the script will want to remain in this commander.
-
-        # @-<< define the callbacks for b >>
-        b.configure(command=executeScriptCallback)
-        if shortcut:
-            if k.bindKey('button', shortcut, executeScriptCallback, buttonText):
-                g.blue(f"bound @button {buttonText} to: {shortcut}")
-
-        # #1121: create press-buttonText-button command
-        buttonCommandName = f"press-{buttonText.replace(' ', '-').strip('-')}-button"
-        # This will use any shortcut defined in an @shortcuts node.
-        k.registerCommand(buttonCommandName, executeScriptCallback, pane='button')
 
     # @+node:ekr.20200304125716.1: *3* LeoQtGui.onContextMenu
     def onContextMenu(self, c: Cmdr, w: QTextEditWrapper, point: QPoint) -> None:
