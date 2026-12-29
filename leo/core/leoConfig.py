@@ -2210,7 +2210,7 @@ class LocalConfigManager:
         return gs.path == target_path
 
     # @+node:ekr.20180121135120.1: *3* c.config.setUserSetting
-    def setUserSetting(self, setting: str, value: str) -> None:
+    def setUserSetting(self, setting: str, value: Any) -> None:
         """
         Find and set the indicated setting, either in the local file or in
         myLeoSettings.leo.
