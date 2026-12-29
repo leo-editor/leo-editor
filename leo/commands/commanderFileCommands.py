@@ -75,7 +75,6 @@ def forceRestartLeo(self: Self, event: LeoKeyEvent | None = None) -> None:
     g.app.restarting = True
     # Save session data.
     g.app.saveSession()
-    ### g.app.setLog(None)  # Kill the log.
     g.app.lockLog()
     # Close all unsaved outlines.
     for c in g.app.commanders():
@@ -155,7 +154,6 @@ def restartLeo(self: Self, event: LeoKeyEvent | None = None) -> None:
     g.app.restarting = True
     # Save session data.
     g.app.saveSession()
-    ### g.app.setLog(None)  # Kill the log.
     g.app.lockLog()
 
     # Close all unsaved outlines.
