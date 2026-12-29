@@ -514,23 +514,17 @@ class LeoQtGui(leoGui.LeoGui):
     def openFindDialog(self, c: Cmdr) -> None:
         if g.unitTesting:
             return
+        if not c:
+            return
         dialog = self.globalFindDialog
         if not dialog:
-            dialog = self.createFindDialog(c)
-            assert dialog
-            self.globalFindDialog = dialog
-            # Fix #516: Do the following only once...
-            if c:
-                # dialog.setStyleSheet(c.active_stylesheet)
-                # Set the commander's FindTabManager.
-                c.ftm = g.app.globalFindTabManager
-                fn = c.shortFileName() or 'Untitled'
-            else:
-                fn = 'Untitled'
+            self.globalFindDialog = dialog = self.createFindDialog(c)
+            # dialog.setStyleSheet(c.active_stylesheet)
+            c.ftm = g.app.globalFindTabManager
+            fn = c.shortFileName() or 'Untitled'
             dialog.setWindowTitle(f"Find in {fn}")
-        if c:
-            c.inCommand = False
-        assert dialog
+
+        c.inCommand = False
         if dialog.isVisible():
             # The order is important, and tricky.
             dialog.focusWidget()
@@ -542,10 +536,8 @@ class LeoQtGui(leoGui.LeoGui):
             dialog.exec()
 
     # @+node:ekr.20150619053138.1: *5* LeoQtGui.createFindDialog
-    def createFindDialog(self, c: Cmdr) -> QDialog | None:
+    def createFindDialog(self, c: Cmdr) -> QDialog:
         """Create and init a non-modal Find dialog."""
-        if not c:
-            return None  # #4753
         g.app.globalFindTabManager = c.findCommands.ftm
         top = c.frame.top
         w = top.findTab
@@ -562,10 +554,9 @@ class LeoQtGui(leoGui.LeoGui):
         layout.addWidget(w)
         self.attachLeoIcon(dialog)
         dialog.setLayout(layout)
-        if c:
-            # c.styleSheetManager.set_style_sheets(w=dialog)
-            g.app.gui.setFilter(c, dialog, dialog, 'find-dialog')
-            # This makes most standard bindings available.
+        # c.styleSheetManager.set_style_sheets(w=dialog)
+        # Set most standard bindings..
+        g.app.gui.setFilter(c, dialog, dialog, 'find-dialog')
         dialog.setModal(False)
         return dialog
 
