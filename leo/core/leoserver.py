@@ -62,7 +62,7 @@ try:
     from websockets.exceptions import ConnectionClosed, ConnectionClosedError
 
 except Exception:
-    websockets = None  # type:ignore
+    websockets = None
     from leo.core import leoGlobals as g
 
     g.missing('websockets')
@@ -313,7 +313,7 @@ class ServerExternalFilesController(ExternalFilesController):
                 self.idle_check_at_file_node(c, p)
 
         # if yesAll/noAll forced, then just show info message
-        if self.infoMessage:  # type:ignore  # ruff-lint buf.
+        if self.infoMessage:
             package = {"async": "info", "message": self.infoMessage}
             g.leoServer._send_async_output(package, True)
 
@@ -366,7 +366,7 @@ class ServerExternalFilesController(ExternalFilesController):
     # @+node:felix.20210626222905.8: *4* sefc.ask
     # Another definition of ask returns str.
 
-    def ask(self, c: Cmdr, path: str, p: Position | None = None) -> bool:  # ty:ignore[incompatible-method-override]
+    def ask(self, c: Cmdr, path: str, p: Position | None = None) -> bool:
         """
         Ask user whether to overwrite an @<file> tree.
         Return True if the user agrees by default, or skips and asks
@@ -1021,7 +1021,7 @@ class LeoServer:
         if c:
             if not hasattr(c, 'patched_quicksearch_controller'):
                 # Add ftm. This won't happen if opened outside leoserver
-                c.findCommands.ftm = StringFindTabManager(c)  # type:ignore
+                c.findCommands.ftm = StringFindTabManager(c)
                 cc = QuickSearchController(c)
                 # Patch up quick-search controller to the commander
                 cast(Any, c).patched_quicksearch_controller = cc
@@ -1030,9 +1030,6 @@ class LeoServer:
                 c.recreateGnxDict()  # refresh c.fileCommands.gnxDict used in ap_to_p
                 self._check_outline(c)
                 g.app.windowList.append(c.frame)
-
-        # print(str(tag))
-        # print(str(keywords))
 
     # @+node:felix.20210622235127.1: *3* server.leo overridden methods
     # @+node:felix.20240109225617.1: *4* LeoServer_open2Hook
