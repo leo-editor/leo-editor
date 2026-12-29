@@ -234,6 +234,8 @@ class Commands:
         'subCommanders',
         'tab_width',
         'target_language',
+        'theScriptingController',
+        'theTagController',
         'trace_focus_count',
         'undoer',
         'user_dict',
@@ -269,8 +271,6 @@ class Commands:
         'theNodewatchController',
         'theRSSController',
         'theSFTPController',
-        'theScriptingController',
-        'theTagController',
         'xpd_pane',
     )
     # @-<< Commands class: slots >>

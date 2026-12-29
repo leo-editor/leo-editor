@@ -145,7 +145,7 @@ class LeoApp:
         'debug',
         'debug_dict',
         'delegate_language_dict',
-        'demo',  # Dubious
+        'demo',  # Leo supports the demo.py plugin in several ways.
         'diff',
         'disableSave',
         'disable_redraw',
