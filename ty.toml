@@ -23,13 +23,12 @@ exclude = [
     "leo/unittests",
     "leo/www",
     
-    # Temporary:                # Errors
+    # Temporary:                        # Errors
     "leo/commands/editFileCommands.py", #  47
     "leo/commands/editCommands.py",     #  37
-    "leo/core/leoColorizer.py", #  75
-    "leo/core/leoKeys.py",      # 107
-    "leo/plugins/qt_frame.py",  # 45
-    "leo/plugins/qt_text.py",   # 187
+    "leo/core/leoColorizer.py",         #  75
+    "leo/core/leoKeys.py",              # 107
+    "leo/plugins/qt_text.py",           # 187
     "leo/plugins/freewin.py",
     "leo/plugins/mod_scripting.py",
     

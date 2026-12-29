@@ -2267,7 +2267,7 @@ class LeoQtLog(leoFrame.LeoLog):
         self.logDict: dict[str, LeoQTextBrowser] = {}  # Keys: tab names.
         self.logWidget: LeoLog | None = None
         self.menu: qt_text.LeoQTextBrowser | None = None
-        self.tabWidget: QWidget = c.frame.top.tabWidget
+        self.tabWidget: QTabWidget = c.frame.top.tabWidget
         tw = self.tabWidget
 
         # Bug 917814: Switching Log Pane tabs is done incompletely.
@@ -2299,7 +2299,7 @@ class LeoQtLog(leoFrame.LeoLog):
         assert logWidget
         WrapMode = QtGui.QTextOption.WrapMode
         logWidget.setWordWrapMode(WrapMode.WordWrap if self.wrap else WrapMode.NoWrap)
-        w.insertTab(0, logWidget, 'Log')  # ty:ignore[missing-attribute]# Required.
+        w.insertTab(0, logWidget, 'Log')  # Required.
 
         # set up links in log handling
         Flag = Qt.TextInteractionFlag
@@ -2316,7 +2316,7 @@ class LeoQtLog(leoFrame.LeoLog):
         # 794: Clicking Find Tab should do exactly what pushing Ctrl-F does
 
         def tab_callback(index: int) -> None:
-            name = w.tabText(index)  # ty:ignore[missing-attribute]
+            name = w.tabText(index)
             if name == 'Find':
                 c.findCommands.startSearch(event=None)
 
@@ -2606,7 +2606,7 @@ class LeoQtLog(leoFrame.LeoLog):
             # Set binding on all log pane widgets.
             g.app.gui.setFilter(c, widget, self, tag='log')
             self.contentsDict[tabName] = widget
-            self.tabWidget.addTab(widget, tabName)  # ty:ignore[missing-attribute]
+            self.tabWidget.addTab(widget, tabName)
         else:
             # #1161: Don't set the wrapper unless it has the correct type.
             contents = widget  # Unlike text widgets, contents is the actual widget.
@@ -2618,7 +2618,7 @@ class LeoQtLog(leoFrame.LeoLog):
                 widget.leo_log_wrapper = None  # ty:ignore[missing-attribute]
             g.app.gui.setFilter(c, widget, contents, 'tabWidget')
             self.contentsDict[tabName] = cast(Any, contents)
-            self.tabWidget.addTab(contents, tabName)  # ty:ignore[missing-attribute]
+            self.tabWidget.addTab(contents, tabName)
         return contents
 
     # @+node:ekr.20110605121601.18328: *4* LeoQtLog.deleteTab
@@ -2632,7 +2632,7 @@ class LeoQtLog(leoFrame.LeoLog):
         i = self.findTabIndex(tabName)
         if i is None:
             return
-        w.removeTab(i)  # ty:ignore[missing-attribute]
+        w.removeTab(i)
         self.selectTab('Log')
         c.invalidateFocus()
         c.bodyWantsFocus()
