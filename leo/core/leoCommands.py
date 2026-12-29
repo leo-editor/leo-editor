@@ -32,6 +32,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoAPI import StringTextWrapper
     from leo.core.leoApp import PreviousSettings
     from leo.core.leoGui import LeoKeyEvent
+    from leo.plugins.qt_frame import FindTabManager
     from leo.plugins.qt_text import QMinibufferWrapper
 
     # The following imports *are* required, but checkers won't know that without the asserts.
@@ -169,6 +170,7 @@ class Commands:
         'focus_border_overwrite_state_color',
         'focus_border_width',
         'forceExecuteEntireBody',
+        'ftm',
         'frame',
         'free_layout',
         'gotoCommands',
@@ -320,7 +322,7 @@ class Commands:
         # Instantiate c.config *before* initing objects.
         self.config = leoConfig.LocalConfigManager(c, previousSettings)
 
-        # The stylesheet manager does not exist in all guis.
+        # The stylesheet manager does not exist in the Null gui.
         self.styleSheetManager: StyleSheetManager | None = None
 
         # The order of these calls does not matter.
@@ -594,6 +596,7 @@ class Commands:
         self.configurables = c.subCommanders[:]
         self.db = CommanderWrapper(c)
         self.free_layout = None  # Compatibility. Always None.
+        self.ftm: FindTabManager = None  ###
         self.quicksearch_controller = None  # Leo 6.8.0: Set by quicksearch plugin.
 
         if hasattr(g.app.gui, 'styleSheetManagerClass'):

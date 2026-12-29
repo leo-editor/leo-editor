@@ -45,6 +45,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoFrame import LeoFrame
     from leo.core.leoGui import LeoKeyEvent, LeoGui
     from leo.commands.leoCache import SqlitePickleShare
+    from leo.plugins.qt_from import FindTabManager
 
     StringIO = io.StringIO
     SpellDict = Any  # dict[str, list[str]]
@@ -157,6 +158,7 @@ class LeoApp:
         'failFast',
         'force_at_auto_sentinels',
         'globalConfigDir',
+        'globalFindTabManager',
         'globalKillBuffer',
         'globalOpenDir',
         'globalRegisters',
@@ -356,6 +358,7 @@ class LeoApp:
         self.externalFilesController = cast(ExternalFilesController, None)
         self.db: dict | SqlitePickleShare | g.NullObject = {}  # g.app.global_cacher.
         self.global_cacher: dict | GlobalCacher | g.NullObject = {}
+        self.globalFindTabManager: FindTabManager = None
         self.idleTimeManager = cast(IdleTimeManager, None)
         self.jupytextManager = cast(JupytextManager, None)
         self.loadManager = cast(LoadManager, None)

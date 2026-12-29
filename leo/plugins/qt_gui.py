@@ -268,7 +268,7 @@ class LeoQtGui(leoGui.LeoGui):
         return f"PyQt {qtLevel}"
 
     # @+node:ekr.20200304125716.1: *3* LeoQtGui.onContextMenu
-    def onContextMenu(self, c: Cmdr, w: QTextEditWrapper, point: QPoint) -> None:
+    def onContextMenu(self, c: Cmdr, w: Any, point: QPoint) -> None:
         """LeoQtGui: Common context menu handling."""
         # #1286.
         handlers = g.tree_popup_handlers
@@ -377,7 +377,7 @@ class LeoQtGui(leoGui.LeoGui):
             self.next_tip_button = self.addButton('Show Next Tip', ButtonRole.ActionRole)
             self.addButton('Ok', ButtonRole.YesRole)
             if c:
-                c.styleSheetManager.set_style_sheets(w=self)
+                c.styleSheetManager.set_style_sheets(w=self)  # ty:ignore[missing-union-attribute]
             # Workaround #693.
             layout = self.layout()
             checkbox = QtWidgets.QCheckBox()
@@ -522,8 +522,7 @@ class LeoQtGui(leoGui.LeoGui):
             if c:
                 # dialog.setStyleSheet(c.active_stylesheet)
                 # Set the commander's FindTabManager.
-                assert g.app.globalFindTabManager
-                cast(Any, c).ftm = g.app.globalFindTabManager
+                c.ftm = g.app.globalFindTabManager
                 fn = c.shortFileName() or 'Untitled'
             else:
                 fn = 'Untitled'

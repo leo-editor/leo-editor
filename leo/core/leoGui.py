@@ -24,7 +24,6 @@ from leo.plugins.qt_text import QLineEditWrapper, QTextEditWrapper, QTextMixin
 if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoCommands import Commands as Cmdr
     from leo.core.leoNodes import Position
-    from leo.plugins.qt_frame import FindTabManager
 
     Widget = Any  # 'Any' is the correct annotation for base class widgets.
 
@@ -43,7 +42,6 @@ class LeoGui:
     def __init__(self, guiName: str) -> None:
         """Ctor for the LeoGui class."""
         self.active = False  # Used only by qt_gui.
-        self.globalFindTabManager: FindTabManager | None = None
         self.globalFindTab: Widget = None
         self.idleTimeClass: Any = None  # Hard to annotate.
         self.isNullGui = False
