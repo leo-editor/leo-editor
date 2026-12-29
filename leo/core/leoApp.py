@@ -126,7 +126,7 @@ class LeoApp:
 
     # @+<< LeoApp: slots >>
     # @+node:ekr.20261226082548.1: *3* << LeoApp: slots >>
-    __slots__ = (
+    __slots__ = (  # noqa: RUF023 # unsorted slots.
         'allow_undefined_refs',
         'already_open_files',
         'always_write_session_data',
@@ -149,6 +149,7 @@ class LeoApp:
         'diff',
         'disableSave',
         'disable_redraw',
+        'drag_source',
         'dragging',
         'enablePlugins',
         'extension_dict',
@@ -246,7 +247,11 @@ class LeoApp:
         'windowList',
         'writersDispatchDict',
         'xdb',
-    )
+        # Injected by plugins: These are dubious and may be deleted.
+        '_global_search',   # bigdash.py
+        'root',             # template_gui.py
+        'leoserv',          # leoremote.py
+    )  # fmt: skip
     # @-<< LeoApp: slots >>
 
     # @+others
@@ -266,12 +271,21 @@ class LeoApp:
         from leo.core import leoFrame
         from leo.core import leoGui
 
-        # New in Leo 6.9.2. Another little lie: g.app.c is almost always a commander.
+        # Another little lie: g.app.c is almost always a commander.
         self.c: Cmdr = None  # ty:ignore[invalid-assignment]
-        self.demo: Any = None  # For demo plugin.
+
+        # Other objects.
+        # fmt: off
+        self.demo: Any = None           # For demo plugin. Officially supported.
+        self.drag_source: tuple = None  # qt_frame.py
         self.nullGui = leoGui.NullGui()
         self.nullFrame = leoFrame.NullFrame(c=None, title='null-frame', gui=self.nullGui)
         self.nullLog = leoFrame.NullLog(self.nullFrame)
+
+        # Injected by unsupported plugins. May be deleted.
+        self._global_search: Any = None # bigdash.py
+        self.root: Any = None           # template_gui.py
+        self.leoserv: Any = None        # leoremote.py
 
         # @+<< LeoApp: command-line arguments >>
         # @+node:ekr.20161028035755.1: *5* << LeoApp: command-line arguments >>

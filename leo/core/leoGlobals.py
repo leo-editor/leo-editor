@@ -679,13 +679,14 @@ user_dict: dict[str, Any] = {}            # Non-persistent dict for scripts and 
 visit_tree_item: CommandChainDispatcher
 
 # Global objects (plugins). These are dubious and may be deleted.
-act_on_node: Any    # tomboy_import.py
-insqh: Any = None   # qt_quickheadlines.py
-procs: Any          # threadutil.py
-spyder: Any         # spydershell.py
-spyderns: Any       # spydershell.py
-trayIcon: Any       # systray.py
-trayIconMenu: Any   # systray.py
+_quickmove_target_list: Any # quickmove.py
+act_on_node: Any            # tomboy_import.py
+insqh: Any = None           # qt_quickheadlines.py
+procs: Any                  # threadutil.py
+spyder: Any                 # spydershell.py
+spyderns: Any               # spydershell.py
+trayIcon: Any               # systray.py
+trayIconMenu: Any           # systray.py
 # fmt: on
 
 # The singleton app object. Set by runLeo.py.

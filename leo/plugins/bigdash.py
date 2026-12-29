@@ -72,7 +72,7 @@ def global_search_f(event):
     c = event['c']
     if c and hasattr(g.app, '_global_search'):
         # Use the per-commander setting.
-        g.app._global_search.fts_max_hits = c.config.getInt('fts-max-hits') or 30  # ty:ignore[missing-attribute]
+        g.app._global_search.fts_max_hits = c.config.getInt('fts-max-hits') or 30
         g.app._global_search.show()
 
 
