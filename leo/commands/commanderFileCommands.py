@@ -354,7 +354,6 @@ def new(self: Self, event: LeoKeyEvent | None = None, gui: LeoGui | None = None)
     self.outerUpdate()
 
     # Disable the log.
-    ### g.app.setLog(None)
     g.app.lockLog()
 
     t2 = time.process_time()
@@ -639,7 +638,6 @@ def saveTo(
 
     kwarg: a file name, for use by scripts using Leo's bridge.
     """
-    ### c = self
     c = event.get('c') if event else None
     if not c:
         return
