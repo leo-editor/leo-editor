@@ -597,7 +597,7 @@ class Commands:
         self.configurables = c.subCommanders[:]
         self.db = CommanderWrapper(c)
         self.free_layout = None  # Compatibility. Always None.
-        self.ftm: FindTabManager = None
+        self.ftm: FindTabManager | None = None
         self.quicksearch_controller = None  # Leo 6.8.0: Set by quicksearch plugin.
         self.theScriptingController = None
         self.theTagController = None

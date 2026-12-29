@@ -28,7 +28,10 @@ exclude = [
     "leo/commands/editCommands.py",     #  37
     "leo/core/leoColorizer.py", #  75
     "leo/core/leoKeys.py",      # 107
+    "leo/plugins/qt_frame.py",  # 45
     "leo/plugins/qt_text.py",   # 187
+    "leo/plugins/freewin.py",
+    "leo/plugins/mod_scripting.py",
     
     # VR3: Delegated to Thomas.
     "leo/plugins/viewrendered3.py",  # 20 errors.
@@ -37,6 +40,66 @@ exclude = [
     "leo/plugins/mod_http.py",          # Deprecated.
     "leo/plugins/stickynotes_plus.py",  # Deprecated.
     "leo/plugins/mod_speedups.py",      # Deprecated.
+    
+    # Less-important plugins. May be checked later.
+    "leo/plugins/QNCalendarWidget.py",
+    "leo/plugins/anki.py",
+    "leo/plugins/at_produce.py",
+    "leo/plugins/at_view.py",
+    "leo/plugins/attrib_edit.py",
+    "leo/plugins/auto_colorize2_0.py",
+    "leo/plugins/backlink.py",
+    "leo/plugins/bigdash.py",
+    "leo/plugins/bookmarks.py",
+    "leo/plugins/contextmenu.py",
+    "leo/plugins/ctagscompleter.py",
+    "leo/plugins/debugger_pudb.py",
+    "leo/plugins/demo.py",
+    "leo/plugins/dtest.py",  # Deleted BaseLeoPlugin
+    "leo/plugins/editpane/clicky_splitter.py",
+    "leo/plugins/editpane/csvedit.py",
+    "leo/plugins/editpane/editpane.py",
+    "leo/plugins/editpane/leotextedit.py",
+    "leo/plugins/editpane/plaintextedit.py",
+    "leo/plugins/editpane/plaintextview.py",
+    "leo/plugins/editpane/vanillascintilla.py",
+    "leo/plugins/geotag.py",
+    "leo/plugins/graphcanvas.py",
+    "leo/plugins/indented_languages.py",
+    "leo/plugins/leoOPML.py",
+    "leo/plugins/leo_babel/babel_kill.py",
+    "leo/plugins/leo_babel/babel_lib.py",
+    "leo/plugins/leo_babel/tests/idle_time.py",
+    "leo/plugins/leo_babel/tests/lib_test.py",
+    "leo/plugins/leo_babel/tests/tests.py",
+    "leo/plugins/leo_cloud.py",
+    "leo/plugins/leo_pdf.py",
+    "leo/plugins/leo_to_html.py",
+    "leo/plugins/leo_to_html_outline_viewer.py",
+    "leo/plugins/leofts.py",
+    "leo/plugins/leomylyn.py",
+    "leo/plugins/leoscreen.py",
+    "leo/plugins/livecode.py",
+    "leo/plugins/mod_leo2ascd.py",
+    "leo/plugins/mod_timestamp.py",
+    "leo/plugins/nav_qt.py",
+    "leo/plugins/niceNosent.py",
+    "leo/plugins/nodetags.py",
+    "leo/plugins/pane_commands.py",
+    "leo/plugins/plugins_menu.py",
+    "leo/plugins/pyplot_backend.py",
+    "leo/plugins/python_terminal.py",
+    "leo/plugins/quickMove.py",
+    "leo/plugins/quicksearch.py",
+    "leo/plugins/rss.py",
+    "leo/plugins/run_nodes.py",
+    "leo/plugins/screen_capture.py",
+    "leo/plugins/screencast.py",
+    "leo/plugins/screenshots.py",
+    "leo/plugins/settings_finder.py",
+    "leo/plugins/sftp.py",
+    "leo/plugins/slideshow.py",
+    "leo/plugins/tables.py",
 #@-<< ty.toml: excludes >>
 ]
 

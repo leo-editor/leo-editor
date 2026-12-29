@@ -276,8 +276,8 @@ class LeoApp:
 
         # Other objects.
         # fmt: off
-        self.demo: Any = None           # For demo plugin. Officially supported.
-        self.drag_source: tuple = None  # qt_frame.py
+        self.demo: Any = None                   # For demo plugin. Officially supported.
+        self.drag_source: tuple | None = None   # qt_frame.py
         self.nullGui = leoGui.NullGui()
         self.nullFrame = leoFrame.NullFrame(c=None, title='null-frame', gui=self.nullGui)
         self.nullLog = leoFrame.NullLog(self.nullFrame)
