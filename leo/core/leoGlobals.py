@@ -669,14 +669,24 @@ debugGC: bool = False  # Force debugging on.
 inScript: bool = False  # A synonym for app.inScript
 unitTesting: bool = False  # A synonym for app.unitTesting.
 
-# Global objects..
+# Global objects (core)
+# fmt: off
 childrenModifiedSet: set[VNode] = set()
 contentModifiedSet: set[VNode] = set()
-insqh: Any | None = None  # qt_quickheadlines.py
 leoServer: LeoServer | None = None  # leoserver.py.
 tree_popup_handlers: list[Callable] = []  # Set later.
-user_dict: dict[str, Any] = {}  # Non-persistent dictionary for scripts and plugins.
+user_dict: dict[str, Any] = {}            # Non-persistent dict for scripts and plugins.
 visit_tree_item: CommandChainDispatcher
+
+# Global objects (plugins). These are dubious and may be deleted.
+act_on_node: Any    # tomboy_import.py
+insqh: Any = None   # qt_quickheadlines.py
+procs: Any          # threadutil.py
+spyder: Any         # spydershell.py
+spyderns: Any       # spydershell.py
+trayIcon: Any       # systray.py
+trayIconMenu: Any   # systray.py
+# fmt: on
 
 # The singleton app object. Set by runLeo.py.
 # This suppression is essential:

@@ -977,13 +977,13 @@ class LeoServer:
             verbose=False,  # True: prints messages that would be sent to the log pane.
         )
         self.g = g = self.bridge.globals()  # Also sets global 'g' object
-        g.in_leo_server = True  # type:ignore # #2098.
-        g.leoServer = self  # type:ignore # Set server singleton global reference
-        self.leoServerConfig: Param = None  # type:ignore
+        g.in_leo_server = True  # #2098.
+        g.leoServer = self  # Set server singleton global reference
+        self.leoServerConfig: Param = None
 
         # * Intercept Log Pane output: Sends to client's log pane
-        g.es = self._es  # type:ignore # pointer - not a function call
-        g.es_print = self._es  # type:ignore # Also like es, because es_print would double strings in client
+        g.es = self._es  # pointer - not a function call
+        g.es_print = self._es  # Also like es, because es_print would double strings in client
 
         # Set in _init_connection
         self.web_socket = None  # Main Control Client
@@ -994,8 +994,8 @@ class LeoServer:
         self.bad_commands_list = self._bad_commands(self.dummy_c)
 
         # * Replacement instances to Leo's codebase : getScript, IdleTime and externalFilesController
-        g.getScript = self._getScript  # type:ignore
-        g.IdleTime = self._idleTime  # type:ignore
+        g.getScript = self._getScript
+        g.IdleTime = self._idleTime
 
         # * hook open2 for commander creation completion and inclusion in windowList
         g.registerHandler('open2', self._open2Hook)
