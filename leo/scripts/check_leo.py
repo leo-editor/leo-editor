@@ -395,7 +395,6 @@ class Visitor(ast.NodeVisitor):
         'aList.get',
         's.decode',
         # Core and official plugins.
-        'c._style_deltas',
         'c.frame.nav',
         'c.k.autoCompleter',  # PR #4812
         'c.patched_quicksearch_controller',

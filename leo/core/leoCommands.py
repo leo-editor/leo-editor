@@ -387,6 +387,7 @@ class Commands:
     # @+node:ekr.20120217070122.10473: *5* c.initCommandIvars
     def initCommandIvars(self) -> None:
         """Init ivars used while executing a command."""
+        self._style_deltas: dict[str, int] = {}
         self.active_stylesheet: str = ''
         self.commandsDict: dict[str, Any] = {}  # Keys: command names, values: various.
         self.disableCommandsMessage = ''  # The presence of this message disables all commands.

@@ -1189,7 +1189,7 @@ class JEditColorizer(BaseColorizer):
                 return s_size
 
         # Bump i_size by the zoom_delta.
-        zoom_delta: int = c.zoom_delta  ### getattr(c, 'zoom_delta', 0)
+        zoom_delta: int = c.zoom_delta
         if zoom_delta:
             i_size += zoom_delta
             self.zoom_dict[key] = i_size
