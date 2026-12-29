@@ -517,6 +517,7 @@ class LeoQtGui(leoGui.LeoGui):
         dialog = self.globalFindDialog
         if not dialog:
             dialog = self.createFindDialog(c)
+            assert dialog
             self.globalFindDialog = dialog
             # Fix #516: Do the following only once...
             if c:
@@ -529,6 +530,7 @@ class LeoQtGui(leoGui.LeoGui):
             dialog.setWindowTitle(f"Find in {fn}")
         if c:
             c.inCommand = False
+        assert dialog
         if dialog.isVisible():
             # The order is important, and tricky.
             dialog.focusWidget()
