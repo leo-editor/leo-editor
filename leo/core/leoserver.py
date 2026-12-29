@@ -1217,11 +1217,10 @@ class LeoServer:
         Check that a button command is possible.
         Raise ServerError if not. Otherwise, return sc.buttonsDict.
         """
-        sc = getattr(c, "theScriptingController", None)
-        if not sc:
-            # This will happen unless mod_scripting is loaded!
-            raise ServerError(f"{tag}: no scripting controller")
-        return sc.buttonsDict
+        if sc := c.theScriptingController:
+            return sc.buttonsDict
+        # This will happen unless mod_scripting is loaded!
+        raise ServerError(f"{tag}: no scripting controller")
 
     # @+node:felix.20220220203658.1: *5* _get_rclickTree
     def _get_rclickTree(self, rclicks: list[Any]) -> list[dict[str, Any]]:
@@ -1261,7 +1260,7 @@ class LeoServer:
                     w_rclickChosen = toChooseFrom[i_rc]
                     toChooseFrom = w_rclickChosen.children
                 if w_rclickChosen:
-                    if sc := getattr(c, "theScriptingController", None):
+                    if sc := c.theScriptingController:
                         sc.executeScriptFromButton(button, "", w_rclickChosen.position, "")
             else:
                 button.command()
@@ -1347,7 +1346,7 @@ class LeoServer:
         if key:
             try:
                 gnx = key.command.gnx
-                if sc := getattr(c, "theScriptingController", None):
+                if sc := c.theScriptingController:
                     c2, p = sc.open_gnx(c, gnx)
                     if c2:
                         self.c = c2

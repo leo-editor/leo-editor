@@ -1830,7 +1830,10 @@ class StyleSheetManager:
 
     # @+node:ekr.20110605121601.18175: *4* StyleSheetManager.set_style_sheets
     def set_style_sheets(
-        self, all: bool = True, top: QWidget | None = None, w: QWidget | None = None
+        self,
+        all: bool = True,
+        top: QWidget | None = None,
+        w: QWidget | None = None,
     ) -> None:
         """Set the master style sheet for all widgets using config settings."""
         c = self.c

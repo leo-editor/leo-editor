@@ -207,7 +207,7 @@ class TestCommands(LeoUnitTest):
         )
         c.selectPosition(p2)
 
-        sc = getattr(c, "theScriptingController", None)
+        sc = c.theScriptingController
         if not sc:
             sc = scriptingController(c, True)  # Fakes the unused iconBar with 'True'.
         sc.handleAtCommandNode(p2)

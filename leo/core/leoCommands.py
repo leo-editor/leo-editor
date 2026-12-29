@@ -234,7 +234,6 @@ class Commands:
         'subCommanders',
         'tab_width',
         'target_language',
-        'theScriptingController',
         'trace_focus_count',
         'undoer',
         'user_dict',
@@ -388,6 +387,7 @@ class Commands:
     # @+node:ekr.20120217070122.10473: *5* c.initCommandIvars
     def initCommandIvars(self) -> None:
         """Init ivars used while executing a command."""
+        self.active_stylesheet: str = ''
         self.commandsDict: dict[str, Any] = {}  # Keys: command names, values: various.
         self.disableCommandsMessage = ''  # The presence of this message disables all commands.
         # One of three places that g.doHook looks for hook functions.
@@ -402,8 +402,8 @@ class Commands:
         self.navPrefix: str = ''  # Must always be a string.
         self.navTime: float | None = None
         self.recent_commands_list: list[str] = []  # List of command names.
-        self.vr: Any | None = None
         self.windowPosition: tuple[int, int, int, int] | None = None
+        self.zoom_delta: int = 0
 
     # @+node:ekr.20120217070122.10466: *5* c.initDebugIvars
     def initDebugIvars(self) -> None:
@@ -596,8 +596,11 @@ class Commands:
         self.configurables = c.subCommanders[:]
         self.db = CommanderWrapper(c)
         self.free_layout = None  # Compatibility. Always None.
-        self.ftm: FindTabManager = None  ###
+        self.ftm: FindTabManager = None
         self.quicksearch_controller = None  # Leo 6.8.0: Set by quicksearch plugin.
+        self.theScriptingController = None
+        self.theTagController = None
+        self.vr: Any | None = None
 
         if hasattr(g.app.gui, 'styleSheetManagerClass'):
             self.styleSheetManager = g.app.gui.styleSheetManagerClass(c)

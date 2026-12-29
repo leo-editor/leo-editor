@@ -396,16 +396,10 @@ class Visitor(ast.NodeVisitor):
         's.decode',
         # Core and official plugins.
         'c._style_deltas',
-        'c.active_stylesheet',
         'c.frame.nav',
-        'c.ftm',
         'c.k.autoCompleter',  # PR #4812
         'c.patched_quicksearch_controller',
         'c.pluginsMenu',
-        'c.theScriptingController',
-        'c.theTagController',
-        'c.vr',  # viewrendered.py
-        'c.zoom_delta',
         'g.app.config.context_menus',
         'g.app.drag_source',
         'g.app.gui.set_minibuffer_label',
