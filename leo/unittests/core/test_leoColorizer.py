@@ -182,7 +182,7 @@ class TestColorizer(LeoUnitTest):
             queried.append(name)
             return None
 
-        colorizer = object.__new__(leoColorizer.BaseColorizer)
+        colorizer = object.__new__(JEditColorizer)
         colorizer.c = SimpleNamespace(config=SimpleNamespace(get=get))
         for setting_name, fallback in (
             ('text_font', 'text'),
