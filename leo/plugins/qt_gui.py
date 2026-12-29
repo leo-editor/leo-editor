@@ -13,14 +13,14 @@ import re
 import sys
 import textwrap
 from time import sleep
-from typing import Any, cast, TYPE_CHECKING
+from typing import Any, cast, no_type_check, TYPE_CHECKING
 from leo.core import leoColor, leoGui
 from leo.core import leoGlobals as g
 from PyQt6 import Qsci, QtCore, QtGui, QtSvg, QtWidgets
 from PyQt6.QtCore import Qt
 from leo.core.leoTips import UserTip
 from leo.plugins import qt_events, qt_frame, qt_idle_time
-from leo.plugins.qt_text import QTextEditWrapper, QTextMixin
+from leo.plugins.qt_text import QTextMixin
 
 QWidget = QtWidgets.QWidget
 # @-<< qt_gui imports  >>
@@ -817,6 +817,7 @@ class LeoQtGui(leoGui.LeoGui):
             dialog.exec()
 
     # @+node:ekr.20110605121601.18497: *4* LeoQtGui.runAskYesNoCancelDialog
+    @no_type_check
     def runAskYesNoCancelDialog(
         self,
         c: Cmdr,
@@ -880,6 +881,7 @@ class LeoQtGui(leoGui.LeoGui):
         return button.objectName() if button else 'yes'
 
     # @+node:ekr.20110605121601.18498: *4* LeoQtGui.runAskYesNoDialog
+    @no_type_check
     def runAskYesNoDialog(
         self,
         c: Cmdr,
@@ -1209,7 +1211,7 @@ class LeoQtGui(leoGui.LeoGui):
         assert isinstance(obj, QtWidgets.QWidget), obj
         theFilter = qt_events.LeoQtEventFilter(c, w=w, tag=tag)
         obj.installEventFilter(theFilter)
-        w.ev_filter = theFilter  # Set the official ivar in w.
+        w.ev_filter = theFilter  # ty:ignore[missing-attribute] # Set the official ivar in w.
 
     # @+node:ekr.20110605121601.18508: *3* LeoQtGui: Focus
     # @+node:ekr.20190601055031.1: *4* LeoQtGui.ensure_commander_visible
@@ -1628,7 +1630,7 @@ class StyleClassManager:
 
     # @+others
     # @+node:tbrown.20150724090431.2: *3* StyleClassManager.update_view
-    def update_view(self, w: QTextEditWrapper) -> None:
+    def update_view(self, w: QWidget) -> None:
         """update_view - Make Qt apply w's style
 
         :param QWidgit w: widget to style
@@ -1637,7 +1639,7 @@ class StyleClassManager:
         w.setStyleSheet("/* */")  # forces visual update
 
     # @+node:tbrown.20150724090431.3: *3* StyleClassManager.add_sclass
-    def add_sclass(self, w: QTextEditWrapper, prop: str) -> None:
+    def add_sclass(self, w: QWidget, prop: str) -> None:
         """Add style class to QWidget w"""
         if not prop:
             return
@@ -1647,12 +1649,12 @@ class StyleClassManager:
             self.set_sclasses(w, props)
 
     # @+node:tbrown.20150724090431.4: *3* StyleClassManager.clear_sclasses
-    def clear_sclasses(self, w: QTextEditWrapper) -> None:
+    def clear_sclasses(self, w: QWidget) -> None:
         """Remove all style classes from QWidget w"""
         w.setProperty(self.style_sclass_property, '')
 
     # @+node:tbrown.20150724090431.5: *3* StyleClassManager.has_sclass
-    def has_sclass(self, w: QTextEditWrapper, prop: str) -> bool:
+    def has_sclass(self, w: QWidget, prop: str) -> bool:
         """Check for style class or list of classes prop on QWidget w"""
         if not prop:
             return False
@@ -1664,7 +1666,7 @@ class StyleClassManager:
         return all(ans)
 
     # @+node:tbrown.20150724090431.6: *3* StyleClassManager.remove_sclass
-    def remove_sclass(self, w: QTextEditWrapper, prop: str) -> None:
+    def remove_sclass(self, w: QWidget, prop: str) -> None:
         """Remove style class or list of classes prop from QWidget w"""
         if not prop:
             return
@@ -1677,12 +1679,12 @@ class StyleClassManager:
         self.set_sclasses(w, props)
 
     # @+node:tbrown.20150724090431.8: *3* StyleClassManager.sclasses
-    def sclasses(self, w: QTextEditWrapper) -> list[str]:
+    def sclasses(self, w: QWidget) -> list[str]:
         """return list of style classes for QWidget w"""
         return str(w.property(self.style_sclass_property) or '').split()
 
     # @+node:tbrown.20150724090431.9: *3* StyleClassManager.set_sclasses
-    def set_sclasses(self, w: QTextEditWrapper, classes: list[str]) -> None:
+    def set_sclasses(self, w: QWidget, classes: list[str]) -> None:
         """Set style classes for QWidget w to list in classes"""
         w.setProperty(self.style_sclass_property, f" {' '.join(set(classes))} ")
 
@@ -2149,7 +2151,7 @@ class StyleSheetManager:
         """
         if top is None:
             top = self.c.frame.top
-        master = top.leo_master or top
+        master = top.leo_master or top  # ty:ignore[missing-union-attribute]
         return master
 
     # @+node:ekr.20140913054442.19391: *4* StyleSheetManager.set selected_style_sheet
