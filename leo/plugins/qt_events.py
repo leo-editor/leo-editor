@@ -242,7 +242,7 @@ class LeoQtEventFilter(QtCore.QObject):
         return True  # Ignore everything else.
 
     # @+node:ekr.20110605121601.18543: *4* LeoQtEventFilter.toBinding & helpers
-    def toBinding(self, event: LeoKeyEvent) -> tuple[str, str, Any]:
+    def toBinding(self, event: QKeyEvent) -> tuple[str, str, Any]:
         """
         Return (binding, actual_ch):
 

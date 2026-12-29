@@ -1597,7 +1597,7 @@ class LeoQtGui(leoGui.LeoGui):
         name: str,
         hPolicy: QtWidgets.QSizePolicy.Policy | None = None,
         vPolicy: QtWidgets.QSizePolicy.Policy | None = None,
-    ) -> QTabWidget:
+    ) -> QtWidgets.QTabWidget:
         w = QtWidgets.QTabWidget(parent)
         self.setSizePolicy(w, kind1=hPolicy, kind2=vPolicy)
         w.setObjectName(name)
