@@ -18,7 +18,6 @@ from leo.core.leoTest2 import LeoUnitTest
 class TestGlobals(LeoUnitTest):
     # @+<< TestGlboals: define test data >>
     # @+node:ekr.20230701083918.1: *3* << TestGlboals: define test data >>
-    link_table = LeoLog(frame=None).link_table
     # @+<< define files data >>
     # @+node:ekr.20230701060241.1: *4* << define files data >>
     # All these paths appear in @file or @clean nodes in LeoPyRef.leo.
