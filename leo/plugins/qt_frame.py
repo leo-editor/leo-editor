@@ -45,6 +45,8 @@ if TYPE_CHECKING:  # pragma: no cover
     QCloseEvent = QtGui.QCloseEvent
     QComboBox = QtWidgets.QComboBox
     QCursor = QtGui.QCursor
+    QDragEnterEvent = QtCore.QDragEnterEvent  # ty:ignore[missing-attribute] # It exists.
+    QDropEvent = QtCore.QDropEvent  # ty:ignore[missing-attribute] # It exists.
     QEvent = QtCore.QEvent
     QFocusEvent = QtGui.QFocusEvent
     QFrame = QtWidgets.QFrame
@@ -53,6 +55,7 @@ if TYPE_CHECKING:  # pragma: no cover
     QLayout = QtWidgets.QWidget
     QMenu = QtWidgets.QMenu
     QMenuBar = QtWidgets.QMenuBar
+    QMimeData = QtCore.QMimeData
     QMouseEvent = QtGui.QMouseEvent
     QObject = QtCore.QObject
     QPoint = QtCore.QPoint
@@ -1652,6 +1655,29 @@ class LeoBaseTabWidget(QtWidgets.QTabWidget):
     # @-others
 
 
+# @+node:ekr.20261230044632.1: ** class LeoIconBar
+class LeoIconBarButton(QtWidgets.QWidgetAction):
+    """A helper class for QtIconBar.add"""
+
+    def __init__(
+        self,
+        kind: str,
+        parent: QWidget,
+        text: str,
+        toolbar: QtIconBarClass,
+    ) -> None:
+        super().__init__(parent)
+        self.button: QtWidgets.QPushButton | None = None
+        self.kind = kind
+        self.text_val = text  # self.text is a method!
+        self.toolbar = toolbar
+
+    def createWidget(self, parent: QWidget | None) -> QtWidgets.QPushButton:
+        self.button = QtWidgets.QPushButton(self.text_val, parent)
+        self.button.setProperty('button_kind', self.kind)  # for styling
+        return self.button
+
+
 # @+node:ekr.20110605121601.18180: ** class LeoQtBody(leoFrame.LeoBody)
 class LeoQtBody(leoFrame.LeoBody):
     """A class that represents the body pane of a Qt window."""
@@ -2320,7 +2346,7 @@ class LeoQtLog(leoFrame.LeoLog):
             if name == 'Find':
                 c.findCommands.startSearch(event=None)
 
-        w.currentChanged.connect(tab_callback)  # ty:ignore[missing-attribute]
+        w.currentChanged.connect(tab_callback)
         w.customContextMenuRequested.connect(self.onContextMenu)  # #1286.
 
     # @+node:ekr.20110605121601.18316: *4* LeoQtLog.getName
@@ -2742,11 +2768,11 @@ class LeoQtMenu(leoMenu.LeoMenu):
             label = label[:n] + '&' + label[n:]
         menu.setTitle(label)
         if parent:
-            parent.addMenu(menu)  # QMenu.addMenu.
+            parent.addMenu(menu)  # ty:ignore[missing-attribute] # QMenu.addMenu.
         else:
             self.menuBar.addMenu(menu)
         label = label.replace('&', '').lower()
-        menu.leo_menu_label = label
+        menu.leo_menu_label = label  # ty:ignore[missing-attribute] # Injected ivar
 
     # @+node:ekr.20110605121601.18345: *5* LeoQtMenu.add_command (Called by createMenuEntries)
     def add_command(
@@ -2841,9 +2867,9 @@ class LeoQtMenu(leoMenu.LeoMenu):
         """Wrapper for the Tkinter insert_cascade menu method."""
         menu.setTitle(label)
         label.replace('&', '').lower()
-        menu.leo_menu_label = label
+        menu.leo_menu_label = label  # ty:ignore[missing-attribute] # Injected ivar
         if parent:
-            parent.addMenu(menu)
+            parent.addMenu(menu)  # ty:ignore[missing-attribute]
         else:
             self.menuBar.addMenu(menu)
         if action := menu.menuAction():
@@ -2949,7 +2975,7 @@ class LeoQtMenu(leoMenu.LeoMenu):
             g.trace(f"No such menu: {menuName}")
 
     # @+node:ekr.20120922041923.10607: *4* LeoQtMenu.activateAllParentMenus
-    def activateAllParentMenus(self, menu: QObject) -> None:
+    def activateAllParentMenus(self, menu: QMenu) -> None:
         """menu is a QtMenuWrapper.  Activate it and all parent menus."""
         parent = menu.parent()
         if action := menu.menuAction():
@@ -2993,7 +3019,7 @@ class LeoQTreeWidget(QtWidgets.QTreeWidget):
     # @+others
     # @+node:ekr.20111022222228.16980: *3* LeoQTreeWidget: Event handlers
     # @+node:ekr.20110605121601.18364: *4* LeoQTreeWidget.dragEnterEvent & helper
-    def dragEnterEvent(self, ev: QEvent | None) -> None:
+    def dragEnterEvent(self, ev: QDragEnterEvent | None) -> None:
         """Export c.p's tree as a Leo mime-data."""
         c = self.c
         if not ev:
@@ -3017,14 +3043,14 @@ class LeoQTreeWidget(QtWidgets.QTreeWidget):
         ev.accept()
 
     # @+node:ekr.20110605121601.18384: *5* LeoQTreeWidget.setText
-    def setText(self, md: QWidget) -> None:
+    def setText(self, md: QMimeData) -> None:
         c = self.c
         fn = self.fileName()
         s = c.fileCommands.outline_to_clipboard_string()
         md.setText(f"{fn},{s}")
 
     # @+node:ekr.20110605121601.18365: *4* LeoQTreeWidget.dropEvent & helpers
-    def dropEvent(self, ev: QEvent | None) -> None:
+    def dropEvent(self, ev: QDropEvent | None) -> None:
         """Handle a drop event in the QTreeWidget."""
         g.app.dragging = False
         if not ev:
@@ -3063,7 +3089,7 @@ class LeoQTreeWidget(QtWidgets.QTreeWidget):
             self.nodeDrop(md, p)
 
     # @+node:ekr.20110605121601.18366: *5* LeoQTreeWidget.nodeDrop & helpers
-    def nodeDrop(self, md: QWidget, p: Position) -> None:
+    def nodeDrop(self, md: QMimeData, p: Position) -> None:
         """
         Handle a drop event when not md.urls().
         This will happen when we drop an outline node.
@@ -3094,18 +3120,21 @@ class LeoQTreeWidget(QtWidgets.QTreeWidget):
         if not pasted:
             return
         if c.config.getBool('inter-outline-drag-moves'):
-            src_c, src_p = g.app.drag_source
-            if src_p.hasVisNext(src_c):
-                nxt = src_p.getVisNext(src_c).v
-            elif src_p.hasVisBack(src_c):
-                nxt = src_p.getVisBack(src_c).v
-            else:
-                nxt = None
-            if nxt is not None:
-                src_p.doDelete()
-                src_c.selectPosition(src_c.vnode2position(nxt))
-                src_c.setChanged()
-                src_c.redraw()
+            if g.app.drag_source:
+                src_c, src_p = g.app.drag_source
+                if src_p.hasVisNext(src_c):
+                    nxt = src_p.getVisNext(src_c).v
+                elif src_p.hasVisBack(src_c):
+                    nxt = src_p.getVisBack(src_c).v
+                else:
+                    nxt = None
+                if nxt is not None:
+                    src_p.doDelete()
+                    src_c.selectPosition(src_c.vnode2position(nxt))
+                    src_c.setChanged()
+                    src_c.redraw()
+                else:
+                    g.es("Can't move last node out of outline")
             else:
                 g.es("Can't move last node out of outline")
         c.checkOutline()
@@ -3145,7 +3174,7 @@ class LeoQTreeWidget(QtWidgets.QTreeWidget):
             c.p = p1
 
     # @+node:ekr.20110605121601.18383: *6* LeoQTreeWidget.parseText
-    def parseText(self, md: QWidget) -> tuple[str, str]:
+    def parseText(self, md: QMimeData) -> tuple[str, str]:
         """Parse md.text() into (fn,s)"""
         fn = ''
         if s := md.text():
@@ -3158,7 +3187,7 @@ class LeoQTreeWidget(QtWidgets.QTreeWidget):
         return fn, s
 
     # @+node:ekr.20110605121601.18369: *5* LeoQTreeWidget.urlDrop & helpers
-    def urlDrop(self, md: QWidget, p: Position) -> None:
+    def urlDrop(self, md: QMimeData, p: Position) -> None:
         """Handle a drop when md.urls()."""
         c = self.c
         u = c.undoer
@@ -3314,7 +3343,7 @@ class LeoQTreeWidget(QtWidgets.QTreeWidget):
         dummy_p.doDelete()
         c.selectPosition(p)
         p.v.contract()
-        c2.close()
+        c2.close()  # ty:ignore[missing-attribute]
         g.app.forgetOpenFile(c2.fileName())  # Necessary.
 
     # @+node:ekr.20120309075544.9882: *9* LeoQTreeWidget.createUrlForBinaryFile
@@ -3413,8 +3442,8 @@ class LeoQTreeWidget(QtWidgets.QTreeWidget):
         return True
 
     # @+node:ekr.20110605121601.18381: *3* LeoQTreeWidget: utils
-    # @+node:ekr.20110605121601.18382: *4* LeoQTreeWidget.dump
-    def dump(self, ev: LeoKeyEvent | None, p: Position, tag: str) -> None:
+    # @+node:ekr.20110605121601.18382: *4* LeoQTreeWidget.dump (not used)
+    def dump(self, ev: Any, p: Position, tag: str) -> None:  # ev should be a drag-related event.
         if ev:
             md = ev.mimeData()
             s = g.checkUnicode(md.text(), encoding='utf-8')
@@ -3445,7 +3474,7 @@ class LeoQtTreeTab:
     # @+others
     # @+node:ekr.20110605121601.18439: *3*  Birth & death
     # @+node:ekr.20110605121601.18440: *4*  LeoQtTreeTab.__init__
-    def __init__(self, c: Cmdr, iconBar: LeoQtLog) -> None:
+    def __init__(self, c: Cmdr, iconBar: QtIconBarClass) -> None:
         """Ctor for LeoQtTreeTab class."""
 
         self.c = c
@@ -3476,10 +3505,10 @@ class LeoQtTreeTab:
 
         tt = self
         frame = QtWidgets.QLabel('Chapters: ')
-        ibw = tt.iconBar.w  # "ibw": iconbar widget (a QToolbar)
-        tt.w = LeoQComboBox(tt)
-        w = tt.w
-        tt.setNames()
+        ibw = self.iconBar.w  # "ibw": iconbar widget (a QToolbar)
+        self.w = LeoQComboBox(self)
+        w = self.w
+        self.setNames()
 
         # Should the "Chapters" group be installed at the left of the toolbar?
         insert_left = self.c.config.getBool('chapter-dropdown-left', False)
@@ -3508,11 +3537,10 @@ class LeoQtTreeTab:
     # @+node:ekr.20110605121601.18443: *3* LeoQtTreeTab.createTab
     def createTab(self, tabName: str, select: bool = True) -> None:
         """LeoQtTreeTab."""
-        tt = self
         # Avoid a glitch during initing.
-        if tabName != 'main' and tabName not in tt.tabNames:
-            tt.tabNames.append(tabName)
-            tt.setNames()
+        if tabName != 'main' and tabName not in self.tabNames:
+            self.tabNames.append(tabName)
+            self.setNames()
 
     # @+node:ekr.20110605121601.18444: *3* LeoQtTreeTab.destroyTab
     def destroyTab(self, tabName: str) -> None:
@@ -3621,21 +3649,9 @@ class QtIconBarClass:
         # imagefile = keys.get('imagefile')
         # image = keys.get('image')
 
-        class leoIconBarButton(QtWidgets.QWidgetAction):
-            def __init__(self, parent: QWidget, text: str, toolbar: QtIconBarClass) -> None:
-                super().__init__(parent)
-                self.button: QtWidgets.QPushButton | None = None
-                self.text_val = text  # self.text is a method!
-                self.toolbar = toolbar
-
-            def createWidget(self, parent: QWidget | None) -> QtWidgets.QPushButton:
-                self.button = QtWidgets.QPushButton(self.text_val, parent)
-                self.button.setProperty('button_kind', kind)  # for styling
-                return self.button
-
         action: Any
         if qaction is None:
-            action = leoIconBarButton(parent=self.w, text=text, toolbar=self)
+            action = LeoIconBarButton(kind=kind, parent=self.w, text=text, toolbar=self)
             button_name = text
         else:
             action = qaction
@@ -3733,7 +3749,7 @@ class QtIconBarClass:
 
     def setCommandForButton(
         self,
-        button: QPushButton,
+        button: LeoIconBarButton,
         command: Callable,
         command_p: Position,
         controller: ScriptingController,
@@ -3744,7 +3760,7 @@ class QtIconBarClass:
         Set the "Goto Script" rlick item of an @button button.
         Called from mod_scripting.py plugin.
 
-        button is a leoIconBarButton.
+        button is a LeoIconBarButton.
         command is a callback, defined in mod_scripting.py.
         command_p exists only if the @button node exists in the local .leo file.
         gnx is the gnx of the @button node.
@@ -4275,7 +4291,7 @@ class TabbedFrameFactory:
         tabw.removeTab(idx)
         del self.leoFrames[dw]
         if dw2 := tabw.currentWidget():
-            g.app.selectLeoWindow(dw2.leo_c)
+            g.app.selectLeoWindow(dw2.leo_c)  # ty:ignore[missing-attribute]
         tabw.tabBar().setVisible(self.alwaysShowTabs or tabw.count() > 1)
 
     # @+node:ekr.20110605121601.18471: *3* TabbedFrameFactory.focusCurrentBody
