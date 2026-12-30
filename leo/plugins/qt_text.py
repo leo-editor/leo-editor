@@ -182,9 +182,7 @@ def helpForRMarginGuides(self: Any, event: QEvent | None = None) -> None:
 # @+node:ekr.20140901062324.18719: **   class QTextMixin
 class QTextMixin:
     """
-    A mixin class for StringTextWrapper, QTextEditWrapper and QScintillaWrapper classes.
-
-    This is also the annotation for all text-related wrappers.
+    A mixin class for text wrapper classes.
     """
 
     # @+others
