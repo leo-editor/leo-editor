@@ -10,7 +10,7 @@ import re
 from typing import cast, Any, TYPE_CHECKING
 
 from leo.core import leoGlobals as g
-from leo.plugins.qt_text import QTextMixin, QTextEditWrapper  # For casts.
+from leo.plugins.qt_text import BaseTextWrapper, QTextEditWrapper  # For casts.
 
 if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoCommands import Commands as Cmdr
@@ -3025,7 +3025,7 @@ class EditCommandsClass:
         w = event.w if event else c.frame.body.wrapper  # Valid in headlines.
         if not g.isTextWrapper(w):
             return 0, 0
-        assert isinstance(w, QTextMixin)
+        assert isinstance(w, BaseTextWrapper)
         s = w.getAllText()
         n = len(s)
         i = i1 = w.getInsertPoint()

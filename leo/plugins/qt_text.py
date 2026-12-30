@@ -124,71 +124,16 @@ def zoom_helper(event: LeoKeyEvent | None, delta: int) -> None:
     wrapper.setAllText(wrapper.getAllText())  # Recolor everything.
 
 
-# @+node:tom.20210904233317.1: ** Show Hilite Settings command
-# Add item to known "help-for" commands
-hilite_doc = r'''
-Changing The Current Line Highlighting Color
---------------------------------------------
-
-The highlight color will be computed based on the Leo theme in effect,
-unless the `line-highlight-color` setting is set to a non-blank
-string.
-
-The setting will always override the color computation. If the setting
-is changed, after the settings are reloaded the new color will take
-effect the next time the cursor is moved.
-
-Settings for Current Line Highlighting
----------------------------------------
-\@bool highlight-body-line -- if True, highlight current line.
-
-\@string line-highlight-color -- override highlight color with css value.
-Valid values are standard css color names like `lightgrey`, and css rgb values like `#1234ad`.
-'''
-
-
-@g.command('help-for-highlight-current-line')
-def helpForLineHighlight(self: Any, event: LeoKeyEvent | None = None) -> None:
-    """Displays Settings used by current line highlighter."""
-    self.c.putHelpFor(hilite_doc)
-
-
-# @+node:tom.20220424002954.1: ** Show Right Margin Settings command
-# Add item to known "help-for" commands
-rmargin_doc = r'''
-Right Margin Guidelines
--------------------------
-
-A vertical guideline may optionally shown at the right margin of the
-body editor.  The guideline will be shown at
-
-1. The column value of an @pagewidth directive in effect; or
-2. The column value given by the setting ``@int rguide-col = <col>``; or
-3. Column 80.
-
-The guideline will be shown if the setting ``@bool show-rmargin-guide``
-is ``True``.
-
-The color of the guideline is set based on the current text color.
-'''
-
-
-@g.command('help-for-right-margin-guide')
-def helpForRMarginGuides(self: Any, event: QEvent | None = None) -> None:
-    """Displays settings used by right margin guide lines."""
-    self.c.putHelpFor(rmargin_doc)
-
-
-# @+node:ekr.20140901062324.18719: **   class QTextMixin
-class QTextMixin:
+# @+node:ekr.20140901062324.18719: **  class BaseTextWrapper
+class BaseTextWrapper:
     """
     A mixin class for text wrapper classes.
     """
 
     # @+others
-    # @+node:ekr.20261230073828.9: *3* QTextMixin.__init__
+    # @+node:ekr.20261230073828.9: *3* BaseTextWrapper.__init__
     def __init__(self, c: Cmdr) -> None:
-        """Ctor for QTextMixin class"""
+        """Ctor for BaseTextWrapper class"""
         self.c = c
         self.changingText = False  # A lockout for onTextChanged.
         self.enabled = True
@@ -197,11 +142,11 @@ class QTextMixin:
         self.permanent = True  # False if selecting the minibuffer will make the widget go away.
         self.useScintilla = False  # This is used!
         self.virtualInsertPoint: int | None = None
-        self.widget: Any | None = None  # 'Any' is correct for the QTextMixin class.
+        self.widget: Any | None = None  # 'Any' is correct for the BaseTextWrapper class.
         if c:
             self.injectIvars(c)
 
-    # @+node:ekr.20140902181058.18644: *3* QTextMixin.clipboard_append & clipboard_clear
+    # @+node:ekr.20140902181058.18644: *3* BaseTextWrapper.clipboard_append & clipboard_clear
     def clipboard_append(self, s: str) -> None:
         s1 = g.app.gui.getTextFromClipboard()
         g.app.gui.replaceClipboardWith(s1 + s)
@@ -209,7 +154,7 @@ class QTextMixin:
     def clipboard_clear(self) -> None:
         g.app.gui.replaceClipboardWith('')
 
-    # @+node:ekr.20261230082208.1: *3* QTextMixin.delete
+    # @+node:ekr.20261230082208.1: *3* BaseTextWrapper.delete
     def delete(self, i: int, j: int | None = None) -> None:
         if j is None:
             j = i + 1
@@ -221,35 +166,35 @@ class QTextMixin:
         # Bug fix: Significant in external tests.
         self.setSelectionRange(i, i, insert=i)
 
-    # @+node:ekr.20140901062324.18827: *3* QTextMixin.deleteTextSelection
+    # @+node:ekr.20140901062324.18827: *3* BaseTextWrapper.deleteTextSelection
     def deleteTextSelection(self) -> None:
         i, j = self.getSelectionRange()
         self.delete(i, j)
 
-    # @+node:ekr.20140902181058.18645: *3* QTextMixin.enable & disable
+    # @+node:ekr.20140902181058.18645: *3* BaseTextWrapper.enable & disable
     def disable(self) -> None:
         self.enabled = False
 
     def enable(self, enabled: bool = True) -> None:
         self.enabled = enabled
 
-    # @+node:ekr.20261230075614.1: *3* QTextMixin.get
+    # @+node:ekr.20261230075614.1: *3* BaseTextWrapper.get
     def get(self, i: int, j: int | None = None) -> str:
         s = self.getAllText()
         return s[i:j]
 
-    # @+node:ekr.20140901062324.18704: *3* QTextMixin.getLastIndex & getLength
+    # @+node:ekr.20140901062324.18704: *3* BaseTextWrapper.getLastIndex & getLength
     def getLastIndex(self) -> int:
         return len(self.getAllText())
 
     def getLength(self) -> int:
         return len(self.getAllText())
 
-    # @+node:ekr.20140901062324.18825: *3* QTextMixin.getName
+    # @+node:ekr.20140901062324.18825: *3* BaseTextWrapper.getName
     def getName(self) -> str:
         return self.name or ''  # Essential.
 
-    # @+node:ekr.20140901062324.18705: *3* QTextMixin.getSelectedText
+    # @+node:ekr.20140901062324.18705: *3* BaseTextWrapper.getSelectedText
     def getSelectedText(self) -> str:
         i, j = self.getSelectionRange()  # Returns (int, int)
         if i == j:
@@ -257,9 +202,9 @@ class QTextMixin:
         s = self.getAllText()
         return s[i:j]
 
-    # @+node:ekr.20261230073828.10: *3* QTextMixin.injectIvars
+    # @+node:ekr.20261230073828.10: *3* BaseTextWrapper.injectIvars
     @no_type_check  # Injected ivars do not usually exist.
-    def injectIvars(self, c: Cmdr) -> QTextMixin:
+    def injectIvars(self, c: Cmdr) -> BaseTextWrapper:
         """Inject standard leo ivars into the QTextEdit or QsciScintilla widget."""
         w = self
         w.leo_active = True
@@ -269,14 +214,14 @@ class QTextMixin:
         w.leo_frame = None
         return w
 
-    # @+node:ekr.20261230082349.1: *3* QTextMixin.insert
+    # @+node:ekr.20261230082349.1: *3* BaseTextWrapper.insert
     def insert(self, i: int, s: str) -> int:
         s2 = self.getAllText()
         self.setAllText(s2[:i] + s + s2[i:])
         self.setInsertPoint(i + len(s))
         return i
 
-    # @+node:ekr.20140901062324.18729: *3* QTextMixin.rememberSelectionAndScroll
+    # @+node:ekr.20140901062324.18729: *3* BaseTextWrapper.rememberSelectionAndScroll
     def rememberSelectionAndScroll(self) -> None:
         w = self
         v = self.c.p.v  # Always accurate.
@@ -289,7 +234,7 @@ class QTextMixin:
         v.selectionLength = j - i
         v.scrollBarSpot = w.getYScrollPosition()
 
-    # @+node:ekr.20140901062324.18698: *3* QTextMixin.setFocus
+    # @+node:ekr.20140901062324.18698: *3* BaseTextWrapper.setFocus
     def setFocus(self) -> None:
         if 'focus' in g.app.debug:
             print('BaseQTextWrapper.setFocus', self.widget)
@@ -304,9 +249,9 @@ class QTextMixin:
         assert isinstance(self.widget, tuple(classes)), self.widget
         QtWidgets.QTextBrowser.setFocus(self.widget)
 
-    # @+node:ekr.20140901122110.18733: *3* QTextMixin:Event handlers
+    # @+node:ekr.20140901122110.18733: *3* BaseTextWrapper:Event handlers
     # These are independent of the kind of Qt widget.
-    # @+node:ekr.20140901062324.18716: *4* QTextMixin.onCursorPositionChanged
+    # @+node:ekr.20140901062324.18716: *4* BaseTextWrapper.onCursorPositionChanged
     def onCursorPositionChanged(self, event: QEvent | None = None) -> None:
         c = self.c
         name = c.widget_name(self)
@@ -317,7 +262,7 @@ class QTextMixin:
         if hasattr(c.frame, 'statusLine'):
             c.frame.statusLine.update()
 
-    # @+node:ekr.20140901062324.18714: *4* QTextMixin.onTextChanged
+    # @+node:ekr.20140901062324.18714: *4* BaseTextWrapper.onTextChanged
     def onTextChanged(self) -> None:
         """
         Update Leo after the *body* has been changed.
@@ -343,7 +288,7 @@ class QTextMixin:
         oldSel = (i, i + j)
         u.type_text(p, oldIns=i, oldSel=oldSel, oldText=oldText)
 
-    # @+node:ekr.20261230074817.1: *3* QTextMixin:Text(All raise NotImplementedError
+    # @+node:ekr.20261230074817.1: *3* BaseTextWrapper:Text(All raise NotImplementedError
     def getAllText(self) -> str:
         raise NotImplementedError
 
@@ -371,8 +316,11 @@ class QTextMixin:
     # @-others
 
 
-# @+node:ekr.20110605121601.18058: **  class QLineEditWrapper(QTextMixin)
-class QLineEditWrapper(QTextMixin):
+QTextMixin = BaseTextWrapper
+
+
+# @+node:ekr.20110605121601.18058: **  class QLineEditWrapper(BaseTextWrapper)
+class QLineEditWrapper(BaseTextWrapper):
     """
     A class to wrap QLineEdit widgets.
 
@@ -563,7 +511,7 @@ class LeoLineTextWidget(QtWidgets.QFrame):
     # @-others
 
 
-# @+node:ekr.20110605121601.18005: ** class LeoQTextBrowser (QtWidgets.QTextBrowser)
+# @+node:ekr.20110605121601.18005: ** class LeoQTextBrowser (QTextBrowser)
 class LeoQTextBrowser(QtWidgets.QTextBrowser):
     """A subclass of QTextBrowser that overrides the mouse event handlers."""
 
@@ -1315,8 +1263,8 @@ class QMinibufferWrapper(QLineEditWrapper):
             w._sel_and_insert = (i, j, insert)
 
 
-# @+node:ekr.20110605121601.18103: ** class QScintillaWrapper(QTextMixin)
-class QScintillaWrapper(QTextMixin):
+# @+node:ekr.20110605121601.18103: ** class QScintillaWrapper(BaseTextWrapper)
+class QScintillaWrapper(BaseTextWrapper):
     """
     A wrapper for QsciScintilla supporting the high-level interface.
 
@@ -1534,8 +1482,8 @@ class QScintillaWrapper(QTextMixin):
     # @-others
 
 
-# @+node:ekr.20110605121601.18071: ** class QTextEditWrapper(QTextMixin)
-class QTextEditWrapper(QTextMixin):
+# @+node:ekr.20110605121601.18071: ** class QTextEditWrapper(BaseTextWrapper)
+class QTextEditWrapper(BaseTextWrapper):
     """A wrapper for a QTextEdit/QTextBrowser supporting the high-level interface."""
 
     # @+others
@@ -2089,6 +2037,61 @@ class QTextEditWrapper(QTextMixin):
         return row, col
 
     # @-others
+
+
+# @+node:tom.20210904233317.1: ** Show Hilite Settings command
+# Add item to known "help-for" commands
+hilite_doc = r'''
+Changing The Current Line Highlighting Color
+--------------------------------------------
+
+The highlight color will be computed based on the Leo theme in effect,
+unless the `line-highlight-color` setting is set to a non-blank
+string.
+
+The setting will always override the color computation. If the setting
+is changed, after the settings are reloaded the new color will take
+effect the next time the cursor is moved.
+
+Settings for Current Line Highlighting
+---------------------------------------
+\@bool highlight-body-line -- if True, highlight current line.
+
+\@string line-highlight-color -- override highlight color with css value.
+Valid values are standard css color names like `lightgrey`, and css rgb values like `#1234ad`.
+'''
+
+
+@g.command('help-for-highlight-current-line')
+def helpForLineHighlight(self: Any, event: LeoKeyEvent | None = None) -> None:
+    """Displays Settings used by current line highlighter."""
+    self.c.putHelpFor(hilite_doc)
+
+
+# @+node:tom.20220424002954.1: ** Show Right Margin Settings command
+# Add item to known "help-for" commands
+rmargin_doc = r'''
+Right Margin Guidelines
+-------------------------
+
+A vertical guideline may optionally shown at the right margin of the
+body editor.  The guideline will be shown at
+
+1. The column value of an @pagewidth directive in effect; or
+2. The column value given by the setting ``@int rguide-col = <col>``; or
+3. Column 80.
+
+The guideline will be shown if the setting ``@bool show-rmargin-guide``
+is ``True``.
+
+The color of the guideline is set based on the current text color.
+'''
+
+
+@g.command('help-for-right-margin-guide')
+def helpForRMarginGuides(self: Any, event: QEvent | None = None) -> None:
+    """Displays settings used by right margin guide lines."""
+    self.c.putHelpFor(rmargin_doc)
 
 
 # @-others

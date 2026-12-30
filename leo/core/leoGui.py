@@ -19,7 +19,7 @@ from leo.core import leoFrame
 from leo.core.leoAPI import StringTextWrapper
 from leo.core.leoQt import QtWidgets
 from leo.plugins.qt_frame import LeoQTreeWidget
-from leo.plugins.qt_text import QLineEditWrapper, QTextEditWrapper, QTextMixin
+from leo.plugins.qt_text import BaseTextWrapper, QLineEditWrapper, QTextEditWrapper
 
 if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoCommands import Commands as Cmdr
@@ -89,7 +89,7 @@ class LeoGui:
         *,
         binding: str = '',
         char: str = '',
-        w: QTextMixin | None = None,
+        w: BaseTextWrapper | None = None,
         x: int | None = None,
         x_root: int | None = None,
         y: int | None = None,
@@ -120,7 +120,7 @@ class LeoGui:
         self.scriptFileName = scriptFileName
 
     # @+node:ekr.20110605121601.18845: *4* LeoGui.event_generate
-    def event_generate(self, c: Cmdr, char: str, shortcut: str, w: QTextMixin) -> None:
+    def event_generate(self, c: Cmdr, char: str, shortcut: str, w: BaseTextWrapper) -> None:
         event = self.create_key_event(c, binding=shortcut, char=char, w=w)
         c.k.masterKeyHandler(event)
         c.outerUpdate()
@@ -201,14 +201,14 @@ class LeoKeyEvent:
             if w is None:
                 return
 
-        # trace(f" text? {isinstance(w, QTextMixin):1} w", info(w))
+        # trace(f" text? {isinstance(w, BaseTextWrapper):1} w", info(w))
 
         # Ensure that self.w is a wrapper for all key-related Qt widgets.
         if c.widget_name(w).startswith('log'):
             self.w = c.frame.log.logCtrl
             return
-        if isinstance(w, QTextMixin):
-            trace('QTextMixin', info(w))
+        if isinstance(w, BaseTextWrapper):
+            trace('BaseTextWrapper', info(w))
             self.w = w
             return
         if wrapper := getattr(w, 'wrapper', None):

@@ -9,7 +9,7 @@ Abstract base classes and Protocol classes for Leo's gui.
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from leo.core import leoGlobals as g
-from leo.plugins.qt_text import QTextMixin  # Do not change.
+from leo.plugins.qt_text import BaseTextWrapper  # Do not change.
 
 if TYPE_CHECKING:
     from leo.core.leoCommands import Commands as Cmdr
@@ -17,8 +17,8 @@ if TYPE_CHECKING:
 
 
 # @+others
-# @+node:ekr.20070228074228.1: ** class StringTextWrapper(QTextMixin)
-class StringTextWrapper(QTextMixin):
+# @+node:ekr.20070228074228.1: ** class StringTextWrapper(BaseTextWrapper)
+class StringTextWrapper(BaseTextWrapper):
     """A class that represents Leo's body pane as a Python string."""
 
     # @+others
