@@ -53,6 +53,7 @@ if TYPE_CHECKING:  # pragma: no cover
     QGridLayout = QtWidgets.QGridLayout
     QKeyEvent = QtGui.QKeyEvent
     QLayout = QtWidgets.QWidget
+    QLineEdit = QtWidgets.QLineEdit
     QMenu = QtWidgets.QMenu
     QMenuBar = QtWidgets.QMenuBar
     QMimeData = QtCore.QMimeData
@@ -65,9 +66,8 @@ if TYPE_CHECKING:  # pragma: no cover
     QTabWidget = QtWidgets.QTabWidget
     QTextBlock = QtGui.QTextBlock
     QTextCursor = QtGui.QTextCursor
+    QTextEdit = QtWidgets.QTextEdit
     QUrl = QtCore.QUrl
-    RClick = tuple
-    RClicks = list[RClick]
 
 QWidget = QtWidgets.QWidget
 QtWrapper = QScintillaWrapper | QTextEditWrapper
@@ -1655,7 +1655,7 @@ class LeoBaseTabWidget(QtWidgets.QTabWidget):
     # @-others
 
 
-# @+node:ekr.20261230044632.1: ** class LeoIconBar
+# @+node:ekr.20261230044632.1: ** class LeoIconBarButton
 class LeoIconBarButton(QtWidgets.QWidgetAction):
     """A helper class for QtIconBar.add"""
 
@@ -1667,7 +1667,7 @@ class LeoIconBarButton(QtWidgets.QWidgetAction):
         toolbar: QtIconBarClass,
     ) -> None:
         super().__init__(parent)
-        self.button: QtWidgets.QPushButton | None = None
+        self.button: QtWidgets.QPushButton
         self.kind = kind
         self.text_val = text  # self.text is a method!
         self.toolbar = toolbar
@@ -3778,7 +3778,8 @@ class QtIconBarClass:
         ) -> None:
             self.goto_command(controller, gnx)
 
-        b.goto_script = gts = QtGui.QAction('Goto Script', b)
+        # Inject the goto_script ivar.
+        b.goto_script = gts = QtGui.QAction('Goto Script', b)  # ty:ignore[missing-attribute]
         b.addAction(gts)
         gts.triggered.connect(goto_callback)
         rclicks = build_rclick_tree(command_p, top_level=True)
@@ -3787,8 +3788,8 @@ class QtIconBarClass:
     # @+node:ekr.20141031053508.15: *4* add_rclick_menu (QtIconBarClass)
     def add_rclick_menu(
         self,
-        action_container: QWidget,
-        rclicks: RClicks,
+        action_container: Any,
+        rclicks: Any,  # See mod_scripting.build_rclick_tree.
         controller: ScriptingController,
         top_level: bool = True,
         button: QWidget | None = None,
@@ -3981,9 +3982,15 @@ class QtStatusLineClass:
 
     # @+node:ekr.20240505051258.1: *4* QtStatusLineClass.put_helper
     # Keys are widgets, values are stylesheets.
-    styleSheetCache: dict[QWidget, str] = {}
+    styleSheetCache: dict[QTextEdit, str] = {}
 
-    def put_helper(self, s: str, w: QWidget, bg: str | None = None, fg: str | None = None) -> None:
+    def put_helper(
+        self,
+        s: str,
+        w: QTextEdit | QLineEdit,
+        bg: str | None = None,
+        fg: str | None = None,
+    ) -> None:
         """Put string s in the indicated widget, with proper colors."""
         c = self.c
         bg = bg or c.config.getColor('status-bg') or 'white'
@@ -4137,7 +4144,7 @@ class QtTabBarWrapper(QtWidgets.QTabBar):
     def mouseReleaseEvent(self, event: QMouseEvent | None) -> None:
         # middle click close on tabs -- JMP 20140505
         # closes Launchpad bug: https://bugs.launchpad.net/leo-editor/+bug/1183528
-        if event.button() == Qt.MouseButton.MiddleButton:
+        if event and event.button() == Qt.MouseButton.MiddleButton:
             self.tabCloseRequested.emit(self.tabAt(event.pos()))
         QtWidgets.QTabBar.mouseReleaseEvent(self, event)
 
@@ -4159,12 +4166,12 @@ class TabbedFrameFactory:
         # Will be created when first frame appears.
         # Workaround a problem setting the window title when tabs are shown.
         self.alwaysShowTabs = True
-        self.leoFrames: dict[QWidget, QWidget] = {}
+        self.leoFrames: dict[Any, LeoQtFrame] = {}
         self.masterFrame = cast(LeoTabbedTopLevel, None)
         self.createTabCommands()
 
     # @+node:ekr.20110605121601.18466: *3* TabbedFrameFactory.createFrame
-    def createFrame(self, leoFrame: QWidget) -> QWidget:
+    def createFrame(self, leoFrame: LeoQtFrame) -> QWidget:
         c = leoFrame.c
         tabw = self.masterFrame
         assert tabw is not None  # Strange: assert tabw fails
@@ -4247,7 +4254,7 @@ class TabbedFrameFactory:
                 return
             for c in g.app.commanders():
                 if c is not myc:
-                    c.close()
+                    c.close()  # ty:ignore[missing-attribute]
 
         def tab_cycle(offset: int) -> None:
             tabw = self.masterFrame
@@ -4292,7 +4299,9 @@ class TabbedFrameFactory:
         del self.leoFrames[dw]
         if dw2 := tabw.currentWidget():
             g.app.selectLeoWindow(dw2.leo_c)  # ty:ignore[missing-attribute]
-        tabw.tabBar().setVisible(self.alwaysShowTabs or tabw.count() > 1)
+        if tabw:
+            if bar := tabw.tabBar():
+                bar.setVisible(self.alwaysShowTabs or tabw.count() > 1)
 
     # @+node:ekr.20110605121601.18471: *3* TabbedFrameFactory.focusCurrentBody
     def focusCurrentBody(self) -> None:
@@ -4330,7 +4339,7 @@ class TabbedFrameFactory:
         # Don't set the frame here!
         # Wait until the next slotCurrentChanged event.
         # This keeps the log and the QTabbedWidget in sync.
-        c.close(new_c=None)
+        c.close(new_c=None)  # ty:ignore[missing-attribute]
 
     def slotCurrentChanged(self, idx: int) -> None:
         # Two events are generated, one for the tab losing focus,
