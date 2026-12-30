@@ -6,7 +6,7 @@
 # @+node:ekr.20220416085845.1: ** << qt_text imports & annotations >>
 from __future__ import annotations
 from collections.abc import Callable
-from typing import Any, cast, TYPE_CHECKING
+from typing import Any, cast, no_type_check, TYPE_CHECKING
 from leo.core import leoGlobals as g
 from PyQt6 import Qsci, QtCore, QtGui, QtWidgets
 from PyQt6.QtCore import Qt
@@ -15,7 +15,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoCommands import Commands as Cmdr
     from leo.core.leoGui import LeoKeyEvent
 
-    QCloseEvent = QtCore.QCloseEvent
+    QCloseEvent = QtCore.QCloseEvent  # ty:ignore[missing-attribute] # This does exist.
     QEvent = QtCore.QEvent
     QFrame = QtWidgets.QFrame
     QKeyEvent = QtGui.QKeyEvent
@@ -188,11 +188,12 @@ class QTextMixin:
 
     # @+others
     # @+node:ekr.20140901062324.18732: *3* QTextMixin.ctor & helper
-    def __init__(self, c: Cmdr | None = None) -> None:
+    def __init__(self, c: Cmdr) -> None:
         """Ctor for QTextMixin class"""
         self.c = c
         self.changingText = False  # A lockout for onTextChanged.
         self.enabled = True
+        self.name: str = ''
         self.tags: dict[str, str] = {}
         self.permanent = True  # False if selecting the minibuffer will make the widget go away.
         self.useScintilla = False  # This is used!
@@ -202,6 +203,7 @@ class QTextMixin:
             self.injectIvars(c)
 
     # @+node:ekr.20140901062324.18721: *4* QTextMixin.injectIvars
+    @no_type_check  # Injected ivars do not usually exist.
     def injectIvars(self, c: Cmdr) -> QTextMixin:
         """Inject standard leo ivars into the QTextEdit or QsciScintilla widget."""
         w = self
@@ -384,7 +386,7 @@ class QLineEditWrapper(QTextMixin):
 
     # @+others
     # @+node:ekr.20110605121601.18060: *3* QLineEditWrapper.__init__ & __repr__
-    def __init__(self, widget: QLineEdit, name: str, c: Cmdr | None = None) -> None:
+    def __init__(self, widget: QLineEdit, name: str, c: Cmdr) -> None:
         """Ctor for QLineEditWrapper class."""
         super().__init__(c)
         self.widget = widget
@@ -2011,9 +2013,9 @@ class QTextEditWrapper(QTextMixin):
     def setXScrollPosition(self, pos: int) -> None:
         """Set the position of the horizontal scrollbar."""
         if pos is not None:
-            w = self.widget
-            sb = w.horizontalScrollBar()
-            sb.setSliderPosition(pos)
+            if w := self.widget:
+                sb = w.horizontalScrollBar()
+                sb.setSliderPosition(pos)
 
     # @+node:ekr.20110605121601.18098: *4* QTextEditWrapper.setYScrollPosition
     def setYScrollPosition(self, pos: int) -> None:

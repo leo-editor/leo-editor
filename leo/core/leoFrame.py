@@ -634,12 +634,12 @@ class LeoLog:
         """Ctor for LeoLog class."""
         g._assert(frame is None or issubclass(frame.__class__, LeoFrame))
         self.frame = frame
-        self.c: Cmdr | None = frame.c if frame else None
+        self.c: Cmdr = frame.c
         self.enabled = True
         self.newlines = 0
         self.isNull = False
-        # Official ivars...
 
+        # Official ivars...
         # Depending on the log *tab*, logCtrl may be either a wrapper or a widget.
         self.logCtrl: Widget = None
         self.tabName: str = ''  # The name of the active tab.
@@ -1204,9 +1204,9 @@ class NullFrame(LeoFrame):
 
     # @+others
     # @+node:ekr.20040327105706: *3*  NullFrame.__init__
-    def __init__(self, c: Cmdr | None, title: str, gui: LeoGui) -> None:
+    def __init__(self, c: Cmdr, title: str, gui: LeoGui) -> None:
         """Ctor for the NullFrame class."""
-        super().__init__(c, gui)  # ty:ignore[invalid-argument-type]
+        super().__init__(c, gui)
         self.wrapper: QTextEditWrapper | None = None
         self.iconBar = NullIconBarClass(self.c)
         self.initComplete = True

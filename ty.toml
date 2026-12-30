@@ -28,7 +28,6 @@ exclude = [
     "leo/commands/editCommands.py",     #  37
     "leo/core/leoColorizer.py",         #  75
     "leo/core/leoKeys.py",              # 107
-    "leo/plugins/qt_text.py",           # 187
     "leo/plugins/freewin.py",
     "leo/plugins/mod_scripting.py",
     
