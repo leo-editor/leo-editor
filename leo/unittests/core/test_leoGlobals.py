@@ -18,13 +18,7 @@ from leo.core.leoTest2 import LeoUnitTest
 class TestGlobals(LeoUnitTest):
     # @+<< TestGlboals: define test data >>
     # @+node:ekr.20230701083918.1: *3* << TestGlboals: define test data >>
-    # @+<< define files data >>
-    # @+node:ekr.20230701060241.1: *4* << define files data >>
-    # All these paths appear in @file or @clean nodes in LeoPyRef.leo.
-
-    # kind: @clean, @edit, @file,
-    # path: path to an existing file, relative to LeoPyRef.leo (in leo/core).
-
+    # Paths that appear in @file or @clean nodes in LeoPyRef.leo.
     files_data = (
         # The hard case: __init__.py
         ('@file', '../plugins/importers/__init__.py'),
@@ -37,9 +31,7 @@ class TestGlobals(LeoUnitTest):
         ('@edit', '../../launchLeo.py'),
         ('@file', '../external/log_listener.py'),
     )
-    # @-<< define files data >>
-    # @+<< define invalid_unls >>
-    # @+node:ekr.20230701084458.1: *4* << define invalid_unls >>
+
     # Syntactically invalid unls.
     invalid_unls = (
         'unl:gnx:xyzzy#.20230622112649.1',  # Missing '//'
@@ -48,18 +40,12 @@ class TestGlobals(LeoUnitTest):
         'unl//xyzzy#.20230622112649.1',  # Missing ':'
     )
 
-    # @-<< define invalid_unls >>
-    # @+<< define missing_unls >>
-    # @+node:ekr.20230701090956.1: *4* << define missing_unls >>
-    # Define unls with files parts that refer to non-existent files.
-    # These should be syntactically valid.
+    # Syntactically valid unls that refer to non-existent files.
     missing_unls = (
         'unl:gnx://xyzzy#.20230622112649.1',
         'unl://xyzzy#does-->not-->exist',
     )
-    # @-<< define missing_unls >>
-    # @+<< define valid_unl_templates >>
-    # @+node:ekr.20230701090956.2: *4* << define valid_unl_templates >>
+
     # These links are functional only if an @data unl-path-prefixes contains the proper file part.
     valid_unls = (
         'unl:gnx://#ekr.20180311131424.1',
@@ -87,7 +73,7 @@ class TestGlobals(LeoUnitTest):
         # Absolute file: valid, but can't be resolved in a unit test.
         'unl://C:/Repos/leo-editor/leo/test/test.leo#@file ../plugins/importers/__init__.py',
     )
-    # @-<< define valid_unl_templates >>
+
     # @-<< TestGlboals: define test data >>
 
     # @+others
