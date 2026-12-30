@@ -65,6 +65,7 @@ if TYPE_CHECKING:  # pragma: no cover
     QSplitter = QtWidgets.QSplitter
     QTabWidget = QtWidgets.QTabWidget
     QTextBlock = QtGui.QTextBlock
+    QTextBrowser = QtWidgets.QTextBrowser
     QTextCursor = QtGui.QTextCursor
     QTextEdit = QtWidgets.QTextEdit
     QUrl = QtCore.QUrl
@@ -697,7 +698,7 @@ class DynamicWindow(QtWidgets.QMainWindow):
         lineWidth: int = 0,
         shadow: QtWidgets.QFrame.Shadow | None = None,
         shape: QtWidgets.QFrame.Shape | None = None,
-    ) -> QWidget | Qsci.QsciScintilla:
+    ) -> QTextBrowser | Qsci.QsciScintilla:
         # Create a text widget.
         c = self.leo_c
         w: Any
