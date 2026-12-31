@@ -2792,9 +2792,9 @@ class LeoQtMenu(leoMenu.LeoMenu):
         if accelerator:
             label = f"{label}\t{accelerator}"
         action = menu.addAction(label)
-        assert action
-        # Inject the command name into the action so that it can be enabled/disabled dynamically.
-        cast(Any, action).leo_command_name = commandName or ''
+        assert action  # For ty.
+        # Inject the command name into the action.
+        action.leo_command_name = commandName or ''  # ty:ignore[invalid-assignment]
         if command:
 
             def qt_add_command_callback(
