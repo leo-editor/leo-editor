@@ -12,7 +12,7 @@ from collections.abc import Callable, Generator, Sequence
 import re
 import string
 import time
-from typing import Any, cast, TYPE_CHECKING
+from typing import Any, cast, no_type_check, TYPE_CHECKING
 from types import ModuleType
 import warnings
 
@@ -49,7 +49,7 @@ if TYPE_CHECKING:  # pragma: no cover
         Self = Any
     KWargs = Any
     Lexer = Callable
-    QWidget = QtWidgets.QWidget
+    QWidget = QtWidgets.QWidget  # ty:ignore[missing-union-attribute]
     RuleSet = list[Callable]
 
 
@@ -487,7 +487,7 @@ class JEditColorizer(BaseColorizer):
         self.delegate_name: str = ''
 
         # Create the highlighter. The default is NullObject.
-        if isinstance(widget, QtWidgets.QTextEdit):
+        if isinstance(widget, QtWidgets.QTextEdit):  # ty:ignore[missing-union-attribute]
             self.highlighter = LeoHighlighter(c, colorizer=self, document=widget.document())
 
         # *Global* state data. This is not entirely correct, but it's not worth fixing.
@@ -578,7 +578,7 @@ class JEditColorizer(BaseColorizer):
         if self.importedRulesets.get(rulesetName):
             return
         self.importedRulesets[rulesetName] = True
-        names = mode.importDict.get(rulesetName, []) if hasattr(mode, 'importDict') else []
+        names = mode.importDict.get(rulesetName, []) if hasattr(mode, 'importDict') else []  # ty:ignore[missing-attribute]
         for name in names:
             savedModeDescriptor = self.mode
             if self.init_mode(name):
@@ -632,7 +632,7 @@ class JEditColorizer(BaseColorizer):
             ]
         # Replace the bound method by an unbound method.
         for ch, rule, atFront in table:
-            rule = rule.__func__
+            rule = rule.__func__  # ty:ignore[missing-attribute]
             theList = theDict.get(ch, [])
             if rule not in theList:
                 if atFront:
@@ -817,6 +817,7 @@ class JEditColorizer(BaseColorizer):
             setattr(self, key, val)
 
     # @+node:ekr.20110605121601.18585: *5* jedit.initModeFromModeDescriptor
+    @no_type_check
     def initModeFromModeDescriptor(self, mode_descriptor: JEditModeDescriptor | None) -> None:
         self.mode = mode_descriptor
         # Set the ivars.
@@ -1133,7 +1134,7 @@ class JEditColorizer(BaseColorizer):
     # Keys are key::settings_names. Values are cumulative font size.
     zoom_dict: dict[str, int] = {}
 
-    def create_font(self, key: str, setting_name: str) -> QtGui.QFont | None:
+    def create_font(self, key: str, setting_name: str) -> QtGui.QFont | None:  # ty:ignore[missing-union-attribute]
         """
         Return the font for the given setting name.
 
@@ -1196,6 +1197,7 @@ class JEditColorizer(BaseColorizer):
         return str(i_size)
 
     # @+node:ekr.20111024091133.16702: *5* BaseColorizer.configure_hard_tab_width
+    @no_type_check
     def configure_hard_tab_width(self, font: QtGui.QFont) -> None:
         """
         Set the width of a hard tab.
@@ -1244,7 +1246,7 @@ class JEditColorizer(BaseColorizer):
     def init_style_ivars(self) -> None:
         """Init Style data common to JEdit and Pygments colorizers."""
         # init() properly sets these for each language.
-        self.actualColorDict: dict[str, QtGui.QColor] = {}  # Used only by setTag.
+        self.actualColorDict: dict[str, QtGui.QColor] = {}  # ty:ignore[missing-union-attribute] # Used only by setTag.
         self.hyperCount = 0
         # Attributes dict ivars: defaults are as shown...
         self.default = 'null'
@@ -1267,7 +1269,7 @@ class JEditColorizer(BaseColorizer):
         # Mode data...
         self.importedRulesets: dict[str, bool] = {}
         # Keys are config names.  Values are actual fonts.
-        self.fonts: dict[str, QtGui.QFont | None] = {}
+        self.fonts: dict[str, QtGui.QFont | None] = {}  # ty:ignore[missing-union-attribute]
         # Keys are keywords, values are 0..5.
         self.keywords: dict[str, int] = {}
         # Keys are languages, values are modes.
@@ -1323,7 +1325,7 @@ class JEditColorizer(BaseColorizer):
 
         # Tell QSyntaxHighlighter to do a full recolor.
         g.es_print(f"recolor: `{p.h}`", color='blue')
-        self.highlighter.rehighlight()
+        self.highlighter.rehighlight()  # ty:ignore[missing-attribute]
 
     # @+node:ekr.20110605121601.18638: *3* jedit.mainLoop
     tot_time = 0.0
@@ -1473,7 +1475,7 @@ class JEditColorizer(BaseColorizer):
     def traceRulesDict(self) -> None:
         """Trace jedit.rulesDict in a more readable form."""
         for key, value in self.rulesDict.items():
-            names = [z.__name__ for z in value]
+            names = [z.__name__ for z in value]  # ty:ignore[missing-attribute]
             len_names = sum(len(z) for z in names)
             if len_names > 50:
                 print(f"{key!r:>4}: [")
@@ -1481,9 +1483,10 @@ class JEditColorizer(BaseColorizer):
                     print(f"        {name}")
                 print('      ]')
             else:
-                print(f"{key!r:>4}: {[z.__name__ for z in value]}")
+                print(f"{key!r:>4}: {[z.__name__ for z in value]}")  # ty:ignore[missing-attribute]
 
     # @+node:ekr.20110605121601.18641: *3* jedit.setTag
+    @no_type_check
     def setTag(self, tag: str, s: str, i: int, j: int) -> None:
         """Set the tag in the highlighter."""
         default_tag = f"{tag}_font"  # See default_font_dict.
@@ -1892,7 +1895,7 @@ class JEditColorizer(BaseColorizer):
         if m := self.image_url.match(s, i):
             self.image_src = src = m.group(1)
             j = len(src)
-            doc = self.highlighter.document()
+            doc = self.highlighter.document()  # ty:ignore[missing-attribute]
             block_n = self.currentBlockNumber()
             text_block = doc.findBlockByNumber(block_n)
             g.trace(f"block_n: {block_n:2} {s!r}")
@@ -2993,7 +2996,7 @@ class JEditColorizer(BaseColorizer):
         if not self.rulesetName.endswith('_main'):
             result.append(self.rulesetName)
         if f is not None:
-            result.append(f.__name__)
+            result.append(f.__name__)  # ty:ignore[missing-attribute]
         for key in sorted(keys):
             keyVal = keys.get(key)
             val = d.get(key)
@@ -3017,16 +3020,20 @@ class JEditColorizer(BaseColorizer):
         return n
 
     # @+node:ekr.20110605121601.18632: *4* jedit.getters & setters
+    @no_type_check
     def currentBlockNumber(self) -> int:
         block = self.highlighter.currentBlock()
         return block.blockNumber() if block and block.isValid() else -1
 
+    @no_type_check
     def currentState(self) -> int:
         return self.highlighter.currentBlockState()
 
+    @no_type_check
     def prevState(self) -> int:
         return self.highlighter.previousBlockState()
 
+    @no_type_check
     def setState(self, n: int) -> None:
         self.highlighter.setCurrentBlockState(n)
 
@@ -3168,8 +3175,12 @@ if QtGui:
         # This is c.frame.body.colorizer.highlighter
         # @+others
         # @+node:ekr.20110605121601.18566: *3* leo_h.ctor (sets style)
+        @no_type_check
         def __init__(
-            self, c: Cmdr, colorizer: BaseColorizer, document: QtGui.QTextDocument | None
+            self,
+            c: Cmdr,
+            colorizer: BaseColorizer,
+            document: QtGui.QTextDocument | None,
         ) -> None:
             """ctor for LeoHighlighter class."""
             self.c = c
@@ -3186,7 +3197,7 @@ if QtGui:
             """Called by QSyntaxHighlighter"""
             self.n_calls += 1
             s = g.toUnicode(text)
-            self.colorizer.recolor(s)  # Highlight just one line.
+            self.colorizer.recolor(s)  # ty:ignore[missing-attribute] # Highlight just one line.
 
         # @+node:ekr.20190327052228.1: *3* leo_h.reloadSettings
         def reloadSettings(self) -> None:
@@ -3201,7 +3212,7 @@ if QtGui:
             self._brushes: dict = {}
             self._document = document
             self._formats: dict = {}
-            self.colorizer.style_name = 'default'
+            self.colorizer.style_name = 'default'  # ty:ignore[missing-attribute]
             # Style gallery: https://help.farbox.com/pygments.html
             # Dark styles: fruity, monokai, native, vim
             # https://github.com/gthank/solarized-dark-pygments
@@ -3215,7 +3226,7 @@ if QtGui:
                 print(f'pygments {style_name!r} style not found. Using "default" style')
                 self.setStyle('default')
                 style_name = 'default'
-            self.colorizer.style_name = style_name
+            self.colorizer.style_name = style_name  # ty:ignore[missing-attribute]
             assert self._style
 
         # @+node:ekr.20190320154014.1: *3* leo_h: From PygmentsHighlighter
@@ -3226,6 +3237,7 @@ if QtGui:
         # Distributed under the terms of the Modified BSD License.
         # @+others
         # @+node:ekr.20190320153605.1: *4* leo_h._get_format & helpers
+        @no_type_check
         def _get_format(self, token: object) -> object | None:
             """Returns a QTextCharFormat for token or None."""
             if token in self._formats:
@@ -3239,6 +3251,7 @@ if QtGui:
             return result
 
         # @+node:ekr.20190320162831.1: *5* pyg_h._get_format_from_document
+        @no_type_check
         def _get_format_from_document(self, token: object, document: object) -> object:
             """Returns a QTextCharFormat for token by"""
             # Modified by EKR.
@@ -3248,6 +3261,7 @@ if QtGui:
             return QtGui.QTextCursor(self._document).charFormat()
 
         # @+node:ekr.20190320153716.1: *5* leo_h._get_format_from_style
+        @no_type_check
         def _get_format_from_style(self, token: object, style: object) -> object:
             """Returns a QTextCharFormat for token by reading a Pygments style."""
             result = QtGui.QTextCharFormat()
@@ -3296,6 +3310,7 @@ if QtGui:
             self._formats = {}
 
         # @+node:ekr.20190320154752.1: *4* leo_h._get_brush/color
+        @no_type_check
         def _get_brush(self, color: str) -> QtGui.QBrush:
             """Returns a brush for the color."""
             result = self._brushes.get(color)
@@ -3305,6 +3320,7 @@ if QtGui:
                 self._brushes[color] = result
             return result
 
+        @no_type_check
         def _get_color(self, color: str) -> QtGui.QColor:
             """Returns a QColor built from a Pygments color string."""
             qcolor = QtGui.QColor()
@@ -3343,7 +3359,7 @@ if Qsci:
             """Configure the QScintilla lexer."""
             # c = self.leo_c
             lexer = self
-            font = QtGui.QFont("DejaVu Sans Mono", 14)
+            font = QtGui.QFont("DejaVu Sans Mono", 14)  # ty:ignore[missing-union-attribute]
             lexer.setFont(font)
 
 
@@ -3362,7 +3378,7 @@ class PygmentsColorizer(JEditColorizer):
         super().__init__(c, widget)
 
         # Create the highlighter. The default is NullObject.
-        if isinstance(widget, QtWidgets.QTextEdit):
+        if isinstance(widget, QtWidgets.QTextEdit):  # ty:ignore[missing-union-attribute]
             self.highlighter = LeoHighlighter(c, colorizer=self, document=widget.document())
         # State unique to this class...
         self.color_enabled = self.enabled
@@ -3386,6 +3402,7 @@ class PygmentsColorizer(JEditColorizer):
             r = 'name.pygments'
         return r
 
+    @no_type_check
     def getPygmentsFormat(self, token: object, text: str) -> str:
         """Return a pygments format."""
         format = self.highlighter._formats.get(token)
@@ -3400,9 +3417,10 @@ class PygmentsColorizer(JEditColorizer):
 
     def setPygmentsFormat(self, index: int, length: int, format: str, s: str) -> None:
         """Call the base setTag to set the Qt format."""
-        self.highlighter.setFormat(index, length, format)
+        self.highlighter.setFormat(index, length, format)  # ty:ignore[missing-attribute]
 
     # @+node:ekr.20190324051704.1: *4* pyg_c.reloadSettings
+    @no_type_check
     def reloadSettings(self) -> None:
         """Reload the base settings, plus pygments settings."""
         # Do basic inits.
@@ -3459,6 +3477,7 @@ class PygmentsColorizer(JEditColorizer):
     last_v = None
     tot_time = 0.0
 
+    @no_type_check
     def pygmentsMainLoop(self, s: str) -> None:
         """Colorize a *single* line s"""
         if 'coloring' in g.app.debug:
@@ -3564,7 +3583,7 @@ class PygmentsColorizer(JEditColorizer):
             if trace and language not in self.unknown_languages:
                 self.unknown_languages.append(language)
                 g.trace(f"\nno pygments lexer for {language!r}. Using python 3 lexer\n")
-            lexer = lexers.Python3Lexer()
+            lexer = lexers.Python3Lexer()  # ty:ignore[missing-attribute]
         return lexer
 
     # @+node:ekr.20190322094034.1: *4* pyg_c.patch_lexer
@@ -3667,7 +3686,7 @@ class QScintillaColorizer(BaseColorizer):
         self.flag = True  # Per-node enable/disable flag.
         self.highlighter = None
         self.lexer: Lexer | None = None  # Set in changeLexer.
-        widget.leo_colorizer = self
+        widget.leo_colorizer = self  # ty:ignore[missing-attribute]
 
         # Define/configure various lexers.
         self.reloadSettings()
@@ -3721,6 +3740,7 @@ class QScintillaColorizer(BaseColorizer):
         #       self.jeditColorizer.recolor(s)
 
     # @+node:ekr.20140906095826.18721: *3* qsc.configure_lexer
+    @no_type_check  # Complaints about QtGui and lexer.
     def configure_lexer(self, lexer: Lexer) -> None:
         """Configure the QScintilla lexer using @data qt-scintilla-styles."""
         c = self.c
