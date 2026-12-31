@@ -2810,8 +2810,7 @@ class LeoQtMenu(leoMenu.LeoMenu):
         if menu is None:
             return
         action = menu.addSeparator()
-        assert action
-        cast(Any, action).leo_menu_label = '*seperator*'
+        action.leo_menu_label = '*seperator*'  # ty:ignore[invalid-assignment]
 
     # @+node:ekr.20110605121601.18347: *5* LeoQtMenu.delete
     def delete(self, menu: QtMenuWrapper, realItemName: str = '<no name>') -> None:
