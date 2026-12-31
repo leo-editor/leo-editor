@@ -704,20 +704,19 @@ class DynamicWindow(QtWidgets.QMainWindow):
         w: Any
         if name == 'richTextEdit' and self.useScintilla and Qsci is not None:
             # Do this in finishCreate, when c.frame.body exists.
-            w = Qsci.QsciScintilla(parent)
-            self.scintilla_widget = w
-        else:
-            if shadow is None:
-                shadow = QtWidgets.QFrame.Shadow.Plain
-            if shape is None:
-                shape = QtWidgets.QFrame.Shape.NoFrame
-            w = qt_text.LeoQTextBrowser(parent, c)
-            w.setFrameShape(shape)
-            w.setFrameShadow(shadow)
-            w.setLineWidth(lineWidth)
-            self.setName(w, name)
-        if not hasattr(w, 'leo_wrapper'):
-            cast(Any, w).leo_wrapper = QTextEditWrapper(widget=w, name=name, c=c)
+            self.scintilla_widget = w = Qsci.QsciScintilla(parent)
+            return w
+
+        w = qt_text.LeoQTextBrowser(parent, c)
+        if shape is None:
+            shape = QtWidgets.QFrame.Shape.NoFrame
+        w.setFrameShape(shape)
+        if shadow is None:
+            shadow = QtWidgets.QFrame.Shadow.Plain
+        w.setFrameShadow(shadow)
+        w.setLineWidth(lineWidth)
+        self.setName(w, name)
+        w.leo_wrapper = QTextEditWrapper(widget=w, name=name, c=c)
         return w
 
     # @+node:ekr.20110605121601.18164: *4* dw.createTreeWidget

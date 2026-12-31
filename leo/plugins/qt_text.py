@@ -234,6 +234,12 @@ class BaseTextWrapper:
         v.selectionLength = j - i
         v.scrollBarSpot = w.getYScrollPosition()
 
+    # @+node:ekr.20140902084950.18634: *3* BaseTextWrapper.seeInsertPoint
+    def seeInsertPoint(self) -> None:
+        """Ensure the insert point is visible."""
+        # getInsertPoint defined in client classes.
+        self.see(self.getInsertPoint())
+
     # @+node:ekr.20140901062324.18698: *3* BaseTextWrapper.setFocus
     def setFocus(self) -> None:
         if 'focus' in g.app.debug:
@@ -248,6 +254,12 @@ class BaseTextWrapper:
             classes.append(Qsci.QsciScintilla)
         assert isinstance(self.widget, tuple(classes)), self.widget
         QtWidgets.QTextBrowser.setFocus(self.widget)
+
+    # @+node:ekr.20140901141402.18704: *3* BaseTextWrapper.toPythonIndexRowCol
+    def toPythonIndexRowCol(self, index: int) -> tuple[int, int]:
+        s = self.getAllText()
+        row, col = g.convertPythonIndexToRowCol(s, index)
+        return row, col
 
     # @+node:ekr.20140901122110.18733: *3* BaseTextWrapper:Event handlers
     # These are independent of the kind of Qt widget.
@@ -304,6 +316,9 @@ class BaseTextWrapper:
     def getYScrollPosition(self) -> int:
         raise NotImplementedError
 
+    def see(self, i: int) -> None:
+        raise NotImplementedError
+
     def setAllText(self, s: str) -> None:
         raise NotImplementedError
 
@@ -311,6 +326,12 @@ class BaseTextWrapper:
         raise NotImplementedError
 
     def setSelectionRange(self, i: int, j: int, insert: int | None = None) -> None:
+        raise NotImplementedError
+
+    def setXScrollPosition(self, i: int) -> None:
+        raise NotImplementedError
+
+    def setYScrollPosition(self, i: int) -> None:
         raise NotImplementedError
 
     # @-others
@@ -541,6 +562,7 @@ class LeoQTextBrowser(QtWidgets.QTextBrowser):
         self.leo_q_completer = None
         self.leo_options = None
         self.leo_model = None
+        self.leo_wrapper: QTextEditWrapper
 
         hl_color_setting = c.config.getString('line-highlight-color') or ''
         hl_color = QColor(hl_color_setting)
@@ -919,12 +941,12 @@ class LeoQTextBrowser(QtWidgets.QTextBrowser):
             return sb.sliderPosition()
         return 0
 
-    def setXScrollPosition(self, pos: int) -> None:
+    def setXScrollPosition(self, i: int) -> None:
         """Set the position of the horizontal scrollbar."""
         w = self
         if sb := w.horizontalScrollBar():
-            if pos is not None:
-                sb.setSliderPosition(pos)
+            if i is not None:
+                sb.setSliderPosition(i)
 
     # @+node:ekr.20111002125540.7021: *3* LeoQTextBrowser.get/setYScrollPosition
     def getYScrollPosition(self) -> int:
@@ -1473,10 +1495,10 @@ class QScintillaWrapper(BaseTextWrapper):
             w.SendScintilla(w.SCI_SETSEL, j, i)
 
     # @+node:ekr.20140901062324.18609: *4* QScintillaWrapper.setX/YScrollPosition
-    def setXScrollPosition(self, pos: int) -> None:
+    def setXScrollPosition(self, i: int) -> None:
         """Set the position of the horizontal scrollbar."""
 
-    def setYScrollPosition(self, pos: int) -> None:
+    def setYScrollPosition(self, i: int) -> None:
         """Set the position of the vertical scrollbar."""
 
     # @-others
@@ -1907,15 +1929,15 @@ class QTextEditWrapper(BaseTextWrapper):
         c.bodyWantsFocus()
 
     # @+node:ekr.20110605121601.18090: *4* QTextEditWrapper.see & seeInsertPoint
-    def see(self, see_i: int) -> None:
-        """Scroll so that position see_i is visible."""
+    def see(self, i: int) -> None:
+        """Scroll so that position i is visible."""
         w = self.widget
         if not w:
             return
         tc = w.textCursor()
-        # Put see_i in range (Python code-point indices).
+        # Put i in range (Python code-point indices).
         s = self.getAllText()
-        see_i = max(0, min(see_i, len(s)))
+        see_i = max(0, min(i, len(s)))
         see_i = pythonIndexToQt(s, see_i)
         # Remember the old cursor
         old_cursor = QtGui.QTextCursor(tc)
@@ -2009,20 +2031,20 @@ class QTextEditWrapper(BaseTextWrapper):
             v.scrollBarSpot = bar.value()
 
     # @+node:ekr.20141103061944.40: *4* QTextEditWrapper.setXScrollPosition
-    def setXScrollPosition(self, pos: int) -> None:
+    def setXScrollPosition(self, i: int) -> None:
         """Set the position of the horizontal scrollbar."""
-        if pos is not None:
+        if i is not None:
             if w := self.widget:
                 sb = w.horizontalScrollBar()
-                sb.setSliderPosition(pos)
+                sb.setSliderPosition(i)
 
     # @+node:ekr.20110605121601.18098: *4* QTextEditWrapper.setYScrollPosition
-    def setYScrollPosition(self, pos: int) -> None:
+    def setYScrollPosition(self, i: int) -> None:
         """Set the vertical scrollbar position."""
-        if pos is not None:
+        if i is not None:
             if w := self.widget:
                 sb = w.verticalScrollBar()
-                sb.setSliderPosition(pos)
+                sb.setSliderPosition(i)
 
     # @+node:ekr.20110605121601.18101: *4* QTextEditWrapper.toPythonIndexRowCol (fast)
     def toPythonIndexRowCol(self, index: int) -> tuple[int, int]:

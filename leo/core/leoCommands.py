@@ -1712,7 +1712,9 @@ class Commands:
     # @+node:ekr.20040306220230.1: *5* c.headline_wrapper
     def headline_wrapper(self, p: Position) -> Widget | None:
         c = self
-        return c.frame.tree.headline_wrapper(p) if p else None
+        if c and c.frame and c.frame.tree:
+            return c.frame.tree.headline_wrapper(p)
+        return None
 
     edit_widget = headline_wrapper  # Compatibility.
 

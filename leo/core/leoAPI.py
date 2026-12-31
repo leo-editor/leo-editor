@@ -208,13 +208,6 @@ class StringTextWrapper(BaseTextWrapper):
         self.sel = i, j
         self.ins = j if insert is None else insert
 
-    # @+node:ekr.20140903172510.18582: *4* StringTextWrapper.toPythonIndexRowCol
-    def toPythonIndexRowCol(self, index: int) -> tuple[int, int]:
-        """StringTextWrapper."""
-        s = self.getAllText()
-        row, col = g.convertPythonIndexToRowCol(s, index)
-        return row, col
-
     # @-others
 
 

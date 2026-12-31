@@ -16,13 +16,13 @@ from copy import deepcopy
 from typing import cast, Self, TYPE_CHECKING
 from types import TracebackType
 from leo.core import leoGlobals as g
-from leo.core.leoAPI import StringTextWrapper
 from leo.core.leoNodes import Position, VNode
-from leo.plugins.qt_text import QTextEditWrapper
+from leo.plugins.qt_text import BaseTextWrapper
 
 if TYPE_CHECKING:
     from leo.core.leoCommands import Commands as Cmdr
     from leo.core.leoGui import LeoKeyEvent
+    from leo.plugins.qt_text import QTextEditWrapper
 
 
 # @-<< leoUndo imports & annotations >>
@@ -71,7 +71,7 @@ class UndoBead:
         self.undo_finishers: list[Callable] = []
         self.undo_functions: list[Callable] = []
         self.undoer = undoer
-        self.w: QTextEditWrapper | None = None
+        self.w: BaseTextWrapper
 
     # @+node:ekr.20261014182326.1: *3* undoBead.add_redraw_finishers
     def add_redraw_finishers(
@@ -239,8 +239,8 @@ class TypingBead(UndoBead):
         self.redraw_count = c.redraw_count
         self.scroll: int = w_scroll
         self.marked = p.isMarked()
-        self.w = w
-        assert isinstance(self.w, (StringTextWrapper, QTextEditWrapper)), repr(w)  # For ty.
+        self.w: BaseTextWrapper = w
+        assert issubclass(self.w.__class__, BaseTextWrapper), repr(w)  # For ty.
 
     # @+node:ekr.20261109034734.1: *3* TypingBead.compute_line_number
     def compute_line_number(self, ins: int, s: str) -> int:
@@ -256,7 +256,7 @@ class TypingBead(UndoBead):
         c = self.c
         p = self.p
         w = self.w
-        assert isinstance(w, (StringTextWrapper, QTextEditWrapper)), repr(w)  # For ty.
+        assert issubclass(w.__class__, BaseTextWrapper), repr(w)  # For ty.
 
         # Update p's data.
         p.v.b = self.old_lines
@@ -283,7 +283,7 @@ class TypingBead(UndoBead):
         c = self.c
         p = self.p
         w = self.w
-        assert isinstance(w, (StringTextWrapper, QTextEditWrapper)), repr(w)  # For ty.
+        assert issubclass(w.__class__, BaseTextWrapper), repr(w)  # For ty.
 
         # Update p's data.
         p.v.b = self.new_lines
