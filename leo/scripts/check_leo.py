@@ -395,6 +395,7 @@ class Visitor(ast.NodeVisitor):
         'aList.get',
         's.decode',
         # Core and official plugins.
+        'c.findCommands.ftm',  # Created late. Only declared in ctor.
         'c.frame.nav',
         'c.k.autoCompleter',  # PR #4812
         'c.patched_quicksearch_controller',

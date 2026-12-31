@@ -96,9 +96,9 @@ class LeoFind:
         self.c = c
         self.k: KeyHandler = c.k
 
-        # Created by dw.createFindTab.
-        self.ftm = cast(FindTabManager, None)
-        self.re_obj: re.Pattern | None = None
+        # Declare ivars created by dw.createFindTab.
+        self.ftm: FindTabManager
+        self.re_obj: re.Pattern
 
         # The work "widget".
         self.work_s = ''  # p.b or p.c.
@@ -2857,7 +2857,7 @@ class LeoFind:
     ) -> tuple[int, int]:
         """Called from inner_search_helper"""
         re_obj = self.re_obj  # Use the pre-compiled object
-        if not re_obj:
+        if re_obj is None:
             if not g.unitTesting:  # pragma: no cover (skip)
                 g.trace('can not happen: no re_obj')
             return -1, -1

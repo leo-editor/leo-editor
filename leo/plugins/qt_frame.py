@@ -284,7 +284,6 @@ class DynamicWindow(QtWidgets.QMainWindow):
         dw = self
         c = dw.leo_c
         fc = c.findCommands
-        assert not fc.ftm
         fc.ftm = ftm = FindTabManager(c)
         grid = self.create_find_grid(parent)
         row = 0  # The index for the present row.
