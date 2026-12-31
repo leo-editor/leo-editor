@@ -29,7 +29,7 @@ from leo.core.leoNodes import Position, VNode
 # @+<< leoCommands annotations >>
 # @+node:ekr.20220820051212.1: ** << leoCommands annotations >>
 if TYPE_CHECKING:  # pragma: no cover
-    from leo.core.leoAPI import StringTextWrapper
+    from leo.core.leoAPI import BaseTextWrapper
     from leo.core.leoApp import PreviousSettings
     from leo.core.leoGui import LeoKeyEvent
     from leo.plugins.qt_frame import FindTabManager
@@ -97,7 +97,6 @@ if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoGui import LeoGui
     from leo.core.qt_frame import LeoQtMenu
     from leo.plugins.qt_gui import StyleSheetManager
-    from leo.plugins.qt_text import QTextEditWrapper
 
     Args = Any
     KWargs = Any
@@ -4656,7 +4655,7 @@ class Commands:
         tree = c.frame.tree
         c.request_focus(tree and tree.canvas)
 
-    def widgetWantsFocus(self, w: QTextEditWrapper | StringTextWrapper) -> None:
+    def widgetWantsFocus(self, w: BaseTextWrapper) -> None:
         c = self
         c.request_focus(w)
 

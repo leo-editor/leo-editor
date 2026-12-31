@@ -25,7 +25,6 @@ exclude = [
     
     # Temporary:                        # Errors
     "leo/commands/editFileCommands.py", #  47
-    "leo/commands/editCommands.py",     #  37
     "leo/core/leoColorizer.py",         #  75
     "leo/core/leoKeys.py",              # 107
     "leo/plugins/freewin.py",
