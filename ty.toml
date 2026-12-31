@@ -24,7 +24,6 @@ exclude = [
     "leo/www",
     
     # Temporary:
-    "leo/core/leoKeys.py",  # 107 errors
     "leo/plugins/freewin.py",
     "leo/plugins/mod_scripting.py",
     

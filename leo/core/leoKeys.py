@@ -32,7 +32,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoGui import LeoKeyEvent
     from leo.core.leoNodes import Position
     from leo.plugins.qt_frame import LeoQtLog
-    from leo.plugins.qt_text import QTextEditWrapper
+    from leo.plugins.qt_text import QLineEditWrapper, QMinibufferWrapper, QTextEditWrapper
 
     QWidget = QtWidgets.QWidget
     Stroke = Any
@@ -188,7 +188,8 @@ class AutoCompleterClass:
         # Declare ivars.
         self.qcompleter: Callable
         self.qw: Any = None  # The object that supports qcompletion methods.
-        self.w: QTextEditWrapper  # The widget that gets focus after autocomplete is done.
+        # The widget that gets focus after autocomplete is done.
+        self.w: Any = None
 
         # Init ivars.
         self.language: str = ''
@@ -548,6 +549,8 @@ class AutoCompleterClass:
         """Delete the character and recompute the completion list."""
         c = self.c
         w = self.w
+        if w is None:
+            return
         c.bodyWantsFocusNow()
         i = w.getInsertPoint()
         while i > 1:
@@ -835,7 +838,7 @@ class AutoCompleterClass:
         else:
             prefix = common_prefix
         if prefix.endswith('.') and self.use_qcompleter:
-            prefix += self.qcompleter.get_selection()
+            prefix += self.qcompleter.get_selection()  # ty:ignore[missing-attribute]
         safe_prefix = self.strip_brackets(prefix)
         for d in self.namespaces + [self.get_leo_namespace(prefix)]:
             try:
@@ -899,6 +902,8 @@ class AutoCompleterClass:
     def insert_general_char(self, ch: str) -> None:
         trace = all(z in g.app.debug for z in ('abbrev', 'verbose'))
         k, w = self.k, self.w
+        if w is None:
+            return
         if g.isWordChar(ch):
             if trace:
                 g.trace('ch', repr(ch))
@@ -936,6 +941,8 @@ class AutoCompleterClass:
         """
         c = self.c
         w = self.w
+        if w is None:
+            return
         if not g.isTextWrapper(w):
             return
         c.widgetWantsFocusNow(w)
@@ -1168,7 +1175,9 @@ class FileNameChooser:
     def do_char(self, char: str) -> None:
         """Handle a non-special character."""
         w = self.c.k.w
-        if w and w.hasSelection:
+        if w is None:
+            return
+        if w.hasSelection():
             # s = w.getAllText()
             i, j = w.getSelectionRange()
             w.delete(i, j)
@@ -1370,6 +1379,8 @@ class GetArg:
         self.tabList = tabList[:] if tabList else []
         # Update the label.
         w = k.w
+        if w is None:
+            return
         i, j = w.getSelectionRange()
         ins = w.getInsertPoint()
         if ins > len(k.mb_prefix):
@@ -1677,7 +1688,7 @@ class GetArg:
             '\n',
             'escapes', k.getArgEscapes,
             'completion', self.arg_completion,
-            'handler', self.handler and self.handler.__name__ or 'None',
+            'handler', self.handler and self.handler.__name__ or 'None',  # ty:ignore[missing-attribute]
         )  # fmt: skip
 
     # @+node:ekr.20140818074502.18222: *3* ga.get_command
@@ -1785,8 +1796,15 @@ class KeyHandlerClass:
         self.inited = False  # Set at end of finishCreate.
         # A list of commands whose bindings have been set to None in the local file.
         self.killedBindings: list[str] = []
+        self.mb_prefix: str = ''
+        self.multiLineCommandList: list[str] = []
+        self.mb_tabList: list = []
+        self.mb_tabListPrefix: str = ''
+        self.oneCharacterArg: bool = False
         self.replace_meta_with_alt = False  # True: (Mac only) swap Meta and Alt keys.
-        self.w = None  # Will be None for NullGui.
+        self.w: QMinibufferWrapper | None = (
+            None  # The minibuffer widget # Will be None for NullGui.
+        )
         # Generalize...
         self.altX_prompt = 'full-command: '
         # Access to data types defined in leoKeys.py
@@ -1949,9 +1967,8 @@ class KeyHandlerClass:
 
     # @+node:ekr.20080509064108.6: *5* k.defineSingleLineCommands
     def defineSingleLineCommands(self) -> None:
-        k = self
         # These commands can be executed in the minibuffer.
-        k.singleLineCommandList = [
+        self.singleLineCommandList = [
             # EditCommandsClass
             'back-to-indentation',
             'back-to-home',  # 2010/02/01
@@ -2221,7 +2238,7 @@ class KeyHandlerClass:
     # @+node:ekr.20061031131434.92: *5* k.remove_conflicting_definitions
     def remove_conflicting_definitions(
         self,
-        aList: list[str],
+        aList: list[Any],
         commandName: str,
         pane: str,
         shortcut: str,
@@ -2326,10 +2343,11 @@ class KeyHandlerClass:
         if d:
             for key in d:
                 commandName = d.get(key)
-                if commandName.startswith('press-') and commandName.endswith('-button'):
-                    pass  # Must be done later in k.registerCommand.
-                else:
-                    self.initOneAbbrev(commandName, key)
+                if commandName:
+                    if commandName.startswith('press-') and commandName.endswith('-button'):
+                        pass  # Must be done later in k.registerCommand.
+                    else:
+                        self.initOneAbbrev(commandName, key)
 
     # @+node:ekr.20130924035029.12741: *5* k.initOneAbbrev
     def initOneAbbrev(self, commandName: str, key: str) -> None:
@@ -2742,7 +2760,7 @@ class KeyHandlerClass:
                 try:  # #2536.
                     p, script = z  # getCommands created the tuple.
                 except ValueError:
-                    p, script, rclicks = z  # getButtons created the tuple.
+                    p, script, rclicks = z  # ty:ignore[invalid-assignment] # getButtons created the tuple.
                 c = p.v.context
                 tag = 'M' if c.shortFileName().endswith('myLeoSettings.leo') else 'G'
                 data.append(
@@ -3225,8 +3243,8 @@ class KeyHandlerClass:
         if k.inputModeName:
             k.endMode()
         # Complete clear the state.
-        k.state.kind = None
-        k.state.n = None
+        k.state.kind = None  # ty:ignore[missing-attribute]
+        k.state.n = None  # ty:ignore[missing-attribute]
         k.clearState()
         k.resetLabel()
         if setFocus:
@@ -3323,7 +3341,7 @@ class KeyHandlerClass:
             g.es_print('Null func passed to k.registerCommand\n', commandName)
             return
         f = c.commandsDict.get(commandName)
-        if f and f.__name__ != func.__name__:
+        if f and f.__name__ != func.__name__:  # ty:ignore[missing-attribute]
             g.trace('redefining', commandName, f, '->', func)
         c.commandsDict[commandName] = func
         # Warn about deprecated arguments.
@@ -3430,12 +3448,13 @@ class KeyHandlerClass:
         c = k.c
         # Setup...
         if trace:
-            handler_s = f"{k.state.handler.__name__}" if k.state.handler else 'No handler'
+            handler_s = f"{k.state.handler.__name__}" if k.state.handler else 'No handler'  # ty:ignore[missing-attribute]
+            kind_s = f"{k.state.kind!r}"  # ty:ignore[missing-attribute]
             print('')
             g.trace(
                 '\n'
                 f"  w: {event.w.__class__.__name__} char: {event.char!r} stroke: {event.stroke!r}\n"
-                f"  state.kind: {k.state.kind!r}, state.handler: {handler_s}"
+                f"  state.kind: {kind_s}, state.handler: {handler_s}"
             )
             print('')
         k.checkKeyEvent(event)
@@ -3512,7 +3531,7 @@ class KeyHandlerClass:
         stroke = getattr(event, 'stroke', None)
         if k.abortAllModesKey and stroke and stroke == k.abortAllModesKey:
             if getattr(c, 'screenCastController', None):
-                c.screenCastController.quit()
+                c.screenCastController.quit()  # ty:ignore[missing-attribute]
             c.doCommandByName('keyboard-quit', event)
             return True
         return False
@@ -3551,7 +3570,7 @@ class KeyHandlerClass:
         #        Retain these traces!
         trace = 'keys' in g.app.debug
         k = self
-        state = k.state.kind
+        state = k.state.kind  # ty:ignore[missing-attribute]
         stroke = event.stroke
         if not k.inState():
             return False
@@ -3595,7 +3614,7 @@ class KeyHandlerClass:
             # Do the default state action. Calls end-command.
             val = k.callStateFunction(event)
             if val != 'do-standard-keys':
-                handler = k.state.handler and k.state.handler.__name__ or '<no handler>'
+                handler = k.state.handler and k.state.handler.__name__ or '<no handler>'  # ty:ignore[missing-attribute]
                 if trace:
                     g.trace(state, 'k.callStateFunction:', handler, stroke)
                 return True
@@ -3627,7 +3646,10 @@ class KeyHandlerClass:
         if handler is not None:
             handler(event)
         if trace:
-            handler_name = handler is not None and handler.__name__ or '<no handler>'
+            handler_name = (
+                handler is not None and handler.__name__  # ty:ignore[missing-attribute]
+                or '<no handler>'
+            )  # fmt: skip
             g.trace(state, 'handler:', handler_name, stroke)
         return True
 
@@ -3638,16 +3660,16 @@ class KeyHandlerClass:
         ch = event.char
 
         # Defensive programming
-        if not k.state.kind:
+        if not k.state.kind:  # ty:ignore[missing-attribute]
             return None
-        if not k.state.handler:
-            g.error('callStateFunction: no state function for', k.state.kind)
+        if not k.state.handler:  # ty:ignore[missing-attribute]
+            g.error('callStateFunction: no state function for', k.state.kind)  # ty:ignore[missing-attribute]
             return None
 
         # Handle auto-completion before checking for unbound keys.
-        if k.state.kind == 'auto-complete':
+        if k.state.kind == 'auto-complete':  # ty:ignore[missing-attribute]
             # k.auto_completer_state_handler returns 'do-standard-keys' for control keys.
-            val = k.state.handler(event)
+            val = k.state.handler(event)  # ty:ignore[missing-attribute]
             return val
 
         # Ignore unbound non-ascii keys.
@@ -3661,7 +3683,7 @@ class KeyHandlerClass:
             return None
 
         # Call the state handler.
-        val = k.state.handler(event)
+        val = k.state.handler(event)  # ty:ignore[missing-attribute]
         return val
 
     # @+node:ekr.20061031131434.152: *6* k.handleMiniBindings
@@ -3735,7 +3757,7 @@ class KeyHandlerClass:
         # Careful: the command could exit.
         if c.exists and not k.silentMode:
             # Use the state *after* executing the command.
-            if k.state.kind:
+            if k.state.kind:  # ty:ignore[missing-attribute]
                 c.minibufferWantsFocus()
             else:
                 c.bodyWantsFocus()
@@ -3902,7 +3924,7 @@ class KeyHandlerClass:
         key: str,
         name: str,
         stroke: Stroke,
-        w: QTextEditWrapper | None,
+        w: QTextEditWrapper | QLineEditWrapper | None,
     ) -> g.BindingInfo | None:
         """Find a binding for the widget with the given name."""
         k = self
@@ -4001,6 +4023,8 @@ class KeyHandlerClass:
     # @+node:ekr.20061031170011.13: *4* k.getEditableTextRange
     def getEditableTextRange(self) -> tuple[int, int]:
         k, w = self, self.w
+        if w is None:
+            return 0, 0
         s = w.getAllText()
         i = len(k.mb_prefix)
         j = len(s)
@@ -4009,7 +4033,7 @@ class KeyHandlerClass:
     # @+node:ekr.20061031170011.5: *4* k.getLabel
     def getLabel(self, ignorePrompt: bool = False) -> str:
         k, w = self, self.w
-        if not w:
+        if w is None:
             return ''
         s = w.getAllText()
         if ignorePrompt:
@@ -4020,6 +4044,8 @@ class KeyHandlerClass:
     def killLine(self, protect: bool = True) -> None:
         k = self
         w = k.w
+        if w is None:
+            return
         s = w.getAllText()
         s = s[: len(k.mb_prefix)]
         w.setAllText(s)
@@ -4035,7 +4061,7 @@ class KeyHandlerClass:
     # @+node:ekr.20061031170011.6: *4* k.protectLabel
     def protectLabel(self) -> None:
         k, w = self, self.w
-        if not w:
+        if k is None or w is None:
             return
         k.mb_prefix = w.getAllText()
 
@@ -4045,6 +4071,8 @@ class KeyHandlerClass:
         k = self
         c = k.c
         w = k.w
+        if w is None:
+            return
         k.setLabelGrey('')
         k.mb_prefix = ''
         if g.isTextWrapper(w):
@@ -4059,19 +4087,18 @@ class KeyHandlerClass:
     def selectAll(self) -> None:
         """Select all the user-editable text of the minibuffer."""
         w = self.w
-        i, j = self.getEditableTextRange()
-        w.setSelectionRange(i, j, insert=j)
+        if w is not None:
+            i, j = self.getEditableTextRange()
+            w.setSelectionRange(i, j, insert=j)
 
     # @+node:ekr.20061031170011.8: *4* k.setLabel
     def setLabel(self, s: str, protect: bool = False) -> None:
         """Set the label of the minibuffer."""
         k = self
-        c = k.c
         w = k.w
+        if w is None:
+            return
         if g.isTextWrapper(w):
-            # Support for the curses gui.
-            if hasattr(g.app.gui, 'set_minibuffer_label'):
-                g.app.gui.set_minibuffer_label(c, s)
             w.setAllText(s)
             n = len(s)
             w.setSelectionRange(n, n, insert=n)
@@ -4082,12 +4109,11 @@ class KeyHandlerClass:
     def setLabelBlue(self, label: str, protect: bool = True) -> None:
         """Set the minibuffer label."""
         k, w = self, self.w
-        if hasattr(g.app.gui, 'set_minibuffer_label'):
-            g.app.gui.set_minibuffer_label(self.c, label)
-        elif w:
-            w.setStyleClass('')  # normal state, not warning or error
-            if label:
-                k.setLabel(label, protect=protect)
+        if w is None:
+            return
+        w.setStyleClass('')  # normal state, not warning or error
+        if label:
+            k.setLabel(label, protect=protect)
 
     # @+node:ekr.20061031170011.11: *4* k.setLabelGrey
     def setLabelGrey(self, label: str = '') -> None:
@@ -4131,6 +4157,8 @@ class KeyHandlerClass:
         c = k.c
         w = k.w
         if not event:
+            return
+        if w is None:
             return
         ch, stroke = event.char, event.stroke
         if ch in "\n\r":
@@ -4176,12 +4204,12 @@ class KeyHandlerClass:
 
     # @+node:ekr.20061031131434.158: *4* k.createModeBindings
     def createModeBindings(
-        self, modeName: str, d: dict[str, list], w: QTextEditWrapper | None
+        self, modeName: str, d: dict[str, list], w: QTextEditWrapper | QMinibufferWrapper | None
     ) -> None:
         """Create mode bindings for the named mode using dictionary d for w, a text widget."""
         k = self
         c = k.c
-        assert d.name().endswith('-mode')
+        assert d.name().endswith('-mode')  # ty:ignore[missing-attribute]
         for commandName in d.keys():
             if commandName in ('*entry-commands*', '*command-prompt*'):
                 # These are special-purpose dictionary entries.
@@ -4487,30 +4515,32 @@ class KeyHandlerClass:
     def clearState(self) -> None:
         """Clear the key handler state."""
         k = self
-        k.state.kind = None
-        k.state.n = None
-        k.state.handler = None
+        # fmt: off
+        k.state.kind = None     # ty:ignore[missing-attribute]
+        k.state.n = None        # ty:ignore[missing-attribute]
+        k.state.handler = None  # ty:ignore[missing-attribute]
+        # fmt: on
 
     # @+node:ekr.20061031131434.196: *4* k.getState
     def getState(self, kind: str) -> int:
         k = self
-        val = k.state.n if k.state.kind == kind else 0
+        val = k.state.n if k.state.kind == kind else 0  # ty:ignore[missing-attribute]
         return val
 
     # @+node:ekr.20061031131434.195: *4* k.getStateHandler
     def getStateHandler(self) -> Callable:
-        return self.state.handler
+        return self.state.handler  # ty:ignore[missing-attribute]
 
     # @+node:ekr.20061031131434.197: *4* k.getStateKind
     def getStateKind(self) -> str:
-        return self.state.kind
+        return self.state.kind  # ty:ignore[missing-attribute]
 
     # @+node:ekr.20061031131434.198: *4* k.inState
     def inState(self, kind: str = '') -> bool:
         k = self
         if kind:
-            return k.state.kind == kind and k.state.n is not None
-        return k.state.kind and k.state.n is not None
+            return k.state.kind == kind and k.state.n is not None  # ty:ignore[missing-attribute]
+        return k.state.kind and k.state.n is not None  # ty:ignore[missing-attribute]
 
     # @+node:ekr.20080511122507.4: *4* k.setDefaultInputState
     def setDefaultInputState(self) -> None:
@@ -4533,10 +4563,10 @@ class KeyHandlerClass:
     def setState(self, kind: str, n: int | None, handler: Callable | None = None) -> None:
         k = self
         if kind and n is not None:
-            k.state.kind = kind
-            k.state.n = n
+            k.state.kind = kind  # ty:ignore[missing-attribute]
+            k.state.n = n  # ty:ignore[missing-attribute]
             if handler:
-                k.state.handler = handler
+                k.state.handler = handler  # ty:ignore[missing-attribute]
         else:
             k.clearState()
         # k.showStateAndMode()
