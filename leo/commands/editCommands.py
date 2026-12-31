@@ -2009,35 +2009,38 @@ class EditCommandsClass:
         """
         Remove lines containing nothing but whitespace.
 
-        Select all lines if there is no existing selection.
+        Remove blank lines from the selected lines, or from the
+        entire body text if there is no selection.
         """
         c = self.c
         p = c.p
         u = c.undoer
-        w = event.w if event else c.frame.body.wrapper
-        if not w:  # pragma: no cover
+        w = c.frame.body.wrapper
+        if not g.isTextWrapper(w):  # pragma: no cover
             return
 
         # Initial data.
         oldYview = w.getYScrollPosition()
-        lines = g.splitLines(w.getAllText())
+        s = w.getAllText()
+        # Expand the selection to full lines, as sort-lines does.
+        if w.hasSelection():
+            sel1, sel2 = w.getSelectionRange()
+            i, junk = g.getLine(s, sel1)
+            junk, j = g.getLine(s, sel2)
+        else:
+            i, j = 0, len(s)
+        lines = g.splitLines(s[i:j])
         # Calculate the result.
-        result_list = []
-        changed = False
-        for line in lines:
-            if line.strip():
-                result_list.append(line)
-            else:
-                changed = True
-        if not changed:
-            return  # pragma: no cover (defensive)
-        # Set p.b and w's text first.
+        result_list = [z for z in lines if z.strip()]
+        if len(result_list) == len(lines):
+            return  # Defensive: no blank lines in the region.
+        # Set p.b and w's text.
         result = ''.join(result_list)
-        i, j = 0, max(0, len(result) - 1)
         with u.change_node(p, 'remove-blank-lines'):
-            p.v.b = result
-            w.setAllText(result)
-            w.setSelectionRange(i, j, insert=j)
+            w.delete(i, j)
+            w.insert(i, result)
+            p.v.b = w.getAllText()
+            w.setSelectionRange(i, i + len(result), insert=i + len(result))
             w.setYScrollPosition(oldYview)
 
     # @+node:ekr.20150514063305.267: *4* ec.replaceCurrentCharacter

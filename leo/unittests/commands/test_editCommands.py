@@ -3965,7 +3965,129 @@ class TestEditCommands(LeoUnitTest):
             before_b=before_b,
             after_b=after_b,
             before_sel=("1.0", "9.0"),
-            after_sel=("1.0", "6.9"),
+            after_sel=("1.0", "7.0"),
+            command_name="remove-blank-lines",
+        )
+
+    # @+node:ekr.20261230220001.1: *5* test_remove-blank-lines-no-selection
+    def test_remove_blank_lines_no_selection(self):
+        before_b = self.prep(
+    		"""
+    			first line
+    			
+    			line 1
+    			    line a
+    			        line b
+    			
+    			line c
+    			last line
+    		""")  # fmt: skip
+
+        after_b = self.prep(
+    		"""
+    			first line
+    			line 1
+    			    line a
+    			        line b
+    			line c
+    			last line
+    		""")  # fmt: skip
+
+        self.run_test(
+            before_b=before_b,
+            after_b=after_b,
+            before_sel=("1.0", "1.0"),
+            after_sel=("1.0", "7.0"),
+            command_name="remove-blank-lines",
+        )
+
+    # @+node:ekr.20261230220002.1: *5* test_remove-blank-lines-partial-selection
+    def test_remove_blank_lines_partial_selection(self):
+        before_b = self.prep(
+    		"""
+    			first line
+    			
+    			line 1
+    			    line a
+    			        line b
+    			
+    			line c
+    			last line
+    		""")  # fmt: skip
+
+        after_b = self.prep(
+    		"""
+    			first line
+    			
+    			line 1
+    			    line a
+    			        line b
+    			line c
+    			last line
+    		""")  # fmt: skip
+
+        self.run_test(
+            before_b=before_b,
+            after_b=after_b,
+            before_sel=("3.0", "6.0"),
+            after_sel=("3.0", "6.0"),
+            command_name="remove-blank-lines",
+        )
+
+    # @+node:ekr.20261230220003.1: *5* test_remove-blank-lines-partial-mid-line
+    def test_remove_blank_lines_partial_mid_line(self):
+        before_b = self.prep(
+    		"""
+    			first line
+    			
+    			line 1
+    			    line a
+    			        line b
+    			
+    			line c
+    			last line
+    		""")  # fmt: skip
+
+        after_b = self.prep(
+    		"""
+    			first line
+    			line 1
+    			    line a
+    			        line b
+    			
+    			line c
+    			last line
+    		""")  # fmt: skip
+
+        self.run_test(
+            before_b=before_b,
+            after_b=after_b,
+            before_sel=("1.4", "3.2"),
+            after_sel=("1.0", "3.0"),
+            command_name="remove-blank-lines",
+        )
+
+    # @+node:ekr.20261230220004.1: *5* test_remove-blank-lines-no-change
+    def test_remove_blank_lines_no_change(self):
+        before_b = self.prep(
+    		"""
+    			first line
+    			
+    			line 1
+    			    line a
+    			        line b
+    			
+    			line c
+    			last line
+    		""")  # fmt: skip
+
+        after_b = before_b
+
+        self.run_test(
+            before_b=before_b,
+            after_b=after_b,
+            before_sel=("3.0", "4.0"),
+            after_sel=("3.0", "4.0"),
             command_name="remove-blank-lines",
         )
 
