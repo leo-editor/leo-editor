@@ -26,14 +26,17 @@ except ImportError:
 # Leo imports...
 from leo.core import leoGlobals as g
 from leo.core.leoColor import leo_color_database
+from leo.core.leoQt import Qsci, QtGui, QtWidgets
+from leo.core.leoQt import UnderlineStyle, Weight  # #2330
 
-# Qt imports. May fail from the bridge.
-try:  # #1973
-    from leo.core.leoQt import Qsci, QtGui, QtWidgets
-    from leo.core.leoQt import UnderlineStyle, Weight  # #2330
-except Exception:
-    Qsci = QtGui = QtWidgets = None
-    UnderlineStyle = Weight = None
+###
+# # Qt imports. May fail from the bridge.
+# try:  # #1973
+#     from leo.core.leoQt import Qsci, QtGui, QtWidgets
+#     from leo.core.leoQt import UnderlineStyle, Weight  # #2330
+# except Exception:
+#     Qsci = QtGui = QtWidgets = None
+#     UnderlineStyle = Weight = None
 # @-<< leoColorizer imports >>
 # @+<< leoColorizer annotations >>
 # @+node:ekr.20220901164936.1: ** << leoColorizer annotations >>
@@ -47,9 +50,8 @@ if TYPE_CHECKING:  # pragma: no cover
         from typing import Self  # Introduced in Python 3.11
     except Exception:
         Self = Any
-    KWargs = Any
     Lexer = Callable
-    QWidget = QtWidgets.QWidget  # ty:ignore[missing-union-attribute]
+    QWidget = QtWidgets.QWidget
     RuleSet = list[Callable]
 
 
@@ -487,7 +489,7 @@ class JEditColorizer(BaseColorizer):
         self.delegate_name: str = ''
 
         # Create the highlighter. The default is NullObject.
-        if isinstance(widget, QtWidgets.QTextEdit):  # ty:ignore[missing-union-attribute]
+        if isinstance(widget, QtWidgets.QTextEdit):
             self.highlighter = LeoHighlighter(c, colorizer=self, document=widget.document())
 
         # *Global* state data. This is not entirely correct, but it's not worth fixing.
@@ -1016,7 +1018,7 @@ class JEditColorizer(BaseColorizer):
                     color = self.normalize(color)
                     if color in leo_color_database:
                         color = leo_color_database.get(color, '')
-                    qt_color = QtGui.QColor(color)  # ty:ignore[missing-union-attribute]
+                    qt_color = QtGui.QColor(color)
                     if qt_color.isValid():
                         return color
                     if color.startswith('@'):
@@ -1134,7 +1136,7 @@ class JEditColorizer(BaseColorizer):
     # Keys are key::settings_names. Values are cumulative font size.
     zoom_dict: dict[str, int] = {}
 
-    def create_font(self, key: str, setting_name: str) -> QtGui.QFont | None:  # ty:ignore[missing-union-attribute]
+    def create_font(self, key: str, setting_name: str) -> QtGui.QFont | None:
         """
         Return the font for the given setting name.
 
@@ -1246,7 +1248,7 @@ class JEditColorizer(BaseColorizer):
     def init_style_ivars(self) -> None:
         """Init Style data common to JEdit and Pygments colorizers."""
         # init() properly sets these for each language.
-        self.actualColorDict: dict[str, QtGui.QColor] = {}  # ty:ignore[missing-union-attribute] # Used only by setTag.
+        self.actualColorDict: dict[str, QtGui.QColor] = {}  # Used only by setTag.
         self.hyperCount = 0
         # Attributes dict ivars: defaults are as shown...
         self.default = 'null'
@@ -1269,7 +1271,7 @@ class JEditColorizer(BaseColorizer):
         # Mode data...
         self.importedRulesets: dict[str, bool] = {}
         # Keys are config names.  Values are actual fonts.
-        self.fonts: dict[str, QtGui.QFont | None] = {}  # ty:ignore[missing-union-attribute]
+        self.fonts: dict[str, QtGui.QFont | None] = {}
         # Keys are keywords, values are 0..5.
         self.keywords: dict[str, int] = {}
         # Keys are languages, values are modes.
@@ -2976,7 +2978,7 @@ class JEditColorizer(BaseColorizer):
         return n
 
     # @+node:ekr.20110605121601.18631: *4* jedit.computeState (uses self.language)
-    def computeState(self, f: Callable, keys: KWargs) -> int:
+    def computeState(self, f: Callable, keys: Any) -> int:
         """
         Compute the state name associated with f and all the keys.
         Return a unique int n representing that state.
@@ -3051,7 +3053,7 @@ class JEditColorizer(BaseColorizer):
         return enabled
 
     # @+node:ekr.20110605121601.18633: *4* jedit.setRestart
-    def setRestart(self, f: Callable, **keys: KWargs) -> int:
+    def setRestart(self, f: Callable, **keys: Any) -> int:
         n = self.computeState(f, keys)
         self.setState(n)
         return n
@@ -3158,181 +3160,177 @@ class JEditModeDescriptor:
 
 
 # @+node:ekr.20110605121601.18565: ** class LeoHighlighter (QSyntaxHighlighter)
-# Careful: we may be running from the bridge.
+class LeoHighlighter(QtGui.QSyntaxHighlighter):
+    """
+    A subclass of QSyntaxHighlighter that overrides
+    the highlightBlock and rehighlight methods.
 
-if QtGui:
+    All actual syntax coloring is done in the highlighter class.
 
-    class LeoHighlighter(QtGui.QSyntaxHighlighter):
-        """
-        A subclass of QSyntaxHighlighter that overrides
-        the highlightBlock and rehighlight methods.
+    Used by both the JeditColorizer and PygmentsColorizer classes.
+    """
 
-        All actual syntax coloring is done in the highlighter class.
+    # This is c.frame.body.colorizer.highlighter
+    # @+others
+    # @+node:ekr.20110605121601.18566: *3* leo_h.ctor (sets style)
+    @no_type_check
+    def __init__(
+        self,
+        c: Cmdr,
+        colorizer: BaseColorizer,
+        document: QtGui.QTextDocument | None,
+    ) -> None:
+        """ctor for LeoHighlighter class."""
+        self.c = c
+        self.colorizer = colorizer
+        self.n_calls = 0
+        # Alas, a QsciDocument is not a QTextDocument.
+        assert isinstance(document, QtGui.QTextDocument), document
+        self.leo_document = document
+        super().__init__(document)
+        self.reloadSettings()
 
-        Used by both the JeditColorizer and PygmentsColorizer classes.
-        """
+    # @+node:ekr.20110605121601.18567: *3* leo_h.highlightBlock
+    def highlightBlock(self, text: str | None) -> None:
+        """Called by QSyntaxHighlighter"""
+        self.n_calls += 1
+        s = g.toUnicode(text)
+        self.colorizer.recolor(s)  # ty:ignore[missing-attribute] # Highlight just one line.
 
-        # This is c.frame.body.colorizer.highlighter
-        # @+others
-        # @+node:ekr.20110605121601.18566: *3* leo_h.ctor (sets style)
-        @no_type_check
-        def __init__(
-            self,
-            c: Cmdr,
-            colorizer: BaseColorizer,
-            document: QtGui.QTextDocument | None,
-        ) -> None:
-            """ctor for LeoHighlighter class."""
-            self.c = c
-            self.colorizer = colorizer
-            self.n_calls = 0
-            # Alas, a QsciDocument is not a QTextDocument.
-            assert isinstance(document, QtGui.QTextDocument), document
-            self.leo_document = document
-            super().__init__(document)
-            self.reloadSettings()
+    # @+node:ekr.20190327052228.1: *3* leo_h.reloadSettings
+    def reloadSettings(self) -> None:
+        """Reload all reloadable settings."""
+        c = self.c
+        document = self.leo_document
+        if not pygments:
+            return
+        if not c.config.getBool('use-pygments', default=False):
+            return
+        # Init pygments ivars.
+        self._brushes: dict = {}
+        self._document = document
+        self._formats: dict = {}
+        self.colorizer.style_name = 'default'  # ty:ignore[missing-attribute]
+        # Style gallery: https://help.farbox.com/pygments.html
+        # Dark styles: fruity, monokai, native, vim
+        # https://github.com/gthank/solarized-dark-pygments
+        style_name = c.config.getString('pygments-style-name') or 'default'
+        if not c.config.getBool('use-pygments-styles', default=True):
+            return
+        # Init pygments style.
+        try:
+            self.setStyle(style_name)
+        except Exception:
+            print(f'pygments {style_name!r} style not found. Using "default" style')
+            self.setStyle('default')
+            style_name = 'default'
+        self.colorizer.style_name = style_name  # ty:ignore[missing-attribute]
+        assert self._style
 
-        # @+node:ekr.20110605121601.18567: *3* leo_h.highlightBlock
-        def highlightBlock(self, text: str | None) -> None:
-            """Called by QSyntaxHighlighter"""
-            self.n_calls += 1
-            s = g.toUnicode(text)
-            self.colorizer.recolor(s)  # ty:ignore[missing-attribute] # Highlight just one line.
-
-        # @+node:ekr.20190327052228.1: *3* leo_h.reloadSettings
-        def reloadSettings(self) -> None:
-            """Reload all reloadable settings."""
-            c = self.c
-            document = self.leo_document
-            if not pygments:
-                return
-            if not c.config.getBool('use-pygments', default=False):
-                return
-            # Init pygments ivars.
-            self._brushes: dict = {}
-            self._document = document
-            self._formats: dict = {}
-            self.colorizer.style_name = 'default'  # ty:ignore[missing-attribute]
-            # Style gallery: https://help.farbox.com/pygments.html
-            # Dark styles: fruity, monokai, native, vim
-            # https://github.com/gthank/solarized-dark-pygments
-            style_name = c.config.getString('pygments-style-name') or 'default'
-            if not c.config.getBool('use-pygments-styles', default=True):
-                return
-            # Init pygments style.
-            try:
-                self.setStyle(style_name)
-            except Exception:
-                print(f'pygments {style_name!r} style not found. Using "default" style')
-                self.setStyle('default')
-                style_name = 'default'
-            self.colorizer.style_name = style_name  # ty:ignore[missing-attribute]
-            assert self._style
-
-        # @+node:ekr.20190320154014.1: *3* leo_h: From PygmentsHighlighter
-        #
-        # All code in this tree is based on PygmentsHighlighter.
-        #
-        # Copyright (c) Jupyter Development Team.
-        # Distributed under the terms of the Modified BSD License.
-        # @+others
-        # @+node:ekr.20190320153605.1: *4* leo_h._get_format & helpers
-        @no_type_check
-        def _get_format(self, token: object) -> object | None:
-            """Returns a QTextCharFormat for token or None."""
-            if token in self._formats:
-                return self._formats[token]
-            if self._style is None:
-                result = self._get_format_from_document(token, self._document)
-            else:
-                result = self._get_format_from_style(token, self._style)
+    # @+node:ekr.20190320154014.1: *3* leo_h: From PygmentsHighlighter
+    #
+    # All code in this tree is based on PygmentsHighlighter.
+    #
+    # Copyright (c) Jupyter Development Team.
+    # Distributed under the terms of the Modified BSD License.
+    # @+others
+    # @+node:ekr.20190320153605.1: *4* leo_h._get_format & helpers
+    @no_type_check
+    def _get_format(self, token: object) -> object | None:
+        """Returns a QTextCharFormat for token or None."""
+        if token in self._formats:
+            return self._formats[token]
+        if self._style is None:
+            result = self._get_format_from_document(token, self._document)
+        else:
             result = self._get_format_from_style(token, self._style)
-            self._formats[token] = result
+        result = self._get_format_from_style(token, self._style)
+        self._formats[token] = result
+        return result
+
+    # @+node:ekr.20190320162831.1: *5* pyg_h._get_format_from_document
+    @no_type_check
+    def _get_format_from_document(self, token: object, document: object) -> object:
+        """Returns a QTextCharFormat for token by"""
+        # Modified by EKR.
+        # These lines cause unbounded recursion.
+        # code, html = next(self._formatter._format_lines([(token, 'dummy')]))
+        # self._document.setHtml(html)
+        return QtGui.QTextCursor(self._document).charFormat()
+
+    # @+node:ekr.20190320153716.1: *5* leo_h._get_format_from_style
+    @no_type_check
+    def _get_format_from_style(self, token: object, style: object) -> object:
+        """Returns a QTextCharFormat for token by reading a Pygments style."""
+        result = QtGui.QTextCharFormat()
+
+        # EKR: handle missing tokens.
+        try:
+            data = style.style_for_token(token).items()
+        except KeyError as err:
+            message = f"_get_format_from_style: {err!r}"
+            g.print_unique_message(message)
             return result
+        for key, value in data:
+            if value:
+                if key == 'color':
+                    result.setForeground(self._get_brush(value))
+                elif key == 'bgcolor':
+                    result.setBackground(self._get_brush(value))
+                elif key == 'bold':
+                    result.setFontWeight(Weight.Bold)
+                elif key == 'italic':
+                    result.setFontItalic(True)
+                elif key == 'underline':
+                    result.setUnderlineStyle(UnderlineStyle.SingleUnderline)
+                elif key == 'sans':
+                    result.setFontStyleHint(Weight.SansSerif)
+                elif key == 'roman':
+                    result.setFontStyleHint(Weight.Times)
+                elif key == 'mono':
+                    result.setFontStyleHint(Weight.TypeWriter)
+        return result
 
-        # @+node:ekr.20190320162831.1: *5* pyg_h._get_format_from_document
-        @no_type_check
-        def _get_format_from_document(self, token: object, document: object) -> object:
-            """Returns a QTextCharFormat for token by"""
-            # Modified by EKR.
-            # These lines cause unbounded recursion.
-            # code, html = next(self._formatter._format_lines([(token, 'dummy')]))
-            # self._document.setHtml(html)
-            return QtGui.QTextCursor(self._document).charFormat()
+    # @+node:ekr.20190320153958.1: *4* leo_h.setStyle
+    def setStyle(self, style: object) -> None:
+        """Sets the style to the specified Pygments style."""
+        from pygments.styles import get_style_by_name
 
-        # @+node:ekr.20190320153716.1: *5* leo_h._get_format_from_style
-        @no_type_check
-        def _get_format_from_style(self, token: object, style: object) -> object:
-            """Returns a QTextCharFormat for token by reading a Pygments style."""
-            result = QtGui.QTextCharFormat()
+        if isinstance(style, str):
+            style = get_style_by_name(style)
+        self._style = style
+        self._clear_caches()
 
-            # EKR: handle missing tokens.
-            try:
-                data = style.style_for_token(token).items()
-            except KeyError as err:
-                message = f"_get_format_from_style: {err!r}"
-                g.print_unique_message(message)
-                return result
-            for key, value in data:
-                if value:
-                    if key == 'color':
-                        result.setForeground(self._get_brush(value))
-                    elif key == 'bgcolor':
-                        result.setBackground(self._get_brush(value))
-                    elif key == 'bold':
-                        result.setFontWeight(Weight.Bold)
-                    elif key == 'italic':
-                        result.setFontItalic(True)
-                    elif key == 'underline':
-                        result.setUnderlineStyle(UnderlineStyle.SingleUnderline)
-                    elif key == 'sans':
-                        result.setFontStyleHint(Weight.SansSerif)
-                    elif key == 'roman':
-                        result.setFontStyleHint(Weight.Times)
-                    elif key == 'mono':
-                        result.setFontStyleHint(Weight.TypeWriter)
-            return result
+    # @+node:ekr.20190320154604.1: *4* leo_h.clear_caches
+    def _clear_caches(self) -> None:
+        """Clear caches for brushes and formats."""
+        self._brushes = {}
+        self._formats = {}
 
-        # @+node:ekr.20190320153958.1: *4* leo_h.setStyle
-        def setStyle(self, style: object) -> None:
-            """Sets the style to the specified Pygments style."""
-            from pygments.styles import get_style_by_name
+    # @+node:ekr.20190320154752.1: *4* leo_h._get_brush/color
+    @no_type_check
+    def _get_brush(self, color: str) -> QtGui.QBrush:
+        """Returns a brush for the color."""
+        result = self._brushes.get(color)
+        if result is None:
+            qcolor = self._get_color(color)
+            result = QtGui.QBrush(qcolor)
+            self._brushes[color] = result
+        return result
 
-            if isinstance(style, str):
-                style = get_style_by_name(style)
-            self._style = style
-            self._clear_caches()
+    @no_type_check
+    def _get_color(self, color: str) -> QtGui.QColor:
+        """Returns a QColor built from a Pygments color string."""
+        qcolor = QtGui.QColor()
+        qcolor.setRgb(
+            int(color[:2], base=16),
+            int(color[2:4], base=16),
+            int(color[4:6], base=16),
+        )
+        return qcolor
 
-        # @+node:ekr.20190320154604.1: *4* leo_h.clear_caches
-        def _clear_caches(self) -> None:
-            """Clear caches for brushes and formats."""
-            self._brushes = {}
-            self._formats = {}
-
-        # @+node:ekr.20190320154752.1: *4* leo_h._get_brush/color
-        @no_type_check
-        def _get_brush(self, color: str) -> QtGui.QBrush:
-            """Returns a brush for the color."""
-            result = self._brushes.get(color)
-            if result is None:
-                qcolor = self._get_color(color)
-                result = QtGui.QBrush(qcolor)
-                self._brushes[color] = result
-            return result
-
-        @no_type_check
-        def _get_color(self, color: str) -> QtGui.QColor:
-            """Returns a QColor built from a Pygments color string."""
-            qcolor = QtGui.QColor()
-            qcolor.setRgb(
-                int(color[:2], base=16),
-                int(color[2:4], base=16),
-                int(color[4:6], base=16),
-            )
-            return qcolor
-
-        # @-others
-        # @-others
+    # @-others
+    # @-others
 
 
 # @+node:ekr.20140906095826.18717: ** class NullScintillaLexer (QsciLexerCustom)
@@ -3359,7 +3357,7 @@ if Qsci:
             """Configure the QScintilla lexer."""
             # c = self.leo_c
             lexer = self
-            font = QtGui.QFont("DejaVu Sans Mono", 14)  # ty:ignore[missing-union-attribute]
+            font = QtGui.QFont("DejaVu Sans Mono", 14)
             lexer.setFont(font)
 
 
@@ -3378,7 +3376,7 @@ class PygmentsColorizer(JEditColorizer):
         super().__init__(c, widget)
 
         # Create the highlighter. The default is NullObject.
-        if isinstance(widget, QtWidgets.QTextEdit):  # ty:ignore[missing-union-attribute]
+        if isinstance(widget, QtWidgets.QTextEdit):
             self.highlighter = LeoHighlighter(c, colorizer=self, document=widget.document())
         # State unique to this class...
         self.color_enabled = self.enabled
@@ -3605,7 +3603,7 @@ class PygmentsColorizer(JEditColorizer):
                 ],
             }
 
-            def __init__(self, **options: KWargs) -> None:
+            def __init__(self, **options: Any) -> None:
                 super().__init__(PatchedLexer, lexer.__class__, **options)
 
         try:
@@ -3941,22 +3939,21 @@ if pygments:
     # Copyright (c) Jupyter Development Team.
     # Distributed under the terms of the Modified BSD License.
 
-    if QtGui:
+    class PygmentsBlockUserData(QtGui.QTextBlockUserData):
+        """Storage for the user data associated with each line."""
 
-        class PygmentsBlockUserData(QtGui.QTextBlockUserData):
-            """Storage for the user data associated with each line."""
+        syntax_stack = tuple('root')
 
-            syntax_stack = tuple('root')
+        def __init__(self, **kwargs) -> None:
+            for key, value in kwargs.items():
+                setattr(self, key, value)
+            super().__init__()
 
-            def __init__(self, **kwargs) -> None:
-                for key, value in kwargs.items():
-                    setattr(self, key, value)
-                super().__init__()
+        def __repr__(self) -> str:
+            attrs = ['syntax_stack']
+            kwargs = ', '.join([f"{attr}={getattr(self, attr)!r}" for attr in attrs])
+            return f"PygmentsBlockUserData({kwargs})"
 
-            def __repr__(self) -> str:
-                attrs = ['syntax_stack']
-                kwargs = ', '.join([f"{attr}={getattr(self, attr)!r}" for attr in attrs])
-                return f"PygmentsBlockUserData({kwargs})"
     # @-others
 # @-others
 # @@language python
