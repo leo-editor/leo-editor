@@ -207,6 +207,7 @@ class LeoQtGui(leoGui.LeoGui):
     size_warnings: list[str] = []
     font_ids: list[int] = []  # id's of traced fonts.
 
+    @no_type_check  # ty bug? Can not suppress ci.yml errors about PreferFullHinting!
     def getFontFromParams(
         self,
         family: str,
@@ -247,7 +248,7 @@ class LeoQtGui(leoGui.LeoGui):
             font = QtGui.QFont(family, i_size, weight_val, italic)
             if sys.platform.startswith('linux'):
                 try:
-                    font.setHintingPreference(font.PreferFullHinting)  # ty:ignore[missing-attribute,unused-ignore-comment]
+                    font.setHintingPreference(font.PreferFullHinting)
                 except AttributeError:
                     pass
             return font
