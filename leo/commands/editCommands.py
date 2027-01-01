@@ -3339,7 +3339,7 @@ class EditCommandsClass:
         if w == k.w:
             k.selectAll()
         elif w and g.isTextWrapper(w):
-            w.selectAllText()  # ty:ignore[missing-union-attribute]
+            w.selectAllText()
 
     # @+node:ekr.20150514063305.312: *4* ec.sentences & helpers
     @cmd('back-sentence')

@@ -240,6 +240,10 @@ class BaseTextWrapper:
         # getInsertPoint defined in client classes.
         self.see(self.getInsertPoint())
 
+    # @+node:ekr.20270101122659.16: *3* BaseTextWrapper.selectAllText
+    def selectAllText(self) -> None:
+        self.setSelectionRange(0, self.getLength())
+
     # @+node:ekr.20140901062324.18698: *3* BaseTextWrapper.setFocus
     def setFocus(self) -> None:
         if 'focus' in g.app.debug:
