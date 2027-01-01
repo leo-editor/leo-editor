@@ -3567,6 +3567,7 @@ class PygmentsColorizer(JEditColorizer):
     # @+node:ekr.20190322082533.1: *4* pyg_c.get_lexer
     unknown_languages: list[str] = []
 
+    @no_type_check
     def get_lexer(self, language: str) -> Lexer:
         """Return the lexer for self.language, creating it if necessary."""
         from pygments import lexers
@@ -3581,7 +3582,7 @@ class PygmentsColorizer(JEditColorizer):
             if trace and language not in self.unknown_languages:
                 self.unknown_languages.append(language)
                 g.trace(f"\nno pygments lexer for {language!r}. Using python 3 lexer\n")
-            lexer = lexers.Python3Lexer()  # ty:ignore[missing-attribute]
+            lexer = lexers.Python3Lexer()
         return lexer
 
     # @+node:ekr.20190322094034.1: *4* pyg_c.patch_lexer
