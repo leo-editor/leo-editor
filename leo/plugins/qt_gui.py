@@ -246,8 +246,8 @@ class LeoQtGui(leoGui.LeoGui):
         try:
             font = QtGui.QFont(family, i_size, weight_val, italic)
             if sys.platform.startswith('linux'):
-                try:  # ty:ignore[missing-attribute,unused-ignore-comment]
-                    font.setHintingPreference(font.PreferFullHinting)
+                try:
+                    font.setHintingPreference(font.PreferFullHinting)  # ty:ignore[missing-attribute,unused-ignore-comment]
                 except AttributeError:
                     pass
             return font
