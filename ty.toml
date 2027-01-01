@@ -23,9 +23,6 @@ exclude = [
     "leo/unittests",
     "leo/www",
     
-    # Temporary:
-    "leo/plugins/mod_scripting.py",
-    
     # VR3: Delegated to Thomas.
     "leo/plugins/viewrendered3.py",  # 20 errors.
 
@@ -34,7 +31,7 @@ exclude = [
     "leo/plugins/stickynotes_plus.py",  # Deprecated.
     "leo/plugins/mod_speedups.py",      # Deprecated.
     
-    # Less-important plugins. May be checked later.
+    # Less-important plugins...
     "leo/plugins/QNCalendarWidget.py",
     "leo/plugins/anki.py",
     "leo/plugins/at_produce.py",
