@@ -89,6 +89,7 @@ exclude = [
     "leo/plugins/settings_finder.py",
     "leo/plugins/sftp.py",
     "leo/plugins/slideshow.py",
+    "leo/plugins/startfile.py",  # Windows only.
     "leo/plugins/tables.py",
 #@-<< ty.toml: excludes >>
 ]
