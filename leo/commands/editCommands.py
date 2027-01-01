@@ -1556,15 +1556,17 @@ class EditCommandsClass:
 
     # @+node:ekr.20150514063305.248: *4* ec.viewLossage
     @cmd('view-lossage')
+    @cmd('show-lossage')
     def viewLossage(self, event: LeoKeyEvent | None = None) -> None:
         """Print recent keystrokes."""
         print('Recent keystrokes...')
         # #1933: Use repr to show LossageData objects.
         for i, data in enumerate(reversed(g.app.lossage)):
-            print(f"{i:>2} {data!r}")
+            g.es_print(f"{i:>2} {data!r}")
 
     # @+node:ekr.20211010131039.1: *4* ec.viewRecentCommands
     @cmd('view-recent-commands')
+    @cmd('show-recent-commands')
     def viewRecentCommands(self, event: LeoKeyEvent | None = None) -> None:
         """Print recently-executed commands."""
         c = self.c
