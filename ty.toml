@@ -24,7 +24,6 @@ exclude = [
     "leo/www",
     
     # Temporary:
-    "leo/plugins/freewin.py",
     "leo/plugins/mod_scripting.py",
     
     # VR3: Delegated to Thomas.

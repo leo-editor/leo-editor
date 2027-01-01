@@ -270,7 +270,7 @@ Leo themes.
 # @+<< imports >>
 # @+node:tom.20210527153415.1: ** << imports >> (freewin.py)
 from __future__ import annotations
-from typing import TYPE_CHECKING, Any
+from typing import Any, no_type_check, TYPE_CHECKING
 from os.path import exists, join as osp_join
 import re
 
@@ -294,7 +294,7 @@ if not qt_imports_ok:
     print('Freewin plugin: Qt imports failed')
     raise ImportError('Qt Imports failed')
 
-QWebEngineView = QtWebEngineWidgets.QWebEngineView
+QWebEngineView = QtWebEngineWidgets.QWebEngineView  # ty:ignore[missing-union-attribute]
 
 # @+<<import docutils>>
 # @+node:tom.20210529002833.1: *3* <<import docutils>>
@@ -541,7 +541,7 @@ def open_z_window(event: LeoKeyEvent | None = None) -> None:
     """Open or show editing window for the selected node."""
     if g.app.gui.guiName() != 'qt':
         return
-    c = event.get('c')
+    c = event.get('c') if event else None
     if not c:
         return
     id_ = c.p.gnx[:]
@@ -567,7 +567,9 @@ def getGnx(line: str) -> str | None:
 
 
 # @+node:tom.20210625145905.1: ** getLine
-def getLine(text_edit: QtWidgets.QTextEdit | QtWidgets.QWebEngineView) -> str:
+def getLine(
+    text_edit: QtWidgets.QTextEdit | QtWidgets.QWebEngineView,  # ty:ignore[missing-attribute]
+) -> str:
     """Return line of text at cursor position.
 
     Cursor may not be visible, but its location
@@ -616,7 +618,8 @@ def gotoHostGnx(c: Cmdr, target: str | None) -> bool:
 
 # @+node:tom.20210628002321.1: ** copy2clip
 def copy2clip(text: str) -> None:
-    clipboard.setText(text)
+    if clipboard:
+        clipboard.setText(text)
 
 
 # @+node:tom.20220329145952.1: ** change_css_prop
@@ -653,8 +656,12 @@ def get_body_css(c):
 def get_body_colors(c: Cmdr) -> tuple[str, str]:
     wrapper = c.frame.body.wrapper
     w: LeoQTextBrowser = wrapper.widget
-
-    pallete: QtGui.QPalette = w.viewport().palette()
+    if not w:
+        return 'black', 'black'
+    port = w.viewport()
+    if not port:
+        return 'black', 'black'
+    pallete: QtGui.QPalette = port.palette()
     fg_hex: int = pallete.text().color().rgb() & 0x00FFFFFF
     bg_hex: int = pallete.window().color().rgb() & 0x00FFFFFF
     fg: str = f'#{fg_hex:06x}'
@@ -698,14 +705,15 @@ class ZEditorWin(QtWidgets.QMainWindow):
 
         browser = self.browser = QWebEngineView()
         settings = browser.settings()
-        settings.setAttribute(
-            QWebEngineSettings.WebAttribute.LocalContentCanAccessFileUrls,
-            True,
-        )
-        settings.setAttribute(
-            QWebEngineSettings.WebAttribute.LocalContentCanAccessRemoteUrls,
-            True,
-        )
+        if settings:
+            settings.setAttribute(
+                QWebEngineSettings.WebAttribute.LocalContentCanAccessFileUrls,
+                True,
+            )
+            settings.setAttribute(
+                QWebEngineSettings.WebAttribute.LocalContentCanAccessRemoteUrls,
+                True,
+            )
 
         self.render_pane_type = BROWSER_VIEW
 
@@ -761,7 +769,7 @@ class ZEditorWin(QtWidgets.QMainWindow):
         self.editor.setStyleSheet(editor_sheet)
 
         colorizer = leoColorizer.make_colorizer(c, self.editor)
-        colorizer.highlighter.setDocument(self.doc)
+        colorizer.highlighter.setDocument(self.doc)  # ty:ignore[missing-attribute]
 
         # Try to get tab width from the host's body
         # Used when writing edits back to host
@@ -779,8 +787,8 @@ class ZEditorWin(QtWidgets.QMainWindow):
         if self.render_pane_type == NAV_VIEW:
             # Different stylesheet mechanism if we are a QTextEdit
             stylesheet = RST_STYLESHEET_DARK if is_dark else RST_STYLESHEET_LIGHT
-            browser.setReadOnly(True)
-            browser_doc = browser.document()
+            browser.setReadOnly(True)  # ty:ignore[missing-attribute]
+            browser_doc = browser.document()  # ty:ignore[missing-attribute]
             browser_doc.setDefaultStyleSheet(stylesheet)
         # @-<<set up editor>>
         # @+<<set up render button>>
@@ -962,11 +970,11 @@ class ZEditorWin(QtWidgets.QMainWindow):
         if self.switching:
             return
 
-        if self.doc.isModified():
-            self.current_text = self.doc.toPlainText()
+        if self.doc.isModified():  # ty:ignore[missing-union-attribute]
+            self.current_text = self.doc.toPlainText()  # ty:ignore[missing-union-attribute]
             self.current_text = self.current_text.replace('\t', ' ' * TAB2SPACES)
             self.p.b = self.current_text
-            self.doc.setModified(False)
+            self.doc.setModified(False)  # ty:ignore[missing-union-attribute]
             self.host_editor.document().setModified(False)
 
         # If the current position in the outline is our own node,
@@ -990,7 +998,7 @@ class ZEditorWin(QtWidgets.QMainWindow):
                 doc.setModified(False)
                 self.set_and_render(False)
 
-            self.doc.setModified(False)
+            self.doc.setModified(False)  # ty:ignore[missing-union-attribute]
 
     # @+node:tom.20210703173219.1: *3* teardown
     def teardown(self, tag: str = '') -> None:
@@ -1011,6 +1019,7 @@ class ZEditorWin(QtWidgets.QMainWindow):
         self.deleteLater()
 
     # @+node:tom.20210619000302.1: *3* keyPressEvent
+    @no_type_check
     def keyPressEvent(self, event: QtGui.QKeyEvent | None) -> None:
         """Take action on keypresses.
 
@@ -1068,7 +1077,7 @@ class ZEditorWin(QtWidgets.QMainWindow):
             self.stacked_widget.setCurrentIndex(self.render_kind)
 
         if self.render_kind == BROWSER:
-            text = self.doc.toPlainText().strip() or ''
+            text = self.doc.toPlainText().strip() or ''  # ty:ignore[missing-union-attribute]
             if text and text[0] == '<':
                 html = text
             else:
