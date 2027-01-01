@@ -1142,7 +1142,7 @@ class JEditColorizer(BaseColorizer):
         trace = 'coloring' in g.app.debug
         c = self.c
         get = c.config.get
-        for name in (setting_name, setting_name.rstrip('_font')):
+        for name in (setting_name, setting_name.removesuffix('_font')):
             family = get(name + '_family', 'family')
             size = get(name + '_size', 'size')
             slant = get(name + '_slant', 'slant')
