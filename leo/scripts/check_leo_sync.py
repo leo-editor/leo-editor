@@ -11,11 +11,16 @@ LeoPyRef.leo stale -- invisible to anyone not using the Leo GUI, until
 someone next opens it there and gets a surprise (a resurrected stale node,
 a missing file, or a spurious reindent).
 
-This script opens LeoPyRef.leo headlessly and, for every @file/@clean node,
-compares what AtFile would derive from the outline against the actual
-mirrored file on disk, byte for byte. It exits nonzero (and lists every
-mismatch) if anything is out of sync, so drift gets caught in CI instead
-of by whoever next opens the outline in the GUI.
+This script opens LeoPyRef.leo headlessly *without* reading external files
+(readAtFileNodesFlag=False) and, for every @file/@clean node that stores
+content in the outline, compares what AtFile would derive from the outline
+against the actual mirrored file on disk, byte for byte. It exits nonzero
+(and lists every mismatch) if anything is out of sync, so drift gets caught
+in CI instead of by whoever next opens the outline in the GUI.
+
+Important: reading external files while opening would let readOneAtCleanNode
+silently refresh stale @clean nodes from disk, making the in-memory outline
+match disk and hiding the very drift this script exists to detect.
 
 Usage:
     python -m leo.scripts.check_leo_sync
@@ -45,7 +50,18 @@ def main() -> int:
         silent=True,
         verbose=False,
     )
-    c = bridge.openLeoFile(leo_path)
+    # Do *not* use bridge.openLeoFile here: it reads external files, which
+    # refreshes stale @clean nodes in memory before we can compare them.
+    g = bridge.g
+    c = g.app.newCommander(fileName=leo_path, gui=g.app.gui, previousSettings=None)
+    v = c.fileCommands.getAnyLeoFileByName(
+        leo_path,
+        checkOpenFiles=False,
+        readAtFileNodesFlag=False,
+    )
+    if not v:
+        print(f'ERROR: could not read {leo_path}', file=sys.stderr)
+        return 1
     at = c.atFileCommands
 
     missing: list[tuple[str, str]] = []
@@ -63,6 +79,10 @@ def main() -> int:
         full = c.fullPath(p)
         if not os.path.exists(full):
             missing.append((h, full))
+            continue
+        # Empty @file nodes are placeholders: their content lives on disk,
+        # so there is no outline-side copy to compare.
+        if h.startswith('@file') and not (p.b or p.hasChildren()):
             continue
         checked += 1
         use_sentinels = not h.startswith('@clean')
