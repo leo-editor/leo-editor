@@ -1313,7 +1313,8 @@ class QScintillaWrapper(BaseTextWrapper):
         # Complete the init.
         self.set_config()
         # Set the signal.
-        g.app.gui.setFilter(c, widget, self, tag=name)
+        if not g.unitTesting:
+            g.app.gui.setFilter(c, widget, self, tag=name)
 
     # @+node:ekr.20110605121601.18106: *3* QScintillaWrapper.set_config
     def set_config(self) -> None:
