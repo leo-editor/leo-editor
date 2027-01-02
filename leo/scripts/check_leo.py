@@ -67,8 +67,8 @@ for z in (leo_editor_dir, commands_dir, core_dir):
 
 
 # @-<< check_leo: globals >>
-# @+<< define Attribute ignore_dict >>
-# @+node:ekr.20251201051957.1: ** << define Attribute ignore_dict >>
+# @+<< check_leo: ignore_dict >>
+# @+node:ekr.20251201051957.1: ** << check_leo: ignore_dict >>
 # A list of (prefixes of) chains to be ignored.
 ignore_list = (
     # stdlib.
@@ -103,7 +103,7 @@ ignore_list = (
     'g._quickmove_target_list',
 )
 ignore_dict = {z: 1 for z in ignore_list}
-# @-<< define Attribute ignore_dict >>
+# @-<< check_leo: ignore_dict >>
 
 
 # @+others
