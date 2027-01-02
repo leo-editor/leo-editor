@@ -26,11 +26,8 @@ import os
 import sys
 import time
 from typing import Any
+
 # @-<< check_leo: imports >>
-
-# Not needed: we always print a summary line.
-# print(os.path.basename(__file__))
-
 # @+<< check_leo: globals >>
 # @+node:ekr.20251130105440.1: ** << check_leo: globals >>
 # Global objects.
@@ -70,6 +67,45 @@ for z in (leo_editor_dir, commands_dir, core_dir):
 
 
 # @-<< check_leo: globals >>
+# @+<< define Attribute ignore_dict >>
+# @+node:ekr.20251201051957.1: ** << define Attribute ignore_dict >>
+# A list of (prefixes of) chains to be ignored.
+ignore_list = (
+    # stdlib.
+    'aList.get',
+    's.decode',
+    # Core and official plugins.
+    'c.findCommands.ftm',  # Created late. Only declared in ctor.
+    'c.frame.nav',
+    'c.k.autoCompleter',  # PR #4812
+    'c.patched_quicksearch_controller',
+    'c.pluginsMenu',
+    'g.app.config.context_menus',
+    'g.app.drag_source',
+    'g.app.gui.show_find_success',
+    'p.script',
+    'p.v.gnx',
+    'p.v.h',
+    'p.v.script',
+    'p.v.tempAttributes',
+    'p.v.tempAttributes.get',
+    'v.archive_ua',
+    'v.gnx',
+    'v.h',
+    'v.undo_info',
+    'v.unknownAttributes',
+    # Injected by other plugins...
+    'c._bookmarks',
+    'c.quickMove',
+    'c.screenCastController',
+    'g._bookmarks_target',
+    'g._bookmarks_target_v',
+    'g._quickmove_target_list',
+)
+ignore_dict = {z: 1 for z in ignore_list}
+# @-<< define Attribute ignore_dict >>
+
+
 # @+others
 # @+node:ekr.20251130081222.1: ** class CheckLeo
 class CheckLeo:
@@ -387,44 +423,6 @@ class Visitor(ast.NodeVisitor):
         return None  # Failure.
 
     # @+node:ekr.20251203044755.1: *4* Visitor.should_ignore
-    # @+<< define Attribute ignore_dict >>
-    # @+node:ekr.20251201051957.1: *5* << define Attribute ignore_dict >>
-    # A list of (prefixes of) chains to be ignored.
-    ignore_list = (
-        # stdlib.
-        'aList.get',
-        's.decode',
-        # Core and official plugins.
-        'c.findCommands.ftm',  # Created late. Only declared in ctor.
-        'c.frame.nav',
-        'c.k.autoCompleter',  # PR #4812
-        'c.patched_quicksearch_controller',
-        'c.pluginsMenu',
-        'g.app.config.context_menus',
-        'g.app.drag_source',
-        'g.app.gui.show_find_success',
-        'p.script',
-        'p.v.gnx',
-        'p.v.h',
-        'p.v.script',
-        'p.v.tempAttributes',
-        'p.v.tempAttributes.get',
-        'v.archive_ua',
-        'v.gnx',
-        'v.h',
-        'v.undo_info',
-        'v.unknownAttributes',
-        # Injected by other plugins...
-        'c._bookmarks',
-        'c.quickMove',
-        'c.screenCastController',
-        'g._bookmarks_target',
-        'g._bookmarks_target_v',
-        'g._quickmove_target_list',
-    )
-    ignore_dict = {z: 1 for z in ignore_list}
-    # @-<< define Attribute ignore_dict >>
-
     def should_ignore(self, parts: list[str]) -> bool:
         """
         Return True if the ignore_dict contains a key matching any prefix of
@@ -433,7 +431,7 @@ class Visitor(ast.NodeVisitor):
         prefix = []
         for part in parts:
             prefix.append(part)
-            if '.'.join(prefix) in self.ignore_dict:
+            if '.'.join(prefix) in ignore_dict:
                 return True
         return False
 
