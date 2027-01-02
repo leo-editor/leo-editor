@@ -679,6 +679,8 @@ user_dict: dict[str, Any] = {}            # Non-persistent dict for scripts and 
 visit_tree_item: CommandChainDispatcher
 
 # Global objects (plugins). These are dubious and may be deleted.
+# #5149 suggests forbidding such injections.
+# https://github.com/leo-editor/leo-editor/issues/5149
 _quickmove_target_list: Any # quickmove.py
 act_on_node: Any            # tomboy_import.py
 insqh: Any = None           # qt_quickheadlines.py

@@ -245,7 +245,8 @@ class Commands:
         'windowPosition',
         'write_script_file',
         'zoom_delta',
-        # Plugins: #5149 suggests removing all these.
+        # Injected by  plugins. # #5149 suggests forbidding such injections.
+        # https://github.com/leo-editor/leo-editor/issues/5149
         '__active_path',
         '_at_produce_count',
         '_at_produce_max',

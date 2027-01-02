@@ -90,7 +90,8 @@ ignore_list = (
     'v.h',
     'v.undo_info',
     'v.unknownAttributes',
-    # Injected by other plugins...
+    # Injected by other plugins. # #5149 suggests forbidding such injections.
+    # https://github.com/leo-editor/leo-editor/issues/5149
     'c._bookmarks',
     'c.quickMove',
     'c.screenCastController',
