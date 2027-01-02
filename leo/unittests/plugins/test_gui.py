@@ -182,6 +182,7 @@ class TestQtGui(LeoUnitTest):
         c = self.c
 
         def methods(class_instance) -> list[str]:
+            """Return the names of all methods in the given class."""
             return [
                 z[0]for z in getmembers_static(class_instance)
                 if isfunction(z[1]) and z[0] not in ('__str__', '__repr__')
@@ -193,6 +194,25 @@ class TestQtGui(LeoUnitTest):
         qtw = QTextEditWrapper(widget=None, c=c)
         qlew = QLineEditWrapper(widget=None, name='test', c=c)
         fails: list[str] = []
+
+        # First, test the BaseTextWrapper class.
+        # Methods of the BaseTextWrapper class call these methods, so they *must* exist!
+        required_base_methods = (
+            'delete',
+            'getAllText',
+            'getInsertPoint',
+            'getLength',
+            'see',
+            'selectAllText',  # Fixed at rev 08f5cc7.
+            'setAllText',
+            'setInsertPoint',
+            'setSelectionRange',
+        )
+        for name in required_base_methods:
+            if name not in methods(btw):
+                fails.append(f"{name} not in BaseTextWrapper")
+
+        # Next test the subclasses.
         for z in methods(btw):
             if z not in methods(stw):
                 fails.append(f"{z} not in StringTextWrapper")
