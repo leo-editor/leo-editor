@@ -2,19 +2,15 @@
 # @+node:ekr.20251129060454.1: * @file ../scripts/check_leo.py
 """
 This script checks Leo's most important files for potential attribute
-errors.
+errors. It may be of interest to devs in other projects.
 
 This script discovered bugs that other checkers have not found.
 For details, see: https://github.com/leo-editor/leo-editor/pull/4484
 
 This script contains many Leo-specific hacks. In particular, Leo's naming
-conventions allow the script to convert names to live objects.
-
-Despite (because of) these hacks, this script does a lot with minimal
-infrastructure. Because of this simplicity, this script may be of interest
-to devs in other projects.
-
-This script is fast: it checks files about as fast as pyflakes.
+conventions allow the script to convert names to live objects. Despite
+(because of) these hacks, this script does a lot with minimal
+infrastructure.
 """
 
 # @+<< check_leo: imports >>
