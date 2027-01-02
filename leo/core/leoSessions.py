@@ -22,7 +22,7 @@ class SessionManager:
         """Close all tabs except the presently selected tab."""
         for frame in g.app.windowList:
             if frame.c != c:
-                frame.c.close()
+                g.app.closeLeoWindow(frame, new_c=c)
 
     # @+node:ekr.20120420054855.14245: *3* SessionManager.get_session
     def get_session(self) -> list[str]:

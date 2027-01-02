@@ -1100,12 +1100,14 @@ class FileCommands:
         root.expand()
         # For each conflict, create one child and two grandchildren.
         for bunch in c.nodeConflictList:
-            tag = bunch.get('tag') or ''
-            gnx = bunch.get('gnx') or ''
-            fn = bunch.get('fileName') or ''
-            b1, h1 = bunch.get('b_old'), bunch.get('h_old')
-            b2, h2 = bunch.get('b_new'), bunch.get('h_new')
-            root_v = bunch.get('root_v') or ''
+            # fmt: off
+            tag = bunch.get('tag') or ''                    # ty:ignore[missing-attribute]
+            gnx = bunch.get('gnx') or ''                    # ty:ignore[missing-attribute]
+            fn = bunch.get('fileName') or ''                # ty:ignore[missing-attribute]
+            b1, h1 = bunch.get('b_old'), bunch.get('h_old') # ty:ignore[missing-attribute]
+            b2, h2 = bunch.get('b_new'), bunch.get('h_new') # ty:ignore[missing-attribute]
+            root_v = bunch.get('root_v') or ''              # ty:ignore[missing-attribute]
+            # fmt: on
             child = root.insertAsLastChild()
             h = f'Recovered node "{h1}" from {g.shortFileName(fn)}'
             child.setHeadString(h)
@@ -1310,7 +1312,7 @@ class FileCommands:
     # @+node:ekr.20080805132422.3: *5* fc.resolveArchivedPosition
     def resolveArchivedPosition(
         self,
-        archivedPosition: list[str],
+        archivedPosition: str,
         root_v: VNode,
     ) -> VNode | None:
         """
@@ -1407,6 +1409,9 @@ class FileCommands:
         """fc.save: A helper for c.save."""
         c = self.c
         p = c.p
+        if not fileName:
+            g.trace(f"Empty file name! {g.callers()}")
+            return False
         # New in 4.2.  Return ok flag so shutdown logic knows if all went well.
         ok = g.doHook("save1", c=c, p=p, fileName=fileName)
         if ok is None:
@@ -1860,7 +1865,7 @@ class FileCommands:
         try:
             f = open(fileName, 'wb')  # Must write bytes.
         except Exception:
-            g.es(f"can not open {fileName}")
+            g.es(f"can not open {fileName!r}")
             return False
         self.mFileName = fileName
         try:
@@ -1939,7 +1944,7 @@ class FileCommands:
     # @+node:ekr.20031218072017.1470: *5* fc.put
     def put(self, s: str) -> None:
         """Put string s to self.outputFile. All output eventually comes here."""
-        if s:
+        if self.outputFile and s:
             self.outputFile.write(s)
 
     # @+node:ekr.20080805071954.2: *5* fc.putDescendentVnodeUas & helper

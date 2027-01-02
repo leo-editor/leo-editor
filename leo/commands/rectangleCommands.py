@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 from leo.core import leoGlobals as g
-from leo.plugins.qt_text import QTextMixin
+from leo.plugins.qt_text import QTextEditWrapper
 
 if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoCommands import Commands as Cmdr
@@ -40,10 +40,10 @@ class RectangleCommandsClass:
             't': ('string-rectangle', self.stringRectangle),
             'y': ('yank-rectangle', self.yankRectangle),
         }
-        self.w: QTextMixin
+        self.w: QTextEditWrapper
 
     # @+node:ekr.20150514043714.13: *3* RectangleCommandsClass.getRectanglePoints
-    def getRectanglePoints(self, w: QTextMixin) -> tuple[int, int, int, int]:
+    def getRectanglePoints(self, w: QTextEditWrapper) -> tuple[int, int, int, int]:
         """Return the rectangle corresponding to the selection range."""
         c = self.c
         c.widgetWantsFocusNow(w)

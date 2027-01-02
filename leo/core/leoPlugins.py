@@ -13,7 +13,6 @@ from leo.core import leoGlobals as g
 
 if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoCommands import Commands as Cmdr
-    from leo.core.qt_frame import LeoQtMenu
 
     Args = Any
     KWargs = Any
@@ -103,190 +102,6 @@ class CommandChainDispatcher:
         return iter(self.chain)
 
 
-# @+node:ekr.20100908125007.6009: ** class BaseLeoPlugin
-class BaseLeoPlugin:
-    # @+<<docstring>>
-    # @+node:ekr.20100908125007.6010: *3* <<docstring>>
-    """A Convenience class to simplify plugin authoring
-
-    .. contents::
-
-    Usage
-    =====
-
-    Initialization
-    --------------
-
-    - import the base class::
-
-        from leoPlugins from leo.core import leoBasePlugin
-
-    - create a class which inherits from leoBasePlugin::
-
-        class myPlugin(leoBasePlugin):
-
-    - in the __init__ method of the class, call the parent constructor::
-
-        def __init__(self, tag: str, keywords: Keywords) -> None:
-            super().__init__(tag, keywords)
-
-    - put the actual plugin code into a method; for this example, the work
-      is done by myPlugin.handler()
-
-    - put the class in a file which lives in the <LeoDir>/plugins directory
-        for this example it is named myPlugin.py
-
-    - add code to register the plugin::
-
-        leoPlugins.registerHandler("after-create-leo-frame", Hello)
-
-    Configuration
-    -------------
-
-    BaseLeoPlugins has 3 *methods* for setting commands
-
-    - setCommand::
-
-            def setCommand(
-        self,
-        commandName: str,
-        handler: Callable,
-        shortcut: Any=None,
-        pane: str='all',
-        verbose: bool=True,
-    ) -> None:
-
-    - setMenuItem::
-
-            def setMenuItem(self, menu: LeoQtMenu, commandName: str=None, handler: Callable=None) -> None:
-
-    - setButton::
-
-            def setButton(self, buttonText: str=None, commandName: str=None, color: Any=None) -> None:
-
-    *variables*
-
-    :commandName:  the string typed into minibuffer to execute the ``handler``
-
-    :handler:  the method in the class which actually does the work
-
-    :shortcut:  the key combination to activate the command
-
-    :menu:  a string designating on of the menus ('File', Edit', 'Outline', ...)
-
-    :buttonText:  the text to put on the button if one is being created.
-
-    Example
-    =======
-
-    Contents of file ``<LeoDir>/plugins/hello.py``::
-
-        class Hello(BaseLeoPlugin):
-            def __init__(self, tag: str, keywords: Keywords) -> None:
-
-                # call parent __init__
-                super().__init__(tag, keywords)
-
-                # if the plugin object defines only one command,
-                # just give it a name. You can then create a button and menu entry
-                self.setCommand('Hello', self.hello)
-                self.setButton()
-                self.setMenuItem('Cmds')
-
-                # create a command with a shortcut
-                self.setCommand('Hola', self.hola, 'Alt-Ctrl-H')
-
-                # create a button using different text than commandName
-                self.setButton('Hello in Spanish')
-
-                # create a menu item with default text
-                self.setMenuItem('Cmds')
-
-                # define a command using setMenuItem
-                self.setMenuItem('Cmds', 'Ciao baby', self.ciao)
-
-            def hello(self, event: LeoKeyEvent | None = None) -> None:
-                g.pr(f"hello from node {self.c.p.h}")
-
-            def hola(self, event: LeoKeyEvent | None = None) -> None:
-                g.pr(f"hola from node {self.c.p.h}")
-
-            def ciao(self, event: LeoKeyEvent | None = None) -> None:
-                g.pr(f"ciao baby {self.c.p.h}")
-
-        leoPlugins.registerHandler("after-create-leo-frame", Hello)
-
-    """
-
-    # @-<<docstring>>
-    # @+others
-    # @+node:ekr.20100908125007.6012: *3* BaseLeoPlugin.__init__
-    def __init__(self, tag: str, keywords: Keywords) -> None:
-        """
-        Ctor for the BaseLeoPlugin class.
-        """
-        # mypy can't infer the type of keywords['c'].
-        self.c: Any = keywords['c']
-        self.commandNames: list[str] = []
-
-    # @+node:ekr.20100908125007.6013: *3* BaseLeoPlugin.setCommand
-    def setCommand(
-        self,
-        commandName: str,
-        handler: Callable,
-        shortcut: str = '',
-        pane: str = 'all',
-        verbose: bool = True,
-    ) -> None:
-        """Associate a command name with handler code,
-        optionally defining a keystroke shortcut
-        """
-        self.commandNames.append(commandName)
-        self.commandName = commandName
-        self.shortcut = shortcut
-        self.handler = handler
-        # #4087: k.registerCommand no longer supports the 'shortcut' kwarg.
-        self.c.k.registerCommand(commandName, handler, pane=pane, verbose=verbose)
-
-    # @+node:ekr.20100908125007.6014: *3* BaseLeoPlugin.setMenuItem
-    def setMenuItem(
-        self, menu: LeoQtMenu, commandName: str = '', handler: Callable | None = None
-    ) -> None:
-        """Create a menu item in 'menu' using text 'commandName' calling handler 'handler'
-        if commandName and handler are none, use the most recently defined values
-        """
-        # setMenuItem can create a command, or use a previously defined one.
-        if not commandName:
-            commandName = self.commandName
-        # make sure commandName is in the list of commandNames
-        else:
-            if commandName not in self.commandNames:
-                self.commandNames.append(commandName)
-        if not handler:
-            handler = self.handler
-        table = ((commandName, None, handler),)
-        self.c.frame.menu.createMenuItemsFromTable(menu, table)
-
-    # @+node:ekr.20100908125007.6015: *3* BaseLeoPlugin.setButton
-    def setButton(self, buttonText: str = '', commandName: str = '', color: str = '') -> None:
-        """Associate an existing command with a 'button'"""
-        if not buttonText:
-            buttonText = self.commandName
-        if not commandName:
-            commandName = self.commandName
-        else:
-            if commandName not in self.commandNames:
-                raise NameError(f"setButton error, {commandName} is not a commandName")
-        if not color:
-            color = 'grey'
-        script = f"c.doCommandByName('{self.commandName}')"
-        g.app.gui.makeScriptButton(
-            self.c, args=None, script=script, buttonText=buttonText, bg=color
-        )
-
-    # @-others
-
-
 # @+node:ekr.20100908125007.6007: ** class LeoPluginsController
 class LeoPluginsController:
     """The global plugins controller, g.app.pluginsController"""
@@ -353,12 +168,12 @@ class LeoPluginsController:
     # @+node:ekr.20100908125007.6016: *5* plugins.callTagHandler
     def callTagHandler(self, bunch: g.Bunch, tag: str, keywords: Keywords) -> Value:
         """Call the event handler."""
-        handler, moduleName = bunch.fn, bunch.moduleName
+        handler, moduleName = bunch.fn, bunch.moduleName  # ty:ignore[missing-attribute]
         # Make sure the new commander exists.
         for key in ('c', 'new_c'):
             if c := keywords.get(key):
                 # Make sure c exists and has a frame.
-                if not c.exists or not hasattr(c, 'frame'):
+                if not c.exists or not hasattr(c, 'frame'):  # ty:ignore[missing-attribute]
                     return None
         # Calls to registerHandler from inside the handler belong to moduleName.
         self.loadingModuleNameStack.append(moduleName)
@@ -420,8 +235,8 @@ class LeoPluginsController:
         for tag in self.handlers:
             bunches = self.handlers.get(tag, [])
             for bunch in bunches:
-                fn = bunch.fn
-                name = bunch.moduleName
+                fn = bunch.fn  # ty:ignore[missing-attribute]
+                name = bunch.moduleName  # ty:ignore[missing-attribute]
                 tags = modules_d.get(name, [])
                 tags.append(tag)
                 key = f"{name}.{fn.__name__}"
@@ -663,7 +478,7 @@ class LeoPluginsController:
             del self.loadedModules[moduleName]
         for tag in self.handlers:
             bunches = self.handlers.get(tag, [])
-            bunches = [bunch for bunch in bunches if bunch.moduleName != moduleName]
+            bunches = [bunch for bunch in bunches if bunch.moduleName != moduleName]  # ty:ignore[missing-attribute]
             self.handlers[tag] = bunches
 
     # @+node:ekr.20100909065501.5951: *3* plugins.Registration
@@ -710,7 +525,7 @@ class LeoPluginsController:
             moduleName = '<no module>'
         # print(f"{g.unitTesting:6} {moduleName:15} {tag:25} {fn.__name__}")
         items = self.handlers.get(tag, [])
-        functions = [z.fn for z in items]
+        functions = [z.fn for z in items]  # ty:ignore[missing-attribute]
         if fn not in functions:  # Vitalije
             bunch = g.Bunch(fn=fn, moduleName=moduleName, tag='handler')
             items.append(bunch)
@@ -726,7 +541,7 @@ class LeoPluginsController:
 
     def unregisterOneHandler(self, tag: str, fn: Callable) -> None:
         bunches = self.handlers.get(tag, [])
-        bunches = [bunch for bunch in bunches if bunch and bunch.fn != fn]
+        bunches = [bunch for bunch in bunches if bunch and bunch.fn != fn]  # ty:ignore[missing-attribute]
         self.handlers[tag] = bunches
 
     # @-others

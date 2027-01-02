@@ -21,8 +21,6 @@ if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoCommands import Commands as Cmdr
     from leo.core.leoGui import LeoKeyEvent
     from leo.core.leoNodes import Position
-
-    File_List = list[str] | None
 # @-<< leoMarkup: imports & annotations >>
 # @+<< leoMarkup: cached functions >>
 # @+node:ekr.20260421071144.1: ** << leoMarkup: cached functions >>
@@ -56,7 +54,7 @@ def _sphinx_build() -> str | None:
 # @+node:ekr.20191006153522.1: ** adoc, pandoc & sphinx commands
 # @+node:ekr.20190515070742.22: *3* @g.command: 'adoc' & 'adoc-with-preview')
 @g.command('adoc')
-def adoc_command(event: LeoKeyEvent | None = None, verbose: bool = True) -> File_List:
+def adoc_command(event: LeoKeyEvent | None = None, verbose: bool = True) -> list[str] | None:
     # @+<< adoc command docstring >>
     # @+node:ekr.20190515115100.1: *4* << adoc command docstring >>
     """
@@ -113,21 +111,23 @@ def adoc_command(event: LeoKeyEvent | None = None, verbose: bool = True) -> File
     c = event and event.get('c')
     if not c:
         return None
-    return c.markupCommands.adoc_command(event, preview=False, verbose=verbose)
+    return c.markupCommands.adoc_command(event, preview=False, verbose=verbose)  # ty:ignore[missing-union-attribute]
 
 
 @g.command('adoc-with-preview')
-def adoc_with_preview_command(event: LeoKeyEvent | None = None, verbose: bool = True) -> File_List:
+def adoc_with_preview_command(
+    event: LeoKeyEvent | None = None, verbose: bool = True
+) -> list[str] | None:
     """Run the adoc command, then show the result in the browser."""
     c = event and event.get('c')
     if not c:
         return None
-    return c.markupCommands.adoc_command(event, preview=True, verbose=verbose)
+    return c.markupCommands.adoc_command(event, preview=True, verbose=verbose)  # ty:ignore[missing-union-attribute]
 
 
 # @+node:ekr.20191006153411.1: *3* @g.command: 'pandoc' & 'pandoc-with-preview'
 @g.command('pandoc')
-def pandoc_command(event: LeoKeyEvent | None = None, verbose: bool = True) -> File_List:
+def pandoc_command(event: LeoKeyEvent | None = None, verbose: bool = True) -> list[str] | None:
     # @+<< pandoc command docstring >>
     # @+node:ekr.20191006153547.1: *4* << pandoc command docstring >>
     """
@@ -174,24 +174,24 @@ def pandoc_command(event: LeoKeyEvent | None = None, verbose: bool = True) -> Fi
     c = event and event.get('c')
     if not c:
         return None
-    return c.markupCommands.pandoc_command(event, verbose=verbose)
+    return c.markupCommands.pandoc_command(event, verbose=verbose)  # ty:ignore[missing-union-attribute]
 
 
 @g.command('pandoc-with-preview')
 def pandoc_with_preview_command(
     event: LeoKeyEvent | None = None,
     verbose: bool = True,
-) -> File_List:
+) -> list[str] | None:
     """Run the pandoc command, then show the result in the browser."""
     c = event and event.get('c')
     if not c:
         return None
-    return c.markupCommands.pandoc_command(event, preview=True, verbose=verbose)
+    return c.markupCommands.pandoc_command(event, preview=True, verbose=verbose)  # ty:ignore[missing-union-attribute]
 
 
 # @+node:ekr.20191017163422.1: *3* @g.command: 'sphinx' & 'sphinx-with-preview'
 @g.command('sphinx')
-def sphinx_command(event: LeoKeyEvent | None = None, verbose: bool = True) -> File_List:
+def sphinx_command(event: LeoKeyEvent | None = None, verbose: bool = True) -> list[str] | None:
     # @+<< sphinx command docstring >>
     # @+node:ekr.20191017163422.2: *4* << sphinx command docstring >>
     """
@@ -238,19 +238,19 @@ def sphinx_command(event: LeoKeyEvent | None = None, verbose: bool = True) -> Fi
     c = event and event.get('c')
     if not c:
         return None
-    return c.markupCommands.sphinx_command(event, verbose=verbose)
+    return c.markupCommands.sphinx_command(event, verbose=verbose)  # ty:ignore[missing-union-attribute]
 
 
 @g.command('sphinx-with-preview')
 def sphinx_with_preview_command(
     event: LeoKeyEvent | None = None,
     verbose: bool = True,
-) -> File_List:
+) -> list[str] | None:
     """Run the sphinx command, then show the result in the browser."""
     c = event and event.get('c')
     if not c:
         return None
-    return c.markupCommands.sphinx_command(event, preview=True, verbose=verbose)
+    return c.markupCommands.sphinx_command(event, preview=True, verbose=verbose)  # ty:ignore[missing-union-attribute]
 
 
 # @+node:ekr.20191006154236.1: ** class MarkupCommands
@@ -554,7 +554,7 @@ class MarkupCommands:
         event: LeoKeyEvent | None = None,
         preview: bool = False,
         verbose: bool = True,
-    ) -> File_List:
+    ) -> list[str] | None:
         if _asciidoctor_exec() or _asciidoc3_exec():
             return self.command_helper(event, kind='adoc', preview=preview, verbose=verbose)
         name = 'adoc-with-preview' if preview else 'adoc'
@@ -567,7 +567,7 @@ class MarkupCommands:
         event: LeoKeyEvent | None = None,
         preview: bool = False,
         verbose: bool = True,
-    ) -> File_List:
+    ) -> list[str] | None:
         if _pandoc_exec():
             return self.command_helper(event, kind='pandoc', preview=preview, verbose=verbose)
         name = 'pandoc-with-preview' if preview else 'pandoc'
@@ -580,7 +580,7 @@ class MarkupCommands:
         event: LeoKeyEvent | None = None,
         preview: bool = False,
         verbose: bool = True,
-    ) -> File_List:
+    ) -> list[str] | None:
         if _sphinx_build():
             return self.command_helper(event, kind='sphinx', preview=preview, verbose=verbose)
         name = 'sphinx-with-preview' if preview else 'sphinx'

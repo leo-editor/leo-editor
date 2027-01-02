@@ -1,5 +1,7 @@
+# ty: ignore
 # @+leo-ver=5-thin
 # @+node:felix.20210621233316.1: * @file leoserver.py
+# @@first
 # @@language python
 # @@tabwidth -4
 """
@@ -60,7 +62,7 @@ try:
     from websockets.exceptions import ConnectionClosed, ConnectionClosedError
 
 except Exception:
-    websockets = None  # type:ignore
+    websockets = None
     from leo.core import leoGlobals as g
 
     g.missing('websockets')
@@ -311,7 +313,7 @@ class ServerExternalFilesController(ExternalFilesController):
                 self.idle_check_at_file_node(c, p)
 
         # if yesAll/noAll forced, then just show info message
-        if self.infoMessage:  # type:ignore  # ruff-lint buf.
+        if self.infoMessage:
             package = {"async": "info", "message": self.infoMessage}
             g.leoServer._send_async_output(package, True)
 
@@ -364,7 +366,7 @@ class ServerExternalFilesController(ExternalFilesController):
     # @+node:felix.20210626222905.8: *4* sefc.ask
     # Another definition of ask returns str.
 
-    def ask(self, c: Cmdr, path: str, p: Position | None = None) -> bool:  # ty:ignore[incompatible-method-override]
+    def ask(self, c: Cmdr, path: str, p: Position | None = None) -> bool:
         """
         Ask user whether to overwrite an @<file> tree.
         Return True if the user agrees by default, or skips and asks
@@ -975,13 +977,13 @@ class LeoServer:
             verbose=False,  # True: prints messages that would be sent to the log pane.
         )
         self.g = g = self.bridge.globals()  # Also sets global 'g' object
-        g.in_leo_server = True  # type:ignore # #2098.
-        g.leoServer = self  # type:ignore # Set server singleton global reference
-        self.leoServerConfig: Param = None  # type:ignore
+        g.in_leo_server = True  # #2098.
+        g.leoServer = self  # Set server singleton global reference
+        self.leoServerConfig: Param = None
 
         # * Intercept Log Pane output: Sends to client's log pane
-        g.es = self._es  # type:ignore # pointer - not a function call
-        g.es_print = self._es  # type:ignore # Also like es, because es_print would double strings in client
+        g.es = self._es  # pointer - not a function call
+        g.es_print = self._es  # Also like es, because es_print would double strings in client
 
         # Set in _init_connection
         self.web_socket = None  # Main Control Client
@@ -992,14 +994,11 @@ class LeoServer:
         self.bad_commands_list = self._bad_commands(self.dummy_c)
 
         # * Replacement instances to Leo's codebase : getScript, IdleTime and externalFilesController
-        g.getScript = self._getScript  # type:ignore
-        g.IdleTime = self._idleTime  # type:ignore
+        g.getScript = self._getScript
+        g.IdleTime = self._idleTime
 
         # * hook open2 for commander creation completion and inclusion in windowList
-
         g.registerHandler('open2', self._open2Hook)
-        # override for selectLeoWindow
-        g.app.selectLeoWindow = self._selectLeoWindow
 
         # override for "revert to file" operation
         g.app.gui.runAskOkDialog = self._runAskOkDialog
@@ -1022,7 +1021,7 @@ class LeoServer:
         if c:
             if not hasattr(c, 'patched_quicksearch_controller'):
                 # Add ftm. This won't happen if opened outside leoserver
-                c.findCommands.ftm = StringFindTabManager(c)  # type:ignore
+                c.findCommands.ftm = StringFindTabManager(c)
                 cc = QuickSearchController(c)
                 # Patch up quick-search controller to the commander
                 cast(Any, c).patched_quicksearch_controller = cc
@@ -1032,9 +1031,6 @@ class LeoServer:
                 self._check_outline(c)
                 g.app.windowList.append(c.frame)
 
-        # print(str(tag))
-        # print(str(keywords))
-
     # @+node:felix.20210622235127.1: *3* server.leo overridden methods
     # @+node:felix.20240109225617.1: *4* LeoServer_open2Hook
     def _open2Hook(self, tag: Any, keywords: Any) -> None:
@@ -1043,14 +1039,6 @@ class LeoServer:
         g.leoServer.finishCreate(c)
         # print(str(tag))
         # print(str(keywords))
-
-    # @+node:felix.20240108011940.1: *4* LeoServer._selectLeoWindow
-    def _selectLeoWindow(self, c: Cmdr) -> None:
-        """Replaces selectLeoWindow in Leo server"""
-        g.leoServer.c = c
-        g.leoServer.c.selectPosition(c.p)
-        g.leoServer.c.recreateGnxDict()
-        g.leoServer._check_outline(c)
 
     # @+node:felix.20230206202334.1: *4* LeoServer._endEditLabel
     def _endEditLabel(self) -> None:
@@ -1226,11 +1214,10 @@ class LeoServer:
         Check that a button command is possible.
         Raise ServerError if not. Otherwise, return sc.buttonsDict.
         """
-        sc = getattr(c, "theScriptingController", None)
-        if not sc:
-            # This will happen unless mod_scripting is loaded!
-            raise ServerError(f"{tag}: no scripting controller")
-        return sc.buttonsDict
+        if sc := c.theScriptingController:
+            return sc.buttonsDict
+        # This will happen unless mod_scripting is loaded!
+        raise ServerError(f"{tag}: no scripting controller")
 
     # @+node:felix.20220220203658.1: *5* _get_rclickTree
     def _get_rclickTree(self, rclicks: list[Any]) -> list[dict[str, Any]]:
@@ -1270,7 +1257,7 @@ class LeoServer:
                     w_rclickChosen = toChooseFrom[i_rc]
                     toChooseFrom = w_rclickChosen.children
                 if w_rclickChosen:
-                    if sc := getattr(c, "theScriptingController", None):
+                    if sc := c.theScriptingController:
                         sc.executeScriptFromButton(button, "", w_rclickChosen.position, "")
             else:
                 button.command()
@@ -1356,7 +1343,7 @@ class LeoServer:
         if key:
             try:
                 gnx = key.command.gnx
-                if sc := getattr(c, "theScriptingController", None):
+                if sc := c.theScriptingController:
                     c2, p = sc.open_gnx(c, gnx)
                     if c2:
                         self.c = c2

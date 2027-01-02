@@ -9,7 +9,7 @@ from collections.abc import Callable
 import difflib
 import os
 import re
-from typing import Any, TYPE_CHECKING
+from typing import Any, no_type_check, TYPE_CHECKING
 from leo.core import leoGlobals as g
 from leo.core import leoCommands
 
@@ -327,7 +327,7 @@ class EditFileCommandsClass:
             if d2.get(key):
                 p1 = d1.get(key)
                 p2 = d2.get(key)
-                if p1 and p2 and p1.h != p2.h or p1.b != p2.b:
+                if p1 and p2 and p1.h != p2.h or p1.b != p2.b:  # ty:ignore[missing-union-attribute]
                     changed[key] = p2  # Show the node in the *other* file.
         return inserted, deleted, changed
 
@@ -671,7 +671,7 @@ class EditFileCommandsClass:
         c = self.c
         # Change the headline.
         p.h = '@auto' + p.h[5:]
-        c.refreshFromDisk(p)
+        c.refreshFromDisk(p)  # ty:ignore[missing-attribute]
         c.bodyWantsFocus()
 
     # @+node:ekr.20170806094319.19: *4* efc.toAtEdit
@@ -679,7 +679,7 @@ class EditFileCommandsClass:
         """Convert p from @auto to @edit."""
         c = self.c
         p.h = '@edit' + p.h[5:]
-        c.refreshFromDisk(p)
+        c.refreshFromDisk(p)  # ty:ignore[missing-attribute]
         c.bodyWantsFocus()
 
     # @-others
@@ -1112,6 +1112,7 @@ class GitDiffController:
         return None
 
     # @+node:ekr.20230720085415.1: *5* gdc._generate_nodes
+    @no_type_check
     def _generate_nodes(self, diff_list: list[g.Bunch], revs_list: list[str]) -> None:
         """
         Generate all diff nodes from diff_list, a list of g.Bunches returned from _get_action.
@@ -1214,6 +1215,7 @@ class GitDiffController:
         return result
 
     # @+node:ekr.20230720085122.1: *5* gdc._trace_diff_list
+    @no_type_check
     def _trace_diff_list(self, diff_list: list[g.Bunch]) -> None:
         """Trace the diff_list."""
         if 1:  # Brief.
@@ -1257,6 +1259,7 @@ class GitDiffController:
                 print(' '.join(result))
 
     # @+node:ekr.20230720091027.1: *5* gdc._trace_kind
+    @no_type_check
     def _trace_kind(self, b: g.Bunch, revs_list: list[str]) -> None:
         tag = f"{b.i:>4}: {b.rev0[:7]} {b.rev1[:7]}"
         if b.kind == 'add':
@@ -1425,6 +1428,7 @@ class GitDiffController:
                     p.b = v.b
 
     # @+node:ekr.20170806191942.2: *4* gdc.create_compare_node
+    @no_type_check
     def create_compare_node(
         self,
         branch: str,
@@ -1570,7 +1574,7 @@ class GitDiffController:
             # Writing the outline would create an invalid outline.
             g.es_print('Deleting the diff. It would create an invalid outline!', color='red')
             c.selectPosition(self.root)
-            c.deleteOutline()
+            c.deleteOutline()  # ty:ignore[missing-attribute]
             last = c.lastTopLevel()
             c.redraw(last)
             # Re-validate.

@@ -19,8 +19,6 @@ import warnings
 from typing import Any, TYPE_CHECKING
 from leo.core import leoGlobals as g
 from leo.core import leoApp
-from leo.core.leoFrame import NullFrame
-from leo.plugins.qt_frame import LeoQtFrame
 
 if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoCommands import Commands as Cmdr
@@ -78,7 +76,7 @@ class LeoUnitTest(unittest.TestCase):
         create_app(gui_name='null')
 
     # @+others
-    # @+node:ekr.20210901140855.2: *3*  LeoUnitTest.setUp & tearDown
+    # @+node:ekr.20210901140855.2: *3*  LeoUnitTest.setUp
     def setUp(self) -> None:
         """
         Create a commander using g.app.gui.
@@ -100,9 +98,7 @@ class LeoUnitTest(unittest.TestCase):
         t3 = time.process_time()  # Commander creation time.
 
         # New inits:  PR #5082
-        g.app.log = c.frame
-        # g.app.log is (confusingly) a LeoFrame
-        assert isinstance(g.app.log, (NullFrame, LeoQtFrame)), g.app.log.__class__.__name__
+        g.app.c = c
         lm = g.app.loadManager
         assert c.config is not None
         c.config.settingsDict = lm.globalSettingsDict
@@ -129,9 +125,6 @@ class LeoUnitTest(unittest.TestCase):
                     f"  init commander: {(t4 - t3):.3f}\n"  # 0.0 sec.
                     f"    total: {(t4 - t1):.3f}\n"
                 )
-
-    def tearDown(self) -> None:
-        self.c = None
 
     # @+node:ekr.20230703103458.1: *3* LeoUnitTest._set_setting
     def _set_setting(self, c: Cmdr, kind: str, name: str, val: Any) -> None:

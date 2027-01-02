@@ -81,7 +81,7 @@ def convertAllBlanks(self: Self, event: LeoKeyEvent | None = None) -> None:
     with u.change_outline('convert-all-blanks'):
         for p in current.self_and_subtree():
             if p == current:
-                if changed := c.convertBlanks():
+                if changed := c.convertBlanks():  # ty:ignore[missing-attribute]
                     count += 1
             else:
                 changed = False
@@ -119,7 +119,7 @@ def convertAllTabs(self: Self, event: LeoKeyEvent | None = None) -> None:
     with u.change_outline('convert-all-tabs'):
         for p in current.self_and_subtree():
             if p == current:
-                if changed := self.convertTabs(event):
+                if changed := self.convertTabs(event):  # ty:ignore[missing-attribute]
                     count += 1
             else:
                 result = []
@@ -659,7 +659,7 @@ def indentBody(self: Self, event: LeoKeyEvent | None = None) -> None:
         if char == '\t' and stroke and stroke.isPlainKey():
             c.editCommands.selfInsertCommand(event)  # Handles undo.
             return
-    c.alwaysIndentBody(event)
+    c.alwaysIndentBody(event)  # ty:ignore[missing-attribute]
 
 
 # @+node:ekr.20171123135625.38: ** c_ec.insertBodyTime
@@ -702,7 +702,7 @@ def justify_toggle_auto(self: Self, event: LeoKeyEvent | None = None) -> None:
 def preferences(self: Self, event: LeoKeyEvent | None = None) -> None:
     """Handle the preferences command."""
     c = self
-    c.openLeoSettings()
+    c.openLeoSettings()  # ty:ignore[missing-attribute]
 
 
 # @+node:ekr.20261003045123.1: ** c_ec:promote-to-at-others
@@ -845,7 +845,7 @@ def reformatBody(self: Self, event: LeoKeyEvent | None = None) -> None:
         w.setInsertPoint(0)
         while 1:
             progress = w.getInsertPoint()
-            c.reformatParagraph(event, undoType='reformat-body')
+            c.reformatParagraph(event, undoType='reformat-body')  # ty:ignore[missing-attribute]
             ins = w.getInsertPoint()
             s = w.getAllText()
             if ins <= progress or ins >= len(s):

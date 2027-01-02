@@ -75,7 +75,7 @@ def forceRestartLeo(self: Self, event: LeoKeyEvent | None = None) -> None:
     g.app.restarting = True
     # Save session data.
     g.app.saveSession()
-    g.app.setLog(None)  # Kill the log.
+    g.app.lockLog()
     # Close all unsaved outlines.
     for c in g.app.commanders():
         frame = c.frame
@@ -154,7 +154,8 @@ def restartLeo(self: Self, event: LeoKeyEvent | None = None) -> None:
     g.app.restarting = True
     # Save session data.
     g.app.saveSession()
-    g.app.setLog(None)  # Kill the log.
+    g.app.lockLog()
+
     # Close all unsaved outlines.
     for c in g.app.commanders():
         frame = c.frame
@@ -298,7 +299,7 @@ def importAnyFile(self: Self, event: LeoKeyEvent | None = None) -> None:
             leoImport.MORE_Importer(c).import_file(fn)  # #1522.
         elif ext == 'txt':
             # #1522: Create an @edit node.
-            c.import_txt_file(fn)
+            c.import_txt_file(fn)  # ty:ignore[missing-attribute]
         else:
             # Make *sure* that parent.b is empty.
             last = c.lastTopLevel()
@@ -353,7 +354,6 @@ def new(self: Self, event: LeoKeyEvent | None = None, gui: LeoGui | None = None)
     self.outerUpdate()
 
     # Disable the log.
-    g.app.setLog(None)
     g.app.lockLog()
 
     t2 = time.process_time()
@@ -490,21 +490,21 @@ def pwd_command(self: Self, event: LeoKeyEvent | None = None) -> None:
 
 
 # @+node:ekr.20031218072017.2834: *3* c_file.save
-@g.commander_command('save')
-@g.commander_command('file-save')
-@g.commander_command('save-file')
-def save(
-    self: Self,
-    event: LeoKeyEvent | None = None,
-    fileName: str | None = None,
-) -> None:
+@g.command('save')
+@g.command('file-save')
+@g.command('save-file')
+def save(event: LeoKeyEvent | None = None, fileName: str | None = None) -> None:
     """
     Save a Leo outline to a file, using the existing file name unless
     the fileName kwarg is given.
 
     kwarg: a file name, for use by scripts using Leo's bridge.
     """
-    c = self
+    c = event.get('c') if event else None
+    if not c:
+        return
+    if not fileName:
+        fileName = c.fileName()
 
     if g.app.disableSave:
         g.es("save commands disabled", color="purple")
@@ -553,10 +553,12 @@ def save(
 
 
 # @+node:ekr.20110228162720.13980: *3* c_file.saveAll
-@g.commander_command('save-all')
-def saveAll(self: Self, event: LeoKeyEvent | None = None) -> None:
+@g.command('save-all')
+def saveAll(event: LeoKeyEvent | None = None) -> None:
     """Save all open tabs windows/tabs."""
-    c = self
+    c = event.get('c') if event else None
+    if not c:
+        return
     c.save()  # Force a write of the present window.
     for f in g.app.windowList:
         c2 = f.c
@@ -622,11 +624,10 @@ def saveAs(self: Self, event: LeoKeyEvent | None = None, fileName: str | None = 
 
 
 # @+node:ekr.20031218072017.2836: *3* c_file.saveTo
-@g.commander_command('save-to')
-@g.commander_command('file-save-to')
-@g.commander_command('save-file-to')
+@g.command('save-to')
+@g.command('file-save-to')
+@g.command('save-file-to')
 def saveTo(
-    self: Self,
     event: LeoKeyEvent | None = None,
     fileName: str | None = None,
     silent: bool = False,
@@ -637,7 +638,9 @@ def saveTo(
 
     kwarg: a file name, for use by scripts using Leo's bridge.
     """
-    c = self
+    c = event.get('c') if event else None
+    if not c:
+        return
 
     if g.app.disableSave:
         g.es("save commands disabled", color="purple")
@@ -692,9 +695,8 @@ def save_as_leojs(self: Self, event: LeoKeyEvent | None = None) -> None:
         return
     if not fileName.endswith('.leojs'):
         fileName = f"{fileName}.leojs"
-    # Leo 6.4: Using save-to instead of save-as allows two versions of the file.
     c.saveTo(fileName=fileName)
-    c.fileCommands.putSavedMessage(fileName)
+    c.fileCommands.putSavedMessage(fileName=fileName)
 
 
 # @+node:ekr.20070413045221: *3* c_file.save-as-zipped

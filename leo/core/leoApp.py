@@ -13,7 +13,7 @@ import sys
 import textwrap
 import time
 import typing
-from typing import cast, Any, TYPE_CHECKING
+from typing import cast, no_type_check, Any, TYPE_CHECKING
 import zipfile
 import platform
 from leo.core import leoGlobals as g
@@ -21,12 +21,13 @@ from leo.core import leoExternalFiles
 from leo.core.leoCache import GlobalCacher
 from leo.core.leoQt import QCloseEvent
 
-# For casts
+# For casts and asserts
 from leo.core.leoBackground import BackgroundProcessManager
 from leo.core.leoCommands import Commands as Cmdr
 from leo.core.leoExternalFiles import ExternalFilesController
 from leo.core.leoNodes import NodeIndices, Position
 from leo.core.leoPlugins import LeoPluginsController
+from leo.core.leoserver import LeoServer
 from leo.core.leoSessions import SessionManager
 from leo.plugins.qt_events import LossageData
 from leo.plugins.qt_idle_time import IdleTime
@@ -39,9 +40,12 @@ if TYPE_CHECKING:  # pragma: no cover
     from types import ModuleType
 
     # Do not import these at the top level: they would cause circular imports.
+    from leo.core.leoCommands import Commands as Cmdr
+    from leo.core.leoDebugger import Xdb
     from leo.core.leoFrame import LeoFrame
     from leo.core.leoGui import LeoKeyEvent, LeoGui
     from leo.commands.leoCache import SqlitePickleShare
+    from leo.plugins.qt_from import FindTabManager
 
     StringIO = io.StringIO
     SpellDict = Any  # dict[str, list[str]]
@@ -80,7 +84,7 @@ class IdleTimeManager:
         self.callback_list.append(callback)
 
     # @+node:ekr.20161026124810.1: *3* itm.on_idle
-    def on_idle(self, timer: Callable) -> None:
+    def on_idle(self, timer: Any) -> None:
         """IdleTimeManager: Run all idle-time callbacks."""
         if not g.app:
             return
@@ -120,6 +124,136 @@ class LeoApp:
     Ivars of this class are Leo's global variables.
     """
 
+    # @+<< LeoApp: slots >>
+    # @+node:ekr.20261226082548.1: *3* << LeoApp: slots >>
+    __slots__ = (  # noqa: RUF023 # unsorted slots.
+        'allow_undefined_refs',
+        'already_open_files',
+        'always_write_session_data',
+        'atAutoDict',
+        'atAutoNames',
+        'atAutoWritersDict',
+        'atFileNames',
+        'backgroundProcessManager',
+        'batchMode',
+        'c',
+        'classDispatchDict',
+        'commandInterruptFlag',
+        'commandName',
+        'config',
+        'db',
+        'debug',
+        'debug_dict',
+        'delegate_language_dict',
+        'demo',  # Leo supports the demo.py plugin in several ways.
+        'diff',
+        'disableSave',
+        'disable_redraw',
+        'drag_source',
+        'dragging',
+        'enablePlugins',
+        'extension_dict',
+        'extensionsDir',
+        'externalFilesController',
+        'extra_extension_dict',
+        'failFast',
+        'force_at_auto_sentinels',
+        'globalConfigDir',
+        'globalFindTabManager',
+        'globalKillBuffer',
+        'globalOpenDir',
+        'globalRegisters',
+        'global_cacher',
+        'gui',
+        'guiArgName',
+        'homeDir',
+        'homeLeoDir',
+        'hookError',
+        'hookFunction',
+        'idleTimeManager',
+        'idle_time_hooks_enabled',
+        'idle_timers',
+        'importerClassesDict',
+        'importerModulesDict',
+        'inBridge',
+        'inScript',
+        'initComplete',
+        'initStyleFlag',
+        'initial_cwd',
+        'initing',
+        'isTheme',
+        'jupytextManager',
+        'killed',
+        'language_delims_dict',
+        'language_extension_dict',
+        'leoDir',
+        'leoEditorDir',
+        'leoID',
+        'listen_to_log_flag',
+        'loadDir',
+        'loadManager',
+        'loaded_session',
+        'logInited',
+        'logIsLocked',
+        'logWaiting',
+        'log_listener',
+        'lossage',
+        'machineDir',
+        'menuWarningsGiven',
+        'nodeIndices',
+        'nullFrame',
+        'nullGui',
+        'nullLog',
+        'numberOfUntitledWindows',
+        'openWithTable',
+        'paste_c',
+        'permanentScriptDict',
+        'pluginsController',
+        'positions',
+        'preReadFlag',
+        'printWaiting',
+        'prolog_namespace_string',
+        'prolog_postfix_string',
+        'prolog_prefix_string',
+        'quit_after_load',
+        'quitting',
+        'realMenuNameDict',
+        'recentFilesManager',
+        'restarting',
+        'reverting',
+        'scanErrors',
+        'scriptDict',
+        'scriptResult',
+        'sessionManager',
+        'signon',
+        'signon1',
+        'signon2',
+        'silentMode',
+        'spellDict',
+        'start_fullscreen',
+        'start_maximized',
+        'start_minimized',
+        'statsDict',
+        'statsLockout',
+        'syntax_error_files',
+        'testDir',
+        'theme_directory',
+        'trace_binding',
+        'trace_setting',
+        'translateToUpperCase',
+        'unicodeErrorGiven',
+        'use_splash_screen',
+        'validate_outline',
+        'windowList',
+        'writersDispatchDict',
+        'xdb',
+        # Injected by plugins: These are dubious and may be deleted.
+        '_global_search',   # bigdash.py
+        'root',             # template_gui.py
+        'leoserv',          # leoremote.py
+    )  # fmt: skip
+    # @-<< LeoApp: slots >>
+
     # @+others
     # @+node:ekr.20150509193643.1: *3* app.Birth & startup
     # @+node:ekr.20031218072017.1416: *4* app.__init__ (helpers contain language dicts)
@@ -132,6 +266,26 @@ class LeoApp:
         # For casts. They would cause circular imports if imported at the top level.
         from leo.core.leoConfig import GlobalConfigManager
         from leo.core.leoJupytext import JupytextManager
+
+        # Other imports
+        from leo.core import leoFrame
+        from leo.core import leoGui
+
+        # Another little lie: g.app.c is almost always a commander.
+        self.c: Cmdr = None  # ty:ignore[invalid-assignment]
+
+        # Other objects.
+        # fmt: off
+        self.demo: Any = None                   # For demo plugin. Officially supported.
+        self.drag_source: tuple | None = None   # qt_frame.py
+        self.nullGui = leoGui.NullGui()
+        self.nullFrame = leoFrame.NullFrame(c=self.c, title='null-frame', gui=self.nullGui)
+        self.nullLog = leoFrame.NullLog(self.nullFrame)
+
+        # Injected by unsupported plugins. May be deleted.
+        self._global_search: Any = None # bigdash.py
+        self.root: Any = None           # template_gui.py
+        self.leoserv: Any = None        # leoremote.py
 
         # @+<< LeoApp: command-line arguments >>
         # @+node:ekr.20161028035755.1: *5* << LeoApp: command-line arguments >>
@@ -188,8 +342,8 @@ class LeoApp:
         self.leoDir = ''  # The leo-editor/leo directory.
         self.loadDir = ''  # The leo/core directory.
         self.machineDir = ''  # The machine-specific directory.
-        # The directory from which the theme file was loaded, if any.
-        self.theme_directory = ''
+        self.testDir = ''
+        self.theme_directory = ''  # The directory from which the theme file was loaded, if any.
         # @-<< LeoApp: global directories >>
         # @+<< LeoApp: global data >>
         # @+node:ekr.20161028035956.1: *5* << LeoApp: global data >>
@@ -218,12 +372,16 @@ class LeoApp:
         self.externalFilesController = cast(ExternalFilesController, None)
         self.db: dict | SqlitePickleShare | g.NullObject = {}  # g.app.global_cacher.
         self.global_cacher: dict | GlobalCacher | g.NullObject = {}
+        self.globalFindTabManager: FindTabManager = None
         self.idleTimeManager = cast(IdleTimeManager, None)
         self.jupytextManager = cast(JupytextManager, None)
         self.loadManager = cast(LoadManager, None)
         self.nodeIndices = cast(NodeIndices, None)
+        self.openWithTable: list[dict] = []
         self.pluginsController = cast(LeoPluginsController, None)
+        self.recentFilesManager = cast(RecentFilesManager, None)
         self.sessionManager = cast(SessionManager, None)
+        self.xdb: Xdb | None = None
 
         # Global status vars for the Commands class...
         self.commandName = ''  # The name of the command being executed.
@@ -273,8 +431,6 @@ class LeoApp:
         # @-<< LeoApp: global status vars >>
         # @+<< LeoApp: the global log >>
         # @+node:ekr.20161028040141.1: *5* << LeoApp: the global log >>
-        # The LeoFrame containing the present log.
-        self.log: LeoFrame | None = None
         # False: all log message go to logWaiting list.
         self.logInited = False
         # True: no changes to log are allowed.
@@ -287,14 +443,6 @@ class LeoApp:
         self.signon1 = ''
         self.signon2 = ''
         # @-<< LeoApp: the global log >>
-        # @+<< LeoApp: global types >>
-        # @+node:ekr.20161028040204.1: *5* << LeoApp: global types >>
-        from leo.core import leoFrame
-        from leo.core import leoGui
-
-        self.nullGui = leoGui.NullGui()
-        self.nullLog = leoFrame.NullLog()
-        # @-<< LeoApp: global types >>
         # @+<< LeoApp: plugins and event handlers >>
         # @+node:ekr.20161028040229.1: *5* << LeoApp: plugins and event handlers >>
         self.hookError = False  # True: suppress further calls to hooks.
@@ -1053,31 +1201,14 @@ class LeoApp:
     def createDefaultGui(self, fileName: str = '', verbose: bool = False) -> None:
         """A convenience routines for plugins to create the default gui class."""
         app = self
-        argName = app.guiArgName
         if g.in_bridge:
             return  # The bridge will create the gui later.
         if app.gui:
             return  # This method can be called twice if we had to get .leoID.txt.
-        if argName == 'qt':
-            app.createQtGui(fileName, verbose=verbose)
-        elif argName == 'null':
+        if app.guiArgName == 'null':
             g.app.gui = g.app.nullGui
-        if not app.gui:
-            # Raise an emergency dialog.
-            message = (
-                f"Can not load the requested gui: {argName}\n"
-                '*** Leo could not be started ***\n\n'
-                'Please verify you have installed the required dependencies:\n'
-                'pip install -r requirements.txt\n'
-                'https://leo-editor.github.io/leo-editor/installing.html\n'
-            )
-            try:
-                d = g.EmergencyDialog(title=message, message=message)
-                d.run()
-            except Exception:
-                g.es_exception()
-            # runLeo.py will catch the SystemExit exception and print the message.
-            sys.exit(message)
+        else:
+            app.createQtGui(fileName, verbose=verbose)
 
     # @+node:ekr.20031218072017.1938: *5* app.createNullGuiWithScript
     def createNullGuiWithScript(self, script: str = '') -> None:
@@ -1143,26 +1274,17 @@ class LeoApp:
         return self.leoID
 
     # @+node:ekr.20191017061451.1: *5* app.cleanLeoID
-    def cleanLeoID(self, id_: str, tag: str) -> str:
+    def cleanLeoID(self, id_: Any) -> str:
         """#1404: Make sure that the given Leo ID will not corrupt a .leo file."""
-        old_id = id_ if isinstance(id_, str) else repr(id_)
+        if not isinstance(id_, str):
+            return ''
         try:
             id_ = id_.replace('.', '').replace(',', '').replace('"', '').replace("'", '')
             # Remove *all* whitespace: https://stackoverflow.com/questions/3739909
-            id_ = ''.join(id_.split())
+            return ''.join(id_.split())
         except Exception:
-            g.es_exception()
-            id_ = ''
-        if len(id_) < 3:
-            g.EmergencyDialog(
-                title=f"Invalid Leo ID: {tag}",
-                message=(
-                    f"Invalid Leo ID: {old_id!r}\n\n"
-                    "Your id should contain only letters and numbers\n"
-                    "and must be at least 3 characters in length."
-                ),
-            )
-        return id_
+            # g.es_exception()
+            return ''
 
     # @+node:ekr.20031218072017.1979: *5* app.setIDFromSys
     def setIDFromSys(self, verbose: bool) -> None:
@@ -1174,7 +1296,7 @@ class LeoApp:
         if id_ := getattr(sys, "leoID", None):
             # Careful: periods in the id field of a gnx will corrupt the .leo file!
             # cleanLeoID raises a warning dialog.
-            id_ = self.cleanLeoID(id_, 'sys.leoID')
+            id_ = self.cleanLeoID(id_)
             if len(id_) > 2:
                 self.leoID = id_
                 if verbose:
@@ -1182,7 +1304,10 @@ class LeoApp:
 
     # @+node:ekr.20031218072017.1980: *5* app.setIDFromFile
     def setIDFromFile(self, verbose: bool) -> None:
-        """Attempt to set g.app.leoID from leoID.txt."""
+        """
+        Attempt to set g.app.leoID from leoID.txt.
+        It's not a serious error to fail.
+        """
         tag = ".leoID.txt"
         for theDir in (self.homeLeoDir, self.globalConfigDir, self.loadDir):
             if not theDir:
@@ -1194,15 +1319,14 @@ class LeoApp:
                 if not s:
                     continue
                 # #1404: Ensure valid ID.
-                # cleanLeoID raises a warning dialog.
-                id_ = self.cleanLeoID(s, tag)
+                id_ = self.cleanLeoID(s)
                 if len(id_) > 2:
                     self.leoID = id_
                     return
             except OSError:
                 pass
             except Exception:
-                g.error('unexpected exception in app.setLeoID')
+                g.error('unexpected exception in app.setIDFromFile')
                 g.es_exception()
 
     # @+node:ekr.20060211140947.1: *5* app.setIDFromEnv
@@ -1213,38 +1337,58 @@ class LeoApp:
                 if verbose:
                     g.blue("setting leoID from os.getenv('USER'):", repr(id_))
                 # Careful: periods in the gnx would corrupt the .leo file!
-                # cleanLeoID raises a warning dialog.
-                id_ = self.cleanLeoID(id_, "os.getenv('USER')")
+                id_ = self.cleanLeoID(id_)
                 if len(id_) > 2:
                     self.leoID = id_
         except Exception:
             pass
 
-    # @+node:ekr.20031218072017.1981: *5* app.setIdFromDialog
+    # @+node:ekr.20031218072017.1981: *5* app.setIdFromDialog (calls sys_exit(1))
     def setIdFromDialog(self) -> None:
-        """Get leoID from a Tk dialog."""
-        # Don't put up a splash screen: it would obscure the coming dialog.
-        self.use_splash_screen = False
+        """
+        Get leoID from a Qt dialog.
+
+        For unit tests, leoTest2.py: create_app sets g.app.leoID.
+        """
+        from leo.plugins.qt_gui import LeoQtGui
+
+        if g.app.gui.__class__.__name__ != 'LeoQtGui':
+            g.app.gui = LeoQtGui()
+
         # Get the id, making sure it is at least three characters long.
-        attempt = 0
-        id_ = None
-        while attempt < 2:
-            attempt += 1
-            dialog = g.TkIDDialog()
-            dialog.run()
-            # #1404: Make sure the id will not corrupt the .leo file.
-            #        cleanLeoID raises a warning dialog.
-            id_ = self.cleanLeoID(dialog.val, "")
+        for attempt in range(3):
+            dialog_val = g.app.gui.runAskOkCancelStringDialog(
+                c=None,
+                title='Enter Leo id',
+                message=(
+                    'leoID.txt not found\n\n'
+                    'Please enter an id that identifies you uniquely.\n'
+                    'Your git/cvs/bzr login name is a good choice.\n\n'
+                    'Leo uses this id to uniquely identify nodes.\n\n'
+                    'Your id should contain only letters and numbers\n'
+                    'and must be at least 3 characters in length.'
+                ),
+            )
+            id_ = self.cleanLeoID(dialog_val)
             if id_ and len(id_) > 2:
-                break
-        # Put result in g.app.leoID.
-        # Note: For unit tests, leoTest2.py: create_app sets g.app.leoID.
-        if not id_:
-            print('Leo can not start without an id.')
-            print('Leo will now exit')
-            sys.exit(1)
-        self.leoID = id_
-        g.blue('leoID=', repr(self.leoID), spaces=False)
+                self.leoID = id_
+                g.blue('leoID=', repr(self.leoID), spaces=False)
+                return
+            g.app.gui.runAskOkDialog(
+                c=None,
+                title='Invalid Leo ID',
+                message=(
+                    f"Invalid Leo ID: {id_!r}\n\n"
+                    "Your id should contain only letters and numbers\n"
+                    "and must be at least 3 characters in length."
+                ),
+            )
+
+        # Report failure and exit.
+        message = 'Leo can not start without an id.\nLeo will now exit'
+        g.app.gui.runAskOkDialog(c=None, title='Leo will exit', message=message)
+        print(message)
+        sys.exit(1)
 
     # @+node:ekr.20031218072017.1982: *5* app.setIDFile
     def setIDFile(self) -> None:
@@ -1264,11 +1408,6 @@ class LeoApp:
                 g.error('can not create', tag, 'in', theDir)
 
     # @+node:ekr.20031218072017.1847: *4* app.setLog, lockLog, unlocklog
-    def setLog(self, log: LeoFrame | None) -> None:
-        """set the frame to which log messages will go"""
-        if not self.logIsLocked:
-            self.log = log
-
     def lockLog(self) -> None:
         """Disable changes to the log"""
         # print("app.lockLog:")
@@ -1290,7 +1429,6 @@ class LeoApp:
             return
         app.logInited = True  # Prevent recursive call.
         app.logIsLocked = False  # Enable the log.
-        app.log = c.frame.log
         # Write the signon to the log: similar to self.computeSignon().
         table = (
             ('Leo Log Window', 'red'),
@@ -1309,12 +1447,7 @@ class LeoApp:
                 kwargs = {k: v for k, v in kwargs.items() if k not in ('color', 'newline')}
                 g.es('', s, color=color, newline=newline, **kwargs)
         app.logWaiting = []
-        g.app.setLog(None)  # Essential when opening multiple files...
-
-    # @+node:ekr.20180924093227.1: *3* app.c property
-    @property
-    def c(self) -> Cmdr | None:
-        return self.log.c if self.log else None
+        g.app.lockLog()  # Essential when opening multiple files...
 
     # @+node:ekr.20171127111053.1: *3* app.Closing
     # @+node:ekr.20031218072017.2609: *4* app.closeLeoWindow
@@ -1349,7 +1482,7 @@ class LeoApp:
             c.promptingForClose = False
             if veto:
                 return False
-        g.app.setLog(None)  # no log until we reactive a window.
+        g.app.lockLog()
         g.doHook("close-frame", c=c)
         # Save the window state for *all* open files.
         # This may remove frame from the window list.
@@ -1429,7 +1562,7 @@ class LeoApp:
         g.doHook("end1")
         if trace:
             g.pr('forceShutdown: after end1')
-        self.log = None  # Disable logging.
+        self.lockLog()
         self.killed = True  # Disable all further hooks.
         for w in self.windowList[:]:
             if trace:
@@ -1618,10 +1751,17 @@ class LeoApp:
 
     # @+node:ekr.20120304065838.15588: *3* app.selectLeoWindow
     def selectLeoWindow(self, c: Cmdr) -> None:
+        if g.in_leo_server:
+            assert isinstance(g.leoServer, LeoServer), repr(g.leoServer)
+            g.leoServer.c = c
+            g.leoServer.c.selectPosition(c.p)
+            g.leoServer.c.recreateGnxDict()
+            g.leoServer._check_outline(c)
+            return
         frame = c.frame
         frame.deiconify()
         frame.lift()
-        g.app.setLog(c.frame.log)
+        g.app.unlockLog()
         if master := getattr(frame.top, 'leo_master', None):
             # master is a TabbedTopLevel.
             # Selecting the new tab ensures focus is set.
@@ -1684,11 +1824,11 @@ class LoadManager:
 
         # Themes...
         self.leo_settings_c: Cmdr | None = None
-        self.leo_settings_path = ''
+        self.leo_settings_path: str = ''
         self.my_settings_c: Cmdr | None = None
-        self.my_settings_path = ''
+        self.my_settings_path: str = ''
         self.theme_c: Cmdr | None = None  # #1374.
-        self.theme_path = ''
+        self.theme_path: str = ''
 
     # @+node:ekr.20120211121736.10812: *3* LM.Directory & file utils
     # @+node:ekr.20120219154958.10481: *4* LM.completeFileName
@@ -1769,6 +1909,7 @@ class LoadManager:
         """
         lm = self
         join = os.path.join
+        assert isinstance(g.app, LeoApp), repr(g.app)  # For ty
         g.app.loadDir = lm.computeLoadDir()
         g.app.globalConfigDir = lm.computeGlobalConfigDir()
         g.app.homeDir = lm.computeHomeDir()
@@ -2200,7 +2341,11 @@ class LoadManager:
         """
         if not d:
             d = {}
-        result = g.SettingsDict(f"inverted {d.name()}")
+        try:
+            name = d.name()  # ty:ignore[missing-attribute] # Ty bug?
+        except AttributeError:
+            name = 'no name'
+        result = g.SettingsDict(f"inverted {name}")
         for commandName in d.keys():
             for bi in d.get(commandName, []):
                 stroke = bi.stroke  # This is canonicalized.
@@ -2309,6 +2454,7 @@ class LoadManager:
                 g.app.forgetOpenFile(c.fileName())
 
     # @+node:ekr.20120214165710.10838: *4* LM.traceSettingsDict
+    @no_type_check
     def traceSettingsDict(self, d: dict[str, str], verbose: bool = False) -> None:
         if verbose:
             print(d)
@@ -2320,6 +2466,7 @@ class LoadManager:
             print(f"{d.name()} {len(d.keys())}")
 
     # @+node:ekr.20120214165710.10822: *4* LM.traceShortcutsDict
+    @no_type_check
     def traceShortcutsDict(self, d: dict[str, str], verbose: bool = True) -> None:
         print(d)
         if verbose:
@@ -2393,13 +2540,13 @@ class LoadManager:
         # #1128: support for restart-leo.
         if not g.app.start_minimized:
             try:
-                g.app.log.c.frame.bringToFront()
+                g.app.c.frame.bringToFront()
             except Exception:
                 pass
         # #4614:
         if 'abbrev' in g.app.debug:
             try:
-                g.app.log.c.abbrevCommands.listAbbrevs()
+                g.app.c.abbrevCommands.listAbbrevs()
             except Exception:
                 pass
 
@@ -2407,7 +2554,7 @@ class LoadManager:
         for frame in g.app.windowList:
             c = frame.c
             g.app.writeWaitingLog(c)
-            g.app.setLog(c.frame.log)
+            g.app.unlockLog()
             c.frame.log.enable(True)
         g.app.unlockLog()
 
@@ -2490,7 +2637,7 @@ class LoadManager:
 
         g.app.initing = False  # "idle" hooks may now call g.app.forceShutdown.
         g.app.initComplete = True
-        g.app.setLog(c.frame.log)
+        g.app.unlockLog()
         g.app.disable_redraw = False
         c.redraw()
         g.doHook("start2", c=c, p=c.p, fileName=c.fileName())
@@ -2564,7 +2711,7 @@ class LoadManager:
         lm.readGlobalSettingsFiles()
         if not g.app.quit_after_load:
             # Read the recent files file.
-            localConfigFile = lm.files[0] if lm.files else None
+            localConfigFile = lm.files[0] if lm.files else ''
             g.app.recentFilesManager.readRecentFiles(localConfigFile)
         # Create the gui after reading options and settings.
         lm.createGui(pymacs)
@@ -2697,7 +2844,7 @@ class LoadManager:
                 for s in at_auto:
                     aClass = d.get(s)
                     if aClass and aClass != scanner_class:
-                        g.trace(f"{sfn}: duplicate {s} class {aClass.__name__} in {m.__file__}:")
+                        g.trace(f"{sfn}: duplicate {s} class {aClass.__name__} in {m.__file__}:")  # ty:ignore[missing-attribute]
                     else:
                         d[s] = scanner_class
                         g.app.atAutoNames.add(s)
@@ -3123,7 +3270,7 @@ class LoadManager:
                 app = g.app
                 if not app or app.killed:
                     return
-                log = app.log
+                log = app.log  # ty:ignore[missing-attribute]
                 # Compute the effective args.
                 d: dict[str, Any] = {
                     'color': None,
@@ -3160,27 +3307,26 @@ class LoadManager:
         if not sys.stderr:
             sys.stderr = sys.__stderr__ = LeoStdOut('stderr')  # type:ignore
 
-    # @+node:ekr.20120219154958.10491: *4* LM.isValidPython
+    # @+node:ekr.20120219154958.10491: *4* LM.isValidPython (calls sys_exit(1))
     def isValidPython(self) -> bool:
+        from leo.plugins.qt_gui import LeoQtGui
+
         if sys.platform == 'cli':
             return True
+        if g.isValidPython:
+            return True
+
+        # Raise a dialog and exit.
+        if g.app.gui.__class__.__name__ != 'LeoQtGui':
+            g.app.gui = LeoQtGui()
+
         message = (
             f"Leo requires Python {g.minimum_python_version} or higher"
             'You may download Python from http://python.org/download/'
         )
-        try:
-            if not g.isValidPython:
-                print(message)
-                try:
-                    # g.app.gui does not exist yet.
-                    d = g.EmergencyDialog(title='Python Version Error', message=message)
-                    d.run()
-                except Exception:
-                    g.es_exception()
-            return g.isValidPython
-        except Exception as e:
-            print(f"LM.isValidPython: unexpected exception {e}")
-            return False
+        g.app.gui.runAskOkDialog(c=None, title='Leo will exit', message=message)
+        print(message)
+        sys.exit(1)
 
     # @+node:ekr.20120223062418.10393: *4* LM.openWithFileName & helpers
     def openWithFileName(self, fn: str, gui: LeoGui | None, old_c: Cmdr | None) -> Cmdr:
@@ -3236,7 +3382,7 @@ class LoadManager:
             c = frame.c
             if g.os_path_realpath(munge(fn)) == g.os_path_realpath(munge(c.mFileName)):
                 # Don't call frame.bringToFront(), it breaks --minimize
-                g.app.setLog(c.frame.log)
+                g.app.unlockLog()
                 # Selecting the new tab ensures focus is set.
                 master = getattr(frame.top, 'leo_master', None)
                 if master:  # master is a TabbedTopLevel.
@@ -3305,7 +3451,6 @@ class LoadManager:
         lm = self
 
         # Disable the log.
-        g.app.setLog(None)
         g.app.lockLog()
 
         # Create the commander.
@@ -3340,7 +3485,6 @@ class LoadManager:
         lm = self
 
         # Disable the log.
-        g.app.setLog(None)
         g.app.lockLog()
 
         # Get the appropriate settings.
@@ -3395,7 +3539,7 @@ class LoadManager:
             # Make the root node an @edit node.
             p = c.rootPosition()
             p.h = f"@edit {fn}"
-            c.refreshFromDisk(p)  # Calls c.redraw()
+            c.refreshFromDisk(p)  # ty:ignore[missing-attribute] # Calls c.redraw()
 
         c.mFileName = fn  # It *is* valid to save the file.
         title = c.computeWindowTitle()
@@ -3413,7 +3557,6 @@ class LoadManager:
         lm = self
 
         # Disable the log.
-        g.app.setLog(None)
         g.app.lockLog()
 
         # Create the commander.
@@ -3455,7 +3598,7 @@ class LoadManager:
             func = g.app.scanner_for_ext(ext)
             p = c.rootPosition()
             p.h = f"@auto {fn}" if func else f"@edit {fn}"
-            c.refreshFromDisk(p)
+            c.refreshFromDisk(p)  # ty:ignore[missing-attribute]
 
         c.mFileName = ''  # #3546: Do *not* automatically save the .leo file.
         c.frame.title = c.computeTabTitle()
@@ -3871,7 +4014,7 @@ class RecentFilesManager:
             rf.writeRecentFilesFile(c)
             rf.updateRecentFiles('')
             c.selectPosition(p)
-            c.deleteOutline()
+            c.deleteOutline()  # ty:ignore[missing-attribute]
         else:
             g.red('not found:', self.edit_headline)
 
@@ -3972,8 +4115,8 @@ def demangle_recent_files_command(event: LeoKeyEvent | None = None) -> None:
     The default setting specifies no patterns.
     """
     if c := event and event.get('c'):
-        if data := c.config.getData('path-demangle'):
-            g.app.recentFilesManager.demangleRecentFiles(c, data)
+        if data := c.config.getData('path-demangle'):  # ty:ignore[missing-union-attribute]
+            g.app.recentFilesManager.demangleRecentFiles(c, data)  # ty:ignore[invalid-argument-type]
         else:
             g.es_print('No patterns in @data path-demangle')
 

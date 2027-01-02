@@ -60,8 +60,8 @@ def cutOutline(self: Cmdr, event: LeoKeyEvent | None = None) -> None:
     """Delete the selected outline and send it to the clipboard."""
     c = self
     if c.canDeleteHeadline():
-        c.copyOutline()
-        c.deleteOutline(op_name="Cut Node")
+        c.copyOutline()  # ty:ignore[missing-attribute]
+        c.deleteOutline(op_name="Cut Node")  # ty:ignore[missing-attribute]
 
 
 # @+node:ekr.20031218072017.1551: *3* c_oc.pasteOutline
@@ -443,7 +443,7 @@ def contractNodeOrGoToParent(self: Cmdr, event: LeoKeyEvent | None = None) -> No
     redraw = False
     # Bug fix: 2016/04/19: test p.v.isExpanded().
     if p.hasChildren() and (p.v.isExpanded() or p.isExpanded()):
-        c.contractNode()
+        c.contractNode()  # ty:ignore[missing-attribute]
     elif parent and parent.isVisible(c):
         # Contract all children first.
         if c.collapse_on_lt_arrow:
@@ -455,7 +455,7 @@ def contractNodeOrGoToParent(self: Cmdr, event: LeoKeyEvent | None = None) -> No
         if cc and cc.inChapter() and parent.h.startswith('@chapter '):
             pass
         else:
-            c.goToParent()
+            c.goToParent()  # ty:ignore[missing-attribute]
     if redraw:
         # A *child* should be collapsed.  Do a *full* redraw.
         c.redraw()
@@ -599,7 +599,7 @@ def expandNodeAndGoToFirstChild(self: Cmdr, event: LeoKeyEvent | None = None) ->
     c.endEditing()
     if p.hasChildren():
         if not p.isExpanded():
-            c.expandNode()
+            c.expandNode()  # ty:ignore[missing-attribute]
         c.selectPosition(p.firstChild())
     c.treeFocusHelper()
 
@@ -620,7 +620,7 @@ def expandNodeOrGoToFirstChild(self: Cmdr, event: LeoKeyEvent | None = None) -> 
         if p.isExpanded():
             c.redraw(p.firstChild())
         else:
-            c.expandNode()
+            c.expandNode()  # ty:ignore[missing-attribute]
 
 
 # @+node:ekr.20060928062431: *3* c_oc.expandOnlyAncestorsOfNode
@@ -723,7 +723,7 @@ def goToFirstNode(self: Cmdr, event: LeoKeyEvent | None = None) -> None:
     """
     c = self
     p = c.rootPosition()
-    c.expandOnlyAncestorsOfNode(p=p)
+    c.expandOnlyAncestorsOfNode(p=p)  # ty:ignore[missing-attribute]
     c.redraw()
 
 
@@ -746,7 +746,7 @@ def goToFirstVisibleNode(self: Cmdr, event: LeoKeyEvent | None = None) -> None:
     c = self
     if p := c.firstVisible():
         if c.sparse_goto_visible:
-            c.expandOnlyAncestorsOfNode(p=p)
+            c.expandOnlyAncestorsOfNode(p=p)  # ty:ignore[missing-attribute]
         else:
             c.treeSelectHelper(p)
         c.redraw()
@@ -760,7 +760,7 @@ def goToLastNode(self: Cmdr, event: LeoKeyEvent | None = None) -> None:
     p = c.rootPosition()
     while p and p.hasThreadNext():
         p.moveToThreadNext()
-    c.expandOnlyAncestorsOfNode(p=p)
+    c.expandOnlyAncestorsOfNode(p=p)  # ty:ignore[missing-attribute]
     c.redraw()
 
 
@@ -783,7 +783,7 @@ def goToLastVisibleNode(self: Cmdr, event: LeoKeyEvent | None = None) -> None:
     c = self
     if p := c.lastVisible():
         if c.sparse_goto_visible:
-            c.expandOnlyAncestorsOfNode(p=p)
+            c.expandOnlyAncestorsOfNode(p=p)  # ty:ignore[missing-attribute]
         else:
             c.treeSelectHelper(p)
         c.redraw()
@@ -802,7 +802,7 @@ def goToNextClone(self: Cmdr, event: LeoKeyEvent | None = None) -> None:
     if not p:
         return
     if not p.isCloned():
-        c.findNextClone()
+        c.findNextClone()  # ty:ignore[missing-attribute]
         return
     v = p.v
     p.moveToThreadNext()
@@ -1001,14 +1001,14 @@ def dehoist(self: Cmdr, event: LeoKeyEvent | None = None) -> None:
     if not c.p or not c.hoistStack:
         return
     # #2718: de-hoisting an @chapter node is equivalent to selecting the main chapter.
-    if c.p.h.startswith(tag) or c.hoistStack[-1].p.h.startswith(tag):
+    if c.p.h.startswith(tag) or c.hoistStack[-1].p.h.startswith(tag):  # ty:ignore[missing-attribute]
         c.hoistStack = []
         cc.selectChapterByName('main')
         return
     bunch = c.hoistStack.pop()
-    p = bunch.p
+    p = bunch.p  # ty:ignore[missing-attribute]
     # Checks 'expanded' property, which was preserved by 'hoist' method
-    if bunch.expanded:
+    if bunch.expanded:  # ty:ignore[missing-attribute]
         p.expand()
     else:
         p.contract()
@@ -1237,7 +1237,7 @@ def insertHeadlineBefore(self: Cmdr, event: LeoKeyEvent | None = None) -> Positi
     u = c.undoer
     if not p:  # pragma: no cover
         return None
-    if c.hoistStack and c.p == c.hoistStack[-1].p:  # pragma: no cover
+    if c.hoistStack and c.p == c.hoistStack[-1].p:  # ty:ignore[missing-attribute]
         g.warning('can not insert a node before the base of a hoist')
         return None
     c.endEditing()
@@ -1779,7 +1779,7 @@ def reverseSortChildren(
     key: str | None = None,
 ) -> None:
     """Sort the children of a node in reverse order."""
-    self.sortChildren(key=key, reverse=True)  # as reverse, Fixes #3188
+    self.sortChildren(key=key, reverse=True)  # ty:ignore[missing-attribute]
 
 
 # @+node:felix.20230318172511.1: *3* c_oc.reverseSortSiblings
@@ -1790,7 +1790,7 @@ def reverseSortSiblings(
     key: str | None = None,
 ) -> None:
     """Sort the siblings of a node in reverse order."""
-    self.sortSiblings(key=key, reverse=True)  # as reverse, Fixes #3188
+    self.sortSiblings(key=key, reverse=True)  # ty:ignore[missing-attribute]
 
 
 # @+node:ekr.20050415134809: *3* c_oc.sortChildren
@@ -1806,7 +1806,12 @@ def sortChildren(
     c = self
     p = c.p
     if p and p.hasChildren():
-        c.sortSiblings(p=p.firstChild(), sortChildren=True, key=key, reverse=reverse)
+        c.sortSiblings(  # ty:ignore[missing-attribute]
+            p=p.firstChild(),
+            sortChildren=True,
+            key=key,
+            reverse=reverse,
+        )
 
 
 # @+node:ekr.20050415134809.1: *3* c_oc.sortSiblings
@@ -1868,7 +1873,7 @@ def cantMoveMessage(c: Cmdr) -> None:
 @g.command('count-children')
 def count_children(event: LeoKeyEvent | None = None) -> None:
     """Print out the number of children for the currently selected node"""
-    if c := event and event.get('c'):
+    if c := event.get('c') if event else None:
         g.es_print(f"{c.p.numberOfChildren()} children")
 
 

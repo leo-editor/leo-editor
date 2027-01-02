@@ -166,6 +166,69 @@ class TestQtGui(LeoUnitTest):
         for ivar in table:
             assert hasattr(QtCore.Qt, ivar), repr(ivar)
 
+    # @+node:ekr.20270102051950.1: *3* TestQtGui.test_qt_text_wrappers
+    def test_qt_text_wrappers(self):
+        # Test that all text wrappers have all methods of the BaseTextWrapper class.
+
+        from inspect import getmembers_static, isfunction
+        from leo.core.leoAPI import StringTextWrapper
+        from leo.plugins.qt_text import (
+            BaseTextWrapper,
+            QLineEditWrapper,
+            QScintillaWrapper,
+            QTextEditWrapper,
+        )
+
+        c = self.c
+
+        def methods(class_instance) -> list[str]:
+            """Return the names of all methods in the given class."""
+            return [
+                z[0]for z in getmembers_static(class_instance)
+                if isfunction(z[1]) and z[0] not in ('__str__', '__repr__')
+            ]  # fmt: skip
+
+        btw = BaseTextWrapper(c)
+        stw = StringTextWrapper(c, name='test')
+        qsciw = QScintillaWrapper(widget=None, c=c, name='test')
+        qtw = QTextEditWrapper(widget=None, c=c)
+        qlew = QLineEditWrapper(widget=None, name='test', c=c)
+        fails: list[str] = []
+
+        # First, test the BaseTextWrapper class.
+        # Methods of the BaseTextWrapper class call these methods, so they *must* exist!
+        required_base_methods = (
+            'delete',
+            'getAllText',
+            'getInsertPoint',
+            'getLength',
+            'see',
+            'selectAllText',  # Fixed at rev 08f5cc7.
+            'setAllText',
+            'setInsertPoint',
+            'setSelectionRange',
+        )
+        for name in required_base_methods:
+            if name not in methods(btw):
+                fails.append(f"{name} not in BaseTextWrapper")
+
+        # Next test the subclasses.
+        for z in methods(btw):
+            if z not in methods(stw):
+                fails.append(f"{z} not in StringTextWrapper")
+            if z not in methods(qsciw):
+                fails.append(f"{z} not in QScintillaWrapper")
+            if z not in methods(qtw):
+                fails.append(f"{z} not in QTextEditWrapper")
+            if z not in methods(qlew):
+                fails.append(f"{z} not in QLineEditWrapper")
+        if fails:
+            g.printObj(methods(btw), tag=f"{len(methods(btw))} BaseTextWrapper members")
+            g.printObj(methods(stw), tag=f"{len(methods(stw))} StringTextWrapper members")
+            g.printObj(methods(qtw), tag=f"{len(methods(qtw))} QTextEditWrapper members")
+            g.printObj(fails, tag='Failed tests')
+        assert not fails
+
     # @-others
 
 

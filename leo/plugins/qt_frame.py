@@ -13,7 +13,7 @@ import string
 import sys
 import time
 import urllib.parse
-from typing import cast, Any, TYPE_CHECKING
+from typing import cast, no_type_check, Any, TYPE_CHECKING
 
 from PyQt6 import Qsci, QtCore, QtGui, QtWidgets
 from PyQt6.QtCore import Qt
@@ -42,26 +42,33 @@ if TYPE_CHECKING:  # pragma: no cover
     from leo.plugins.qt_text import LeoQTextBrowser
 
     QBoxLayout = QtWidgets.QBoxLayout
+    QCloseEvent = QtGui.QCloseEvent
     QComboBox = QtWidgets.QComboBox
     QCursor = QtGui.QCursor
+    QDragEnterEvent = QtCore.QDragEnterEvent  # ty:ignore[missing-attribute] # It exists.
+    QDropEvent = QtCore.QDropEvent  # ty:ignore[missing-attribute] # It exists.
     QEvent = QtCore.QEvent
     QFocusEvent = QtGui.QFocusEvent
     QFrame = QtWidgets.QFrame
     QGridLayout = QtWidgets.QGridLayout
+    QKeyEvent = QtGui.QKeyEvent
     QLayout = QtWidgets.QWidget
+    QLineEdit = QtWidgets.QLineEdit
     QMenu = QtWidgets.QMenu
     QMenuBar = QtWidgets.QMenuBar
+    QMimeData = QtCore.QMimeData
     QMouseEvent = QtGui.QMouseEvent
     QObject = QtCore.QObject
     QPoint = QtCore.QPoint
     QPushButton = QtWidgets.QPushButton
-    QRect = QtGui.QRect
+    QRect = QtCore.QRect
     QSplitter = QtWidgets.QSplitter
     QTabWidget = QtWidgets.QTabWidget
     QTextBlock = QtGui.QTextBlock
+    QTextBrowser = QtWidgets.QTextBrowser
     QTextCursor = QtGui.QTextCursor
-    RClick = tuple
-    RClicks = list[RClick]
+    QTextEdit = QtWidgets.QTextEdit
+    QUrl = QtCore.QUrl
 
 QWidget = QtWidgets.QWidget
 QtWrapper = QScintillaWrapper | QTextEditWrapper
@@ -139,7 +146,7 @@ class DynamicWindow(QtWidgets.QMainWindow):
             c = self.leo_c
             print('')
             print('@string qt-layout-name has changed: restarting Leo')
-            c.restartLeo()
+            c.restartLeo()  # ty:ignore[missing-attribute]
 
     # @+node:ekr.20240730052919.1: *4* dw.reloadSettings
     def reloadSettings(self) -> None:
@@ -250,7 +257,7 @@ class DynamicWindow(QtWidgets.QMainWindow):
             button.clicked.connect(func)
             # This name is significant.
             setattr(self, f"leo_spell_btn_{ivar}", button)
-        self.leo_spell_btn_Hide.setCheckable(False)
+        self.leo_spell_btn_Hide.setCheckable(False)  # ty:ignore[missing-attribute]
         Policy = QtWidgets.QSizePolicy.Policy
         spacerItem = QtWidgets.QSpacerItem(20, 40, Policy.Minimum, Policy.Expanding)
         grid.addItem(spacerItem, 5, 0, 1, 1)
@@ -277,7 +284,6 @@ class DynamicWindow(QtWidgets.QMainWindow):
         dw = self
         c = dw.leo_c
         fc = c.findCommands
-        assert not fc.ftm
         fc.ftm = ftm = FindTabManager(c)
         grid = self.create_find_grid(parent)
         row = 0  # The index for the present row.
@@ -453,14 +459,14 @@ class DynamicWindow(QtWidgets.QMainWindow):
         class EventWrapper:
             """A class to handle key presses in the Find tab."""
 
-            def __init__(self, c: Cmdr, w: QWidget, next_w: QWidget, func: Callable | None) -> None:
+            def __init__(self, c: Cmdr, w: QWidget, next_w: QWidget, func: Any) -> None:
                 self.c = c
                 self.d = self.create_d()  # Keys: stroke.s; values: command-names.
                 self.w = w
                 self.next_w = next_w
                 self.eventFilter = qt_events.LeoQtEventFilter(c, w, 'EventWrapper')
                 self.func = func
-                self.oldEvent: Callable = w.event
+                self.oldEvent = w.event
                 w.event = self.wrapper  # type:ignore # cannot assign to a method.
 
             # @+others
@@ -499,7 +505,7 @@ class DynamicWindow(QtWidgets.QMainWindow):
                 return d
 
             # @+node:ekr.20131118172620.16894: *7* EventWrapper.keyPress
-            def keyPress(self, event: LeoKeyEvent) -> bool:
+            def keyPress(self, event: QKeyEvent) -> bool:
                 s = event.text()
                 w = self.w
                 if s and s in '\t\r\n':
@@ -535,18 +541,18 @@ class DynamicWindow(QtWidgets.QMainWindow):
                 return self.oldEvent(event)
 
             # @+node:ekr.20131118172620.16895: *7* EventWrapper.keyRelease
-            def keyRelease(self, event: LeoKeyEvent) -> bool:
+            def keyRelease(self, event: QKeyEvent) -> bool:
                 return self.oldEvent(event)
 
             # @+node:ekr.20131118172620.16893: *7* EventWrapper.wrapper
-            def wrapper(self, event: LeoKeyEvent) -> bool:
+            def wrapper(self, event: QEvent) -> bool:
                 type_ = event.type()
                 # Must intercept KeyPress for events that generate FocusOut!
                 Type = QtCore.QEvent.Type
                 if type_ == Type.KeyPress:
-                    return self.keyPress(event)
+                    return self.keyPress(event)  # ty:ignore[invalid-argument-type] # Correct
                 if type_ == Type.KeyRelease:
-                    return self.keyRelease(event)
+                    return self.keyRelease(event)  # ty:ignore[invalid-argument-type] # Correct
                 return self.oldEvent(event)
 
             # @-others
@@ -559,7 +565,7 @@ class DynamicWindow(QtWidgets.QMainWindow):
 
     # @+node:ekr.20110605121601.18152: *3* dw: create widgets
     # @+node:ekr.20110605121601.18153: *4* dw.createButton
-    def createButton(self, parent: QWidget, name: str, label: str) -> QWidget:
+    def createButton(self, parent: QWidget, name: str, label: str) -> QPushButton:
         w = QtWidgets.QPushButton(parent)
         w.setObjectName(name)
         w.setText(self.tr(label))
@@ -660,7 +666,7 @@ class DynamicWindow(QtWidgets.QMainWindow):
         lineWidth: int = 1,
         hPolicy: QtWidgets.QSizePolicy.Policy | None = None,
         vPolicy: QtWidgets.QSizePolicy.Policy | None = None,
-    ) -> QWidget:  # QtWidgets.QStackedWidget
+    ) -> QtWidgets.QStackedWidget:
         w = QtWidgets.QStackedWidget(parent)
         self.set_widget_size_policy(w, kind1=hPolicy, kind2=vPolicy)
         w.setAcceptDrops(True)
@@ -675,7 +681,7 @@ class DynamicWindow(QtWidgets.QMainWindow):
         name: str,
         hPolicy: QtWidgets.QSizePolicy.Policy | None = None,
         vPolicy: QtWidgets.QSizePolicy.Policy | None = None,
-    ) -> QWidget:
+    ) -> QtWidgets.QTabWidget:
         w = QtWidgets.QTabWidget(parent)
         # tb = w.tabBar()
         # tb.setTabsClosable(True)
@@ -691,26 +697,25 @@ class DynamicWindow(QtWidgets.QMainWindow):
         lineWidth: int = 0,
         shadow: QtWidgets.QFrame.Shadow | None = None,
         shape: QtWidgets.QFrame.Shape | None = None,
-    ) -> QWidget | Qsci.QsciScintilla:
+    ) -> QTextBrowser | Qsci.QsciScintilla:
         # Create a text widget.
         c = self.leo_c
         w: Any
         if name == 'richTextEdit' and self.useScintilla and Qsci is not None:
             # Do this in finishCreate, when c.frame.body exists.
-            w = Qsci.QsciScintilla(parent)
-            self.scintilla_widget = w
-        else:
-            if shadow is None:
-                shadow = QtWidgets.QFrame.Shadow.Plain
-            if shape is None:
-                shape = QtWidgets.QFrame.Shape.NoFrame
-            w = qt_text.LeoQTextBrowser(parent, c)
-            w.setFrameShape(shape)
-            w.setFrameShadow(shadow)
-            w.setLineWidth(lineWidth)
-            self.setName(w, name)
-        if not hasattr(w, 'leo_wrapper'):
-            cast(Any, w).leo_wrapper = QTextEditWrapper(widget=w, name=name, c=c)
+            self.scintilla_widget = w = Qsci.QsciScintilla(parent)
+            return w
+
+        w = qt_text.LeoQTextBrowser(parent, c)
+        if shape is None:
+            shape = QtWidgets.QFrame.Shape.NoFrame
+        w.setFrameShape(shape)
+        if shadow is None:
+            shadow = QtWidgets.QFrame.Shadow.Plain
+        w.setFrameShadow(shadow)
+        w.setLineWidth(lineWidth)
+        self.setName(w, name)
+        w.leo_wrapper = QTextEditWrapper(widget=w, name=name, c=c)
         return w
 
     # @+node:ekr.20110605121601.18164: *4* dw.createTreeWidget
@@ -728,9 +733,11 @@ class DynamicWindow(QtWidgets.QMainWindow):
 
     # @+node:ekr.20240730053128.1: *3* dw: events
     # @+node:ekr.20110605121601.18140: *4* dw.closeEvent
-    def closeEvent(self, event: QEvent | None) -> None:
+    def closeEvent(self, event: QCloseEvent | None) -> None:
         """Handle a close event in the Leo window."""
         c = self.leo_c
+        if not event:
+            return
         if not c.exists:
             # Fixes double-prompt bug on Linux.
             event.accept()
@@ -941,6 +948,10 @@ class DynamicWindow(QtWidgets.QMainWindow):
         class VisLineEdit(QtWidgets.QLineEdit):
             """In case user has hidden minibuffer with gui-minibuffer-hide"""
 
+            def __init__(self, frame: QWidget) -> None:
+                super().__init__(frame)
+                self._sel_and_insert: tuple | None = None
+
             def focusInEvent(self, event: QFocusEvent | None) -> None:
                 self.parent().show()
                 # Call the base class method.
@@ -952,6 +963,8 @@ class DynamicWindow(QtWidgets.QMainWindow):
 
             def restore_selection(self) -> None:
                 w = self
+                if not self._sel_and_insert:
+                    return
                 i, j, ins = self._sel_and_insert
                 if i == j:
                     w.setCursorPosition(i)
@@ -1022,7 +1035,7 @@ class DynamicWindow(QtWidgets.QMainWindow):
         return treeFrame
 
     # @+node:ekr.20110605121601.18150: *4* dw.createStatusBar
-    def createStatusBar(self, parent: QWidget) -> None:
+    def createStatusBar(self, parent: DynamicWindow) -> None:
         """Create the widgets and ivars for Leo's status area."""
         w = QtWidgets.QStatusBar(parent)
         w.setObjectName("statusbar")
@@ -1075,7 +1088,7 @@ class DynamicWindow(QtWidgets.QMainWindow):
         grid.setRowStretch(0, 0)  # Don't grow the label vertically.
         grid.setRowStretch(1, 1)  # Give row 1 as much as vertical room as possible.
         # Inject the ivar.
-        w.leo_label = label
+        w.leo_label = label  # ty:ignore[missing-attribute]
 
     # @+node:ekr.20110605121601.18151: *4* dw.setMainWindowOptions
     def setMainWindowOptions(self) -> None:
@@ -1092,11 +1105,11 @@ class DynamicWindow(QtWidgets.QMainWindow):
     def setGeometry(self, rect: QRect) -> None:  # ty:ignore[incompatible-method-override]
         """Set the window geometry, but only once when using the qt gui."""
         m = self.leo_master
-        assert m.__class__.__name__ == 'LeoTabbedTopLevel', repr(m)
+        assert isinstance(m, LeoTabbedTopLevel), repr(m)
         # Only set the geometry once, even for new files.
         if not hasattr(m, 'leo_geom_inited'):
             m.leo_geom_inited = True  # ty:ignore[invalid-assignment]
-            self.leo_master.setGeometry(rect)
+            m.setGeometry(rect)
             super().setGeometry(rect)
 
     # @+node:ekr.20110605121601.18170: *4* dw.set_widget_size_policy
@@ -1131,8 +1144,8 @@ class DynamicWindow(QtWidgets.QMainWindow):
     # @+node:ekr.20110605121601.18174: *4* dw.setSplitDirection
     def setSplitDirection(
         self,
-        main_splitter: QWidget,
-        secondary_splitter: QWidget,
+        main_splitter: QSplitter,
+        secondary_splitter: QSplitter | None,
         orientation: str,
     ) -> None:
         """
@@ -1200,6 +1213,7 @@ class FindTabManager:
         self.entry_focus = None
         self.find_findbox.clearFocus()
 
+    @no_type_check
     def init_focus(self) -> None:
         self.set_entry_focus()
         w = self.find_findbox
@@ -1220,6 +1234,7 @@ class FindTabManager:
         self.entry_focus = w
 
     # @+node:ekr.20210110143917.1: *3* FindTabManager.get_settings
+    @no_type_check
     def get_settings(self) -> g.Bunch:
         """
         Return a g.bunch representing all widget values.
@@ -1253,6 +1268,7 @@ class FindTabManager:
         return bunch
 
     # @+node:ekr.20131117120458.16789: *3* FindTabManager.init_widgets (creates callbacks)
+    @no_type_check
     def init_widgets(self) -> None:
         """
         Init widgets and ivars from c.config settings.
@@ -1342,6 +1358,7 @@ class FindTabManager:
             w.toggle()
 
     # @+node:ekr.20210923060904.1: *3* FindTabManager.set_widgets_from_dict
+    @no_type_check
     def set_widgets_from_dict(self, d: g.Bunch) -> None:
         """Set all settings from d."""
         # Similar to FindTabManager.init_widgets, which has already been called.
@@ -1392,6 +1409,7 @@ class FindTabManager:
             w.setChecked(True)
 
     # @+node:ekr.20210312120503.1: *3* FindTabManager.set_body_and_headline_checkbox
+    @no_type_check
     def set_body_and_headline_checkbox(self) -> None:
         """Return the search-body and search-headline checkboxes to their defaults."""
         # #1840: headline-only one-shot
@@ -1411,6 +1429,7 @@ class FindTabManager:
             find.show_find_options_in_status_area()
 
     # @+node:ekr.20150619082825.1: *3* FindTabManager.set_ignore_case
+    @no_type_check
     def set_ignore_case(self, aBool: bool) -> None:
         """Set the ignore-case checkbox to the given value."""
         c = self.c
@@ -1419,6 +1438,7 @@ class FindTabManager:
         w.setChecked(aBool)
 
     # @+node:ekr.20131117120458.16792: *3* FindTabManager.set_radio_button
+    @no_type_check
     def set_radio_button(self, name: str) -> None:
         """Set the value of the radio buttons"""
         c = self.c
@@ -1439,17 +1459,17 @@ class FindTabManager:
             find.show_find_options_in_status_area()
 
     # @+node:ekr.20131117164142.16853: *3* FindTabManager.text getters/setters
+    @no_type_check
     def get_find_text(self) -> str:
         w = self.find_findbox
-        assert w
         s = w.text()
         if s and s[-1] in ('\r', '\n'):
             s = s[:-1]
         return s
 
+    @no_type_check
     def get_change_text(self) -> str:
         w = self.find_replacebox
-        assert w
         s = w.text()
         if s and s[-1] in ('\r', '\n'):
             s = s[:-1]
@@ -1457,21 +1477,22 @@ class FindTabManager:
 
     getChangeText = get_change_text
 
+    @no_type_check
     def set_find_text(self, s: str) -> None:
         w = self.find_findbox
-        assert w
         s = g.checkUnicode(s or '')
         w.clear()
         w.insert(s)
 
+    @no_type_check
     def set_change_text(self, s: str) -> None:
         w = self.find_replacebox
-        assert w
         s = g.checkUnicode(s or '')
         w.clear()
         w.insert(s)
 
     # @+node:ekr.20131117120458.16791: *3* FindTabManager.toggle_checkbox
+    @no_type_check
     def toggle_checkbox(self, checkbox_name: str) -> None:
         """Toggle the value of the checkbox whose name is given."""
         c = self.c
@@ -1541,12 +1562,11 @@ class LeoBaseTabWidget(QtWidgets.QTabWidget):
         self.customContextMenuRequested.connect(tabContextMenu)
 
     # @+node:ekr.20180123082452.1: *3* qt_base_tab.new_outline
+    @no_type_check
     def new_outline(self, index: int) -> None:
         """Open a new outline tab."""
         w = self.widget(index)
-        assert w
         c = w.leo_c
-        assert c
         c.new()
 
     # @+node:ekr.20131115120119.17391: *3* qt_base_tab.detach
@@ -1563,7 +1583,8 @@ class LeoBaseTabWidget(QtWidgets.QTabWidget):
         if icon := QtGui.QIcon(icon):
             if window := w.window():
                 window.setWindowIcon(icon)
-        c = w.leo_c
+        # Get c from the officially injected ivar.
+        c = w.leo_c  # ty:ignore[missing-attribute]
         assert c
         if c.styleSheetManager:
             c.styleSheetManager.set_style_sheets(w=w)
@@ -1573,9 +1594,9 @@ class LeoBaseTabWidget(QtWidgets.QTabWidget):
         return w
 
     # @+node:ekr.20131115120119.17393: *3* qt_base_tab.reattach_all
+    @no_type_check
     def reattach_all(self) -> None:
         """reattach all detached tabs"""
-        assert self.factory
         for name, w in self.detached:
             self.addTab(w, name)
             self.factory.leoFrames[w] = w.leo_c.frame
@@ -1632,6 +1653,29 @@ class LeoBaseTabWidget(QtWidgets.QTabWidget):
         # c.enableMenuBar()
 
     # @-others
+
+
+# @+node:ekr.20261230044632.1: ** class LeoIconBarButton
+class LeoIconBarButton(QtWidgets.QWidgetAction):
+    """A helper class for QtIconBar.add"""
+
+    def __init__(
+        self,
+        kind: str,
+        parent: QWidget,
+        text: str,
+        toolbar: QtIconBarClass,
+    ) -> None:
+        super().__init__(parent)
+        self.button: QtWidgets.QPushButton
+        self.kind = kind
+        self.text_val = text  # self.text is a method!
+        self.toolbar = toolbar
+
+    def createWidget(self, parent: QWidget | None) -> QtWidgets.QPushButton:
+        self.button = QtWidgets.QPushButton(self.text_val, parent)
+        self.button.setProperty('button_kind', self.kind)  # for styling
+        return self.button
 
 
 # @+node:ekr.20110605121601.18180: ** class LeoQtBody(leoFrame.LeoBody)
@@ -1722,21 +1766,16 @@ class LeoQtBody(leoFrame.LeoBody):
 
     # @+node:ekr.20110605121601.18223: *3* LeoQtBody.Event handlers
     # @+node:ekr.20110930174206.15472: *4* LeoQtBody.onFocusIn
-    def onFocusIn(self, obj: QObject) -> None:
+    def onFocusIn(self, obj: LeoQTextBrowser) -> None:
         """Handle a focus-in event in the body pane."""
         if obj.objectName() == 'richTextEdit':
             self.onFocusColorHelper('focus-in', obj)
-            # if hasattr(obj, 'leo_copy_button') and obj.leo_copy_button:
-            #     obj.setReadOnly(True)
-            # else:
-            #     obj.setReadOnly(False)
             obj.setReadOnly(False)
             obj.setFocus()  # Weird, but apparently necessary.
 
     # @+node:ekr.20110930174206.15473: *4* LeoQtBody.onFocusOut
-    def onFocusOut(self, obj: QObject) -> None:
+    def onFocusOut(self, obj: LeoQTextBrowser) -> None:
         """Handle a focus-out event in the body pane."""
-        # Apparently benign.
         if obj.objectName() == 'richTextEdit':
             self.onFocusColorHelper('focus-out', obj)
             if hasattr(obj, 'setReadOnly'):
@@ -2241,6 +2280,7 @@ class LeoQtLog(leoFrame.LeoLog):
     # @+others
     # @+node:ekr.20110605121601.18313: *3* LeoQtLog.Birth
     # @+node:ekr.20110605121601.18314: *4* LeoQtLog.__init__ & reloadSettings
+    @no_type_check
     def __init__(self, frame: LeoQtFrame) -> None:
         """Ctor for LeoQtLog class."""
         super().__init__(frame)  # Calls createControl.
@@ -2253,7 +2293,7 @@ class LeoQtLog(leoFrame.LeoLog):
         self.logDict: dict[str, LeoQTextBrowser] = {}  # Keys: tab names.
         self.logWidget: LeoLog | None = None
         self.menu: qt_text.LeoQTextBrowser | None = None
-        self.tabWidget: QWidget = c.frame.top.tabWidget
+        self.tabWidget: QTabWidget = c.frame.top.tabWidget
         tw = self.tabWidget
 
         # Bug 917814: Switching Log Pane tabs is done incompletely.
@@ -2402,7 +2442,7 @@ class LeoQtLog(leoFrame.LeoLog):
         return val
 
     # @+node:tbnorth.20171220123648.1: *3* LeoQtLog.linkClicked
-    def linkClicked(self, link: str) -> None:
+    def linkClicked(self, link: QUrl) -> None:
         """linkClicked - link clicked in log
 
         :param QUrl link: link that was clicked
@@ -2414,6 +2454,7 @@ class LeoQtLog(leoFrame.LeoLog):
         g.handleUrl(url, c=c)
 
     # @+node:ekr.20120304214900.9940: *3* LeoQtLog.onCurrentChanged
+    @no_type_check
     def onCurrentChanged(self, idx: int) -> None:
         tabw = self.tabWidget
         w = tabw.widget(idx)
@@ -2580,7 +2621,7 @@ class LeoQtLog(leoFrame.LeoLog):
             # contents is a wrapper.
             contents = qt_text.QTextEditWrapper(widget=widget, name='log', c=c)
             # Inject an ivar into the QTextBrowser that points to the wrapper.
-            widget.leo_log_wrapper = contents
+            widget.leo_log_wrapper = contents  # ty:ignore[missing-attribute]
             WrapMode = QtGui.QTextOption.WrapMode
             widget.setWordWrapMode(WrapMode.WordWrap if self.wrap else WrapMode.NoWrap)
             widget.setReadOnly(False)  # Allow edits.
@@ -2596,9 +2637,11 @@ class LeoQtLog(leoFrame.LeoLog):
             # #1161: Don't set the wrapper unless it has the correct type.
             contents = widget  # Unlike text widgets, contents is the actual widget.
             if isinstance(contents, qt_text.QTextEditWrapper):
-                widget.leo_log_wrapper = widget  # The leo_log_wrapper is the widget itself.
+                # The leo_log_wrapper is the widget itself.
+                widget.leo_log_wrapper = widget  # ty:ignore[missing-attribute]
             else:
-                widget.leo_log_wrapper = None  # Tell the truth.
+                # Tell the truth.
+                widget.leo_log_wrapper = None  # ty:ignore[missing-attribute]
             g.app.gui.setFilter(c, widget, contents, 'tabWidget')
             self.contentsDict[tabName] = cast(Any, contents)
             self.tabWidget.addTab(contents, tabName)
@@ -2698,17 +2741,6 @@ class LeoQtMenu(leoMenu.LeoMenu):
         self.c = c
         self.menuBar: QMenuBar = c.frame.top.menuBar()
         assert self.menuBar
-        # Inject this dict into the commander.
-        if not hasattr(c, 'menuAccels'):
-            cast(Any, c).menuAccels = {}  # PR #4827
-        if 0:
-            self.font = c.config.getFontFromParams(
-                'menu_text_font_family',
-                'menu_text_font_size',
-                'menu_text_font_slant',
-                'menu_text_font_weight',
-                c.config.defaultMenuFontSize,
-            )
 
     # @+node:ekr.20120306130648.9848: *3* LeoQtMenu.__repr__
     def __repr__(self) -> str:
@@ -2736,11 +2768,11 @@ class LeoQtMenu(leoMenu.LeoMenu):
             label = label[:n] + '&' + label[n:]
         menu.setTitle(label)
         if parent:
-            parent.addMenu(menu)  # QMenu.addMenu.
+            parent.addMenu(menu)  # ty:ignore[missing-attribute] # QMenu.addMenu.
         else:
             self.menuBar.addMenu(menu)
         label = label.replace('&', '').lower()
-        menu.leo_menu_label = label
+        menu.leo_menu_label = label  # ty:ignore[missing-attribute] # Injected ivar
 
     # @+node:ekr.20110605121601.18345: *5* LeoQtMenu.add_command (Called by createMenuEntries)
     def add_command(
@@ -2760,9 +2792,9 @@ class LeoQtMenu(leoMenu.LeoMenu):
         if accelerator:
             label = f"{label}\t{accelerator}"
         action = menu.addAction(label)
-        assert action
-        # Inject the command name into the action so that it can be enabled/disabled dynamically.
-        cast(Any, action).leo_command_name = commandName or ''
+        assert action  # For ty.
+        # Inject the command name into the action.
+        action.leo_command_name = commandName or ''  # ty:ignore[invalid-assignment]
         if command:
 
             def qt_add_command_callback(
@@ -2778,8 +2810,7 @@ class LeoQtMenu(leoMenu.LeoMenu):
         if menu is None:
             return
         action = menu.addSeparator()
-        assert action
-        cast(Any, action).leo_menu_label = '*seperator*'
+        action.leo_menu_label = '*seperator*'  # ty:ignore[invalid-assignment]
 
     # @+node:ekr.20110605121601.18347: *5* LeoQtMenu.delete
     def delete(self, menu: QtMenuWrapper, realItemName: str = '<no name>') -> None:
@@ -2835,9 +2866,9 @@ class LeoQtMenu(leoMenu.LeoMenu):
         """Wrapper for the Tkinter insert_cascade menu method."""
         menu.setTitle(label)
         label.replace('&', '').lower()
-        menu.leo_menu_label = label
+        menu.leo_menu_label = label  # ty:ignore[missing-attribute] # Injected ivar
         if parent:
-            parent.addMenu(menu)
+            parent.addMenu(menu)  # ty:ignore[missing-attribute]
         else:
             self.menuBar.addMenu(menu)
         if action := menu.menuAction():
@@ -2943,7 +2974,7 @@ class LeoQtMenu(leoMenu.LeoMenu):
             g.trace(f"No such menu: {menuName}")
 
     # @+node:ekr.20120922041923.10607: *4* LeoQtMenu.activateAllParentMenus
-    def activateAllParentMenus(self, menu: QObject) -> None:
+    def activateAllParentMenus(self, menu: QMenu) -> None:
         """menu is a QtMenuWrapper.  Activate it and all parent menus."""
         parent = menu.parent()
         if action := menu.menuAction():
@@ -2987,7 +3018,7 @@ class LeoQTreeWidget(QtWidgets.QTreeWidget):
     # @+others
     # @+node:ekr.20111022222228.16980: *3* LeoQTreeWidget: Event handlers
     # @+node:ekr.20110605121601.18364: *4* LeoQTreeWidget.dragEnterEvent & helper
-    def dragEnterEvent(self, ev: QEvent | None) -> None:
+    def dragEnterEvent(self, ev: QDragEnterEvent | None) -> None:
         """Export c.p's tree as a Leo mime-data."""
         c = self.c
         if not ev:
@@ -3011,14 +3042,14 @@ class LeoQTreeWidget(QtWidgets.QTreeWidget):
         ev.accept()
 
     # @+node:ekr.20110605121601.18384: *5* LeoQTreeWidget.setText
-    def setText(self, md: QWidget) -> None:
+    def setText(self, md: QMimeData) -> None:
         c = self.c
         fn = self.fileName()
         s = c.fileCommands.outline_to_clipboard_string()
         md.setText(f"{fn},{s}")
 
     # @+node:ekr.20110605121601.18365: *4* LeoQTreeWidget.dropEvent & helpers
-    def dropEvent(self, ev: QEvent | None) -> None:
+    def dropEvent(self, ev: QDropEvent | None) -> None:
         """Handle a drop event in the QTreeWidget."""
         g.app.dragging = False
         if not ev:
@@ -3057,7 +3088,7 @@ class LeoQTreeWidget(QtWidgets.QTreeWidget):
             self.nodeDrop(md, p)
 
     # @+node:ekr.20110605121601.18366: *5* LeoQTreeWidget.nodeDrop & helpers
-    def nodeDrop(self, md: QWidget, p: Position) -> None:
+    def nodeDrop(self, md: QMimeData, p: Position) -> None:
         """
         Handle a drop event when not md.urls().
         This will happen when we drop an outline node.
@@ -3088,18 +3119,21 @@ class LeoQTreeWidget(QtWidgets.QTreeWidget):
         if not pasted:
             return
         if c.config.getBool('inter-outline-drag-moves'):
-            src_c, src_p = g.app.drag_source
-            if src_p.hasVisNext(src_c):
-                nxt = src_p.getVisNext(src_c).v
-            elif src_p.hasVisBack(src_c):
-                nxt = src_p.getVisBack(src_c).v
-            else:
-                nxt = None
-            if nxt is not None:
-                src_p.doDelete()
-                src_c.selectPosition(src_c.vnode2position(nxt))
-                src_c.setChanged()
-                src_c.redraw()
+            if g.app.drag_source:
+                src_c, src_p = g.app.drag_source
+                if src_p.hasVisNext(src_c):
+                    nxt = src_p.getVisNext(src_c).v
+                elif src_p.hasVisBack(src_c):
+                    nxt = src_p.getVisBack(src_c).v
+                else:
+                    nxt = None
+                if nxt is not None:
+                    src_p.doDelete()
+                    src_c.selectPosition(src_c.vnode2position(nxt))
+                    src_c.setChanged()
+                    src_c.redraw()
+                else:
+                    g.es("Can't move last node out of outline")
             else:
                 g.es("Can't move last node out of outline")
         c.checkOutline()
@@ -3139,7 +3173,7 @@ class LeoQTreeWidget(QtWidgets.QTreeWidget):
             c.p = p1
 
     # @+node:ekr.20110605121601.18383: *6* LeoQTreeWidget.parseText
-    def parseText(self, md: QWidget) -> tuple[str, str]:
+    def parseText(self, md: QMimeData) -> tuple[str, str]:
         """Parse md.text() into (fn,s)"""
         fn = ''
         if s := md.text():
@@ -3152,7 +3186,7 @@ class LeoQTreeWidget(QtWidgets.QTreeWidget):
         return fn, s
 
     # @+node:ekr.20110605121601.18369: *5* LeoQTreeWidget.urlDrop & helpers
-    def urlDrop(self, md: QWidget, p: Position) -> None:
+    def urlDrop(self, md: QMimeData, p: Position) -> None:
         """Handle a drop when md.urls()."""
         c = self.c
         u = c.undoer
@@ -3308,7 +3342,7 @@ class LeoQTreeWidget(QtWidgets.QTreeWidget):
         dummy_p.doDelete()
         c.selectPosition(p)
         p.v.contract()
-        c2.close()
+        c2.close()  # ty:ignore[missing-attribute]
         g.app.forgetOpenFile(c2.fileName())  # Necessary.
 
     # @+node:ekr.20120309075544.9882: *9* LeoQTreeWidget.createUrlForBinaryFile
@@ -3407,8 +3441,8 @@ class LeoQTreeWidget(QtWidgets.QTreeWidget):
         return True
 
     # @+node:ekr.20110605121601.18381: *3* LeoQTreeWidget: utils
-    # @+node:ekr.20110605121601.18382: *4* LeoQTreeWidget.dump
-    def dump(self, ev: LeoKeyEvent | None, p: Position, tag: str) -> None:
+    # @+node:ekr.20110605121601.18382: *4* LeoQTreeWidget.dump (not used)
+    def dump(self, ev: Any, p: Position, tag: str) -> None:  # ev should be a drag-related event.
         if ev:
             md = ev.mimeData()
             s = g.checkUnicode(md.text(), encoding='utf-8')
@@ -3439,7 +3473,7 @@ class LeoQtTreeTab:
     # @+others
     # @+node:ekr.20110605121601.18439: *3*  Birth & death
     # @+node:ekr.20110605121601.18440: *4*  LeoQtTreeTab.__init__
-    def __init__(self, c: Cmdr, iconBar: LeoQtLog) -> None:
+    def __init__(self, c: Cmdr, iconBar: QtIconBarClass) -> None:
         """Ctor for LeoQtTreeTab class."""
 
         self.c = c
@@ -3470,10 +3504,10 @@ class LeoQtTreeTab:
 
         tt = self
         frame = QtWidgets.QLabel('Chapters: ')
-        ibw = tt.iconBar.w  # "ibw": iconbar widget (a QToolbar)
-        tt.w = LeoQComboBox(tt)
-        w = tt.w
-        tt.setNames()
+        ibw = self.iconBar.w  # "ibw": iconbar widget (a QToolbar)
+        self.w = LeoQComboBox(self)
+        w = self.w
+        self.setNames()
 
         # Should the "Chapters" group be installed at the left of the toolbar?
         insert_left = self.c.config.getBool('chapter-dropdown-left', False)
@@ -3502,11 +3536,10 @@ class LeoQtTreeTab:
     # @+node:ekr.20110605121601.18443: *3* LeoQtTreeTab.createTab
     def createTab(self, tabName: str, select: bool = True) -> None:
         """LeoQtTreeTab."""
-        tt = self
         # Avoid a glitch during initing.
-        if tabName != 'main' and tabName not in tt.tabNames:
-            tt.tabNames.append(tabName)
-            tt.setNames()
+        if tabName != 'main' and tabName not in self.tabNames:
+            self.tabNames.append(tabName)
+            self.setNames()
 
     # @+node:ekr.20110605121601.18444: *3* LeoQtTreeTab.destroyTab
     def destroyTab(self, tabName: str) -> None:
@@ -3615,21 +3648,9 @@ class QtIconBarClass:
         # imagefile = keys.get('imagefile')
         # image = keys.get('image')
 
-        class leoIconBarButton(QtWidgets.QWidgetAction):
-            def __init__(self, parent: QWidget, text: str, toolbar: QtIconBarClass) -> None:
-                super().__init__(parent)
-                self.button: QtWidgets.QPushButton | None = None
-                self.text_val = text  # self.text is a method!
-                self.toolbar = toolbar
-
-            def createWidget(self, parent: QWidget | None) -> QtWidgets.QPushButton:
-                self.button = QtWidgets.QPushButton(self.text_val, parent)
-                self.button.setProperty('button_kind', kind)  # for styling
-                return self.button
-
         action: Any
         if qaction is None:
-            action = leoIconBarButton(parent=self.w, text=text, toolbar=self)
+            action = LeoIconBarButton(kind=kind, parent=self.w, text=text, toolbar=self)
             button_name = text
         else:
             action = qaction
@@ -3727,7 +3748,7 @@ class QtIconBarClass:
 
     def setCommandForButton(
         self,
-        button: QPushButton,
+        button: LeoIconBarButton,
         command: Callable,
         command_p: Position,
         controller: ScriptingController,
@@ -3738,7 +3759,7 @@ class QtIconBarClass:
         Set the "Goto Script" rlick item of an @button button.
         Called from mod_scripting.py plugin.
 
-        button is a leoIconBarButton.
+        button is a LeoIconBarButton.
         command is a callback, defined in mod_scripting.py.
         command_p exists only if the @button node exists in the local .leo file.
         gnx is the gnx of the @button node.
@@ -3756,7 +3777,8 @@ class QtIconBarClass:
         ) -> None:
             self.goto_command(controller, gnx)
 
-        b.goto_script = gts = QtGui.QAction('Goto Script', b)
+        # Inject the goto_script ivar.
+        b.goto_script = gts = QtGui.QAction('Goto Script', b)  # ty:ignore[missing-attribute]
         b.addAction(gts)
         gts.triggered.connect(goto_callback)
         rclicks = build_rclick_tree(command_p, top_level=True)
@@ -3765,8 +3787,8 @@ class QtIconBarClass:
     # @+node:ekr.20141031053508.15: *4* add_rclick_menu (QtIconBarClass)
     def add_rclick_menu(
         self,
-        action_container: QWidget,
-        rclicks: RClicks,
+        action_container: Any,
+        rclicks: Any,  # See mod_scripting.build_rclick_tree.
         controller: ScriptingController,
         top_level: bool = True,
         button: QWidget | None = None,
@@ -3959,9 +3981,15 @@ class QtStatusLineClass:
 
     # @+node:ekr.20240505051258.1: *4* QtStatusLineClass.put_helper
     # Keys are widgets, values are stylesheets.
-    styleSheetCache: dict[QWidget, str] = {}
+    styleSheetCache: dict[QTextEdit, str] = {}
 
-    def put_helper(self, s: str, w: QWidget, bg: str | None = None, fg: str | None = None) -> None:
+    def put_helper(
+        self,
+        s: str,
+        w: QTextEdit | QLineEdit,
+        bg: str | None = None,
+        fg: str | None = None,
+    ) -> None:
         """Put string s in the indicated widget, with proper colors."""
         c = self.c
         bg = bg or c.config.getColor('status-bg') or 'white'
@@ -4115,7 +4143,7 @@ class QtTabBarWrapper(QtWidgets.QTabBar):
     def mouseReleaseEvent(self, event: QMouseEvent | None) -> None:
         # middle click close on tabs -- JMP 20140505
         # closes Launchpad bug: https://bugs.launchpad.net/leo-editor/+bug/1183528
-        if event.button() == Qt.MouseButton.MiddleButton:
+        if event and event.button() == Qt.MouseButton.MiddleButton:
             self.tabCloseRequested.emit(self.tabAt(event.pos()))
         QtWidgets.QTabBar.mouseReleaseEvent(self, event)
 
@@ -4137,12 +4165,12 @@ class TabbedFrameFactory:
         # Will be created when first frame appears.
         # Workaround a problem setting the window title when tabs are shown.
         self.alwaysShowTabs = True
-        self.leoFrames: dict[QWidget, QWidget] = {}
+        self.leoFrames: dict[Any, LeoQtFrame] = {}
         self.masterFrame = cast(LeoTabbedTopLevel, None)
         self.createTabCommands()
 
     # @+node:ekr.20110605121601.18466: *3* TabbedFrameFactory.createFrame
-    def createFrame(self, leoFrame: QWidget) -> QWidget:
+    def createFrame(self, leoFrame: LeoQtFrame) -> QWidget:
         c = leoFrame.c
         tabw = self.masterFrame
         assert tabw is not None  # Strange: assert tabw fails
@@ -4225,7 +4253,7 @@ class TabbedFrameFactory:
                 return
             for c in g.app.commanders():
                 if c is not myc:
-                    c.close()
+                    c.close()  # ty:ignore[missing-attribute]
 
         def tab_cycle(offset: int) -> None:
             tabw = self.masterFrame
@@ -4269,8 +4297,10 @@ class TabbedFrameFactory:
         tabw.removeTab(idx)
         del self.leoFrames[dw]
         if dw2 := tabw.currentWidget():
-            g.app.selectLeoWindow(dw2.leo_c)
-        tabw.tabBar().setVisible(self.alwaysShowTabs or tabw.count() > 1)
+            g.app.selectLeoWindow(dw2.leo_c)  # ty:ignore[missing-attribute]
+        if tabw:
+            if bar := tabw.tabBar():
+                bar.setVisible(self.alwaysShowTabs or tabw.count() > 1)
 
     # @+node:ekr.20110605121601.18471: *3* TabbedFrameFactory.focusCurrentBody
     def focusCurrentBody(self) -> None:
@@ -4281,9 +4311,8 @@ class TabbedFrameFactory:
             return  # PR #4812
         w.setFocus()
         f = self.leoFrames[w]
-        c = f.c
+        g.app.c = c = f.c
         c.bodyWantsFocusNow()
-        g.app.log = f.log
 
     # @+node:ekr.20110605121601.18469: *3* TabbedFrameFactory.setTabForCommander
     def setTabForCommander(self, c: Cmdr) -> None:
@@ -4309,7 +4338,7 @@ class TabbedFrameFactory:
         # Don't set the frame here!
         # Wait until the next slotCurrentChanged event.
         # This keeps the log and the QTabbedWidget in sync.
-        c.close(new_c=None)
+        c.close(new_c=None)  # ty:ignore[missing-attribute]
 
     def slotCurrentChanged(self, idx: int) -> None:
         # Two events are generated, one for the tab losing focus,
@@ -4323,12 +4352,11 @@ class TabbedFrameFactory:
         f = self.leoFrames.get(w)
         if f is None:
             return  # PR #4812
-        c = f.c
+        g.app.c = c = f.c
         title = c.computeWindowTitle()
         tabw.setWindowTitle(title)
         # Don't do this: it would break --minimize.
-        # g.app.selectLeoWindow(f.c)
-        g.app.log = f.log
+        # g.app.selectLeoWindow(c)
         c.redraw()
 
     # @-others

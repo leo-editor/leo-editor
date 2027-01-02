@@ -12,7 +12,7 @@ from leo.core.leoGui import LeoKeyEvent, StringFindTabManager
 from leo.core.leoTest2 import LeoUnitTest
 
 if TYPE_CHECKING:
-    from leo.plugins.qt_text import QTextMixin
+    from leo.plugins.qt_text import QTextEditWrapper
 
 
 # @+others
@@ -112,7 +112,7 @@ class TestAbbrev(LeoUnitTest):
                 f"     got: {results!r}"
             )  # fmt: skip
 
-        def test_selection(kind, w: QTextMixin, expected: str) -> None:
+        def test_selection(kind, w: QTextEditWrapper, expected: str) -> None:
             # See LeoFind.show_success.
             results = w.getSelectedText()
             # g.trace(kind, repr(results), w, g.truncate(w.getAllText().replace('\n', '\\n'), 40))

@@ -19,12 +19,11 @@ from leo.core import leoFrame
 from leo.core.leoAPI import StringTextWrapper
 from leo.core.leoQt import QtWidgets
 from leo.plugins.qt_frame import LeoQTreeWidget
-from leo.plugins.qt_text import QLineEditWrapper, QTextEditWrapper, QTextMixin
+from leo.plugins.qt_text import BaseTextWrapper, QLineEditWrapper, QTextEditWrapper
 
 if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoCommands import Commands as Cmdr
     from leo.core.leoNodes import Position
-    from leo.plugins.qt_frame import FindTabManager
 
     Widget = Any  # 'Any' is the correct annotation for base class widgets.
 
@@ -43,7 +42,6 @@ class LeoGui:
     def __init__(self, guiName: str) -> None:
         """Ctor for the LeoGui class."""
         self.active = False  # Used only by qt_gui.
-        self.globalFindTabManager: FindTabManager | None = None
         self.globalFindTab: Widget = None
         self.idleTimeClass: Any = None  # Hard to annotate.
         self.isNullGui = False
@@ -91,7 +89,7 @@ class LeoGui:
         *,
         binding: str = '',
         char: str = '',
-        w: QTextMixin | None = None,
+        w: BaseTextWrapper | None = None,
         x: int | None = None,
         x_root: int | None = None,
         y: int | None = None,
@@ -103,6 +101,11 @@ class LeoGui:
         return LeoKeyEvent(
             c, binding=binding, char=char, w=w, x=x, y=y, x_root=x_root, y_root=y_root
         )
+
+    # @+node:ekr.20261227074437.1: *4* leoGui.createLeoFrame
+    def createLeoFrame(self, c: Cmdr, title: str) -> Any:
+        """Create a new Leo frame."""
+        return None
 
     # @+node:ekr.20031218072017.3740: *4* LeoGui.guiName
     def guiName(self) -> str:
@@ -117,7 +120,7 @@ class LeoGui:
         self.scriptFileName = scriptFileName
 
     # @+node:ekr.20110605121601.18845: *4* LeoGui.event_generate
-    def event_generate(self, c: Cmdr, char: str, shortcut: str, w: QTextMixin) -> None:
+    def event_generate(self, c: Cmdr, char: str, shortcut: str, w: BaseTextWrapper) -> None:
         event = self.create_key_event(c, binding=shortcut, char=char, w=w)
         c.k.masterKeyHandler(event)
         c.outerUpdate()
@@ -198,14 +201,14 @@ class LeoKeyEvent:
             if w is None:
                 return
 
-        # trace(f" text? {isinstance(w, QTextMixin):1} w", info(w))
+        # trace(f" text? {isinstance(w, BaseTextWrapper):1} w", info(w))
 
         # Ensure that self.w is a wrapper for all key-related Qt widgets.
         if c.widget_name(w).startswith('log'):
             self.w = c.frame.log.logCtrl
             return
-        if isinstance(w, QTextMixin):
-            trace('QTextMixin', info(w))
+        if isinstance(w, BaseTextWrapper):
+            trace('BaseTextWrapper', info(w))
             self.w = w
             return
         if wrapper := getattr(w, 'wrapper', None):
@@ -275,99 +278,41 @@ class NullGui(LeoGui):
         self.focusWidget: Widget = None
         self.isNullGui = True
         self.idleTimeClass: Any = g.NullObject
-        self.lastFrame: Widget = None  # The outer frame, to set g.app.log in runMainLoop.
+        self.lastFrame: Widget = None
         self.script = ''
 
     # @+node:ekr.20031218072017.3744: *3* NullGui.dialogs
     def openFindDialog(self, c: Cmdr) -> None:
         return None
 
-    def runAboutLeoDialog(
-        self, c: Cmdr, version: str, theCopyright: str, url: str, email: str
-    ) -> None:
+    def runAboutLeoDialog(self, *args, **kwargs) -> None:
         return None
 
-    def runAskOkDialog(self, c: Cmdr, title: str, message: str = '', text: str = "Ok") -> str:
+    def runAskOkDialog(self, *args, **kwargs) -> str:
         return 'Ok'
 
-    def runAskOkCancelNumberDialog(
-        self,
-        c: Cmdr,
-        title: str,
-        message: str,
-        cancelButtonText: str = '',
-        okButtonText: str = '',
-    ) -> str:
+    def runAskOkCancelNumberDialog(self, *args, **kwargs) -> str:
         return 'no'
 
-    def runAskOkCancelStringDialog(
-        self,
-        c: Cmdr,
-        title: str,
-        message: str,
-        cancelButtonText: str = '',
-        okButtonText: str = '',
-        default: str = "",
-        wide: bool = False,
-    ) -> str:
+    def runAskOkCancelStringDialog(self, *args, **kwargs) -> str:
         return ''
 
     def runCompareDialog(self, c: Cmdr) -> str:
         return ''
 
-    def runOpenFileDialog(
-        self,
-        c: Cmdr,
-        title: str,
-        *,
-        filetypes: list[tuple[str, str]] | None = None,
-        defaultextension: str = '',  # Not used
-        startpath: str = '',
-    ) -> str:
+    def runOpenFileDialog(self, *args, **kwargs) -> str:
         return ''
 
-    def runSaveFileDialog(
-        self,
-        c: Cmdr,
-        title: str,
-        *,
-        filetypes: list[tuple[str, str]] | None = None,
-        defaultextension: str = '',  # Not used
-    ) -> str:
+    def runSaveFileDialog(self, *args, **kwargs) -> str:
         return ''
 
-    def runOpenFilesDialog(
-        self,
-        c: Cmdr,
-        title: str,
-        *,
-        filetypes: list[tuple[str, str]] | None = None,
-        defaultextension: str = '',  # Not used
-        startpath: str = '',
-    ) -> list[str]:
+    def runOpenFilesDialog(self, *args, **kwargs) -> list[str]:
         return []
 
-    def runAskYesNoDialog(
-        self,
-        c: Cmdr,
-        title: str,
-        message: str = '',
-        yes_all: bool = False,
-        no_all: bool = False,
-    ) -> str:
+    def runAskYesNoDialog(self, *args, **kwargs) -> str:
         return 'no'
 
-    def runAskYesNoCancelDialog(
-        self,
-        c: Cmdr,
-        title: str,
-        message: str = '',
-        yesMessage: str = "Yes",
-        noMessage: str = "No",
-        yesToAllMessage: str = '',
-        defaultButton: str = "Yes",
-        cancelMessage: str = '',
-    ) -> str:
+    def runAskYesNoCancelDialog(self, *args, **kwargs) -> str:
         return 'cancel'
 
     # @+node:ekr.20170613101737.1: *3* NullGui.clipboard & focus
@@ -453,9 +398,8 @@ class NullGui(LeoGui):
     def runMainLoop(self) -> None:
         """Run the null gui's main loop."""
         if self.script:
-            frame = self.lastFrame
-            g.app.log = frame.log
-            self.lastFrame.c.executeScript(script=self.script)
+            g.app.c = c = self.lastFrame.c
+            c.executeScript(script=self.script)
         else:
             print('**** NullGui.runMainLoop: terminating Leo.')
         # Getting here will terminate Leo.

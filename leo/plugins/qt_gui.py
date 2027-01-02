@@ -13,14 +13,14 @@ import re
 import sys
 import textwrap
 from time import sleep
-from typing import Any, cast, TYPE_CHECKING
+from typing import Any, cast, no_type_check, TYPE_CHECKING
 from leo.core import leoColor, leoGui
 from leo.core import leoGlobals as g
 from PyQt6 import Qsci, QtCore, QtGui, QtSvg, QtWidgets
 from PyQt6.QtCore import Qt
 from leo.core.leoTips import UserTip
 from leo.plugins import qt_events, qt_frame, qt_idle_time
-from leo.plugins.qt_text import QTextMixin
+from leo.plugins.qt_text import BaseTextWrapper
 
 QWidget = QtWidgets.QWidget
 # @-<< qt_gui imports  >>
@@ -30,7 +30,6 @@ if TYPE_CHECKING:  # pragma: no cover
     from typing import TypeAlias  # Requires Python 3.12+
     from leo.core.leoCommands import Commands as Cmdr
     from leo.core.leoGui import LeoKeyEvent
-    from leo.core.leoNodes import Position
 
     QDialog = QtWidgets.QDialog
     QEvent: TypeAlias = QtCore.QEvent
@@ -208,6 +207,7 @@ class LeoQtGui(leoGui.LeoGui):
     size_warnings: list[str] = []
     font_ids: list[int] = []  # id's of traced fonts.
 
+    @no_type_check  # ty bug? Can not suppress ci.yml errors about PreferFullHinting!
     def getFontFromParams(
         self,
         family: str,
@@ -268,80 +268,8 @@ class LeoQtGui(leoGui.LeoGui):
             qtLevel = '<qtLevel>'
         return f"PyQt {qtLevel}"
 
-    # @+node:ekr.20110605121601.18528: *3* LeoQtGui.makeScriptButton
-    def makeScriptButton(
-        self,
-        c: Cmdr,
-        args: Any | None = None,
-        p: Position | None = None,  # A node containing the script.
-        script: str | None = None,  # The script itself.
-        buttonText: str | None = None,
-        balloonText: str = 'Script Button',
-        shortcut: str | None = None,
-        bg: str = 'LightSteelBlue1',
-        define_g: bool = True,
-        define_name: str = '__main__',
-        silent: bool = False,  # Passed on to c.executeScript.
-    ) -> None:
-        """
-        Create a script button for the script in node p.
-        The button's text defaults to p.headString.
-        """
-        k = c.k
-        if p and not buttonText:
-            buttonText = p.h.strip()
-        if not buttonText:
-            buttonText = 'Unnamed Script Button'
-        # create the button.
-        iconBar = c.frame.getIconBarObject()
-        b = iconBar.add(text=buttonText)
-
-        # @+<< define the callbacks for b >>
-        # @+node:ekr.20110605121601.18530: *4* << define the callbacks for b >>
-        def deleteButtonCallback(event: LeoKeyEvent, b: QPushButton = b, c: Cmdr = c) -> None:
-            if b:
-                b.pack_forget()
-            c.bodyWantsFocus()
-
-        def executeScriptCallback(
-            event: LeoKeyEvent,
-            b: QPushButton = b,
-            c: Cmdr = c,
-            buttonText: str = buttonText,
-            p: Position | None = p and p.copy(),
-            script: str | None = script,
-        ) -> None:
-            if c.disableCommandsMessage:
-                g.blue('', c.disableCommandsMessage)
-            else:
-                g.app.scriptDict = {'script_gnx': p.gnx}
-                c.executeScript(
-                    args=args,
-                    p=p,
-                    script=script,
-                    define_g=define_g,
-                    define_name=define_name,
-                    silent=silent,
-                )
-                # Remove the button if the script asks to be removed.
-                if g.app.scriptDict.get('removeMe'):
-                    g.es('removing', f"'{buttonText}'", 'button at its request')
-                    b.pack_forget()
-            # Do not assume the script will want to remain in this commander.
-
-        # @-<< define the callbacks for b >>
-        b.configure(command=executeScriptCallback)
-        if shortcut:
-            if k.bindKey('button', shortcut, executeScriptCallback, buttonText):
-                g.blue(f"bound @button {buttonText} to: {shortcut}")
-
-        # #1121: create press-buttonText-button command
-        buttonCommandName = f"press-{buttonText.replace(' ', '-').strip('-')}-button"
-        # This will use any shortcut defined in an @shortcuts node.
-        k.registerCommand(buttonCommandName, executeScriptCallback, pane='button')
-
     # @+node:ekr.20200304125716.1: *3* LeoQtGui.onContextMenu
-    def onContextMenu(self, c: Cmdr, w: QTextMixin, point: QPoint) -> None:
+    def onContextMenu(self, c: Cmdr, w: Any, point: QPoint) -> None:
         """LeoQtGui: Common context menu handling."""
         # #1286.
         handlers = g.tree_popup_handlers
@@ -409,15 +337,16 @@ class LeoQtGui(leoGui.LeoGui):
     # @+node:ekr.20130930062914.16000: *3* LeoQtGui.runMainLoop
     def runMainLoop(self) -> None:
         """Start the Qt main loop."""
+        c = g.app.c
         try:  # #2127: A crash here hard-crashes Leo: There is no main loop!
             g.app.gui.dismiss_splash_screen()
-            c = g.app.log and g.app.log.c
             if c and c.config.getBool('show-tips', default=False):
                 g.app.gui.show_tips(c)
         except Exception:
             g.es_exception()
         if self.script:
-            if log := g.app.log:
+            log = c.frame.log if c and c.frame else None
+            if log:
                 g.pr('Start of batch script...\n')
                 log.c.executeScript(script=self.script)
                 g.pr('End of batch script')
@@ -431,7 +360,7 @@ class LeoQtGui(leoGui.LeoGui):
     @g.command('show-tips')
     def show_next_tip(self, event: LeoKeyEvent | None = None) -> None:
         """Show the next tip"""
-        if c := g.app.log and g.app.log.c:
+        if c := g.app.c:
             g.app.gui.show_tips(c)
 
     # @+<< define DialogWithCheckBox >>
@@ -439,7 +368,7 @@ class LeoQtGui(leoGui.LeoGui):
     class DialogWithCheckBox(QtWidgets.QMessageBox):
         def __init__(self, controller: LeoQtGui, checked: bool, tip: UserTip) -> None:
             super().__init__()
-            c = g.app.log.c
+            c = g.app.c
             self.leo_checked = True
             self.setObjectName('TipMessageBox')
             self.setIcon(QtWidgets.QMessageBox.Icon.Information)  # #2127.
@@ -448,7 +377,8 @@ class LeoQtGui(leoGui.LeoGui):
             ButtonRole = QtWidgets.QMessageBox.ButtonRole
             self.next_tip_button = self.addButton('Show Next Tip', ButtonRole.ActionRole)
             self.addButton('Ok', ButtonRole.YesRole)
-            c.styleSheetManager.set_style_sheets(w=self)
+            if c:
+                c.styleSheetManager.set_style_sheets(w=self)  # ty:ignore[missing-union-attribute]
             # Workaround #693.
             layout = self.layout()
             checkbox = QtWidgets.QCheckBox()
@@ -492,7 +422,7 @@ class LeoQtGui(leoGui.LeoGui):
 
     # @+node:ekr.20180117073603.1: *4* onClick
     def onClick(self, state: str) -> None:
-        c = g.app.log.c
+        c = g.app.c
         self.show_tips_flag = bool(state)
         if c:  # #2390: The setting *has* changed.
             c.config.setUserSetting('@bool show-tips', self.show_tips_flag)
@@ -585,22 +515,17 @@ class LeoQtGui(leoGui.LeoGui):
     def openFindDialog(self, c: Cmdr) -> None:
         if g.unitTesting:
             return
+        if not c:
+            return
         dialog = self.globalFindDialog
         if not dialog:
-            dialog = self.createFindDialog(c)
-            self.globalFindDialog = dialog
-            # Fix #516: Do the following only once...
-            if c:
-                # dialog.setStyleSheet(c.active_stylesheet)
-                # Set the commander's FindTabManager.
-                assert g.app.globalFindTabManager
-                cast(Any, c).ftm = g.app.globalFindTabManager
-                fn = c.shortFileName() or 'Untitled'
-            else:
-                fn = 'Untitled'
+            self.globalFindDialog = dialog = self.createFindDialog(c)
+            # dialog.setStyleSheet(c.active_stylesheet)
+            c.ftm = g.app.globalFindTabManager
+            fn = c.shortFileName() or 'Untitled'
             dialog.setWindowTitle(f"Find in {fn}")
-        if c:
-            c.inCommand = False
+
+        c.inCommand = False
         if dialog.isVisible():
             # The order is important, and tricky.
             dialog.focusWidget()
@@ -612,10 +537,8 @@ class LeoQtGui(leoGui.LeoGui):
             dialog.exec()
 
     # @+node:ekr.20150619053138.1: *5* LeoQtGui.createFindDialog
-    def createFindDialog(self, c: Cmdr) -> QDialog | None:
+    def createFindDialog(self, c: Cmdr) -> QDialog:
         """Create and init a non-modal Find dialog."""
-        if not c:
-            return None  # #4753
         g.app.globalFindTabManager = c.findCommands.ftm
         top = c.frame.top
         w = top.findTab
@@ -632,10 +555,9 @@ class LeoQtGui(leoGui.LeoGui):
         layout.addWidget(w)
         self.attachLeoIcon(dialog)
         dialog.setLayout(layout)
-        if c:
-            # c.styleSheetManager.set_style_sheets(w=dialog)
-            g.app.gui.setFilter(c, dialog, dialog, 'find-dialog')
-            # This makes most standard bindings available.
+        # c.styleSheetManager.set_style_sheets(w=dialog)
+        # Set most standard bindings..
+        g.app.gui.setFilter(c, dialog, dialog, 'find-dialog')
         dialog.setModal(False)
         return dialog
 
@@ -827,7 +749,7 @@ class LeoQtGui(leoGui.LeoGui):
     # @+node:ekr.20110605121601.18490: *4* LeoQtGui.runAskOkCancelStringDialog
     def runAskOkCancelStringDialog(
         self,
-        c: Cmdr,
+        c: Cmdr | None,
         title: str,
         message: str,
         cancelButtonText: str | None = None,
@@ -839,11 +761,15 @@ class LeoQtGui(leoGui.LeoGui):
 
         wide - edit a long string
         """
+        if g.unitTesting:
+            return None
+
         dialog = QtWidgets.QInputDialog()
-        ssm = g.app.gui.styleSheetManagerClass(c)
-        w = ssm.get_master_widget()
-        if sheet := w.styleSheet():
-            dialog.setStyleSheet(sheet)
+        if c:
+            ssm = g.app.gui.styleSheetManagerClass(c)
+            w = ssm.get_master_widget()
+            if sheet := w.styleSheet():
+                dialog.setStyleSheet(sheet)
         dialog.setWindowTitle(title)
         dialog.setLabelText(message)
         dialog.setTextValue(default)
@@ -855,18 +781,17 @@ class LeoQtGui(leoGui.LeoGui):
             dialog.setOkButtonText(okButtonText)
         self.attachLeoIcon(dialog)
 
-        if g.unitTesting:
-            return None
-
         dialog.raise_()
         ok = dialog.exec()
         return str(dialog.textValue()) if ok else None
 
     # @+node:ekr.20110605121601.18495: *4* LeoQtGui.runAskOkDialog
     def runAskOkDialog(
-        self, c: Cmdr, title: str, message: str | None = None, text: str = "Ok"
+        self, c: Cmdr | None, title: str, message: str | None = None, text: str = "Ok"
     ) -> None:
         """Create and run a qt askOK dialog ."""
+        if g.unitTesting:
+            return
 
         # Create the dialog.
         top_frame: QWidget | None = c.frame.top if c else None
@@ -878,20 +803,22 @@ class LeoQtGui(leoGui.LeoGui):
         yes = dialog.addButton(text, QtWidgets.QMessageBox.ButtonRole.YesRole)
         dialog.setDefaultButton(yes)  # 2023/10/10.
 
-        if g.unitTesting:
-            return
-
         # Run the dialog.
-        try:
-            self._save_focus(c)
-            c.in_qt_dialog = True
+        if c:
+            try:
+                self._save_focus(c)
+                c.in_qt_dialog = True
+                dialog.raise_()
+                dialog.exec()
+            finally:
+                c.in_qt_dialog = False
+                self._restore_focus(c)
+        else:
             dialog.raise_()
             dialog.exec()
-        finally:
-            c.in_qt_dialog = False
-            self._restore_focus(c)
 
     # @+node:ekr.20110605121601.18497: *4* LeoQtGui.runAskYesNoCancelDialog
+    @no_type_check
     def runAskYesNoCancelDialog(
         self,
         c: Cmdr,
@@ -955,6 +882,7 @@ class LeoQtGui(leoGui.LeoGui):
         return button.objectName() if button else 'yes'
 
     # @+node:ekr.20110605121601.18498: *4* LeoQtGui.runAskYesNoDialog
+    @no_type_check
     def runAskYesNoDialog(
         self,
         c: Cmdr,
@@ -1284,7 +1212,8 @@ class LeoQtGui(leoGui.LeoGui):
         assert isinstance(obj, QtWidgets.QWidget), obj
         theFilter = qt_events.LeoQtEventFilter(c, w=w, tag=tag)
         obj.installEventFilter(theFilter)
-        w.ev_filter = theFilter  # Set the official ivar in w.
+        # Inject the official ivar in w.
+        w.ev_filter = theFilter  # ty:ignore[missing-attribute]
 
     # @+node:ekr.20110605121601.18508: *3* LeoQtGui: Focus
     # @+node:ekr.20190601055031.1: *4* LeoQtGui.ensure_commander_visible
@@ -1583,7 +1512,7 @@ class LeoQtGui(leoGui.LeoGui):
         """Return True if w is a Text widget suitable for text-oriented commands."""
         return (
             isinstance(w, (g.NullObject, g.TracingNullObject))
-            or issubclass(w.__class__, QTextMixin)
+            or issubclass(w.__class__, BaseTextWrapper)  # Do not change.
         )  # fmt: skip
 
     # @+node:ekr.20110605121601.18527: *4* LeoQtGui.widget_name
@@ -1670,7 +1599,7 @@ class LeoQtGui(leoGui.LeoGui):
         name: str,
         hPolicy: QtWidgets.QSizePolicy.Policy | None = None,
         vPolicy: QtWidgets.QSizePolicy.Policy | None = None,
-    ) -> QTabWidget:
+    ) -> QtWidgets.QTabWidget:
         w = QtWidgets.QTabWidget(parent)
         self.setSizePolicy(w, kind1=hPolicy, kind2=vPolicy)
         w.setObjectName(name)
@@ -1703,7 +1632,7 @@ class StyleClassManager:
 
     # @+others
     # @+node:tbrown.20150724090431.2: *3* StyleClassManager.update_view
-    def update_view(self, w: QTextMixin) -> None:
+    def update_view(self, w: QWidget) -> None:
         """update_view - Make Qt apply w's style
 
         :param QWidgit w: widget to style
@@ -1712,7 +1641,7 @@ class StyleClassManager:
         w.setStyleSheet("/* */")  # forces visual update
 
     # @+node:tbrown.20150724090431.3: *3* StyleClassManager.add_sclass
-    def add_sclass(self, w: QTextMixin, prop: str) -> None:
+    def add_sclass(self, w: QWidget, prop: str) -> None:
         """Add style class to QWidget w"""
         if not prop:
             return
@@ -1722,12 +1651,12 @@ class StyleClassManager:
             self.set_sclasses(w, props)
 
     # @+node:tbrown.20150724090431.4: *3* StyleClassManager.clear_sclasses
-    def clear_sclasses(self, w: QTextMixin) -> None:
+    def clear_sclasses(self, w: QWidget) -> None:
         """Remove all style classes from QWidget w"""
         w.setProperty(self.style_sclass_property, '')
 
     # @+node:tbrown.20150724090431.5: *3* StyleClassManager.has_sclass
-    def has_sclass(self, w: QTextMixin, prop: str) -> bool:
+    def has_sclass(self, w: QWidget, prop: str) -> bool:
         """Check for style class or list of classes prop on QWidget w"""
         if not prop:
             return False
@@ -1739,7 +1668,7 @@ class StyleClassManager:
         return all(ans)
 
     # @+node:tbrown.20150724090431.6: *3* StyleClassManager.remove_sclass
-    def remove_sclass(self, w: QTextMixin, prop: str) -> None:
+    def remove_sclass(self, w: QWidget, prop: str) -> None:
         """Remove style class or list of classes prop from QWidget w"""
         if not prop:
             return
@@ -1752,12 +1681,12 @@ class StyleClassManager:
         self.set_sclasses(w, props)
 
     # @+node:tbrown.20150724090431.8: *3* StyleClassManager.sclasses
-    def sclasses(self, w: QTextMixin) -> list[str]:
+    def sclasses(self, w: QWidget) -> list[str]:
         """return list of style classes for QWidget w"""
         return str(w.property(self.style_sclass_property) or '').split()
 
     # @+node:tbrown.20150724090431.9: *3* StyleClassManager.set_sclasses
-    def set_sclasses(self, w: QTextMixin, classes: list[str]) -> None:
+    def set_sclasses(self, w: QWidget, classes: list[str]) -> None:
         """Set style classes for QWidget w to list in classes"""
         w.setProperty(self.style_sclass_property, f" {' '.join(set(classes))} ")
 
@@ -1905,7 +1834,10 @@ class StyleSheetManager:
 
     # @+node:ekr.20110605121601.18175: *4* StyleSheetManager.set_style_sheets
     def set_style_sheets(
-        self, all: bool = True, top: QWidget | None = None, w: QWidget | None = None
+        self,
+        all: bool = True,
+        top: QWidget | None = None,
+        w: QWidget | None = None,
     ) -> None:
         """Set the master style sheet for all widgets using config settings."""
         c = self.c
@@ -2221,7 +2153,7 @@ class StyleSheetManager:
         """
         if top is None:
             top = self.c.frame.top
-        master = top.leo_master or top
+        master = top.leo_master or top  # ty:ignore[missing-union-attribute]
         return master
 
     # @+node:ekr.20140913054442.19391: *4* StyleSheetManager.set selected_style_sheet

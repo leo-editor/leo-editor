@@ -587,17 +587,13 @@ class LeoMenu:
         toDrop = len(recentFiles) + len(rf.getRecentFilesTable())
         self.delete_range(menu, 0, toDrop)
         for i in rf.groupedMenus:
-            menu = self.getMenu(i)
-            if menu:
-                self.destroy(menu)
+            if self.getMenu(i):
                 self.destroyMenu(i)
 
     # @+node:ekr.20031218072017.3805: *4* LeoMenu.deleteMenu
     def deleteMenu(self, menuName: str) -> None:
         try:
-            menu = self.getMenu(menuName)
-            if menu:
-                self.destroy(menu)
+            if self.getMenu(menuName):
                 self.destroyMenu(menuName)
             else:
                 g.es("can't delete menu:", menuName)

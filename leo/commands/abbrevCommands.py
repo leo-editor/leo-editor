@@ -12,7 +12,7 @@ import string
 from typing import TYPE_CHECKING
 from leo.core import leoGlobals as g
 from leo.core import leoNodes
-from leo.plugins.qt_text import QTextMixin
+from leo.plugins.qt_text import QLineEditWrapper, QTextEditWrapper
 
 if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoCommands import Commands as Cmdr
@@ -66,7 +66,7 @@ class AbbrevCommandsClass:
         self.expanding = False  # True: expanding abbreviations.
         self.subst_env: list[str] = []  # The scripting environment.
         self.tree_abbrevs_d: dict[str, str] = {}  # Keys are names, values are (tree,tag).
-        self.w: QTextMixin
+        self.w: QTextEditWrapper | QLineEditWrapper
 
     # @+node:ekr.20150514043850.11: *3* abbrev.expandAbbrev & helpers (entry point)
     def expandAbbrev(self, event: LeoKeyEvent | None, stroke: g.KeyStroke) -> bool:
@@ -184,29 +184,29 @@ class AbbrevCommandsClass:
                 if prevSiblingExpanded:
                     # To prevent pasting as last child of prevSibling.
                     prevSibling.contract()
-                c.deleteOutline(op_name="Cut Node")
-                c.pasteOutline(s=expansion)
+                c.deleteOutline(op_name="Cut Node")  # ty:ignore[missing-attribute]
+                c.pasteOutline(s=expansion)  # ty:ignore[missing-attribute]
                 if noSiblings:
                     # Inserted below instead of as child, so move right.
-                    c.moveOutlineRight()
+                    c.moveOutlineRight()  # ty:ignore[missing-attribute]
                 if isRoot:
                     # Delete & paste made it second position, so move up.
-                    c.moveOutlineUp()
+                    c.moveOutlineUp()  # ty:ignore[missing-attribute]
             else:
-                c.pasteOutline(s=expansion)
+                c.pasteOutline(s=expansion)  # ty:ignore[missing-attribute]
                 c.selectPosition(c.p.moveToBack())
-                c.deleteOutline(op_name="Cut Node")
+                c.deleteOutline(op_name="Cut Node")  # ty:ignore[missing-attribute]
                 if wasHoisted:
-                    c.selectVisNext()
+                    c.selectVisNext()  # ty:ignore[missing-attribute]
 
             # Replace the container node with its first child.
             if child := c.p.copy().moveToFirstChild():
                 c.selectPosition(child)
-                c.moveOutlineLeft()
-                c.goToPrevSibling()
-                c.deleteOutline(op_name="Cut Node")
+                c.moveOutlineLeft()  # ty:ignore[missing-attribute]
+                c.goToPrevSibling()  # ty:ignore[missing-attribute]
+                c.deleteOutline(op_name="Cut Node")  # ty:ignore[missing-attribute]
                 if isFirstChild or (not isRoot):
-                    c.selectVisNext()
+                    c.selectVisNext()  # ty:ignore[missing-attribute]
 
             # Restore the previous expansion.
             if prevSiblingExpanded:
@@ -340,7 +340,7 @@ class AbbrevCommandsClass:
                     w.setInsertPoint(new_ins)
             finally:
                 c.treeWantsFocusNow()
-                c.editHeadline()
+                c.editHeadline()  # ty:ignore[missing-attribute]
         else:
             contents = p.b
             end_text = contents[ins:]
@@ -504,7 +504,7 @@ class AbbrevCommandsClass:
         c = self.c
         if not c.config:
             return
-        getBool, getString = c.config.getBool, c.config.getString
+        getBool = c.config.getBool
 
         # Local settings. Normally not accessed via c.abbrev_subst_env.
         self.scripting_enabled = (
@@ -523,13 +523,6 @@ class AbbrevCommandsClass:
 
         # Inject one ivar.
         c.k.abbrevOn = getBool('enable-abbreviations', default=False)
-
-        # Commander ivars for scripting environments, unit tests, etc.
-        c.abbrev_place_end = getString('abbreviations-place-end') or '|>'
-        c.abbrev_place_start = getString('abbreviations-place-start') or '<|'
-        c.abbrev_subst_env = {'c': c, 'g': g, '_values': {}}  # May be augmented in init_env.
-        c.abbrev_subst_start = getString('abbreviations-subst-start') or '{|{'
-        c.abbrev_subst_end = getString('abbreviations-subst-end') or '}|}'
 
     # @+node:ekr.20150514043850.9: *4* abbrev.init_tree_abbrev
     def init_tree_abbrev(self) -> None:
@@ -588,14 +581,14 @@ class AbbrevCommandsClass:
 
     # @+node:ekr.20260511152312.1: *3* abbrev: Commands & helpers
     # @+node:ekr.20150514043850.23: *4* abbrev._getDynamicList (helper)
-    def _getDynamicList(self, w: QTextMixin, s: str) -> list[str]:
+    def _getDynamicList(self, w: QTextEditWrapper | QLineEditWrapper | None, s: str) -> list[str]:
         """Return a list of dynamic abbreviations."""
         if self.globalDynamicAbbrevs:
             # Look in all nodes.h
             items = []
             for p in self.c.all_unique_positions():
                 items.extend(self.dyna_regex.findall(p.b))
-        else:
+        elif w:
             # Just look in this node.
             items = self.dyna_regex.findall(w.getAllText())
         items = sorted(set([z for z in items if z.startswith(s)]))
@@ -676,12 +669,14 @@ class AbbrevCommandsClass:
         event: LeoKeyEvent | None = None,
         prefix: str = '',
         aList: list[str] | None = None,
-        w: QTextMixin | None = None,
+        w: QTextEditWrapper | QLineEditWrapper | None = None,
     ) -> None:
         """State handler for dabbrev-expands command."""
         c = self.c
         k = c.k
         w = w or c.frame.body.wrapper
+        if not w:
+            return
         if not g.isTextWrapper(w):
             return
         if prefix is None:

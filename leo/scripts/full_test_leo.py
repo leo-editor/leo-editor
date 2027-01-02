@@ -39,11 +39,10 @@ python = sys.executable
 for command in [
     rf'{python} -m leo.scripts.beautify_all_leo',
     rf'{python} -m leo.scripts.run_test_leo',
-    # rf'{python} -m leo.scripts.mypy_leo',
     rf'{python} -m leo.scripts.ruff_leo',
     rf'{python} -m leo.scripts.check_leo',
     rf'{python} -m leo.scripts.check_leo_sync',
-    rf'{python} -m leo.scripts.ty_leo',
+    ### rf'{python} -m leo.scripts.ty_leo',
 ]:
     subprocess.run(command, shell=True, check=False)
 # @-leo

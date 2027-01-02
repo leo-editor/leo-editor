@@ -27,7 +27,7 @@ g.assertUi('qt')  # May raise g.UiTypeException, caught by the plugins manager.
 
 # @-<< imports auto_colorize2_0.py >>
 # @+others
-# @+node:ekr.20170619151859.4: ** onCreate
+# @+node:ekr.20170619151859.4: ** onCreate (auto_colorizer.py)
 def onCreate(tag, keys):
     """auto_colorize onCreate handler."""
     try:

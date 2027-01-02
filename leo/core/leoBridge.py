@@ -133,34 +133,27 @@ class BridgeController:
         t1 = time.process_time()
         # @+<< initLeo imports >>
         # @+node:ekr.20070227093629.1: *4* << initLeo imports >> initLeo (leoBridge)
-        try:
-            # #1472: Simplify import of g
-            from leo.core import leoGlobals as g
+        from leo.core import leoApp
+        from leo.core import leoGlobals as g
+        from leo.core import leoPlugins
 
-            self.g = g
-        except ImportError:
-            print("Error importing leoGlobals.py")
-
-        # Create the application object.
-        try:
-            # Tell leoApp.createDefaultGui not to create a gui.
-            # This module will create the gui later.
-            g.in_bridge = self.vs_code_flag  # #2098.
-            g.in_vs_code = True  # 2098.
-            from leo.core import leoApp
-
-            g.app = leoApp.LeoApp()
-        except ImportError:
-            print("Error importing leoApp.py")
+        # Create the application object
+        g.app = leoApp.LeoApp()
         g.app.leoID = ''
+
+        # Init g
+        self.g = g
+        g.in_bridge = self.vs_code_flag  # #2098.
+        g.in_vs_code = True  # 2098.
+
+        # Create the g.app.pluginsController here. Set g.app.pluginsController.
         if self.tracePlugins:
             g.app.debug.append('plugins')
         g.app.silentMode = self.silentMode
-        #
-        # Create the g.app.pluginsController here.
-        from leo.core import leoPlugins
+        leoPlugins.init()
 
-        leoPlugins.init()  # Necessary. Sets g.app.pluginsController.
+        # Other imports.
+
         try:
             from leo.core import leoJupytext
         except ImportError:
@@ -235,6 +228,8 @@ class BridgeController:
             'core',
             'test',
         )
+        assert g
+        assert g.app
         for theDir in leoDirs:
             path = os.path.normpath(os.path.join(g.app.loadDir, '..', theDir))
             if path not in sys.path:
@@ -249,6 +244,8 @@ class BridgeController:
     # @+node:ekr.20070227095743: *4* bridge.createGui
     def createGui(self) -> None:
         g = self.g
+        assert g
+        assert g.app
         name = self.guiName
         if name not in ('qt', 'nullGui'):
             g.trace(f"Unknown gui: {name}. Using null gui.")
@@ -256,7 +253,7 @@ class BridgeController:
 
         if name == 'nullGui':  # Predefined objects.
             g.app.gui = g.app.nullGui
-            g.app.log = g.app.gui.log = log = g.app.nullLog
+            log = g.app.nullLog
             log.isNull = False
             log.enabled = True  # Allow prints from NullLog.
         else:
@@ -266,36 +263,29 @@ class BridgeController:
     def isValidPython(self) -> bool:
         if sys.platform == 'cli':
             return True
-        tag = 'leoBridge: isValidPython'
         try:
-            # This will fail if True/False are not defined.
             from leo.core import leoGlobals as g
 
             # Set leoGlobals.g here, rather than in leoGlobals.py.
             leoGlobals = g
-            leoGlobals.g = g
+            leoGlobals.g = g  # ty:ignore[missing-attribute]
         except Exception as e:
-            print(f"{tag}: can not import leoGlobals: {e}")
+            print(f"leoBridge: isValidPython: can not import leoGlobals: {e}")
             return False
 
-        message = (
-            f"Leo requires Python {g.minimum_python_version} or higher"
-            "You may download Python from http://python.org/download/"
-        )
-
-        try:
-            if not g.isValidPython:
-                print(message)
-                g.app.gui.runAskOkDialog(None, "Python version error", message=message, text="Exit")
-            return g.isValidPython
-        except Exception as e:
-            print(f"{tag}: unexpected exception: {e}")
-            return False
+        if not g.isValidPython:
+            print(
+                f"Leo requires Python {g.minimum_python_version} or higher\n"
+                'You may download Python from http://python.org/download/'
+            )
+        return g.isValidPython
 
     # @+node:ekr.20070227093629.9: *4* bridge.reportDirectories
     def reportDirectories(self) -> None:
         if not self.silentMode:
             g = self.g
+            assert g
+            assert g.app
             for kind, theDir in (
                 ("global config", g.app.globalConfigDir),
                 ("home", g.app.homeDir),
@@ -312,6 +302,8 @@ class BridgeController:
     def openLeoFile(self, fileName: str | None) -> Cmdr | None:
         """Open a .leo file, or create a new Leo frame if no fileName is given."""
         g = self.g
+        assert g
+        assert g.app
         g.app.silentMode = self.silentMode
         useLog = False
         if not self.isOpen():
@@ -332,17 +324,20 @@ class BridgeController:
         # available gnx by scanning the entire outline.
         g.app.nodeIndices.compute_last_index(c)
         if useLog:
-            g.app.gui.log = log = c.frame.log
+            g.app.c = c
+            log = c.frame.log
             log.isNull = False
             log.enabled = True
         t2 = time.process_time()
         if self.verbose:
-            print(f"bridge.open:    {t2 - t1:.2f} sec. {g.shortFileName(fileName)} ")
+            print(f"bridge.open:    {t2 - t1:.2f} sec. {g.shortFileName(fileName)!r} ")
         return c
 
     # @+node:ekr.20070227093629.5: *4* bridge.completeFileName
     def completeFileName(self, fileName: str | None) -> str:
         g = self.g
+        assert g
+        assert g.app
         if not (fileName and fileName.strip()):
             return ''
         fileName = g.finalize_join(os.getcwd(), fileName)
@@ -356,6 +351,8 @@ class BridgeController:
         from leo.core import leoCache
 
         g = self.g
+        assert g
+        assert g.app
         try:
             g.app.db.get('dummy')
         except Exception:

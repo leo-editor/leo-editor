@@ -55,7 +55,7 @@ def editOneSetting(self: Self, event: LeoKeyEvent | None = None) -> None:
     elif p.h.startswith('@color '):
         func = c.commandsDict.get('show-color-wheel')
     elif p.h.startswith(('@shortcuts', '@button', '@command')):
-        c.editShortcut()
+        c.editShortcut()  # ty:ignore[missing-attribute]
         return
     else:
         g.es('Please select an @button, @command, @color, @font, or @shortcuts node')

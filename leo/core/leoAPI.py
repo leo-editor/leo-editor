@@ -9,7 +9,7 @@ Abstract base classes and Protocol classes for Leo's gui.
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from leo.core import leoGlobals as g
-from leo.plugins.qt_text import QTextMixin
+from leo.plugins.qt_text import BaseTextWrapper  # Do not change.
 
 if TYPE_CHECKING:
     from leo.core.leoCommands import Commands as Cmdr
@@ -17,13 +17,13 @@ if TYPE_CHECKING:
 
 
 # @+others
-# @+node:ekr.20070228074228.1: ** class StringTextWrapper(QTextMixin)
-class StringTextWrapper(QTextMixin):
+# @+node:ekr.20070228074228.1: ** class StringTextWrapper(BaseTextWrapper)
+class StringTextWrapper(BaseTextWrapper):
     """A class that represents Leo's body pane as a Python string."""
 
     # @+others
     # @+node:ekr.20070228074228.2: *3* StringTextWrapper.__init__, __repr__ & getName
-    def __init__(self, c: Cmdr | None, name: str) -> None:
+    def __init__(self, c: Cmdr, name: str) -> None:
         """Ctor for the StringTextWrapper class."""
         super().__init__(c)
         self.c = c
@@ -207,13 +207,6 @@ class StringTextWrapper(QTextMixin):
         # Note: leoFind.py may set those to None. See its 'save' and 'restore' methods.
         self.sel = i, j
         self.ins = j if insert is None else insert
-
-    # @+node:ekr.20140903172510.18582: *4* StringTextWrapper.toPythonIndexRowCol
-    def toPythonIndexRowCol(self, index: int) -> tuple[int, int]:
-        """StringTextWrapper."""
-        s = self.getAllText()
-        row, col = g.convertPythonIndexToRowCol(s, index)
-        return row, col
 
     # @-others
 

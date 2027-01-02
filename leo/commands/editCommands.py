@@ -10,12 +10,14 @@ import re
 from typing import cast, Any, TYPE_CHECKING
 
 from leo.core import leoGlobals as g
-from leo.plugins.qt_text import QTextMixin  # For cast.
+from leo.core.leoAPI import StringTextWrapper
+from leo.plugins.qt_text import BaseTextWrapper, QLineEditWrapper, QTextEditWrapper
 
 if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoCommands import Commands as Cmdr
     from leo.core.leoGui import LeoKeyEvent
     from leo.core.leoNodes import Position, VNode
+
 # @-<< editCommands imports & annotations  >>
 
 
@@ -393,7 +395,7 @@ class EditCommandsClass:
         self.moveSpot: int  # For retaining preferred column when moving up or down.
         self.moveCol: int  # For retaining preferred column when moving up or down.
         self.sampleWidget = None  # Created later.
-        self.w = cast(QTextMixin, None)  # For use by state handlers.
+        self.w = cast(QTextEditWrapper, None)  # For use by state handlers.
         # Settings...
         cf = c.config
         self.autocompleteBrackets = cf.getBool('autocomplete-brackets')
@@ -449,7 +451,7 @@ class EditCommandsClass:
         if not g.isTextWrapper(w):  # pragma: no cover
             return
 
-        def callback(arg: str, w: QTextMixin = w) -> None:
+        def callback(arg: str, w: BaseTextWrapper = w) -> None:
             if g.app.gui.widget_name(w) == 'body':
                 with u.change_node(c.p, 'insert-file-name'):
                     i = w.getSelectionRange()[0]
@@ -1448,7 +1450,8 @@ class EditCommandsClass:
         c_keys = list(sorted(z.keys() for z in current))
         equal = (
             a_keys == c_keys and
-            all(aList.get(key) == current.get(key) for key in a_keys)
+            all(aList.get(key) == current.get(key)  # ty:ignore[missing-attribute] # ?
+            for key in a_keys)
         )  # fmt: skip
         if not equal:
             self._setIconUA(p, aList)
@@ -1693,7 +1696,7 @@ class EditCommandsClass:
                 w.delete(i, ins)
                 w.setSelectionRange(i, i, insert=i)
             # PR #5050: *always* call u.type_text!
-            u.type_text(p, oldIns=i, oldSel=oldSel, oldText=p.b, w=w)
+            u.type_text(p, oldIns=i, oldSel=oldSel, oldText=p.b)
             return
         # No *direct* undo in this widget.
         # Undo in headlines is handled indirectly.
@@ -1862,7 +1865,7 @@ class EditCommandsClass:
                 w.setInsertPoint(i - 1)
             p.v.b = w.getAllText()
             c.k.resetLabel()
-            u.type_text(p, oldIns=w_ins, oldSel=w_sel, oldText=w_text, w=w)
+            u.type_text(p, oldIns=w_ins, oldSel=w_sel, oldText=w_text)
             return
         # No *direct* undo in this widget.
         # Undo in headlines is handled indirectly.
@@ -1925,7 +1928,7 @@ class EditCommandsClass:
         i += 1
         w.setSelectionRange(i, i, insert=i)
         p.v.b = w.getAllText()
-        u.type_text(p, oldIns=w_ins, oldSel=w_sel, oldText=w_text, w=w)
+        u.type_text(p, oldIns=w_ins, oldSel=w_sel, oldText=w_text)
 
     # @+node:ekr.20150514063305.262: *4* ec.insertNewLine (insert-newline)
     @cmd('insert-newline')
@@ -2141,7 +2144,7 @@ class EditCommandsClass:
         # Update the text and handle undo.
         newText = w.getAllText()
         if newText != oldText:
-            u.type_text(p, oldIns=oldIns, oldSel=oldSel, oldText=oldText, oldYview=oldYview, w=w)
+            u.type_text(p, oldIns=oldIns, oldSel=oldSel, oldText=oldText, oldYview=oldYview)
         g.doHook("bodykey2", c=c, p=p, ch=ch, oldSel=oldSel, undoType=undoType)
 
     # @+node:ekr.20160924135613.1: *5* ec.doPlainChar
@@ -2153,7 +2156,7 @@ class EditCommandsClass:
         inBrackets: bool,
         oldSel: tuple[int, int],
         stroke: g.KeyStroke,
-        w: QTextMixin,
+        w: QTextEditWrapper | QLineEditWrapper,
     ) -> None:
         c = self.c
         p = c.p
@@ -2196,7 +2199,9 @@ class EditCommandsClass:
             self.flashMatchingBracketsHelper(c, ch, i, p, w)
 
     # @+node:ekr.20180806045802.1: *5* ec.doSmartQuote
-    def doSmartQuote(self, action: str, ch: str, oldSel: tuple[int, int], w: QTextMixin) -> None:
+    def doSmartQuote(
+        self, action: str, ch: str, oldSel: tuple[int, int], w: QTextEditWrapper | QLineEditWrapper
+    ) -> None:
         """Convert a straight quote to a curly quote, depending on context."""
         i, j = oldSel
         if i > j:
@@ -2219,7 +2224,7 @@ class EditCommandsClass:
         w.setInsertPoint(ins + 1)
 
     # @+node:ekr.20150514063305.271: *5* ec.flashCharacter
-    def flashCharacter(self, w: QTextMixin, i: int) -> None:
+    def flashCharacter(self, w: QTextEditWrapper | QLineEditWrapper, i: int) -> None:
         """Flash the character at position i of widget w."""
         bg = self.bracketsFlashBg or 'DodgerBlue1'
         fg = self.bracketsFlashFg or 'white'
@@ -2229,7 +2234,7 @@ class EditCommandsClass:
 
     # @+node:ekr.20150514063305.272: *5* ec.flashMatchingBracketsHelper
     def flashMatchingBracketsHelper(
-        self, c: Cmdr, ch: str, i: int, p: Position, w: QTextMixin
+        self, c: Cmdr, ch: str, i: int, p: Position, w: QTextEditWrapper | QLineEditWrapper
     ) -> None:
         """Flash matching brackets at char ch at position i at widget w."""
         d = {}
@@ -2259,7 +2264,11 @@ class EditCommandsClass:
             self.closeBracketsList = ')]}'
 
     # @+node:ekr.20150514063305.274: *5* ec.insertNewlineHelper
-    def insertNewlineHelper(self, w: QTextMixin, oldSel: tuple[int, int], undoType: str) -> None:
+    def insertNewlineHelper(
+        self, w: QTextEditWrapper | QLineEditWrapper, oldSel: tuple[int, int], undoType: str
+    ) -> None:
+        if isinstance(w, QLineEditWrapper):
+            return
         c = self.c
         p = c.p
         i, j = oldSel
@@ -2283,7 +2292,7 @@ class EditCommandsClass:
     # @+node:ekr.20150514063305.275: *5* ec.updateAutoIndent
     trailing_colon_pat = re.compile(r'^.*:\s*?#.*$')  # #2230
 
-    def updateAutoIndent(self, p: Position, w: QTextMixin) -> None:
+    def updateAutoIndent(self, p: Position, w: QTextEditWrapper) -> None:
         """Handle auto indentation."""
         c = self.c
         tab_width = c.getTabWidth(p)
@@ -2319,7 +2328,7 @@ class EditCommandsClass:
 
     # @+node:ekr.20150514063305.276: *5* ec.updateAutomatchBracket
     def updateAutomatchBracket(
-        self, p: Position, w: QTextMixin, ch: str, oldSel: tuple[int, int]
+        self, p: Position, w: QTextEditWrapper | QLineEditWrapper, ch: str, oldSel: tuple[int, int]
     ) -> None:
         c = self.c
         language = c.getLanguage(p)
@@ -2351,7 +2360,7 @@ class EditCommandsClass:
         self,
         event: LeoKeyEvent | None,
         p: Position,
-        w: QTextMixin,
+        w: QTextEditWrapper | QLineEditWrapper,
         smartTab: bool = True,
     ) -> None:
         """
@@ -2359,10 +2368,12 @@ class EditCommandsClass:
 
         Add spaces equivalent to a tab.
         """
+        if isinstance(w, QLineEditWrapper):
+            return
         c = self.c
         i, j = w.getSelectionRange()  # Returns insert point if no selection, with i <= j.
         if i != j:
-            c.indentBody(event)
+            c.indentBody(event)  # ty:ignore[missing-attribute]
             return
         tab_width = c.getTabWidth(p)
         # Get the preceding characters.
@@ -2386,7 +2397,7 @@ class EditCommandsClass:
         s: str,
         i: int,
         tab_width: int,
-        w: QTextMixin,
+        w: QTextEditWrapper,
     ) -> None:
         """
         A helper for selfInsertCommand, called from updateTab.
@@ -2457,7 +2468,7 @@ class EditCommandsClass:
     # @+node:ekr.20150514063305.287: *5* ec.extendHelper
     def extendHelper(
         self,
-        w: QTextMixin,
+        w: QTextEditWrapper | QLineEditWrapper,
         extend: bool,
         spot: int,
         upOrDown: bool = False,
@@ -2698,7 +2709,7 @@ class EditCommandsClass:
         self.moveToHelper(event, i, extend)
 
     # @+node:ekr.20150514063305.289: *5* ec.setMoveCol
-    def setMoveCol(self, w: QTextMixin, spot: int) -> None:
+    def setMoveCol(self, w: QTextEditWrapper | QLineEditWrapper, spot: int) -> None:
         """Set the column to which an up or down arrow will attempt to move."""
         p = self.c.p
         row, col = w.toPythonIndexRowCol(spot)
@@ -3014,14 +3025,13 @@ class EditCommandsClass:
         self,
         event: LeoKeyEvent | None = None,
         select: bool = True,
-        w: QTextMixin | None = None,
     ) -> tuple[int, int]:
         """Compute the word at the cursor. Select it if select arg is True."""
         c = self.c
         w = event.w if event else c.frame.body.wrapper  # Valid in headlines.
         if not g.isTextWrapper(w):
             return 0, 0
-        assert isinstance(w, QTextMixin)
+        assert isinstance(w, BaseTextWrapper)
         s = w.getAllText()
         n = len(s)
         i = i1 = w.getInsertPoint()
@@ -3176,7 +3186,7 @@ class EditCommandsClass:
     ) -> None:  # kind in back/forward.
         """Move the cursor up/down one page, possibly extending the selection."""
         c = self.c
-        w = event.w if event else c.frame.body.wrapper
+        w = c.frame.body.wrapper
         if not g.isTextWrapper(w):
             return
         linesPerPage = 15  # To do.
@@ -3263,6 +3273,7 @@ class EditCommandsClass:
             return
         if not g.isTextWrapper(w):
             return
+        assert isinstance(w, (QTextEditWrapper, StringTextWrapper)), repr(w)  # For ty.
         s = w.getAllText()
         ins = w.getInsertPoint()
         i, j = g.getLine(s, ins)
@@ -3289,7 +3300,7 @@ class EditCommandsClass:
         w = event.w if event else c.frame.body.wrapper
         if not w:
             return
-        if not w.isTextWrapper(w):
+        if not g.isTextWrapper(w):
             return
         if w and self.cursorStack:
             p, i, j, ins = self.cursorStack.pop()
@@ -3310,7 +3321,7 @@ class EditCommandsClass:
         w = event.w if event else c.frame.body.wrapper
         if not w:
             return
-        if not w.isTextWrapper(w):
+        if not g.isTextWrapper(w):
             return
         p = c.p.copy()
         i, j = w.getSelectionRange()
@@ -3321,8 +3332,9 @@ class EditCommandsClass:
     @cmd('select-all')
     def selectAllText(self, event: LeoKeyEvent | None = None) -> None:
         """Select all text."""
-        k = self.c.k
-        w = event.w if event else None
+        c = self.c
+        k = c.k
+        w = event.w if event else c.frame.body.wrapper
         if not g.isTextWrapper(w):
             return
         # Bug fix 2013/12/13: Special case the minibuffer.
@@ -3531,7 +3543,7 @@ class EditCommandsClass:
             _i, j = w.getSelectionRange()
             while 1:
                 progress = w.getInsertPoint()
-                c.reformatParagraph(event, 'fill-region')
+                c.reformatParagraph(event, 'fill-region')  # ty:ignore[missing-attribute]
                 ins = w.getInsertPoint()
                 s = w.getAllText()
                 if progress >= ins or ins >= j or ins >= len(s):
@@ -3550,7 +3562,7 @@ class EditCommandsClass:
         # Clear the selection range.
         i, j = w.getSelectionRange()
         w.setSelectionRange(i, i, insert=i)
-        self.c.reformatParagraph(event)
+        self.c.reformatParagraph(event)  # ty:ignore[missing-attribute]
 
     # @+node:ekr.20150514063305.324: *4* ec.killParagraph
     @cmd('kill-paragraph')
@@ -3573,11 +3585,10 @@ class EditCommandsClass:
     def extendToParagraph(self, event: LeoKeyEvent | None = None) -> None:
         """Select the paragraph surrounding the cursor."""
         c = self.c
-        w = event.w if event else c.frame.body.wrapper
-        if not w:
-            return
+        w = c.frame.body.wrapper
         if not g.isTextWrapper(w):
             return
+        assert isinstance(w, QTextEditWrapper | StringTextWrapper), repr(w)  # For ty.
         s = w.getAllText()
         ins = w.getInsertPoint()
         i, j = g.getLine(s, ins)
@@ -3603,7 +3614,7 @@ class EditCommandsClass:
         self.selectParagraphHelper(w, i)
 
     # @+node:ekr.20150514063305.326: *5* ec.selectParagraphHelper
-    def selectParagraphHelper(self, w: QTextMixin, start: int) -> None:
+    def selectParagraphHelper(self, w: QTextEditWrapper | StringTextWrapper, start: int) -> None:
         """Select from start to the end of the paragraph."""
         s = w.getAllText()
         i1, j = g.getLine(s, start)

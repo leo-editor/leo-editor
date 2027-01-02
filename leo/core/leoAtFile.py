@@ -14,7 +14,7 @@ import sys
 import tabnanny
 import time
 import tokenize
-from typing import cast, Any, TYPE_CHECKING
+from typing import cast, no_type_check, Any, TYPE_CHECKING
 from leo.core import leoGlobals as g
 from leo.core import leoNodes
 from leo.core.leoNodes import Position
@@ -548,7 +548,7 @@ class AtFile:
             # Sort the clones in place, without undo.
             assert update_p.v
             update_p.v.children.sort(key=lambda v: v.h.lower())
-            c.contractAllHeadlinesCommand()
+            c.contractAllHeadlinesCommand()  # ty:ignore[missing-attribute]
             update_p.expand()
             c.p = update_p
             return update_p
@@ -992,6 +992,7 @@ class AtFile:
         at.read_lines = g.splitLines(s)
 
     # @+node:ekr.20041005105605.120: *5* at.parseLeoSentinel
+    @no_type_check
     def parseLeoSentinel(self, s: str) -> tuple[bool, bool, str, str, bool]:
         """
         Parse the sentinel line s.
@@ -2610,11 +2611,9 @@ class AtFile:
         c.orphan_at_file_nodes.append(root.h)
 
     # @+node:ekr.20090514111518.5661: *5* at.checkPythonCode & helpers
-    def checkPythonCode(
-        self, contents: str, fileName: str, root: Position
-    ) -> None:  # pragma: no cover
+    def checkPythonCode(self, contents: str, fileName: str, root: Position) -> None:
         """Perform python-related checks on root."""
-        if not g.app.log:
+        if g.app.logIsLocked:
             return  # We are auto-saving.
         is_python = fileName and fileName.endswith(('py', 'pyw'))
         if g.unitTesting or not contents or not is_python:
@@ -2648,6 +2647,7 @@ class AtFile:
         return False
 
     # @+node:ekr.20090514111518.5666: *7* at.syntaxError (leoAtFile)
+    @no_type_check
     def syntaxError(self, p: Position, body: str) -> None:  # pragma: no cover
         """Report a syntax error."""
         g.error(f"Syntax error in: {p.h}")
@@ -2698,13 +2698,13 @@ class AtFile:
 
         # Careful: refresh-from-disk clears the u.beads!
         g.es_print(f"beautified: {g.shortFileName(filename)}", color='blue')
-        c.refreshFromDisk(root, redraw_flag=False)
+        c.refreshFromDisk(root, redraw_flag=False)  # ty:ignore[missing-attribute]
         c.contractAllHeadlines()
         c.redraw(old_p)  # Required.
 
         # PR #5050: only changes to the current node (c.p.b) are undoable.
         if w_old_text != c.p.b:
-            u.type_text(old_p, oldText=w_old_text, oldIns=w_old_ins, oldSel=w_old_sel, w=w)
+            u.type_text(old_p, oldText=w_old_text, oldIns=w_old_ins, oldSel=w_old_sel)
             c.redraw(old_p)  # Required.
         return True
 
@@ -3177,6 +3177,7 @@ class AtFile:
             at.section_delim2 = '>>'
 
     # @+node:ekr.20090514111518.5665: *5* at.tabNannyNode
+    @no_type_check
     def tabNannyNode(self, p: Position, body: str) -> None:
         try:
             readline = g.ReadLinesClass(body).next

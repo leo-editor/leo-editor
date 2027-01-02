@@ -166,7 +166,7 @@ def make_tip_nodes(c: Cmdr) -> None:
         p.b = tip.text
     if root.hasChildren():
         root.h = f"{root.numberOfChildren()} User Tips"
-        c.sortSiblings(p=root.firstChild())
+        c.sortSiblings(p=root.firstChild())  # ty:ignore[missing-attribute]
     root.expand()
     c.selectPosition(root)
     c.redraw()

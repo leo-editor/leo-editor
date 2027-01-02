@@ -491,11 +491,9 @@ class Leo_to_HTML:
         """Load configuration from a .ini file."""
 
         def config(s):
-            ss = self.c.config.getString("leo_to_html_%s" % s)
-            if ss is None:
-                s = configParser.get("Main", s)
-            else:
-                s = ss
+            c = self.c
+            ss = c.config.getString("leo_to_html_%s" % s) if c else None
+            s = configParser.get("Main", s) if ss is None else ss
             if not s:
                 s = ''
             return s.strip()

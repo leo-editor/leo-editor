@@ -12,14 +12,14 @@ from leo.core import leoGui
 # @+node:ekr.20170419150249.2: ** init (template_gui.py)
 def init():
     '''The top-level init method for the template_gui plugin.'''
-    ok = not g.app.gui and not g.app.unitTesting
+    ok = not g.app.gui and not g.unitTesting
     # Not Ok for unit testing!
     if ok:
         g.app.gui = TemplateGui()
         g.app.root = g.app.gui.createRootWindow()
         g.app.gui.finishCreate()
         g.plugin_signon(__name__)
-    elif g.app.gui and not g.app.unitTesting:
+    elif g.app.gui and not g.unitTesting:
         s = "Can't install text gui: previous gui installed"
         g.es_print(s, color="red")
     return ok

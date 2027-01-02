@@ -20,7 +20,7 @@ import io
 import os
 import re
 import time
-from typing import TYPE_CHECKING
+from typing import cast, TYPE_CHECKING
 
 # Leo imports.
 from leo.core import leoGlobals as g
@@ -68,6 +68,8 @@ class RstCommands:
     # @+node:ekr.20090502071837.35: *4* rst.__init__
     def __init__(self, c: Cmdr) -> None:
         """Ctor for the RstCommand class."""
+        from leo.core.leoNodes import Position
+
         self.c = c
 
         # Statistics.
@@ -90,7 +92,7 @@ class RstCommands:
         self.encoding = 'utf-8'  # From any @encoding directive.
         self.path = ''  # The path from any @path directive.
         self.result_list: list[str] = []  # The intermediate results.
-        self.root: Position | None = None  # The @rst node being processed.
+        self.root = cast(Position, None)  # The @rst node being processed.
 
         # Default settings.
         self.default_underline_characters = '#=+*^~-:><'

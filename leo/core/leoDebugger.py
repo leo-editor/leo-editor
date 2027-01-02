@@ -162,7 +162,7 @@ class Xdb(pdb.Pdb, threading.Thread):
             self.timer = timer
         else:
             self.timer = g.IdleTime(listener, delay=0)
-            self.timer.start()
+            self.timer.start()  # ty:ignore[missing-union-attribute] # Ty bug?
         # Init the base classes.
         threading.Thread.__init__(self)
         super().__init__(
@@ -277,7 +277,7 @@ class Xdb(pdb.Pdb, threading.Thread):
     def set_continue(self):
         """override Bdb.set_continue"""
         # Don't stop except at breakpoints or when finished
-        self._set_stopinfo(self.botframe, None, -1)
+        self._set_stopinfo(self.botframe, None, -1)  # ty:ignore[missing-attribute] # Does exist.
         if not self.breaks:
             # no breakpoints; run without debugger overhead.
             # Do *not call kill(): only db-kill and db-q do that.
@@ -381,7 +381,9 @@ def listener(timer):
     xdb = getattr(g.app, 'xdb', None)
     if not xdb:
         return
-    c = g.app.log.c
+    c = g.app.c
+    if not c:
+        return
     xpd_pane = getattr(c, 'xpd_pane', None)
     kill = False
     while not xdb.qr.empty():
@@ -416,7 +418,7 @@ def make_at_file_node(line, path):
     """
     Make and populate an @auto node for the given path.
     """
-    c = g.app.log.c
+    c = g.app.c
     if not c:
         return None
     path = g.finalize(path)
@@ -434,7 +436,7 @@ def make_at_file_node(line, path):
         is_derived = get_gnx_from_file(file_s, p, path)
     kind = '@file' if is_derived else '@auto'
     p.h = f"{kind} {path}"
-    c.refreshFromDisk(p)
+    c.refreshFromDisk(p)  # ty:ignore[missing-attribute]
     return p
 
 
@@ -444,7 +446,9 @@ def show_line(line, fn) -> None:
     Put the cursor on the requested line of the given file.
     fn should be a full path to a file.
     """
-    c = g.app.log.c
+    c = g.app.c
+    if not c:
+        return
     target = g.finalize(fn)
     if not g.os_path_exists(fn):
         g.trace('===== Does not exist', fn)

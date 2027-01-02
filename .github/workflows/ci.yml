@@ -80,7 +80,7 @@ jobs:
   #         libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1
   #     - run: pip install "PyQt6>=6.6" PyQt6-QScintilla docutils sphinx sphinx-book-theme
   #     - run: python -m leo.scripts.build_docs
-
+  
   ty:
     runs-on: ubuntu-latest
     env:

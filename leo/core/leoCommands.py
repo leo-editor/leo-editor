@@ -15,7 +15,7 @@ import tabnanny
 import tempfile
 import time
 import tokenize
-from typing import cast, Any, TYPE_CHECKING
+from typing import cast, no_type_check, Any, TYPE_CHECKING
 from xml.etree import ElementTree
 
 from leo.core import leoGlobals as g
@@ -24,123 +24,79 @@ from leo.core import leoGlobals as g
 # thereby breaking circular dependencies.
 from leo.core.leoNodes import Position, VNode
 
+
 # @-<< leoCommands imports >>
 # @+<< leoCommands annotations >>
 # @+node:ekr.20220820051212.1: ** << leoCommands annotations >>
 if TYPE_CHECKING:  # pragma: no cover
+    from leo.core.leoAPI import BaseTextWrapper
     from leo.core.leoApp import PreviousSettings
     from leo.core.leoGui import LeoKeyEvent
+    from leo.plugins.qt_frame import FindTabManager
+    from leo.plugins.qt_text import QMinibufferWrapper
 
-    # The following imports *are* required, but flake8 won't know that without the asserts.
+    # The following imports *are* required, but checkers won't know that without the asserts.
 
     # 11 subcommanders...
-
     from leo.core.leoAtFile import AtFile
-
-    assert AtFile is not None
-
     from leo.core.leoChapters import ChapterController
-
-    assert ChapterController is not None
-
     from leo.core.leoFileCommands import FileCommands
-
-    assert FileCommands is not None
-
     from leo.core.leoFind import LeoFind
-
-    assert LeoFind is not None
-
     from leo.core.leoImport import LeoImportCommands
-
-    assert LeoImportCommands is not None
-
     from leo.core.leoKeys import KeyHandlerClass
-
-    assert KeyHandlerClass is not None
-
     from leo.core.leoHistory import NodeHistory
-
-    assert NodeHistory is not None
-
     from leo.core.leoPersistence import PersistenceDataController
-
-    assert PersistenceDataController is not None
-
     from leo.core.leoPrinting import PrintingController
-
-    assert PrintingController is not None
-
     from leo.core.leoShadow import ShadowController
-
-    assert ShadowController is not None
-
     from leo.core.leoUndo import Undoer
-
-    assert Undoer is not None
-
     from leo.core.leoVim import VimCommands
 
+    assert AtFile is not None
+    assert ChapterController is not None
+    assert FileCommands is not None
+    assert LeoFind is not None
+    assert LeoImportCommands is not None
+    assert KeyHandlerClass is not None
+    assert NodeHistory is not None
+    assert PersistenceDataController is not None
+    assert PrintingController is not None
+    assert ShadowController is not None
+    assert Undoer is not None
     assert VimCommands is not None
 
     # 14 command handlers...
     from leo.commands.abbrevCommands import AbbrevCommandsClass
-
-    assert AbbrevCommandsClass is not None
-
     from leo.commands.controlCommands import ControlCommandsClass
-
-    assert ControlCommandsClass is not None
-
     from leo.commands.convertCommands import ConvertCommandsClass
-
-    assert ConvertCommandsClass is not None
-
     from leo.commands.debugCommands import DebugCommandsClass
-
-    assert DebugCommandsClass is not None
-
     from leo.commands.editCommands import EditCommandsClass
-
-    assert EditCommandsClass is not None
-
     from leo.commands.editFileCommands import EditFileCommandsClass
-
-    assert EditFileCommandsClass is not None
-
     from leo.commands.gotoCommands import GoToCommands
-
-    assert GoToCommands is not None
-
     from leo.commands.helpCommands import HelpCommandsClass
-
-    assert HelpCommandsClass is not None
-
     from leo.commands.keyCommands import KeyHandlerCommandsClass
-
-    assert KeyHandlerCommandsClass is not None
-
     from leo.commands.killBufferCommands import KillBufferCommandsClass
-
-    assert KillBufferCommandsClass is not None
-
     from leo.commands.rectangleCommands import RectangleCommandsClass
-
-    assert RectangleCommandsClass is not None
-
     from leo.core.leoRst import RstCommands
-
-    assert RstCommands is not None
-
     from leo.commands.spellCommands import SpellCommandsClass
 
+    assert AbbrevCommandsClass is not None
+    assert ControlCommandsClass is not None
+    assert ConvertCommandsClass is not None
+    assert DebugCommandsClass is not None
+    assert EditCommandsClass is not None
+    assert EditFileCommandsClass is not None
+    assert GoToCommands is not None
+    assert HelpCommandsClass is not None
+    assert KeyHandlerCommandsClass is not None
+    assert KillBufferCommandsClass is not None
+    assert RectangleCommandsClass is not None
+    assert RstCommands is not None
     assert SpellCommandsClass is not None
 
     # Other objects...
     from leo.core.leoGui import LeoGui
     from leo.core.qt_frame import LeoQtMenu
     from leo.plugins.qt_gui import StyleSheetManager
-    from leo.plugins.qt_text import QTextMixin
 
     Args = Any
     KWargs = Any
@@ -162,8 +118,164 @@ def cmd(name: str) -> Callable:
 # @+others
 # @+node:ekr.20160514120615.1: ** class Commands
 class Commands:
-    # @+<< docstring: Commands class >>
-    # @+node:ekr.20240406100300.1: *3* << docstring: Commands class >>
+    # @+<< Commands class: slots >>
+    # @+node:ekr.20261226172505.1: *3* << Commands class: slots >>
+    __slots__ = (  # noqa: RUF023 # unsorted slots.
+        # Set full_check = True in check_leo.py to see all chains.
+        # Core...
+        '_currentPosition',
+        '_style_deltas',
+        '_topPosition',
+        'abbrevCommands',
+        'abbrev_place_end',
+        'abbrev_place_start',
+        'abbrev_subst_end',
+        'abbrev_subst_env',
+        'abbrev_subst_start',
+        'active_stylesheet',
+        'atFileCommands',
+        'autoindent_in_nocolor',
+        'changed',
+        'chapterController',
+        'collapse_nodes_after_move',
+        'collapse_on_lt_arrow',
+        'command_count',
+        'command_function',
+        'command_name',
+        'commandsDict',
+        'config',
+        'configInited',
+        'configurables',
+        'contractVisitedNodes',
+        'controlCommands',
+        'convertCommands',
+        'db',
+        'debugCommands',
+        'disableCommandsMessage',
+        'doubleClickFlag',
+        'editCommands',
+        'editFileCommands',
+        'enableRedrawFlag',
+        'exists',
+        'expansionLevel',
+        'expansionNode',
+        'fileCommands',
+        'findCommands',
+        'fixed',
+        'fixedWindowPosition',
+        'fixedWindowPositionData',
+        'focus_border_color',
+        'focus_border_command_state_color',
+        'focus_border_overwrite_state_color',
+        'focus_border_width',
+        'forceExecuteEntireBody',
+        'ftm',
+        'frame',
+        'free_layout',
+        'gotoCommands',
+        'gui',
+        'helpCommands',
+        'hiddenRootNode',
+        'hoistStack',
+        'hookFunction',
+        'ignoreChangedPaths',
+        'ignored_at_file_nodes',
+        'importCommands',
+        'inCommand',
+        'in_qt_dialog',
+        'k',
+        'keyHandler',
+        'keyHandlerCommands',
+        'killBufferCommands',
+        'last_dir',
+        'loading',
+        'mFileName',
+        'mRelativeFileName',
+        'make_node_conflicts_node',
+        'markupCommands',
+        'miniBufferWidget',
+        'mod_time_cache',
+        'navPrefix',
+        'navTime',
+        'nodeConflictFileName',
+        'nodeConflictList',
+        'nodeHistory',
+        'orphan_at_file_nodes',
+        'outlineHasInitialFocus',
+        'outlineHasInitialFocus',
+        'outlineToNowebDefaultFileName',
+        'page_width',
+        'page_width',
+        'parentFrame',
+        'patched_quicksearch_controller',  # A QuickSearchController, defined in leoserver.py
+        'persistenceController',
+        'pluginsMenu',
+        'printingController',
+        'promptingForClose',
+        'quicksearch_controller',
+        'recent_commands_list',
+        'rectangleCommands',
+        'redraw_count',
+        'requestCloseWindow',
+        'requestLaterRedraw',
+        'requestedFocusWidget',
+        'rstCommands',
+        'scanAtPathDirectivesCount',
+        'shadowController',
+        'smart_tab',
+        'sparse_find',
+        'sparse_goto_visible',
+        'sparse_move',
+        'sparse_spell',
+        'spellCommands',
+        'stayInTreeAfterSelect',
+        'styleSheetManager',
+        'subCommanders',
+        'tab_width',
+        'target_language',
+        'theScriptingController',
+        'theTagController',
+        'trace_focus_count',
+        'undoer',
+        'user_dict',
+        'verbose_check_outline',
+        'vimCommands',
+        'vim_mode',
+        'vr',
+        'windowPosition',
+        'write_script_file',
+        'zoom_delta',
+        # Injected by  plugins. # #5149 suggests forbidding such injections.
+        # https://github.com/leo-editor/leo-editor/issues/5149
+        '__active_path',
+        '_at_produce_count',
+        '_at_produce_max',
+        '_bookmarks',
+        '_livecode',
+        '_wikiview',
+        'at_produce_command',
+        'attribEditor',
+        'geotag',
+        'leo_screen',
+        'opmlCommands',
+        'opmlController',
+        'quickMove',
+        'quicksearch_controller',
+        'screencast_controller',
+        'script_io_to_body_oldexec',
+        'script_io_to_body_oldput',
+        'script_io_to_body_oldputnl',
+        'tableController',
+        'theDateNodesController',
+        'theNodeDiffController',
+        'theNodewatchController',
+        'theRSSController',
+        'theSFTPController',
+        'xpd_pane',
+    )
+    # @-<< Commands class: slots >>
+    # @+<< Commands class: docstring >>
+    # @+node:ekr.20240406100300.1: *3* << Commands class: docstring >>
     """
     A per-outline class that implements most of Leo's commands. The
     "c" predefined object is an instance of this class.
@@ -179,7 +291,7 @@ class Commands:
     The @g..commander_command decorator injects methods into this class.
     """
 
-    # @-<< docstring: Commands class >>
+    # @-<< Commands class: docstring >>
 
     # @+others
     # @+node:ekr.20031218072017.2811: *3*  c.Birth & death
@@ -192,6 +304,8 @@ class Commands:
         previousSettings: PreviousSettings | None = None,
         relativeFileName: str = '',
     ) -> None:
+        from leo.core import leoConfig
+
         t1 = time.process_time()
         c = self
 
@@ -200,10 +314,14 @@ class Commands:
         self._topPosition: Position | None = None
         self.command_count = 0
         self.frame: Any = None  # This saves a lot of asserts.
+        self.miniBufferWidget: QMinibufferWrapper
         self.parentFrame: Widget = parentFrame  # New in Leo 6.0.
         self.gui: LeoGui = gui or g.app.gui
 
-        # The stylesheet manager does not exist in all guis.
+        # Instantiate c.config *before* initing objects.
+        self.config = leoConfig.LocalConfigManager(c, previousSettings)
+
+        # The stylesheet manager does not exist in the Null gui.
         self.styleSheetManager: StyleSheetManager | None = None
 
         # The order of these calls does not matter.
@@ -213,9 +331,6 @@ class Commands:
         c.initEventIvars()
         c.initFileIvars(fileName, relativeFileName)
         c.initOptionsIvars()
-        # Instantiate c.config *before* initing objects.
-        self.config = None
-        c.initSettings(previousSettings)
 
         # Initialize all subsidiary objects, including subcommanders.
         c.initObjects(self.gui)
@@ -272,6 +387,8 @@ class Commands:
     # @+node:ekr.20120217070122.10473: *5* c.initCommandIvars
     def initCommandIvars(self) -> None:
         """Init ivars used while executing a command."""
+        self._style_deltas: dict[str, int] = {}
+        self.active_stylesheet: str = ''
         self.commandsDict: dict[str, Any] = {}  # Keys: command names, values: various.
         self.disableCommandsMessage = ''  # The presence of this message disables all commands.
         # One of three places that g.doHook looks for hook functions.
@@ -286,12 +403,14 @@ class Commands:
         self.navPrefix: str = ''  # Must always be a string.
         self.navTime: float | None = None
         self.recent_commands_list: list[str] = []  # List of command names.
-        self.vr: Any | None = None
+        self.windowPosition: tuple[int, int, int, int] | None = None
+        self.zoom_delta: int = 0
 
     # @+node:ekr.20120217070122.10466: *5* c.initDebugIvars
     def initDebugIvars(self) -> None:
         """Init Commander debugging ivars."""
         self.command_count = 0
+        self.redraw_count = 0  # For unit tests and undo.
         self.scanAtPathDirectivesCount = 0
         self.trace_focus_count = 0
 
@@ -475,10 +594,14 @@ class Commands:
 
         # Other objects
         # A list of other classes that have a reloadSettings method
-        c.configurables = c.subCommanders[:]
-        c.db = CommanderWrapper(c)
-        c.free_layout = None  # Compatibility. Always None.
-        c.quicksearch_controller = None  # Leo 6.8.0: Set by quicksearch plugin.
+        self.configurables = c.subCommanders[:]
+        self.db = CommanderWrapper(c)
+        self.free_layout = None  # Compatibility. Always None.
+        self.ftm: FindTabManager | None = None
+        self.quicksearch_controller = None  # Leo 6.8.0: Set by quicksearch plugin.
+        self.theScriptingController = None
+        self.theTagController = None
+        self.vr: Any | None = None
 
         if hasattr(g.app.gui, 'styleSheetManagerClass'):
             self.styleSheetManager = g.app.gui.styleSheetManagerClass(c)
@@ -489,6 +612,12 @@ class Commands:
     # @+node:ekr.20120217070122.10469: *5* c.initOptionsIvars
     def initOptionsIvars(self) -> None:
         """Init Commander ivars corresponding to user options."""
+        getString = self.config.getString
+        self.abbrev_place_end = getString('abbreviations-place-end') or '|>'
+        self.abbrev_place_start = getString('abbreviations-place-start') or '<|'
+        self.abbrev_subst_env: dict[str, Any] = {'c': self, 'g': g, '_values': {}}
+        self.abbrev_subst_start = getString('abbreviations-subst-start') or '{|{'
+        self.abbrev_subst_end = getString('abbreviations-subst-end') or '}|}'
         self.fixed = False
         self.fixedWindowPosition: list[int] = []
         self.forceExecuteEntireBody = False
@@ -502,18 +631,8 @@ class Commands:
         self.sparse_goto_visible = False
         self.stayInTreeAfterSelect = False
         self.tab_width = -4
-        self.tangle_batch_flag = False
         self.target_language = "python"
-        self.untangle_batch_flag = False
         self.vim_mode = False
-
-    # @+node:ekr.20140815160132.18837: *5* c.initSettings
-    def initSettings(self, previousSettings: PreviousSettings | None = None) -> None:
-        """Instantiate c.config from previous settings."""
-        c = self
-        from leo.core import leoConfig
-
-        c.config = leoConfig.LocalConfigManager(c, previousSettings)
 
     # @+node:ekr.20031218072017.2814: *4* c.__repr__ & __str__
     def __repr__(self) -> str:
@@ -635,38 +754,39 @@ class Commands:
     # @+node:ekr.20090213065933.6: *4* c.initConfigSettings
     def initConfigSettings(self) -> None:
         """Init all cached commander config settings."""
-        c = self
-        getBool = c.config.getBool
-        getColor = c.config.getColor
-        getData = c.config.getData
-        getInt = c.config.getInt
-        getString = c.config.getString
-        c.autoindent_in_nocolor = getBool('autoindent-in-nocolor-mode')
-        c.collapse_nodes_after_move = getBool('collapse-nodes-after-move')
-        c.collapse_on_lt_arrow = getBool('collapse-on-lt-arrow', default=True)
-        c.contractVisitedNodes = getBool('contractVisitedNodes')
-        c.fixedWindowPositionData = getData('fixedWindowPosition')
-        c.focus_border_color = getColor('focus-border-color') or 'red'
-        c.focus_border_command_state_color = getColor('focus-border-command-state-color') or 'blue'
-        c.focus_border_overwrite_state_color = (
+        getBool = self.config.getBool
+        getColor = self.config.getColor
+        getData = self.config.getData
+        getInt = self.config.getInt
+        getString = self.config.getString
+        self.autoindent_in_nocolor = getBool('autoindent-in-nocolor-mode')
+        self.collapse_nodes_after_move = getBool('collapse-nodes-after-move')
+        self.collapse_on_lt_arrow = getBool('collapse-on-lt-arrow', default=True)
+        self.contractVisitedNodes = getBool('contractVisitedNodes')
+        self.fixedWindowPositionData = getData('fixedWindowPosition')
+        self.focus_border_color = getColor('focus-border-color') or 'red'
+        self.focus_border_command_state_color = (
+            getColor('focus-border-command-state-color') or 'blue'
+        )
+        self.focus_border_overwrite_state_color = (
             getColor('focus-border-overwrite-state-color') or 'green'
         )
-        c.focus_border_width = getInt('focus-border-width') or 1  # pixels
-        c.forceExecuteEntireBody = getBool('force-execute-entire-body', default=False)
-        c.make_node_conflicts_node = getBool('make-node-conflicts-node', default=True)
-        c.outlineHasInitialFocus = getBool('outline-pane-has-initial-focus')
-        c.page_width = getInt('page-width') or 132
-        c.sparse_move = getBool('sparse-move-outline-left')
-        c.sparse_find = getBool('collapse-nodes-during-finds')
-        c.sparse_spell = getBool('collapse-nodes-while-spelling')
-        c.sparse_goto_visible = getBool('collapse-on-goto-first-last-visible', default=False)
-        c.stayInTreeAfterSelect = getBool('stayInTreeAfterSelect')
-        c.smart_tab = getBool('smart-tab')
-        c.tab_width = getInt('tab-width') or -4
-        c.target_language = getString('target-language') or 'python'
-        c.verbose_check_outline = getBool('verbose-check-outline', default=False)
-        c.vim_mode = getBool('vim-mode', default=False)
-        c.write_script_file = getBool('write-script-file')
+        self.focus_border_width = getInt('focus-border-width') or 1  # pixels
+        self.forceExecuteEntireBody = getBool('force-execute-entire-body', default=False)
+        self.make_node_conflicts_node = getBool('make-node-conflicts-node', default=True)
+        self.outlineHasInitialFocus = getBool('outline-pane-has-initial-focus')
+        self.page_width = getInt('page-width') or 132
+        self.sparse_move = getBool('sparse-move-outline-left')
+        self.sparse_find = getBool('collapse-nodes-during-finds')
+        self.sparse_spell = getBool('collapse-nodes-while-spelling')
+        self.sparse_goto_visible = getBool('collapse-on-goto-first-last-visible', default=False)
+        self.stayInTreeAfterSelect = getBool('stayInTreeAfterSelect')
+        self.smart_tab = getBool('smart-tab')
+        self.tab_width = getInt('tab-width') or -4
+        self.target_language = getString('target-language') or 'python'
+        self.verbose_check_outline = getBool('verbose-check-outline', default=False)
+        self.vim_mode = getBool('vim-mode', default=False)
+        self.write_script_file = getBool('write-script-file')
 
     # @+node:ekr.20090213065933.7: *4* c.setWindowPosition
     def setWindowPosition(self) -> None:
@@ -1270,11 +1390,9 @@ class Commands:
 
         # Execute the script!
         self.redirectScriptOutput()
-        oldLog = g.app.log
         callResult = None
         try:
             log = c.frame.log
-            g.app.log = log
             if script.strip():
                 sys.path.insert(0, os.getcwd())
                 sys.path.insert(0, g.os_path_dirname(c.fileName()))  # per SegundoBob
@@ -1306,7 +1424,6 @@ class Commands:
                 tabName = log and hasattr(log, 'tabName') and log.tabName or 'Log'
                 g.warning("no script selected", tabName=tabName)
         finally:
-            g.app.log = oldLog
             self.unredirectScriptOutput()
         return callResult
 
@@ -1595,7 +1712,9 @@ class Commands:
     # @+node:ekr.20040306220230.1: *5* c.headline_wrapper
     def headline_wrapper(self, p: Position) -> Widget | None:
         c = self
-        return c.frame.tree.headline_wrapper(p) if p else None
+        if c and c.frame and c.frame.tree:
+            return c.frame.tree.headline_wrapper(p)
+        return None
 
     edit_widget = headline_wrapper  # Compatibility.
 
@@ -2063,7 +2182,7 @@ class Commands:
         cc = c.chapterController
         if c.hoistStack:
             bunch = c.hoistStack[-1]
-            p = bunch.p
+            p = bunch.p  # ty:ignore[missing-attribute]
             limitIsVisible = not cc or not p.h.startswith('@chapter')
             return p, limitIsVisible
         return None, False
@@ -2266,10 +2385,9 @@ class Commands:
         """
         c.setLog: retained only for compatibility.
 
-        Use g.app.setLog(c.frame.log) instead!
+        Use g.app.unlockLog instead!
         """
-        c = self
-        g.app.setLog(c.frame.log)
+        g.app.unlockLog()
 
     # @+node:ekr.20060906211138.1: *5* c.setMarked (calls hook)
     def setMarked(self, p: Position) -> None:
@@ -2794,6 +2912,7 @@ class Commands:
     # @+node:ekr.20040723094220.6: *4* c.tabNannyNode
     # This code is based on tabnanny.check.
 
+    @no_type_check
     def tabNannyNode(self, p: Position, headline: str, body: str) -> None:
         """Check indentation using tabnanny."""
         try:
@@ -2827,6 +2946,21 @@ class Commands:
             g.trace("unexpected exception")
             g.es_exception()
             raise
+
+    # @+node:ekr.20261228093205.1: *3* c.Command definitions
+    # @+node:ekr.20261228094535.1: *4* c.save & c.saveTo
+    def save(self, event: LeoKeyEvent | None = None) -> None:
+        c = self
+        c.fileCommands.save(fileName=c.fileName())
+
+    def saveTo(
+        self,
+        event: LeoKeyEvent | None = None,
+        fileName: str = '',
+        silent: bool = True,
+    ) -> None:
+        c = self
+        c.fileCommands.saveTo(fileName=fileName, silent=silent)
 
     # @+node:ekr.20171123200644.1: *3* c.Convenience methods
     # @+node:ekr.20230402232100.1: *4* c.fullPath
@@ -3085,7 +3219,7 @@ class Commands:
         """
         c = self
         p = c.p
-        g.app.setLog(c.frame.log)
+        g.app.unlockLog()
         self.command_count += 1
         # New in Leo 6.2. Set command_function and command_name ivars.
         self.command_function = command_func
@@ -3215,7 +3349,7 @@ class Commands:
                 g.es_print(s)
                 return
             # Get the line number.
-            m = regex.match(s)
+            m = regex.match(s)  # ty:ignore[missing-attribute]
             if not m:
                 g.es_print(s)
                 return
@@ -3224,7 +3358,7 @@ class Commands:
                 s1 = m.group(1)
                 s2 = m.group(2)
             except IndexError:
-                g.es_print(f"Regex {regex.pattern()} must define two groups")
+                g.es_print(f"Regex {regex.pattern()} must define two groups")  # ty:ignore[missing-attribute]
                 return
             if s1.isdigit():
                 n = int(s1)
@@ -3334,7 +3468,7 @@ class Commands:
         if not stroke:
             return
         # #1448: Very late special cases.
-        if stroke.isNumPadKey() and k.state.kind == 'getArg':
+        if stroke.isNumPadKey() and k.state.kind == 'getArg':  # ty:ignore[missing-attribute]
             stroke.removeNumPadModifier()
             k.getArg(event, stroke=stroke)
             return
@@ -3419,7 +3553,7 @@ class Commands:
             keywords: dict[str, Any] | None
             if hasattr(self, 'theContextMenuController'):
                 cm = self.theContextMenuController
-                keywords = cm.mb_keywords
+                keywords = cm.mb_keywords  # ty:ignore[missing-attribute]
             else:
                 cm = keywords = None
             if not keywords:
@@ -3440,7 +3574,7 @@ class Commands:
                     cast(Any, cm).mb_retval = retval
 
         minibufferCallback.__doc__ = function.__doc__  # For g.getDocStringForFunction
-        minibufferCallback.source_c = source_c  # For GetArgs.command_source
+        minibufferCallback.source_c = source_c  # ty:ignore[missing-attribute] # For GetArgs.command_source
         return minibufferCallback
 
     # fix bobjack's spelling error.
@@ -3562,7 +3696,6 @@ class Commands:
         if path:
             # Issues saved message.
             c.saveTo(fileName=path, silent=silent)
-            # g.es('in', theDir)
         return path
 
     # @+node:ekr.20180210092235.1: *4* c.backup_helper
@@ -3824,7 +3957,7 @@ class Commands:
         c2.clearChanged()  # Essential!
         c2.saveTo(fileName=outline_path, silent=True)
         c2.redraw()
-        c2.close()
+        c2.close()  # ty:ignore[missing-attribute]
 
     # @+node:ekr.20031218072017.2925: *4* c.markAllAtFileNodesDirty
     def markAllAtFileNodesDirty(
@@ -4226,8 +4359,6 @@ class Commands:
         c.enableRedrawFlag = True
 
     # @+node:ekr.20090110073010.1: *6* c.redraw
-    redraw_count = 0  # For unit tests and undo.
-
     def redraw(self, p: Position | None = None) -> None:
         """
         Redraw the screen immediately.
@@ -4402,7 +4533,7 @@ class Commands:
         if c.hoistStack:
             # #2380: Handle hoists properly.
             bunch = c.hoistStack[-1]
-            p = bunch.p
+            p = bunch.p  # ty:ignore[missing-attribute]
         else:
             # Select the topmost ancestor of the presently selected node.
             p = c.p
@@ -4525,7 +4656,7 @@ class Commands:
         tree = c.frame.tree
         c.request_focus(tree and tree.canvas)
 
-    def widgetWantsFocus(self, w: QTextMixin) -> None:
+    def widgetWantsFocus(self, w: BaseTextWrapper) -> None:
         c = self
         c.request_focus(w)
 
@@ -4601,7 +4732,7 @@ class Commands:
         if c.hoistStack:
             current = c.p
             bunch = c.hoistStack[-1]
-            return current != bunch.p
+            return current != bunch.p  # ty:ignore[missing-attribute]
         return True
 
     # @+node:ekr.20031218072017.2956: *6* c.canContractAllHeadlines
@@ -4640,7 +4771,7 @@ class Commands:
         p = c.p
         if c.hoistStack:
             bunch = c.hoistStack[0]
-            if p == bunch.p:
+            if p == bunch.p:  # ty:ignore[missing-attribute]
                 return False
         return p.hasParent() or p.hasThreadBack() or p.hasNext()
 
@@ -4745,7 +4876,7 @@ class Commands:
             bunch = c.hoistStack[-1]
             if p and p.hasParent():
                 p.moveToParent()
-                return p != bunch.p and bunch.p.isAncestorOf(p)
+                return p != bunch.p and bunch.p.isAncestorOf(p)  # ty:ignore[missing-attribute]
             return False
         return bool(p and p.hasParent())
 
@@ -4755,10 +4886,10 @@ class Commands:
         p = c.p
         if c.hoistStack:
             bunch = c.hoistStack[-1]
-            return bool(p and p.hasBack() and p != bunch.p)
+            return bool(p and p.hasBack() and p != bunch.p)  # ty:ignore[missing-attribute]
         return bool(p and p.hasBack())
 
-    # @+node:ekr.20031218072017.2973: *6* c.canMoveOutlineUp Bug!
+    # @+node:ekr.20031218072017.2973: *6* c.canMoveOutlineUp
     def canMoveOutlineUp(self) -> bool:
         c = self
         current = c.p
@@ -4773,7 +4904,8 @@ class Commands:
                 assert limit
                 return current != limit
             # A chapter.
-            return current != limit.firstChild()
+            if limit:  # PR #5143
+                return current != limit.firstChild()
         return current != c.rootPosition()
 
     # @+node:ekr.20031218072017.2974: *6* c.canPasteOutline
@@ -4955,7 +5087,7 @@ class Commands:
         if c.hoistStack:
             while c.hoistStack:
                 bunch = c.hoistStack[-1]
-                if c.positionExists(p, bunch.p):
+                if c.positionExists(p, bunch.p):  # ty:ignore[missing-attribute]
                     break
                 if trace:
                     # #2167: Give detailed trace.

@@ -77,7 +77,8 @@ class ParserBaseClass:
 
         # True if this is the .leo file being opened, not myLeoSettings.leo or leoSettings.leo.
         self.localFlag: bool = localFlag
-        self.shortcutsDict: dict[str, list[g.BindingInfo]] = g.SettingsDict('parser.shortcutsDict')
+        ### self.shortcutsDict: dict[str, list[g.BindingInfo]] = g.SettingsDict('parser.shortcutsDict')
+        self.shortcutsDict = g.SettingsDict('parser.shortcutsDict')
         # A list of dicts containing 'name','shortcut','command' keys.
         self.openWithList: list[dict[str, Any]] = []
         # Keys are canonicalized names.
@@ -913,17 +914,16 @@ class ParserBaseClass:
         return name, bi
 
     # @+node:ekr.20041120094940.9: *3* pbc.set
-    def set(self, p: Position, kind: str, name: str, val: Any) -> None:
+    def set(self, p: Position | None, kind: str, name: str, val: Any) -> None:
         """Init the setting for name to val."""
         c = self.c
         # Note: when kind is 'shortcut', name is a command name.
         key = self.munge(name)
         if key is None:
-            g.es_print(f"Empty setting name in {p.h} in {c.fileName()}")
-            parent = p.parent()
-            while parent:
-                g.trace('parent', parent.h)
-                parent.moveToParent()
+            if p is None:
+                g.es_print(f"Empty setting for {name!r} in {c.fileName()}")
+            else:
+                g.es_print(f"Empty setting in node {p.h} in {c.fileName()}")
             return
         d = self.settingsDict
         if gs := d.get(key):
@@ -1049,7 +1049,6 @@ class ActiveSettingsOutline:
         old_c.outerUpdate()
 
         # Disable the log.
-        g.app.setLog(None)
         g.app.lockLog()
 
         # Switch to the new commander. Do *not* use previous settings.
@@ -2180,7 +2179,7 @@ class LocalConfigManager:
         g.es_print('', ''.join(result), tabName='Settings')
 
     # @+node:ekr.20120215072959.12475: *3* c.config.set
-    def set(self, p: Position, kind: str, name: str, val: Any, warn: bool = True) -> None:
+    def set(self, p: Position | None, kind: str, name: str, val: Any, warn: bool = True) -> None:
         """
         Init the setting for name to val.
 
@@ -2211,7 +2210,7 @@ class LocalConfigManager:
         return gs.path == target_path
 
     # @+node:ekr.20180121135120.1: *3* c.config.setUserSetting
-    def setUserSetting(self, setting: str, value: str) -> None:
+    def setUserSetting(self, setting: str, value: Any) -> None:
         """
         Find and set the indicated setting, either in the local file or in
         myLeoSettings.leo.
@@ -2220,7 +2219,7 @@ class LocalConfigManager:
         fn = g.shortFileName(c.fileName())
         p = self.findSettingsPosition(setting)
         if not p:
-            c = c.openMyLeoSettings()
+            c = c.openMyLeoSettings()  # ty:ignore[missing-attribute]
             if not c:
                 return
             fn = 'myLeoSettings.leo'

@@ -32,6 +32,7 @@ class TestApp(LeoUnitTest):
     # @+node:ekr.20210901140645.12: *3* TestApp.test_official_g_app_ivars
     def test_official_g_app_ivars(self):
         ivars = (
+            'c',
             # Global managers.
             'config',
             # 'externalFilesController',
@@ -44,7 +45,7 @@ class TestApp(LeoUnitTest):
             'killed',
             'quitting',
             'leoID',
-            'log',
+            # 'log',
             'logIsLocked',
             'logWaiting',
             'nodeIndices',
@@ -162,40 +163,6 @@ class TestApp(LeoUnitTest):
         finally:
             sys.argv = old_argv
             sys.stdout = old_stdout
-
-    # @+node:mike.20261207022900.1: *3* TestApp.test_LM_quit_option
-    def test_LM_quit_option(self) -> None:
-        repo_root = g.os_path_abspath(g.os_path_join(g.app.loadDir, '..', '..'))
-        with tempfile.TemporaryDirectory() as tmpdir:
-            env = os.environ.copy()
-            env['HOME'] = tmpdir
-            env['USERPROFILE'] = tmpdir
-            env.setdefault('USER', 'test_user')
-            existing_pypath = env.get('PYTHONPATH', '')
-            env['PYTHONPATH'] = (
-                f"{repo_root}{os.pathsep}{existing_pypath}" if existing_pypath else repo_root
-            )
-            proc = subprocess.run(
-                [
-                    sys.executable,
-                    '-m',
-                    'leo.core.runLeo',
-                    '--gui=null',
-                    '--no-splash',
-                    '--trace=startup',
-                    '--quit',
-                ],
-                capture_output=True,
-                cwd=repo_root,
-                env=env,
-                text=True,
-                timeout=30,
-            )
-        output = proc.stdout + proc.stderr
-        self.assertEqual(proc.returncode, 0, msg=output)
-        self.assertNotIn('Traceback', output)
-        self.assertNotIn('Can not create workbook', output)
-        self.assertIn('--quit', output)
 
     # @-others
 

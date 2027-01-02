@@ -2,19 +2,15 @@
 # @+node:ekr.20251129060454.1: * @file ../scripts/check_leo.py
 """
 This script checks Leo's most important files for potential attribute
-errors.
+errors. It may be of interest to devs in other projects.
 
 This script discovered bugs that other checkers have not found.
 For details, see: https://github.com/leo-editor/leo-editor/pull/4484
 
 This script contains many Leo-specific hacks. In particular, Leo's naming
-conventions allow the script to convert names to live objects.
-
-Despite (because of) these hacks, this script does a lot with minimal
-infrastructure. Because of this simplicity, this script may be of interest
-to devs in other projects.
-
-This script is fast: it checks files about as fast as pyflakes.
+conventions allow the script to convert names to live objects. Despite
+(because of) these hacks, this script does a lot with minimal
+infrastructure.
 """
 
 # @+<< check_leo: imports >>
@@ -26,11 +22,8 @@ import os
 import sys
 import time
 from typing import Any
+
 # @-<< check_leo: imports >>
-
-# Not needed: we always print a summary line.
-# print(os.path.basename(__file__))
-
 # @+<< check_leo: globals >>
 # @+node:ekr.20251130105440.1: ** << check_leo: globals >>
 # Global objects.
@@ -70,6 +63,46 @@ for z in (leo_editor_dir, commands_dir, core_dir):
 
 
 # @-<< check_leo: globals >>
+# @+<< check_leo: ignore_dict >>
+# @+node:ekr.20251201051957.1: ** << check_leo: ignore_dict >>
+# A list of (prefixes of) chains to be ignored.
+ignore_list = (
+    # stdlib.
+    'aList.get',
+    's.decode',
+    # Core and official plugins.
+    'c.findCommands.ftm',  # Created late. Only declared in ctor.
+    'c.frame.nav',
+    'c.k.autoCompleter',  # PR #4812
+    'c.patched_quicksearch_controller',
+    'c.pluginsMenu',
+    'g.app.config.context_menus',
+    'g.app.drag_source',
+    'g.app.gui.show_find_success',
+    'p.script',
+    'p.v.gnx',
+    'p.v.h',
+    'p.v.script',
+    'p.v.tempAttributes',
+    'p.v.tempAttributes.get',
+    'v.archive_ua',
+    'v.gnx',
+    'v.h',
+    'v.undo_info',
+    'v.unknownAttributes',
+    # Injected by other plugins. # #5149 suggests forbidding such injections.
+    # https://github.com/leo-editor/leo-editor/issues/5149
+    'c._bookmarks',
+    'c.quickMove',
+    'c.screenCastController',
+    'g._bookmarks_target',
+    'g._bookmarks_target_v',
+    'g._quickmove_target_list',
+)
+ignore_dict = {z: 1 for z in ignore_list}
+# @-<< check_leo: ignore_dict >>
+
+
 # @+others
 # @+node:ekr.20251130081222.1: ** class CheckLeo
 class CheckLeo:
@@ -387,74 +420,6 @@ class Visitor(ast.NodeVisitor):
         return None  # Failure.
 
     # @+node:ekr.20251203044755.1: *4* Visitor.should_ignore
-    # @+<< define Attribute ignore_dict >>
-    # @+node:ekr.20251201051957.1: *5* << define Attribute ignore_dict >>
-    # A list of (prefixes of) chains to be ignored.
-    ignore_list = (
-        'aList.get',
-        # Obsolete ast Nodes in leoAst.py.
-        'ast.Num',
-        'ast.Str',
-        # Injected by leoserver.py.
-        'c.patched_quicksearch_controller',
-        'g.in_leo_server',
-        'g.leoServer',
-        # Injected by plugins.
-        'c._bookmarks',
-        'c.cleo',
-        'c.menuAccels',
-        'c.quickMove',
-        'c.pluginsMenu',
-        'c.screenCastController',
-        'c.theScriptingController',
-        'c.theTagController',
-        'c.vr',  # viewrendered.py
-        'g._bookmarks_target',
-        'g._bookmarks_target_v',
-        'g._quickmove_target_list',
-        'g.app.xdb',  # leoDebugger.py
-        'p.update_asciidoc',
-        # Injected from Qt plugins.
-        'c._style_deltas',
-        'c.active_stylesheet',
-        'c.frame.detached_body_info',
-        'c.frame.nav',
-        'c.ftm',
-        'c.k.autoCompleter',  # PR #4812
-        'c.zoom_delta',
-        'g.app.openWithTable',
-        'g.insqh',
-        # Not always present:
-        'g.app.config.context_menus',
-        'g.app.drag_source',
-        'g.app.globalFindTabManager',
-        'g.app.gui.log',
-        'g.app.gui.set_minibuffer_label',
-        'g.app.gui.show_find_success',
-        'g.app.openWithTable',
-        # p/v properties.
-        'p.script',
-        'p.v.h',
-        'p.v.gnx',
-        'p.v.script',
-        'v.h',
-        'v.gnx',
-        # p/v injected attributes.
-        'p.v.tempAttributes',
-        'p.v.tempAttributes.get',
-        # Injected into v...
-        'v.archive_ua',
-        'v.undo_info',
-        'v.unknownAttributes',
-        # Exists only io.StringIO objects.
-        'sys.stdout.getvalue',
-        # Minor mysteries.
-        'c.config.exists',
-        's.decode',
-    )
-    ignore_dict = {z: 1 for z in ignore_list}
-    # @-<< define Attribute ignore_dict >>
-
     def should_ignore(self, parts: list[str]) -> bool:
         """
         Return True if the ignore_dict contains a key matching any prefix of
@@ -463,7 +428,7 @@ class Visitor(ast.NodeVisitor):
         prefix = []
         for part in parts:
             prefix.append(part)
-            if '.'.join(prefix) in self.ignore_dict:
+            if '.'.join(prefix) in ignore_dict:
                 return True
         return False
 

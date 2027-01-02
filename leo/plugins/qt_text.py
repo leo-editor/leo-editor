@@ -6,7 +6,7 @@
 # @+node:ekr.20220416085845.1: ** << qt_text imports & annotations >>
 from __future__ import annotations
 from collections.abc import Callable
-from typing import Any, cast, TYPE_CHECKING
+from typing import Any, cast, no_type_check, TYPE_CHECKING
 from leo.core import leoGlobals as g
 from PyQt6 import Qsci, QtCore, QtGui, QtWidgets
 from PyQt6.QtCore import Qt
@@ -15,7 +15,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from leo.core.leoCommands import Commands as Cmdr
     from leo.core.leoGui import LeoKeyEvent
 
-    QCloseEvent = QtCore.QCloseEvent
+    QCloseEvent = QtCore.QCloseEvent  # ty:ignore[missing-attribute] # This does exist.
     QEvent = QtCore.QEvent
     QFrame = QtWidgets.QFrame
     QKeyEvent = QtGui.QKeyEvent
@@ -25,6 +25,7 @@ if TYPE_CHECKING:  # pragma: no cover
     QPainter = QtGui.QPainter
     QPaintEvent = QtGui.QPaintEvent
     QPoint = QtCore.QPoint
+    QTextEdit = QtWidgets.QTextEdit
     QTreeWidgetItem = QtWidgets.QTreeWidgetItem
     QWheelEvent = QtGui.QWheelEvent
     QWidget = QtWidgets.QWidget
@@ -123,86 +124,87 @@ def zoom_helper(event: LeoKeyEvent | None, delta: int) -> None:
     wrapper.setAllText(wrapper.getAllText())  # Recolor everything.
 
 
-# @+node:tom.20210904233317.1: ** Show Hilite Settings command
-# Add item to known "help-for" commands
-hilite_doc = r'''
-Changing The Current Line Highlighting Color
---------------------------------------------
-
-The highlight color will be computed based on the Leo theme in effect,
-unless the `line-highlight-color` setting is set to a non-blank
-string.
-
-The setting will always override the color computation. If the setting
-is changed, after the settings are reloaded the new color will take
-effect the next time the cursor is moved.
-
-Settings for Current Line Highlighting
----------------------------------------
-\@bool highlight-body-line -- if True, highlight current line.
-
-\@string line-highlight-color -- override highlight color with css value.
-Valid values are standard css color names like `lightgrey`, and css rgb values like `#1234ad`.
-'''
-
-
-@g.command('help-for-highlight-current-line')
-def helpForLineHighlight(self: Any, event: LeoKeyEvent | None = None) -> None:
-    """Displays Settings used by current line highlighter."""
-    self.c.putHelpFor(hilite_doc)
-
-
-# @+node:tom.20220424002954.1: ** Show Right Margin Settings command
-# Add item to known "help-for" commands
-rmargin_doc = r'''
-Right Margin Guidelines
--------------------------
-
-A vertical guideline may optionally shown at the right margin of the
-body editor.  The guideline will be shown at
-
-1. The column value of an @pagewidth directive in effect; or
-2. The column value given by the setting ``@int rguide-col = <col>``; or
-3. Column 80.
-
-The guideline will be shown if the setting ``@bool show-rmargin-guide``
-is ``True``.
-
-The color of the guideline is set based on the current text color.
-'''
-
-
-@g.command('help-for-right-margin-guide')
-def helpForRMarginGuides(self: Any, event: QEvent | None = None) -> None:
-    """Displays settings used by right margin guide lines."""
-    self.c.putHelpFor(rmargin_doc)
-
-
-# @+node:ekr.20140901062324.18719: **   class QTextMixin
-class QTextMixin:
+# @+node:ekr.20140901062324.18719: **  class BaseTextWrapper
+class BaseTextWrapper:
     """
-    A mixin class for StringTextWrapper, QTextEditWrapper and QScintillaWrapper classes.
-
-    This is also the annotation for all text-related wrappers.
+    A mixin class for text wrapper classes.
     """
 
     # @+others
-    # @+node:ekr.20140901062324.18732: *3* QTextMixin.ctor & helper
-    def __init__(self, c: Cmdr | None = None) -> None:
-        """Ctor for QTextMixin class"""
+    # @+node:ekr.20261230073828.9: *3* BaseTextWrapper.__init__
+    def __init__(self, c: Cmdr) -> None:
+        """Ctor for BaseTextWrapper class"""
         self.c = c
         self.changingText = False  # A lockout for onTextChanged.
         self.enabled = True
+        self.name: str = ''
         self.tags: dict[str, str] = {}
         self.permanent = True  # False if selecting the minibuffer will make the widget go away.
         self.useScintilla = False  # This is used!
         self.virtualInsertPoint: int | None = None
-        self.widget: Any | None = None  # 'Any' is correct for the QTextMixin class.
+        self.widget: Any | None = None  # 'Any' is correct for the BaseTextWrapper class.
         if c:
             self.injectIvars(c)
 
-    # @+node:ekr.20140901062324.18721: *4* QTextMixin.injectIvars
-    def injectIvars(self, c: Cmdr) -> QTextMixin:
+    # @+node:ekr.20140902181058.18644: *3* BaseTextWrapper.clipboard_append & clipboard_clear
+    def clipboard_append(self, s: str) -> None:
+        s1 = g.app.gui.getTextFromClipboard()
+        g.app.gui.replaceClipboardWith(s1 + s)
+
+    def clipboard_clear(self) -> None:
+        g.app.gui.replaceClipboardWith('')
+
+    # @+node:ekr.20261230082208.1: *3* BaseTextWrapper.delete
+    def delete(self, i: int, j: int | None = None) -> None:
+        if j is None:
+            j = i + 1
+        # This allows subclasses to use this base class method.
+        if i > j:
+            i, j = j, i
+        s = self.getAllText()
+        self.setAllText(s[:i] + s[j:])
+        # Bug fix: Significant in external tests.
+        self.setSelectionRange(i, i, insert=i)
+
+    # @+node:ekr.20140901062324.18827: *3* BaseTextWrapper.deleteTextSelection
+    def deleteTextSelection(self) -> None:
+        i, j = self.getSelectionRange()
+        self.delete(i, j)
+
+    # @+node:ekr.20140902181058.18645: *3* BaseTextWrapper.enable & disable
+    def disable(self) -> None:
+        self.enabled = False
+
+    def enable(self, enabled: bool = True) -> None:
+        self.enabled = enabled
+
+    # @+node:ekr.20261230075614.1: *3* BaseTextWrapper.get
+    def get(self, i: int, j: int | None = None) -> str:
+        s = self.getAllText()
+        return s[i:j]
+
+    # @+node:ekr.20140901062324.18704: *3* BaseTextWrapper.getLastIndex & getLength
+    def getLastIndex(self) -> int:
+        return len(self.getAllText())
+
+    def getLength(self) -> int:
+        return len(self.getAllText())
+
+    # @+node:ekr.20140901062324.18825: *3* BaseTextWrapper.getName
+    def getName(self) -> str:
+        return self.name or ''  # Essential.
+
+    # @+node:ekr.20140901062324.18705: *3* BaseTextWrapper.getSelectedText
+    def getSelectedText(self) -> str:
+        i, j = self.getSelectionRange()  # Returns (int, int)
+        if i == j:
+            return ''
+        s = self.getAllText()
+        return s[i:j]
+
+    # @+node:ekr.20261230073828.10: *3* BaseTextWrapper.injectIvars
+    @no_type_check  # Injected ivars do not usually exist.
+    def injectIvars(self, c: Cmdr) -> BaseTextWrapper:
         """Inject standard leo ivars into the QTextEdit or QsciScintilla widget."""
         w = self
         w.leo_active = True
@@ -212,67 +214,37 @@ class QTextMixin:
         w.leo_frame = None
         return w
 
-    # @+node:ekr.20140901062324.18825: *3* QTextMixin.getName
-    def getName(self) -> str:
-        return self.name or ''  # Essential.
+    # @+node:ekr.20261230082349.1: *3* BaseTextWrapper.insert
+    def insert(self, i: int, s: str) -> int:
+        s2 = self.getAllText()
+        self.setAllText(s2[:i] + s + s2[i:])
+        self.setInsertPoint(i + len(s))
+        return i
 
-    # @+node:ekr.20140901122110.18733: *3* QTextMixin.Event handlers
-    # These are independent of the kind of Qt widget.
-    # @+node:ekr.20140901062324.18716: *4* QTextMixin.onCursorPositionChanged
-    def onCursorPositionChanged(self, event: QEvent | None = None) -> None:
-        c = self.c
-        name = c.widget_name(self)
-        # Apparently, this does not cause problems
-        # because it generates no events in the body pane.
-        if not name.startswith('body'):
-            return
-        if hasattr(c.frame, 'statusLine'):
-            c.frame.statusLine.update()
-
-    # @+node:ekr.20140901062324.18714: *4* QTextMixin.onTextChanged
-    def onTextChanged(self) -> None:
-        """
-        Update Leo after the body has been changed.
-
-        tree.tree_select_lockout is True during the entire selection process.
-        """
-        # #4785: Do not delete this method. It is essential!
+    # @+node:ekr.20140901062324.18729: *3* BaseTextWrapper.rememberSelectionAndScroll
+    def rememberSelectionAndScroll(self) -> None:
         w = self
-        c = self.c
-        p = c.p
-        u = c.undoer
-        tree = c.frame.tree
-        if w.changingText:
-            return
-        if tree.tree_select_lockout:
-            return
-        if not p:
-            return
-        oldText = p.b
-        if oldText == w.getAllText():
-            return
-        i, j = p.v.selectionStart, p.v.selectionLength
-        oldSel = (i, i + j)
-        u.type_text(p, oldIns=i, oldSel=oldSel, oldText=oldText, w=w)
+        v = self.c.p.v  # Always accurate.
+        v.insertSpot = w.getInsertPoint()
+        i, j = w.getSelectionRange()  # Returns (int, int)
+        if i > j:
+            i, j = j, i
+        assert i <= j
+        v.selectionStart = i
+        v.selectionLength = j - i
+        v.scrollBarSpot = w.getYScrollPosition()
 
-    # @+node:ekr.20140901122110.18734: *3* QTextMixin.Generic high-level interface
-    # These call only wrapper methods.
-    # @+node:ekr.20140902181058.18645: *4* QTextMixin.Enable/disable
-    def disable(self) -> None:
-        self.enabled = False
+    # @+node:ekr.20140902084950.18634: *3* BaseTextWrapper.seeInsertPoint
+    def seeInsertPoint(self) -> None:
+        """Ensure the insert point is visible."""
+        # getInsertPoint defined in client classes.
+        self.see(self.getInsertPoint())
 
-    def enable(self, enabled: bool = True) -> None:
-        self.enabled = enabled
+    # @+node:ekr.20270101122659.16: *3* BaseTextWrapper.selectAllText
+    def selectAllText(self) -> None:
+        self.setSelectionRange(0, self.getLength())
 
-    # @+node:ekr.20140902181058.18644: *4* QTextMixin.Clipboard
-    def clipboard_append(self, s: str) -> None:
-        s1 = g.app.gui.getTextFromClipboard()
-        g.app.gui.replaceClipboardWith(s1 + s)
-
-    def clipboard_clear(self) -> None:
-        g.app.gui.replaceClipboardWith('')
-
-    # @+node:ekr.20140901062324.18698: *4* QTextMixin.setFocus
+    # @+node:ekr.20140901062324.18698: *3* BaseTextWrapper.setFocus
     def setFocus(self) -> None:
         if 'focus' in g.app.debug:
             print('BaseQTextWrapper.setFocus', self.widget)
@@ -287,94 +259,93 @@ class QTextMixin:
         assert isinstance(self.widget, tuple(classes)), self.widget
         QtWidgets.QTextBrowser.setFocus(self.widget)
 
-    # @+node:ekr.20140901062324.18717: *4* QTextMixin.Generic text
-    # @+node:ekr.20140901062324.18703: *5* QTextMixin.appendText
-    def appendText(self, s: str) -> None:
-        s2 = self.getAllText()
-        self.setAllText(s2 + s)
-        self.setInsertPoint(len(s2))
-
-    # @+node:ekr.20140901141402.18706: *5* QTextMixin.delete
-    def delete(self, i: int, j: int | None = None) -> None:
-        if j is None:
-            j = i + 1
-        # This allows subclasses to use this base class method.
-        if i > j:
-            i, j = j, i
-        s = self.getAllText()
-        self.setAllText(s[:i] + s[j:])
-        # Bug fix: Significant in external tests.
-        self.setSelectionRange(i, i, insert=i)
-
-    # @+node:ekr.20140901062324.18827: *5* QTextMixin.deleteTextSelection
-    def deleteTextSelection(self) -> None:
-        i, j = self.getSelectionRange()
-        self.delete(i, j)
-
-    # @+node:ekr.20110605121601.18102: *5* QTextMixin.get
-    def get(self, i: int, j: int | None = None) -> str:
-        # 2012/04/12: fix the following two bugs by using the vanilla code:
-        # https://bugs.launchpad.net/leo-editor/+bug/979142
-        # https://bugs.launchpad.net/leo-editor/+bug/971166
-        s = self.getAllText()
-        return s[i:j]
-
-    # @+node:ekr.20140901062324.18704: *5* QTextMixin.getLastIndex & getLength
-    def getLastIndex(self) -> int:
-        return len(self.getAllText())
-
-    def getLength(self) -> int:
-        return len(self.getAllText())
-
-    # @+node:ekr.20140901062324.18705: *5* QTextMixin.getSelectedText
-    def getSelectedText(self) -> str:
-        i, j = self.getSelectionRange()  # Returns (int, int)
-        if i == j:
-            return ''
-        s = self.getAllText()
-        return s[i:j]
-
-    # @+node:ekr.20140901141402.18702: *5* QTextMixin.insert
-    def insert(self, i: int, s: str) -> int:
-        s2 = self.getAllText()
-        self.setAllText(s2[:i] + s + s2[i:])
-        self.setInsertPoint(i + len(s))
-        return i
-
-    # @+node:ekr.20140902084950.18634: *5* QTextMixin.seeInsertPoint
-    def seeInsertPoint(self) -> None:
-        """Ensure the insert point is visible."""
-        # getInsertPoint defined in client classes.
-        self.see(self.getInsertPoint())
-
-    # @+node:ekr.20140902135648.18668: *5* QTextMixin.selectAllText
-    def selectAllText(self) -> None:
-        self.setSelectionRange(0, self.getLength())
-
-    # @+node:ekr.20140901141402.18704: *5* QTextMixin.toPythonIndexRowCol
+    # @+node:ekr.20140901141402.18704: *3* BaseTextWrapper.toPythonIndexRowCol
     def toPythonIndexRowCol(self, index: int) -> tuple[int, int]:
         s = self.getAllText()
         row, col = g.convertPythonIndexToRowCol(s, index)
         return row, col
 
-    # @+node:ekr.20140901062324.18729: *4* QTextMixin.rememberSelectionAndScroll
-    def rememberSelectionAndScroll(self) -> None:
-        w = self
-        v = self.c.p.v  # Always accurate.
-        v.insertSpot = w.getInsertPoint()
-        i, j = w.getSelectionRange()  # Returns (int, int)
-        if i > j:
-            i, j = j, i
-        assert i <= j
-        v.selectionStart = i
-        v.selectionLength = j - i
-        v.scrollBarSpot = w.getYScrollPosition()
+    # @+node:ekr.20140901122110.18733: *3* BaseTextWrapper:Event handlers
+    # These are independent of the kind of Qt widget.
+    # @+node:ekr.20140901062324.18716: *4* BaseTextWrapper.onCursorPositionChanged
+    def onCursorPositionChanged(self, event: QEvent | None = None) -> None:
+        c = self.c
+        name = c.widget_name(self)
+        # Apparently, this does not cause problems
+        # because it generates no events in the body pane.
+        if not name.startswith('body'):
+            return
+        if hasattr(c.frame, 'statusLine'):
+            c.frame.statusLine.update()
+
+    # @+node:ekr.20140901062324.18714: *4* BaseTextWrapper.onTextChanged
+    def onTextChanged(self) -> None:
+        """
+        Update Leo after the *body* has been changed.
+
+        tree.tree_select_lockout is True during the entire selection process.
+        """
+        # #4785: Do not delete this method. It is essential!
+        c = self.c
+        p = c.p
+        u = c.undoer
+        w = c.frame.body.wrapper  # PR #5143
+        tree = c.frame.tree
+        if self.changingText:
+            return
+        if tree.tree_select_lockout:
+            return
+        if not p:
+            return
+        oldText = p.b
+        if oldText == w.getAllText():
+            return
+        i, j = p.v.selectionStart, p.v.selectionLength
+        oldSel = (i, i + j)
+        u.type_text(p, oldIns=i, oldSel=oldSel, oldText=oldText)
+
+    # @+node:ekr.20261230074817.1: *3* BaseTextWrapper:Text(All raise NotImplementedError
+    def getAllText(self) -> str:
+        raise NotImplementedError
+
+    def getInsertPoint(self) -> int:
+        raise NotImplementedError
+
+    def getSelectionRange(self, sort: bool = True) -> tuple[int, int]:
+        raise NotImplementedError
+
+    def getXScrollPosition(self) -> int:
+        raise NotImplementedError
+
+    def getYScrollPosition(self) -> int:
+        raise NotImplementedError
+
+    def see(self, i: int) -> None:
+        raise NotImplementedError
+
+    def setAllText(self, s: str) -> None:
+        raise NotImplementedError
+
+    def setInsertPoint(self, i: int) -> None:
+        raise NotImplementedError
+
+    def setSelectionRange(self, i: int, j: int, insert: int | None = None) -> None:
+        raise NotImplementedError
+
+    def setXScrollPosition(self, i: int) -> None:
+        raise NotImplementedError
+
+    def setYScrollPosition(self, i: int) -> None:
+        raise NotImplementedError
 
     # @-others
 
 
-# @+node:ekr.20110605121601.18058: **  class QLineEditWrapper(QTextMixin)
-class QLineEditWrapper(QTextMixin):
+QTextMixin = BaseTextWrapper
+
+
+# @+node:ekr.20110605121601.18058: **  class QLineEditWrapper(BaseTextWrapper)
+class QLineEditWrapper(BaseTextWrapper):
     """
     A class to wrap QLineEdit widgets.
 
@@ -384,7 +355,7 @@ class QLineEditWrapper(QTextMixin):
 
     # @+others
     # @+node:ekr.20110605121601.18060: *3* QLineEditWrapper.__init__ & __repr__
-    def __init__(self, widget: QLineEdit, name: str, c: Cmdr | None = None) -> None:
+    def __init__(self, widget: QLineEdit, name: str, c: Cmdr) -> None:
         """Ctor for QLineEditWrapper class."""
         super().__init__(c)
         self.widget = widget
@@ -426,15 +397,16 @@ class QLineEditWrapper(QTextMixin):
     def getAllText(self) -> str:
         """QHeadlineWrapper."""
         if self.check():
-            w = self.widget
-            return w.text()
+            if w := self.widget:
+                return w.text()
         return ''
 
     # @+node:ekr.20110605121601.18121: *4* QLineEditWrapper.getInsertPoint
     def getInsertPoint(self) -> int:
         """QHeadlineWrapper."""
         if self.check():
-            return self.widget.cursorPosition()
+            if w := self.widget:
+                return w.cursorPosition()
         return 0
 
     # @+node:ekr.20110605121601.18122: *4* QLineEditWrapper.getSelectionRange
@@ -442,20 +414,22 @@ class QLineEditWrapper(QTextMixin):
         """QHeadlineWrapper."""
         w = self.widget
         if self.check():
-            if w.hasSelectedText():
-                i = w.selectionStart()
-                s = w.selectedText()
-                j = i + len(s)
-            else:
-                i = j = w.cursorPosition()
-            return i, j
+            if w := self.widget:
+                if w.hasSelectedText():
+                    i = w.selectionStart()
+                    s = w.selectedText()
+                    j = i + len(s)
+                else:
+                    i = j = w.cursorPosition()
+                return i, j
         return 0, 0
 
     # @+node:ekr.20110605121601.18123: *4* QLineEditWrapper.hasSelection
     def hasSelection(self) -> bool:
         """QHeadlineWrapper."""
         if self.check():
-            return self.widget.hasSelectedText()
+            if w := self.widget:
+                return w.hasSelectedText()
         return False
 
     # @+node:ekr.20110605121601.18124: *4* QLineEditWrapper.see & seeInsertPoint
@@ -469,24 +443,24 @@ class QLineEditWrapper(QTextMixin):
     def setAllText(self, s: str) -> None:
         """Set all text of a Qt single-line widget."""
         if self.check():
-            w = self.widget
-            w.setText(s.replace('\n', ' ').replace('\n', ' '))
+            if w := self.widget:
+                w.setText(s.replace('\n', ' ').replace('\n', ' '))
 
     # @+node:ekr.20110605121601.18128: *4* QLineEditWrapper.setFocus
     def setFocus(self) -> None:
         """QHeadlineWrapper."""
         if self.check():
-            g.app.gui.set_focus(self.c, self.widget)
+            if w := self.widget:
+                g.app.gui.set_focus(self.c, w)
 
     # @+node:ekr.20110605121601.18129: *4* QLineEditWrapper.setInsertPoint
     def setInsertPoint(self, i: int) -> None:
         """QHeadlineWrapper."""
-        if not self.check():
-            return
-        w = self.widget
-        s = w.text()
-        i = max(0, min(i, len(s)))
-        w.setCursorPosition(i)
+        if self.check():
+            if w := self.widget:
+                s = w.text()
+                i = max(0, min(i, len(s)))
+                w.setCursorPosition(i)
 
     # @+node:ekr.20110605121601.18130: *4* QLineEditWrapper.setSelectionRange
     def setSelectionRange(self, i: int, j: int, insert: int | None = None) -> None:
@@ -494,6 +468,8 @@ class QLineEditWrapper(QTextMixin):
         if not self.check():
             return
         w = self.widget
+        if not w:
+            return
         if i > j:
             i, j = j, i
         s = w.text()
@@ -527,12 +503,12 @@ class LeoLineTextWidget(QtWidgets.QFrame):
 
     # @+others
     # @+node:ekr.20150403094706.9: *3* LeoLineTextWidget.__init__
-    def __init__(self, c: Cmdr, e: QWidget, *args: Any) -> None:
+    def __init__(self, c: Cmdr, e: Any, *args: Any) -> None:
         """Ctor for LineTextWidget."""
         super().__init__(*args)
         self.c = c
         self.setFrameStyle(e.Shadow.Raised)
-        self.edit = e  # A QTextEdit
+        self.edit = e
         e.setFrameStyle(e.Shape.NoFrame)
         # e.setAcceptRichText(False)
         self.number_bar = NumberBar(c, e)
@@ -560,7 +536,7 @@ class LeoLineTextWidget(QtWidgets.QFrame):
     # @-others
 
 
-# @+node:ekr.20110605121601.18005: ** class LeoQTextBrowser (QtWidgets.QTextBrowser)
+# @+node:ekr.20110605121601.18005: ** class LeoQTextBrowser (QTextBrowser)
 class LeoQTextBrowser(QtWidgets.QTextBrowser):
     """A subclass of QTextBrowser that overrides the mouse event handlers."""
 
@@ -584,11 +560,13 @@ class LeoQTextBrowser(QtWidgets.QTextBrowser):
         self.customContextMenuRequested.connect(self.onContextMenu)
         # This event handler is the easy way to keep track of the vertical scroll position.
         self.leo_vsb = vsb = self.verticalScrollBar()
-        vsb.valueChanged.connect(self.onSliderChanged)
+        if vsb:
+            vsb.valueChanged.connect(self.onSliderChanged)
         # For QCompleter
         self.leo_q_completer = None
         self.leo_options = None
         self.leo_model = None
+        self.leo_wrapper: QTextEditWrapper
 
         hl_color_setting = c.config.getString('line-highlight-color') or ''
         hl_color = QColor(hl_color_setting)
@@ -643,7 +621,9 @@ class LeoQTextBrowser(QtWidgets.QTextBrowser):
         # @+node:ekr.20141024170936.7: *5* LeoQListWidget.get_selection
         def get_selection(self) -> str:
             """Return the presently selected item's text."""
-            return self.currentItem().text()
+            if item := self.currentItem():
+                return item.text()
+            return ''
 
         # @+node:ekr.20110605121601.18013: *5* LeoQListWidget.keyPressEvent
         def keyPressEvent(self, event: QKeyEvent | None) -> None:
@@ -654,6 +634,8 @@ class LeoQTextBrowser(QtWidgets.QTextBrowser):
             # pane, so this kind of completion will only work in body text.
             c = self.leo_c
             w = c.frame.body.wrapper
+            if not event:
+                return
             key = event.key()
             if event.modifiers() != Qt.KeyboardModifier.NoModifier and not event.text():
                 pass  # A modifier key on it's own.
@@ -668,6 +650,7 @@ class LeoQTextBrowser(QtWidgets.QTextBrowser):
                 w.ev_filter.eventFilter(obj=self, event=event)
 
         # @+node:ekr.20110605121601.18014: *5* LeoQListWidget.select_callback
+        @no_type_check
         def select_callback(self) -> None:
             """
             Called when user selects an item in the QListWidget.
@@ -675,7 +658,7 @@ class LeoQTextBrowser(QtWidgets.QTextBrowser):
             c = self.leo_c
             p = c.p
             u = c.undoer
-            w = c.k.autoCompleter.w or c.frame.body.wrapper
+            w = c.frame.body.wrapper  # PR #5143: Autocompletion is valid only in the body.
             oldIns = w.getInsertPoint()
             oldSel = w.getSelectionRange()
             oldText = w.getAllText()
@@ -695,7 +678,7 @@ class LeoQTextBrowser(QtWidgets.QTextBrowser):
                 j = i + len(completion)
                 c.setChanged()
                 w.setInsertPoint(j)
-                u.type_text(p, oldIns=oldIns, oldSel=oldSel, oldText=oldText, w=w)
+                u.type_text(p, oldIns=oldIns, oldSel=oldSel, oldText=oldText)
             self.end_completer()
 
         # @+node:tbrown.20111011094944.27031: *5* LeoQListWidget.tab_callback
@@ -726,7 +709,7 @@ class LeoQTextBrowser(QtWidgets.QTextBrowser):
 
             def to_global(obj: QObject, pt: QPoint) -> QPoint:
                 """Convert pt from obj's local coordinates to global coordinates."""
-                return obj.mapToGlobal(pt)
+                return obj.mapToGlobal(pt)  # ty:ignore[missing-attribute]
 
             c = self.leo_c
             w = c.frame.body.wrapper.widget
@@ -958,32 +941,33 @@ class LeoQTextBrowser(QtWidgets.QTextBrowser):
     def getXScrollPosition(self) -> int:
         """Get the horizontal scrollbar position."""
         w = self
-        sb = w.horizontalScrollBar()
-        pos = sb.sliderPosition()
-        return pos
+        if sb := w.horizontalScrollBar():
+            return sb.sliderPosition()
+        return 0
 
-    def setXScrollPosition(self, pos: int) -> None:
+    def setXScrollPosition(self, i: int) -> None:
         """Set the position of the horizontal scrollbar."""
-        if pos is not None:
-            w = self
-            sb = w.horizontalScrollBar()
-            sb.setSliderPosition(pos)
+        w = self
+        if sb := w.horizontalScrollBar():
+            if i is not None:
+                sb.setSliderPosition(i)
 
     # @+node:ekr.20111002125540.7021: *3* LeoQTextBrowser.get/setYScrollPosition
     def getYScrollPosition(self) -> int:
         """Get the vertical scrollbar position."""
         w = self
-        sb = w.verticalScrollBar()
-        pos = sb.sliderPosition()
-        return pos
+        if sb := w.verticalScrollBar():
+            pos = sb.sliderPosition()
+            return pos
+        return 0
 
     def setYScrollPosition(self, pos: int) -> None:
         """Set the position of the vertical scrollbar."""
         w = self
         if pos is None:
             pos = 0
-        sb = w.verticalScrollBar()
-        sb.setSliderPosition(pos)
+        if sb := w.verticalScrollBar():
+            sb.setSliderPosition(pos)
 
     # @+node:ekr.20200304130514.1: *3* LeoQTextBrowser.onContextMenu
     def onContextMenu(self, point: QPoint) -> None:
@@ -1072,7 +1056,7 @@ class NumberBar(QtWidgets.QFrame):
         super().__init__(*args)
         self.c = c
         self.edit = e
-        self.d = e.document()  # A QTextDocument.
+        self.d = e.document()  # ty:ignore[missing-attribute] # A QTextDocument.
         self.fm = self.fontMetrics()  # A QFontMetrics
         self.image = QtGui.QImage(
             g.app.gui.getImageImage(
@@ -1114,7 +1098,7 @@ class NumberBar(QtWidgets.QFrame):
         path = xdb.canonic(c.fullPath(c.p))
         if not path:
             return
-        n = find_line(event.y())
+        n = find_line(event.y())  # ty:ignore[missing-attribute]
         if not xdb.checkline(path, n):
             g.trace('FAIL checkline', path, n)
             return
@@ -1137,6 +1121,7 @@ class NumberBar(QtWidgets.QFrame):
         QtWidgets.QWidget.update(self, *args)
 
     # @+node:ekr.20150403094706.6: *3* NumberBar.paintEvent
+    @no_type_check
     def paintEvent(self, event: QPaintEvent | None) -> None:
         """
         Enhance QFrame.paintEvent.
@@ -1170,6 +1155,7 @@ class NumberBar(QtWidgets.QFrame):
         QtWidgets.QWidget.paintEvent(self, event)  # Propagate the event.
 
     # @+node:ekr.20150403094706.7: *3* NumberBar.paintBlock
+    @no_type_check
     def paintBlock(
         self,
         bold: bool,
@@ -1280,7 +1266,7 @@ class QMinibufferWrapper(QLineEditWrapper):
             assert isinstance(self.widget, QtWidgets.QLineEdit), self.widget
             c = self.c
             k = c.k
-            if not k.state.kind:
+            if not k.state.kind:  # ty:ignore[missing-attribute] # A g.Bunch.
                 # c.widgetWantsFocusNow(w) # Doesn't work.
                 event2 = g.app.gui.create_key_event(c, w=c.frame.body.wrapper)
                 k.fullCommand(event2)
@@ -1291,25 +1277,20 @@ class QMinibufferWrapper(QLineEditWrapper):
         w.mouseReleaseEvent = mouseReleaseEvent
 
     def setStyleClass(self, style_class: Any) -> None:
-        self.widget.setProperty('style_class', style_class)
-
-        # to get the appearance to change because of a property
-        # change, unlike a focus or hover change, we need to
-        # re-apply the stylesheet.  But re-applying at the top level
-        # is too CPU hungry, so apply just to this widget instead.
-        # It may lag a bit when the style's edited, but the new top
-        # level sheet will get pushed down quite frequently.
-        self.widget.setStyleSheet(self.c.frame.top.styleSheet())
+        if w := self.widget:
+            w.setProperty('style_class', style_class)
+            # re-applying the stylesheet at the top level is expensive.
+            w.setStyleSheet(self.c.frame.top.styleSheet())
 
     def setSelectionRange(self, i: int, j: int, insert: int | None = None) -> None:
         QLineEditWrapper.setSelectionRange(self, i, j, insert)
-        insert = j if insert is None else insert
-        if self.widget:
-            self.widget._sel_and_insert = (i, j, insert)
+        if w := self.widget:
+            insert = j if insert is None else insert
+            w._sel_and_insert = (i, j, insert)
 
 
-# @+node:ekr.20110605121601.18103: ** class QScintillaWrapper(QTextMixin)
-class QScintillaWrapper(QTextMixin):
+# @+node:ekr.20110605121601.18103: ** class QScintillaWrapper(BaseTextWrapper)
+class QScintillaWrapper(BaseTextWrapper):
     """
     A wrapper for QsciScintilla supporting the high-level interface.
 
@@ -1326,19 +1307,22 @@ class QScintillaWrapper(QTextMixin):
         super().__init__(c)
         self.baseClassName = 'QScintillaWrapper'
         self.c = c
-        self.name = name
+        self.name = name or ''
         self.useScintilla = True
         self.widget = widget
         # Complete the init.
         self.set_config()
         # Set the signal.
-        g.app.gui.setFilter(c, widget, self, tag=name)
+        if not g.unitTesting:
+            g.app.gui.setFilter(c, widget, self, tag=name)
 
     # @+node:ekr.20110605121601.18106: *3* QScintillaWrapper.set_config
     def set_config(self) -> None:
         """Set QScintillaWrapper configuration options."""
         c = self.c
         w = self.widget
+        if w is None:
+            return
         n = c.config.getInt('qt-scintilla-zoom-in')
         if n not in (None, 1, 0):
             w.zoomIn(n)
@@ -1356,6 +1340,8 @@ class QScintillaWrapper(QTextMixin):
     def delete(self, i: int, j: int | None = None) -> None:
         """Delete s[i:j]"""
         w = self.widget
+        if w is None:
+            return
         if j is None:
             j = i + 1
         self.setSelectionRange(i, j)
@@ -1378,34 +1364,33 @@ class QScintillaWrapper(QTextMixin):
 
     # @+node:ekr.20140901062324.18595: *4* QScintillaWrapper.get
     def get(self, i: int, j: int | None = None) -> str:
-        # Fix the following two bugs by using vanilla code:
-        # https://bugs.launchpad.net/leo-editor/+bug/979142
-        # https://bugs.launchpad.net/leo-editor/+bug/971166
         s = self.getAllText()
         return s[i:j]
 
     # @+node:ekr.20110605121601.18108: *4* QScintillaWrapper.getAllText
     def getAllText(self) -> str:
         """Get all text from a QsciScintilla widget."""
-        w = self.widget
-        return w.text()
+        if w := self.widget:
+            return w.text()
+        return ''
 
     # @+node:ekr.20110605121601.18109: *4* QScintillaWrapper.getInsertPoint
     def getInsertPoint(self) -> int:
         """Get the insertion point from a QsciScintilla widget."""
-        w = self.widget
-        i = int(w.SendScintilla(w.SCI_GETCURRENTPOS))
-        return i
+        if w := self.widget:
+            return int(w.SendScintilla(w.SCI_GETCURRENTPOS))
+        return 0
 
     # @+node:ekr.20110605121601.18110: *4* QScintillaWrapper.getSelectionRange
     def getSelectionRange(self, sort: bool = True) -> tuple[int, int]:
         """Get the selection range from a QsciScintilla widget."""
-        w = self.widget
-        i = int(w.SendScintilla(w.SCI_GETCURRENTPOS))
-        j = int(w.SendScintilla(w.SCI_GETANCHOR))
-        if sort and i > j:
-            i, j = j, i
-        return i, j
+        if w := self.widget:
+            i = int(w.SendScintilla(w.SCI_GETCURRENTPOS))
+            j = int(w.SendScintilla(w.SCI_GETANCHOR))
+            if sort and i > j:
+                i, j = j, i
+            return i, j
+        return 0, 0
 
     # @+node:ekr.20140901062324.18599: *4* QScintillaWrapper.getX/YScrollPosition
     def getXScrollPosition(self) -> int:
@@ -1419,24 +1404,28 @@ class QScintillaWrapper(QTextMixin):
     # @+node:ekr.20110605121601.18111: *4* QScintillaWrapper.hasSelection
     def hasSelection(self) -> bool:
         """Return True if a QsciScintilla widget has a selection range."""
-        return self.widget.hasSelectedText()
+        if w := self.widget:
+            return w.hasSelectedText()
+        return False
 
     # @+node:ekr.20140901062324.18601: *4* QScintillaWrapper.insert
     def insert(self, i: int, s: str) -> int:
         """Insert s at position i."""
-        w = self.widget
-        w.SendScintilla(w.SCI_SETSEL, i, i)
-        w.SendScintilla(w.SCI_ADDTEXT, len(s), g.toEncodedString(s))
-        i += len(s)
-        w.SendScintilla(w.SCI_SETSEL, i, i)
-        return i
+        if w := self.widget:
+            w.SendScintilla(w.SCI_SETSEL, i, i)
+            w.SendScintilla(w.SCI_ADDTEXT, len(s), g.toEncodedString(s))
+            i += len(s)
+            w.SendScintilla(w.SCI_SETSEL, i, i)
+            return i
+        return 0
 
     # @+node:ekr.20140901062324.18603: *4* QScintillaWrapper.linesPerPage
     def linesPerPage(self) -> int:
         """Return the number of lines presently visible."""
         # Not used in Leo's core. Not tested.
-        w = self.widget
-        return int(w.SendScintilla(w.SCI_LINESONSCREEN))
+        if w := self.widget:
+            return int(w.SendScintilla(w.SCI_LINESONSCREEN))
+        return 50
 
     # @+node:ekr.20140901062324.18604: *4* QScintillaWrapper.scrollDelegate (maybe)
     if 0:  # Not yet.
@@ -1476,10 +1465,10 @@ class QScintillaWrapper(QTextMixin):
     def see(self, i: int) -> None:
         """Ensure insert point i is visible in a QsciScintilla widget."""
         # Ok for now.  Using SCI_SETYCARETPOLICY might be better.
-        w = self.widget
-        s = self.getAllText()
-        row, col = g.convertPythonIndexToRowCol(s, i)
-        w.ensureLineVisible(row)
+        if w := self.widget:
+            s = self.getAllText()
+            row, col = g.convertPythonIndexToRowCol(s, i)
+            w.ensureLineVisible(row)
 
     # @+node:ekr.20110605121601.18113: *4* QScintillaWrapper.setAllText
     def setAllText(self, s: str) -> None:
@@ -1490,6 +1479,7 @@ class QScintillaWrapper(QTextMixin):
         # w.update()
 
     # @+node:ekr.20110605121601.18114: *4* QScintillaWrapper.setInsertPoint
+    @no_type_check  # w.SCI_SETSEL
     def setInsertPoint(self, i: int) -> None:
         """Set the insertion point in a QsciScintilla widget."""
         w = self.widget
@@ -1498,6 +1488,7 @@ class QScintillaWrapper(QTextMixin):
         w.SendScintilla(w.SCI_SETSEL, i, i)
 
     # @+node:ekr.20110605121601.18115: *4* QScintillaWrapper.setSelectionRange
+    @no_type_check  # w.SCI_SETSEL
     def setSelectionRange(self, i: int, j: int, insert: int | None = None) -> None:
         """Set the selection range in a QsciScintilla widget."""
         w = self.widget
@@ -1509,17 +1500,17 @@ class QScintillaWrapper(QTextMixin):
             w.SendScintilla(w.SCI_SETSEL, j, i)
 
     # @+node:ekr.20140901062324.18609: *4* QScintillaWrapper.setX/YScrollPosition
-    def setXScrollPosition(self, pos: int) -> None:
+    def setXScrollPosition(self, i: int) -> None:
         """Set the position of the horizontal scrollbar."""
 
-    def setYScrollPosition(self, pos: int) -> None:
+    def setYScrollPosition(self, i: int) -> None:
         """Set the position of the vertical scrollbar."""
 
     # @-others
 
 
-# @+node:ekr.20110605121601.18071: ** class QTextEditWrapper(QTextMixin)
-class QTextEditWrapper(QTextMixin):
+# @+node:ekr.20110605121601.18071: ** class QTextEditWrapper(BaseTextWrapper)
+class QTextEditWrapper(BaseTextWrapper):
     """A wrapper for a QTextEdit/QTextBrowser supporting the high-level interface."""
 
     # @+others
@@ -1545,6 +1536,8 @@ class QTextEditWrapper(QTextMixin):
         c = self.c
         p = c.p
         w = self.widget
+        if not w:
+            return
 
         # PR #5051: Like LeoQtBody.setWrap.
         if p and not self.useScintilla:
@@ -1565,14 +1558,15 @@ class QTextEditWrapper(QTextMixin):
     def set_signals(self) -> None:
         """Set up signals."""
         c = self.c
+        w = self.widget
         name = self.name
         if name in ('body', 'rendering-pane-wrapper') or name.startswith('head'):
             # Hook up qt events.
             g.app.gui.setFilter(c, self.widget, self, tag=name)
         if name == 'body':
-            w = self.widget
-            w.textChanged.connect(self.onTextChanged)
-            w.cursorPositionChanged.connect(self.onCursorPositionChanged)
+            if w:
+                w.textChanged.connect(self.onTextChanged)
+                w.cursorPositionChanged.connect(self.onCursorPositionChanged)
         if name in ('body', 'log'):
             # Monkey patch the event handler.
             # @+others
@@ -1586,7 +1580,11 @@ class QTextEditWrapper(QTextMixin):
                 # Call the base class.
                 QtWidgets.QTextEdit.mouseReleaseEvent(self.widget, event)
                 c = self.c
-                event.c = c  # PR #4827
+                if c is None:
+                    return
+                if event is None:
+                    return
+                event.c = c  # ty:ignore[missing-attribute] # inject the 'c' ivar.
                 # Open the url on a control-click.
                 if Qt.KeyboardModifier.ControlModifier & event.modifiers():
                     g.openUrlOnClick(event)
@@ -1613,6 +1611,8 @@ class QTextEditWrapper(QTextMixin):
     def delete(self, i: int, j: int | None = None) -> None:
         """QTextEditWrapper."""
         w = self.widget
+        if not w:
+            return
         if j is None:
             j = i + 1
         if i > j:
@@ -1660,6 +1660,9 @@ class QTextEditWrapper(QTextMixin):
         if fg[-1].isdigit() and fg[0] != '#':
             fg = fg[:-1]
         w = self.widget  # A QTextEdit.
+        if not w:
+            return
+
         # Remember highlighted line:
         last_selections = w.extraSelections()
 
@@ -1680,9 +1683,11 @@ class QTextEditWrapper(QTextMixin):
                 extra.format.setBackground(QtGui.QColor(self.flashBg))
             if self.flashFg:
                 extra.format.setForeground(QtGui.QColor(self.flashFg))
-            self.extraSelList = last_selections[:]
-            self.extraSelList.append(extra)  # must be last
-            w.setExtraSelections(self.extraSelList)
+            # fmt: off
+            self.extraSelList = last_selections[:]   # ty:ignore[missing-attribute]
+            self.extraSelList.append(extra)          # ty:ignore[missing-attribute] # must be last
+            w.setExtraSelections(self.extraSelList)  # ty:ignore[missing-attribute]
+            # fmt: on
             self.flashCount -= 1
             after(removeFlashCallback)
 
@@ -1702,19 +1707,24 @@ class QTextEditWrapper(QTextMixin):
     # @+node:ekr.20110605121601.18081: *4* QTextEditWrapper.getAllText
     def getAllText(self) -> str:
         """QTextEditWrapper."""
-        w = self.widget
-        return w.toPlainText()
+        if w := self.widget:
+            return w.toPlainText()
+        return ''
 
     # @+node:ekr.20110605121601.18082: *4* QTextEditWrapper.getInsertPoint
     def getInsertPoint(self) -> int:
         """QTextEditWrapper."""
-        i = self.widget.textCursor().position()
-        return qtIndexToPython(self.getAllText(), i)
+        if w := self.widget:
+            i = w.textCursor().position()
+            return qtIndexToPython(self.getAllText(), i)
+        return 0
 
     # @+node:ekr.20110605121601.18083: *4* QTextEditWrapper.getSelectionRange
     def getSelectionRange(self, sort: bool = True) -> tuple[int, int]:
         """QTextEditWrapper."""
         w = self.widget
+        if not w:
+            return 0, 0
         tc = w.textCursor()
         i, j = tc.selectionStart(), tc.selectionEnd()
         s = self.getAllText()
@@ -1730,27 +1740,31 @@ class QTextEditWrapper(QTextMixin):
 
     def getXScrollPosition(self) -> int:
         """QTextEditWrapper: Get the horizontal scrollbar position."""
-        w = self.widget
-        sb = w.horizontalScrollBar()
-        pos = sb.sliderPosition()
-        return pos
+        if w := self.widget:
+            sb = w.horizontalScrollBar()
+            return sb.sliderPosition()
+        return 0
 
     def getYScrollPosition(self) -> int:
         """QTextEditWrapper: Get the vertical scrollbar position."""
-        w = self.widget
-        sb = w.verticalScrollBar()
-        pos = sb.sliderPosition()
-        return pos
+        if w := self.widget:
+            sb = w.verticalScrollBar()
+            return sb.sliderPosition()
+        return 0
 
     # @+node:ekr.20110605121601.18085: *4* QTextEditWrapper.hasSelection
     def hasSelection(self) -> bool:
         """QTextEditWrapper."""
-        return self.widget.textCursor().hasSelection()
+        if w := self.widget:
+            return w.textCursor().hasSelection()
+        return False
 
     # @+node:ekr.20110605121601.18089: *4* QTextEditWrapper.insert (avoid call to setAllText)
     def insert(self, i: int, s: str) -> int:
         """QTextEditWrapper."""
         w = self.widget
+        if not w:
+            return 0
         # i is a Python code-point index; convert it to a Qt offset.
         i = pythonIndexToQt(self.getAllText(), i)
         cursor = w.textCursor()
@@ -1769,6 +1783,8 @@ class QTextEditWrapper(QTextMixin):
         c = self.c
         gui = g.app.gui
         w = self.widget
+        if not w:
+            return
         cursor = w.textCursor()
         d = {
             'begin-line': cursor.MoveOperation.StartOfLine,  # Was start-line
@@ -1847,6 +1863,8 @@ class QTextEditWrapper(QTextMixin):
         gui/widgets/qtextedit.cpp.
         """
         control = self.widget
+        if not control:
+            return
         cursor = control.textCursor()
         moved = False
         lastY = control.cursorRect(cursor).top()
@@ -1874,6 +1892,8 @@ class QTextEditWrapper(QTextMixin):
         """QTextEditWrapper."""
         # Not used in Leo's core.
         w = self.widget
+        if not w:
+            return 50
         h = w.size().height()
         lineSpacing = w.fontMetrics().lineSpacing()
         n = h / lineSpacing
@@ -1887,6 +1907,8 @@ class QTextEditWrapper(QTextMixin):
         """
         c = self.c
         w = self.widget
+        if not w:
+            return
         vScroll = w.verticalScrollBar()
         h = w.size().height()
         lineSpacing = w.fontMetrics().lineSpacing()
@@ -1912,13 +1934,15 @@ class QTextEditWrapper(QTextMixin):
         c.bodyWantsFocus()
 
     # @+node:ekr.20110605121601.18090: *4* QTextEditWrapper.see & seeInsertPoint
-    def see(self, see_i: int) -> None:
-        """Scroll so that position see_i is visible."""
+    def see(self, i: int) -> None:
+        """Scroll so that position i is visible."""
         w = self.widget
+        if not w:
+            return
         tc = w.textCursor()
-        # Put see_i in range (Python code-point indices).
+        # Put i in range (Python code-point indices).
         s = self.getAllText()
-        see_i = max(0, min(see_i, len(s)))
+        see_i = max(0, min(i, len(s)))
         see_i = pythonIndexToQt(s, see_i)
         # Remember the old cursor
         old_cursor = QtGui.QTextCursor(tc)
@@ -1931,19 +1955,20 @@ class QTextEditWrapper(QTextMixin):
 
     def seeInsertPoint(self) -> None:
         """Make sure the insert point is visible."""
-        self.widget.ensureCursorVisible()
+        if w := self.widget:
+            w.ensureCursorVisible()
 
     # @+node:ekr.20110605121601.18092: *4* QTextEditWrapper.setAllText
     def setAllText(self, s: str) -> None:
         """Set the text of body pane."""
-        w = self.widget
-        try:
-            self.changingText = True  # Disable onTextChanged.
-            w.setReadOnly(False)
-            # g.trace(f"{len(s):4} {g.callers(1)}")
-            w.setPlainText(s)
-        finally:
-            self.changingText = False
+        if w := self.widget:
+            try:
+                self.changingText = True  # Disable onTextChanged.
+                w.setReadOnly(False)
+                # g.trace(f"{len(s):4} {g.callers(1)}")
+                w.setPlainText(s)
+            finally:
+                self.changingText = False
 
     # @+node:ekr.20110605121601.18095: *4* QTextEditWrapper.setInsertPoint
     def setInsertPoint(self, i: int) -> None:
@@ -1955,6 +1980,8 @@ class QTextEditWrapper(QTextMixin):
         c = self.c
         # Part 1
         w = self.widget
+        if not w:
+            return
         s = self.getAllText()
         if i is None:
             i = 0
@@ -2005,27 +2032,30 @@ class QTextEditWrapper(QTextMixin):
         assert i <= j
         v.selectionStart = i
         v.selectionLength = j - i
-        v.scrollBarSpot = w.verticalScrollBar().value()
+        if bar := w.verticalScrollBar():
+            v.scrollBarSpot = bar.value()
 
     # @+node:ekr.20141103061944.40: *4* QTextEditWrapper.setXScrollPosition
-    def setXScrollPosition(self, pos: int) -> None:
+    def setXScrollPosition(self, i: int) -> None:
         """Set the position of the horizontal scrollbar."""
-        if pos is not None:
-            w = self.widget
-            sb = w.horizontalScrollBar()
-            sb.setSliderPosition(pos)
+        if i is not None:
+            if w := self.widget:
+                sb = w.horizontalScrollBar()
+                sb.setSliderPosition(i)
 
     # @+node:ekr.20110605121601.18098: *4* QTextEditWrapper.setYScrollPosition
-    def setYScrollPosition(self, pos: int) -> None:
+    def setYScrollPosition(self, i: int) -> None:
         """Set the vertical scrollbar position."""
-        if pos is not None:
-            w = self.widget
-            sb = w.verticalScrollBar()
-            sb.setSliderPosition(pos)
+        if i is not None:
+            if w := self.widget:
+                sb = w.verticalScrollBar()
+                sb.setSliderPosition(i)
 
     # @+node:ekr.20110605121601.18101: *4* QTextEditWrapper.toPythonIndexRowCol (fast)
     def toPythonIndexRowCol(self, index: int) -> tuple[int, int]:
         te = self.widget
+        if not te:
+            return 0, 0
         doc = te.document()
         s = self.getAllText()
         bl = doc.findBlock(pythonIndexToQt(s, index))
@@ -2034,6 +2064,61 @@ class QTextEditWrapper(QTextMixin):
         return row, col
 
     # @-others
+
+
+# @+node:tom.20210904233317.1: ** Show Hilite Settings command
+# Add item to known "help-for" commands
+hilite_doc = r'''
+Changing The Current Line Highlighting Color
+--------------------------------------------
+
+The highlight color will be computed based on the Leo theme in effect,
+unless the `line-highlight-color` setting is set to a non-blank
+string.
+
+The setting will always override the color computation. If the setting
+is changed, after the settings are reloaded the new color will take
+effect the next time the cursor is moved.
+
+Settings for Current Line Highlighting
+---------------------------------------
+\@bool highlight-body-line -- if True, highlight current line.
+
+\@string line-highlight-color -- override highlight color with css value.
+Valid values are standard css color names like `lightgrey`, and css rgb values like `#1234ad`.
+'''
+
+
+@g.command('help-for-highlight-current-line')
+def helpForLineHighlight(self: Any, event: LeoKeyEvent | None = None) -> None:
+    """Displays Settings used by current line highlighter."""
+    self.c.putHelpFor(hilite_doc)
+
+
+# @+node:tom.20220424002954.1: ** Show Right Margin Settings command
+# Add item to known "help-for" commands
+rmargin_doc = r'''
+Right Margin Guidelines
+-------------------------
+
+A vertical guideline may optionally shown at the right margin of the
+body editor.  The guideline will be shown at
+
+1. The column value of an @pagewidth directive in effect; or
+2. The column value given by the setting ``@int rguide-col = <col>``; or
+3. Column 80.
+
+The guideline will be shown if the setting ``@bool show-rmargin-guide``
+is ``True``.
+
+The color of the guideline is set based on the current text color.
+'''
+
+
+@g.command('help-for-right-margin-guide')
+def helpForRMarginGuides(self: Any, event: QEvent | None = None) -> None:
+    """Displays settings used by right margin guide lines."""
+    self.c.putHelpFor(rmargin_doc)
 
 
 # @-others

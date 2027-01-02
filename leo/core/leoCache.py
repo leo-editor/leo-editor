@@ -121,8 +121,8 @@ class GlobalCacher:
         if hasattr(self.db, 'conn'):
             if 'cache' in g.app.debug:
                 self.dump(tag='Shutdown')
-            self.db.conn.commit()
-            self.db.conn.close()
+            self.db.conn.commit()  # ty:ignore[missing-attribute]
+            self.db.conn.close()  # ty:ignore[missing-attribute]
 
     # @+node:ekr.20180627045953.1: *3* g_cacher.dump
     def dump(self, tag: str = '') -> None:

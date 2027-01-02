@@ -146,7 +146,7 @@ from collections import namedtuple
 from collections.abc import Callable
 import re
 import sys
-from typing import Any, TYPE_CHECKING
+from typing import Any, no_type_check, TYPE_CHECKING
 from leo.core import leoGlobals as g
 from leo.core import leoColor
 from leo.core import leoGui
@@ -169,6 +169,7 @@ if TYPE_CHECKING:  # pragma: no cover
 # @+others
 # @+node:ekr.20180328085010.1: ** Top level (mod_scripting)
 # @+node:tbrown.20140819100840.37719: *3* mod_scripting.build_rclick_tree
+@no_type_check
 def build_rclick_tree(
     command_p: Position, rclicks: RClicks | None = None, top_level: bool = False
 ) -> list:
@@ -643,7 +644,7 @@ class ScriptingController:
             if p2.gnx == gnx:
                 return c, p2
         # Fix bug 74: problems with @button if defined in myLeoSettings.leo.
-        for f in (c.openMyLeoSettings, c.openLeoSettings):
+        for f in (c.openMyLeoSettings, c.openLeoSettings):  # ty:ignore[missing-attribute]
             if c2 := f():
                 # Open the settings file.
                 for p2 in c2.all_positions():
@@ -876,6 +877,7 @@ class ScriptingController:
         g.app.config.atLocalCommandsList.append(p.copy())
 
     # @+node:vitalije.20180224113123.1: *4* sc.handleRclicks
+    @no_type_check
     def handleRclicks(self, rclicks: RClicks) -> None:
         def handlerc(rc: RClick) -> None:
             if rc.children:
@@ -905,17 +907,6 @@ class ScriptingController:
         return None
 
     # @+node:ekr.20150401125747.1: *3* sc.Standard buttons
-    # @+node:ekr.20060522105937: *4* sc.createDebugIconButton 'debug-script'
-    def createDebugIconButton(self) -> None:
-        """Create the 'debug-script' button and the debug-script command."""
-        self.createIconButton(
-            args=None,
-            text='debug-script',
-            command=self.runDebugScriptCommand,
-            statusLine='Debug script in selected node',
-            kind='debug-script',
-        )
-
     # @+node:ekr.20060328125248.20: *4* sc.createRunScriptIconButton 'run-script'
     def createRunScriptIconButton(self) -> None:
         """Create the 'run-script' button and the run-script command."""
@@ -967,7 +958,7 @@ class ScriptingController:
     def createBalloon(self, w: QtWidgets.QWidgetAction, label: str) -> None:
         'Create a balloon for a widget.'
         if g.app.gui.guiName().startswith('qt'):
-            # QWidgetAction is the base class of leoIconBarButton.
+            # QWidgetAction is the base class of LeoIconBarButton.
             if hasattr(w, 'button'):
                 w.button.setToolTip(label)
 
@@ -1151,7 +1142,7 @@ class ScriptingController:
     # @+node:ekr.20150402021505.1: *4* sc.setButtonColor
     def setButtonColor(self, b: QtWidgets.QWidgetAction, bg: str) -> None:
         """Set the background color of Qt button b to bg."""
-        # QWidgetAction is the base class of leoIconBarButton.
+        # QWidgetAction is the base class of LeoIconBarButton.
         if not bg:
             return
         if not bg.startswith('#'):
