@@ -1543,7 +1543,7 @@ class ViewRenderedController(QtWidgets.QWidget):
         url = QUrl.fromLocalFile(pdf_path)
         # https://www.rfc-editor.org/rfc/rfc8118
         url.setFragment(f"zoom={self.pdf_zoom}")
-        w.load(url)  # t--y:ignore[missing-attribute]
+        w.load(url)
         self.show()
 
     # @+node:ekr.20110321005148.14537: *4* vr.update_url

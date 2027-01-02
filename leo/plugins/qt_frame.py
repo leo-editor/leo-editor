@@ -1583,6 +1583,7 @@ class LeoBaseTabWidget(QtWidgets.QTabWidget):
         if icon := QtGui.QIcon(icon):
             if window := w.window():
                 window.setWindowIcon(icon)
+        # Get c from the officially injected ivar.
         c = w.leo_c  # ty:ignore[missing-attribute]
         assert c
         if c.styleSheetManager:

@@ -1212,7 +1212,8 @@ class LeoQtGui(leoGui.LeoGui):
         assert isinstance(obj, QtWidgets.QWidget), obj
         theFilter = qt_events.LeoQtEventFilter(c, w=w, tag=tag)
         obj.installEventFilter(theFilter)
-        w.ev_filter = theFilter  # ty:ignore[missing-attribute] # Set the official ivar in w.
+        # Inject the official ivar in w.
+        w.ev_filter = theFilter  # ty:ignore[missing-attribute]
 
     # @+node:ekr.20110605121601.18508: *3* LeoQtGui: Focus
     # @+node:ekr.20190601055031.1: *4* LeoQtGui.ensure_commander_visible

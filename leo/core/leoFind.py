@@ -2968,7 +2968,11 @@ class LeoFind:
         else:
             # Looks good and provides clear indication of failure or termination.
             w = c.frame.body.wrapper
-            w.setSelectionRange(data.start, data.end, insert=data.insert)  # ty:ignore[missing-attribute]
+            w.setSelectionRange(
+                data.start,         # ty:ignore[missing-attribute]
+                data.end,           # ty:ignore[missing-attribute]
+                insert=data.insert, # ty:ignore[missing-attribute]
+            )  # fmt: skip
             w.seeInsertPoint()
             c.widgetWantsFocus(w)
 
