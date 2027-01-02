@@ -168,7 +168,7 @@ class TestQtGui(LeoUnitTest):
 
     # @+node:ekr.20270102051950.1: *3* TestQtGui.test_qt_text_wrappers
     def test_qt_text_wrappers(self):
-        # Test that all text wrappers have methods of the BaseTextWrapper class.
+        # Test that all text wrappers have all methods of the BaseTextWrapper class.
 
         from inspect import getmembers_static, isfunction
         from leo.core.leoAPI import StringTextWrapper
